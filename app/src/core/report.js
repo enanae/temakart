@@ -21,7 +21,7 @@ export const PRODUCTS = Object.freeze({
   dca: 'Codes with quotes, and the answers no code fits',
   quant: 'Frequency tables and agreement between coders',
   abd: 'Surprises for each theory you bring, and the categories with quotes',
-  fw: 'Framework matrix with summaries, and quotes',
+  fw: 'Framework matrix and quotes',
   sum: 'Word counts and concordance lines',
 });
 

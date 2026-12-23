@@ -89,9 +89,23 @@ export function shownLevels(rows) {
   return ['subcategory', 'category', 'theme'].filter((level) => rows.some((r) => r[level]));
 }
 
-// Rows the person chose as examples, in table order, with how many rows
-// the table has (walk change 4: examples are printed with the total).
-export function examplesOf(rows, chosen = []) {
+// The table as it is read (plan 6, week 2): one row per meaning unit, its
+// words once, with a line for each code. [{ key, keys, lines: [row] }]:
+// keys are the keys of its lines, the first one names the unit.
+export function unitsOf(rows) {
+  const units = [];
+  for (const row of rows) {
+    const last = units.at(-1);
+    const same = last && last.lines[0].answerId === row.answerId && (last.lines[0].segment ?? '') === (row.segment ?? '');
+    if (same) { last.lines.push(row); last.keys.push(row.key); } else units.push({ key: row.key, keys: [row.key], lines: [row] });
+  }
+  return units;
+}
+
+// Units the person chose as examples, in table order, with how many the
+// table has (walk change 4: examples are printed with the total). chosen
+// holds row keys, so an example chosen before units were rows still is one.
+export function examplesOf(units, chosen = []) {
   const keys = new Set(chosen);
-  return { rows: rows.filter((r) => keys.has(r.key)), of: rows.length };
+  return { units: units.filter((u) => u.keys.some((k) => keys.has(k))), of: units.length };
 }

@@ -300,7 +300,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .satTable caption{text-align:left;padding-bottom:4px}
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
 .satRows .satTable:nth-child(n) :is(td,th):nth-child(2){text-align:left}
-.satTable:where(:not(.matrixTable,.analysisTable,.dimTable)) thead th:nth-child(2){text-align:right}
+.satTable:where(:not(.dimTable)) thead th:nth-child(2){text-align:right}
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
 .satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .satRow:not(.themeName){background:var(--paper)}

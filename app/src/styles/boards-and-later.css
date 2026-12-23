@@ -349,15 +349,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .accountBatch label{display:inline-flex;align-items:center;gap:6px}
 .accountTick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .accountTick input{margin:0}
-/* R16-C: the framework matrix with many codes keeps each row's student in
-   place while the codes scroll, with the same edge shadow as the group
-   tables. */
-.matrixTable tbody th,.matrixTable thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);white-space:nowrap}
-.matrixTable{
-  background:
-    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
-    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
-}
 /* R16-F (round 16 cause F, weight): Remove is a small button at the end of
    the hypothesis's own line, never a bar wider than what it removes. */
 .hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
@@ -426,20 +417,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .unitCounts{margin:4px 6px 0}
 .notRelevantRow,.notRelevantLine{margin:6px 0;align-items:center}
 .noCodeQuestion{margin:4px 0}
-.analysisTable table,.analysisTable tbody,.analysisTable tr,.analysisTable td{display:block}
-.analysisTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.analysisTable tr{position:relative;padding:8px 0 8px 32px;border-bottom:1px solid var(--line)}
-.analysisTable td{border:0;padding:2px 0}
-.analysisTable td:first-child{position:absolute;left:0;top:8px}
-.analysisTable td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:var(--t-foot)}
-.analysisTable td:empty{display:none}
-.analysisTable td.rowWho{text-align:left;font-weight:600} /* laptop review 4: the row starts with whose answer it is, at the left */
-.analysisTable tr.example td{background:var(--panel)}
-.exampleTick{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;cursor:pointer}
-.analysisTable .wholeRow td{border-bottom-width:2px}
-.reportTable{margin:18px 0}
-.analysisTable .wholeRow td{position:static}
-.analysisTable .quote{white-space:normal;overflow-wrap:anywhere}
 /* Lane A, A6 (show, don't tell): the strip's key drawn with its own marks. */
 .stripKey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .stripKey .keyMark{margin:0;height:10px}
@@ -510,12 +487,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:var(--r-s)}
 .ownKey{font-weight:400;padding:0 6px;margin-left:8px}
 #nextStep[data-after-round]{display:none} /* round 78: the round's foot holds the move on */
-/* Round 18 walk, and plan 5 week 6 for the report: the whole matrix scrolls inside its own
-   frame, like a spreadsheet, with the codes' row and the students' column
-   kept in view, so a full matrix no longer makes the step 12 windows long. */
-.matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
-.matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
-.matrixTable thead th:first-child{z-index:3}
 /* Round 79: while the way waits, only De-identify is listed */
 .wayPending #routeList li:has(.routeStep:not([data-step="0"])),.wayPending #routeList .bracketLabel,.wayPending #routeList .bracketFoot{display:none}
 

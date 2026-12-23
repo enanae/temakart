@@ -8,7 +8,7 @@ import { CodeBook } from '../src/core/codes.js';
 import { JudgementBook } from '../src/core/judgements.js';
 import { condense, condensedOf, markRelevance, relevanceOf, residueOf, unitCounts, meaningUnitsOf, moveCondensedIn, keepsWithoutCode, wholeUnit, partUnit, UNIT_ROLES, REASONS, STRATEGY } from '../src/core/meaningUnits.js';
 import { rulesOf, rulesFor, CHANGEABLE } from '../src/core/kindRules.js';
-import { levelsOf, examplesOf, shownLevels } from '../src/core/analysisTable.js';
+import { levelsOf, examplesOf, shownLevels, unitsOf } from '../src/core/analysisTable.js';
 import { questionsOf, questionColumn, isQuestionColumn, columnName } from '../src/core/frameworkMatrix.js';
 import { sourceOf } from './sourceText.js';
 
@@ -127,7 +127,15 @@ test('analysis table: levels in their own columns; theme only from three levels;
   assert.deepEqual(levelsOf(['Growth', 'Working together', 'Arguing']), { subcategory: 'Arguing', category: 'Working together', theme: 'Growth' });
   const rows = [{ key: 'a', category: 'C' }, { key: 'b', category: '' }, { key: 'c', category: 'C' }];
   assert.deepEqual(shownLevels(rows), ['category']);
-  assert.deepEqual(examplesOf(rows, ['c']), { rows: [rows[2]], of: 3 });
+});
+
+test('analysis table: a quote with several codes is one row; an example is the row, whichever of its codes was ticked', () => {
+  const line = (answerId, segment, key) => ({ answerId, segment, key });
+  const rows = [line('A1', 's1', 'a'), line('A1', 's1', 'b'), line('A1', 's2', 'c'), line('A2', null, 'd')];
+  const units = unitsOf(rows);
+  assert.deepEqual(units.map((u) => u.keys), [['a', 'b'], ['c'], ['d']]);
+  assert.deepEqual(units.flatMap((u) => u.lines), rows, 'the screen shows every row of the file, none twice');
+  assert.deepEqual(examplesOf(units, ['b']), { units: [units[0]], of: 3 });
 });
 
 test('framework: the study\'s questions are columns before any code (F7)', () => {

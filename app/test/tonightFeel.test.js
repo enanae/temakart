@@ -20,9 +20,8 @@ test('an answer placed on a property range is marked where it landed', () => {
 });
 
 test('the whole matrix keeps its scroll place when the same sheet is drawn again', () => {
-  const ui = read('../src/ui/coding/matrixTab.js');
-  const whole = ui.slice(ui.indexOf('function renderWhole'));
-  assert.ok(whole.indexOf('keepMatrixPlace(') < whole.indexOf('body.innerHTML'));
-  assert.ok(whole.indexOf('restore()') > whole.indexOf('body.innerHTML'));
-  assert.match(ui, /table\.scrollTop = matrixPlace\.top; table\.scrollLeft = matrixPlace\.left;/);
+  const whole = read('../src/ui/coding/matrixTab.js').split('function renderWhole')[1];
+  assert.ok(whole.indexOf('wireMatrix(') > whole.indexOf('body.innerHTML'));
+  assert.match(read('../src/ui/matrixView.js'), /keepTablePlace\(box/);
+  assert.match(read('../src/ui/wideTable.js'), /frame\.scrollTop = at\.top; frame\.scrollLeft = at\.left;/);
 });

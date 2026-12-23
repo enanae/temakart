@@ -55,7 +55,7 @@ export const TOOLS = Object.freeze([
   { id: 'hypotheses', note: 'Write what you will test before coding all answers, or choose to describe only. Tests you did not plan are labelled exploratory.', name: 'Hypotheses', built: true, phase: true },
   // Design round 54 (framework F1, F3): Gale's Interpreting reads across the
   // whole matrix; a view of the matrix step, not a tool of its own.
-  { id: 'interpretMatrix', note: 'The whole framework matrix, students by themes, with their groups: read across rows and down columns, and write memos (Gale et al. 2013).', name: 'Interpreting the matrix', built: true, phase: true },
+  { id: 'interpretMatrix', note: 'The whole framework matrix, students by codes with one sheet per theme: read across rows and down columns, and write memos (Gale et al. 2013).', name: 'Interpreting the matrix', built: true, phase: true },
   // Design round 55: the computer learns from the answers you coded and
   // codes the rest where it is sure, after a check like a second coder's.
   // Quantitative content analysis only (onlyFor): it needs variables and a
@@ -313,7 +313,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'fw', group: 'combined', name: 'Framework method',
-    about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary into a matrix of students by themes.',
+    about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary for each student and code into a matrix, one sheet per theme.',
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
       // Returning-user walk (9 Dec, cause 1): indexing applies the working
@@ -368,7 +368,7 @@ export const FAMILIES = Object.freeze([
       { method: 'hyb', name: 'Hybrid inductive and deductive', from: 'From theory, plus new codes from the answers' }] },
   { id: 'gt', end: 'An explanation of a process', approaches: [{ method: 'gt' }] },
   { id: 'phen', end: 'The different ways people see something', approaches: [{ method: 'phen' }] },
-  { id: 'fw', end: 'A table of people by themes, with summaries', approaches: [{ method: 'fw' }] },
+  { id: 'fw', end: 'A table of people by codes, one sheet per theme', approaches: [{ method: 'fw' }] },
   { id: 'quant', end: 'Counts and tables', approaches: [{ method: 'quant' }] },
   { id: 'abd', end: 'New ideas from what a theory does not explain', approaches: [{ method: 'abd' }] },
 ].map((family) => {

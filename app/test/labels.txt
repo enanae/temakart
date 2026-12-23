@@ -26,7 +26,6 @@ A codebook file for a second coder	guide (codebook entry: definition, anchor exa
 A new code, or one you have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 A note on round … (optional)	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 A spread across groups	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
-A table of people by themes, with summaries	field: Gale et al. 2013, the matrix in plain words
 Abductive analysis	field: Timmermans and Tavory 2012
 About	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 About the fingerprint	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
@@ -307,7 +306,6 @@ For the report	guide (Code the uses: one use is one occurrence of a search term;
 Format	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Forms in the search	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Framework matrix	guide (kept list; Gale et al. 2013)
-Framework matrix with summaries, and quotes	field: Gale et al. 2013, charted matrix
 Framework method	field: Gale et al. 2013
 Frequency	guide
 Frequency as a bar	guide (Frequency)
@@ -662,7 +660,6 @@ Sentence pair	plain: parts of the Help on how similar answers are found (design 
 Sentiment analysis	field: sentiment analysis (Liu 2012)
 Settings for the answers file from temakart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Share the codebook	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
-Sheet	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Shortest first	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 Show	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show all of this student’s answers	plain: the things in the data file (answer, student, question); interview only on transcript files
@@ -674,7 +671,6 @@ Show every use	guide (Code the uses: one use is one occurrence of a search term;
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show the answers as	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
-Show the whole answer	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Show the words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 Show this run	plain: one run of the clustering
@@ -1510,7 +1506,6 @@ Reflexive journal entry: about my own position and how it shapes the analysis	fi
 Reflexive journal	field: Braun and Clarke 2021 (expert review RTA-05)
 The second reader	plain: as in Second coder (design round 60)
 First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
-…, framework matrix	field: framework matrix, Gale et al. 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
@@ -1557,7 +1552,6 @@ Only the example rows	plain: shows the rows chosen as examples (design round 64)
 Copy the example rows	plain: copies the chosen rows for a table in the thesis (design round 64)
 Example	plain: column of ticks for example rows (design round 64)
 Meaning unit	field: Graneheim and Lundman 2004
-Questions	plain: the study's questions as columns of the framework matrix (design round 64, F7)
 Condensed meaning units	field: Graneheim and Lundman 2004
 A field before each code	plain: the condensed meaning unit field sits before the code field (design round 64)
 Code the text as it is	plain: no condensed meaning unit field (design round 64)
@@ -1787,3 +1781,9 @@ Letters	plain: names the row that explains the letters in the saved framework ma
 Example answer id: …	plain: as the column of the codebook file, in the check before saving
 Leave out …	plain: as Leave the group out; the tick that keeps student number, id and groups out of a file for readers (plan 6, week 1)
 From the file	plain: the quote under the tick is what the file will hold
+Framework matrix and quotes	field: Gale et al. 2013, framework matrix and quotes chosen from it
+Coded words: …	plain: screen reader words of a charting box, the words that carry its code (plan 6, week 2)
+Questions	plain: the study's questions as columns of the framework matrix (design round 64, F7)
+… before these	plain: screen reader name of the arrow to the codes left of those in view (plan 6, week 2)
+… after these	plain: screen reader name of the arrow to the codes right of those in view (plan 6, week 2)
+Show … more of the … left	software: Show more, with how many are left (Apple HIG lists; plan 6, week 2)
