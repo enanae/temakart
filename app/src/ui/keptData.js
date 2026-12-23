@@ -29,14 +29,15 @@ const part = (kind, key, label, size, action = '') => `<li class="part" data-par
 // What is kept for one saved work, on its card (plan 7, part 2: a list of
 // its own said every file name twice). The copy of the file belongs to the
 // file, so it is listed once, with the file's first analysis (design round
-// A6). analyses: the file's saved work, in the order of the card.
+// A6). Folded: nobody deletes on an ordinary return, and five delete buttons
+// round one project hid the one that opens it (round 26). analyses: the file's saved work, in the order of the card.
 export function partsHtml(s, analyses) {
   const file = fileKeyOf(s.key);
-  return `<ul class="parts" aria-label="Stored in this browser">
+  return `<details class="stored"><summary class="btn small show">Stored in this browser</summary><ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
       ${analyses[0] === s ? part('file', file, 'Copy of the file, with the answer text', null, `<button class="btn small plainRemove" data-delete-file="${esc(file)}">Delete copy</button>`) : ''}
       ${part('readings', s.key, 'Similar answers and map', null, `<button class="btn small plainRemove" data-delete-readings="${esc(s.key)}">Delete similar answers</button>`)}
-    </ul>`;
+    </ul></details>`;
 }
 
 function deleteAllLine(confirmingAll) {

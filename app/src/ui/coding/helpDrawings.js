@@ -56,7 +56,7 @@ export function sampleStripSvg(size, total, least) {
 export function dataFlowSvg() {
   const box = (x, a, b) => `<rect x="${x}" y="4" width="96" height="46" rx="8" class="hdBox"/>${text(x + 48, 24, a, 'middle', 'hdText')}${text(x + 48, 40, b, 'middle', 'hdText')}`;
   const body = `${box(0, 'your', 'computer')}${box(232, 'your partner’s', 'computer')}${arrow(98, 27, 230)}
-    <rect x="128" y="16" width="72" height="22" rx="3" class="hdFile"/>${text(164, 31, 'codes', 'middle', 'hdText')}
+    <rect x="128" y="16" width="72" height="22" rx="3" class="hdFile"/>${text(164, 31, 'coding file', 'middle', 'hdText')}
     ${text(164, 64, 'you send it', 'middle')}
     <g transform="translate(345 12)"><path d="M10 26 Q0 26 2 17 Q4 8 14 11 Q20 2 30 9 Q42 7 40 18 Q44 26 34 26 Z" class="hdCloud"/><path d="M2 32L42 2" class="hdCross"/></g>${text(367, 64, 'no server', 'middle')}`;
   return svg(400, 70, 'Your coding file goes from your computer to your partner’s, sent by you. It holds codes and memos, not the answers, and goes through no server.', body, 'hdFlow');
@@ -106,7 +106,8 @@ export function alphaRowsSvg(rows, noun = CODE_NOUN) {
 // (filled dot), on the same scale, so a variable that was applied less alike
 // after the main coding shows as a line to the left. joined: draw that line,
 // only where both tests measure the same thing. pilot, final: each test in
-// words, or '' when it was not made. rows: [{ name, pilot, final }].
+// words, or '' when it was not made. rows: [{ name, pilot, final,
+// fewInPilot, fewInFinal }], few: too few answers for the alpha to be reliable.
 export function alphaTwiceSvg(rows, { joined, pilot, final }) {
   const W = 620, L = 200, R = W - 50, ROW = 24, top = 24, bottom = top + rows.length * ROW, H = bottom + 44;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
@@ -115,15 +116,16 @@ export function alphaTwiceSvg(rows, { joined, pilot, final }) {
   const drawn = rows.map((row, i) => {
     const y = top + ROW / 2 + i * ROW;
     const last = final ? row.final : row.pilot; // the test to report
-    const line = joined && known(row.pilot) && known(row.final) ? `<path d="M${x(row.pilot).toFixed(1)} ${y}H${x(row.final).toFixed(1)}" class="hdChange"/>` : '';
+    const fewLast = final ? row.fewInFinal : row.fewInPilot;
+    const line = joined && known(row.pilot) && known(row.final) && !row.fewInPilot && !row.fewInFinal ? `<path d="M${x(row.pilot).toFixed(1)} ${y}H${x(row.final).toFixed(1)}" class="hdChange"/>` : '';
     const dot = (v, cls) => (known(v) ? `<circle cx="${x(v).toFixed(1)}" cy="${y}" r="5.5" class="${cls}"/>` : '');
-    return `${text(L - 10, y + 4, short(row.name, 28), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/>${line}${dot(row.pilot, 'hdMe')}${dot(row.final, 'hdFinal')}${text(R + 8, y + 4, known(last) ? last.toFixed(2) : '–', 'start', 'hdText')}`;
+    return `${text(L - 10, y + 4, short(row.name, 28), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/>${line}${row.fewInPilot ? '' : dot(row.pilot, 'hdMe')}${row.fewInFinal ? '' : dot(row.final, 'hdFinal')}${text(R + 8, y + 4, fewLast ? 'too few' : known(last) ? last.toFixed(2) : '–', 'start', 'hdText')}`;
   }).join('');
   const ticks = [0, 0.5, 0.667, 0.8, 1].map((v) => text(x(v), bottom + 15, String(v), 'middle')).join('');
   const half = L + (R - L) / 2;
   const legend = `${pilot ? `<circle cx="16" cy="${bottom + 34}" r="5" class="hdMe"/>${text(28, bottom + 38, `Pilot test: ${pilot}`, 'start', 'hdText')}` : ''}${final ? `<circle cx="${half - 64}" cy="${bottom + 34}" r="5" class="hdFinal"/>${text(half - 52, bottom + 38, `Final test: ${final}`, 'start', 'hdText')}` : ''}`;
-  const value = (v) => (known(v) ? v.toFixed(3) : 'cannot be computed');
-  const said = rows.map((row) => `${row.name}: ${[pilot && `pilot test ${value(row.pilot)}`, final && `final test ${value(row.final)}`].filter(Boolean).join(', ')}`).join('; ');
+  const value = (v, few) => (few ? 'too few answers' : known(v) ? v.toFixed(3) : 'cannot be computed');
+  const said = rows.map((row) => `${row.name}: ${[pilot && `pilot test ${value(row.pilot, row.fewInPilot)}`, final && `final test ${value(row.final, row.fewInFinal)}`].filter(Boolean).join(', ')}`).join('; ');
   return svg(W, H, `Krippendorff’s alpha per variable. ${said}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.`, zones + drawn + ticks + legend, 'hdAlpha hdAlphaTwice');
 }
 

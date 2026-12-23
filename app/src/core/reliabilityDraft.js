@@ -28,7 +28,10 @@ export function rareVariables(project) {
   return variableAgreementOf(project).filter(({ name }) => withValue(valuesOf.get(name)) < FEWEST_WITH_VALUE).map(({ name }) => name);
 }
 
-// The same as a sentence, or ''.
+// What "too few" stands for beside such a variable, in the chart and the report.
+export const TOO_FEW = `Too few: under ${FEWEST_WITH_VALUE} answers with a value, so alpha is not reliable.`;
+
+// The same as a sentence that names them, for the draft, or ''.
 export function rareWords(project) {
   const names = rareVariables(project);
   return names.length ? `Alpha is not reliable with under ${FEWEST_WITH_VALUE} answers with a value: ${names.join(', ')}.` : '';

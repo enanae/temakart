@@ -1837,3 +1837,5 @@ Quotes in this file	plain: read aloud name of the list of quotes the file will h
 … from … in this file	plain: how many quotes from how many students the file will hold
 … of …	plain: position in a list, as in “3 of 8” (Nielsen: visibility of system status)
 Your own text in this file	plain: what the person wrote themselves that the file will hold
+Quotes from all … students shown	plain: how much of the list has been on the screen (Nielsen: visibility of system status)
+(too few)	plain: beside an alpha from too few answers, as the note under the table says

@@ -50,10 +50,10 @@ function leftHtml({ words, groups }) {
 
 // One student's quotes, together: small details can point to one person
 // (jigsaw identification; Saunders, Kitzinger and Kitzinger 2015).
-function studentHtml({ rows }, i, all, leftOut) {
+function studentHtml({ personId, rows }, i, all, leftOut) {
   const [first] = rows;
   const who = leftOut ? `${esc(first.student)} <span class="notInFile">(not in the file)</span>` : esc(cite(first));
-  return `<section class="checkStudent"><h4><span data-own>${who}</span> <span class="small">${rows.length > 1 ? `${rows.length} quotes · ` : ''}${i + 1} of ${all.length}</span></h4>
+  return `<section class="checkStudent" data-student="${esc(personId)}"><h4><span data-own>${who}</span> <span class="small">${rows.length > 1 ? `${rows.length} quotes · ` : ''}${i + 1} of ${all.length}</span></h4>
     ${rows.map((row) => `<div class="checkQuote"><blockquote data-own>“${esc(row.quote)}”</blockquote>
       <button class="btn small away" data-arrow-cell data-check-out="${esc(row.quoteId)}" data-focus="checkOut-${esc(row.quoteId)}">Remove from the report</button></div>`).join('')}</section>`;
 }
@@ -87,8 +87,33 @@ export function exportCheckHtml({ entry, formats, context, found, sample, leftOu
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample: quotes.length ? null : sample, groupNames, on: leftOut, answers }) : ''}
     ${leftHtml(found)}</div>
     ${quotes.length ? quotesHtml(quotes, texts, { leftOut, answers }) : ''}
-    <div class="nav checkFoot"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
+    <div class="nav checkFoot">${quotes.length ? '<p class="small" id="checkShown"></p>' : ''}<button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
+}
+
+// Beside Save: how many students' quotes have not been on the screen yet. Save
+// stands in view from the start, and the student easiest to recognise can be
+// the last one (round 26: 9 of 18 saved after one window). It says so and
+// blocks nothing. shown: a set of person ids, kept while the check is open.
+export function watchShown(box, shown) {
+  const line = box.querySelector('#checkShown');
+  if (!line) return;
+  const students = [...box.querySelectorAll('[data-student]')];
+  const say = () => {
+    const left = students.filter((s) => !shown.has(s.dataset.student)).length;
+    line.classList.toggle('unshown', left > 0);
+    line.textContent = left ? `Quotes from ${left} of ${students.length} students not shown yet` : `Quotes from all ${students.length} students shown`;
+  };
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      shown.add(target.closest('[data-student]').dataset.student);
+      watcher.unobserve(target);
+    }
+    say();
+  }, { threshold: 0.6 });
+  for (const s of students) if (!shown.has(s.dataset.student)) watcher.observe(s.querySelector('.checkQuote:last-child blockquote'));
+  say();
 }
 
 // Only the first letter: NVivo keeps its capitals. The file type in brackets

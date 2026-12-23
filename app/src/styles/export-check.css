@@ -7,7 +7,9 @@
 .checkList{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .projectHistory .checkList{max-height:none;overflow:visible}
 .checkItem{display:grid;gap:4px}
-.checkFoot{position:sticky;bottom:0;padding:12px 0;border-top:1px solid var(--line);background:var(--paper)}
+.checkFoot{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;padding:12px 0;border-top:1px solid var(--line);background:var(--paper)}
+.checkFoot p{flex-basis:100%}
+.checkFoot .unshown{color:var(--ink);font-weight:600}
 .checkStudent{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .checkStudent h4{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;font-size:var(--t-sub)}
 .checkStudent .notInFile{font-weight:400;color:var(--soft)}

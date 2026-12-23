@@ -318,6 +318,8 @@ export const lowestFirst = (rows) => [...rows].sort((a, b) => (a.alpha ?? -Infin
 // leaves the variable's alpha unsure; add answers to the sample or merge
 // the value (Krippendorff 2019, ch. 12, on rare values).
 export const FEW_IN_SAMPLE = 5;
+// More of them than this are counted in the sentence, not named.
+const MOST_VALUES_NAMED = 5;
 
 // The agreement scores in words, for the audit trail and the methods
 // section draft, or '' when there is nothing to score (design round 43).
@@ -356,7 +358,8 @@ function codeScoresLine(project) {
       ? `${v.name} (ordinal): weighted kappa (quadratic) ${n(v.kappa)}, Krippendorff’s alpha (ordinal) ${n(v.alpha)}`
       : `${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`)).join('; ');
     const few = variables.filter((v) => v.rarest && v.rarest.n < FEW_IN_SAMPLE).map((v) => `“${v.rarest.value}” (${v.name}) on ${v.rarest.n}`);
-    return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, by variable, lowest alpha first, no value counted as a value: ${each}${few.length ? `; values on fewer than ${FEW_IN_SAMPLE} sample answers: ${few.join(', ')}` : ''}`;
+    const rare = few.length > MOST_VALUES_NAMED ? `; ${few.length} of the ${variables.length} variables have a value on fewer than ${FEW_IN_SAMPLE} sample answers` : few.length ? `; values on fewer than ${FEW_IN_SAMPLE} sample answers: ${few.join(', ')}` : '';
+    return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, by variable, lowest alpha first, no value counted as a value: ${each}${rare}`;
   }
   return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}`;
 }

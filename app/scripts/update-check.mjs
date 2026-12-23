@@ -127,6 +127,7 @@ try {
   await page.click('#deleteModel');
   await page.waitForSelector('#removed:has-text("embedding model")');
   check(await page.locator('#modelLine').isHidden(), 'the embedding model can be deleted');
+  await page.click('.carryCard .stored summary');
   await page.waitForSelector('[data-delete-file]');
   await page.click('[data-delete-file]');
   await page.waitForSelector('#removed:has-text("copy")');

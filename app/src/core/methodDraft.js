@@ -132,6 +132,18 @@ function unitLines(project, facts, say) {
   }
 }
 
+// Where the codes came from, read from each code's own record (made in the
+// codebook, or imported), not guessed from the wording of the audit trail.
+// 9 Dec: codes that came in with the data file (a codes column or a REFI-QDA
+// project) are earlier coding, and the draft says so.
+function codeOrigins(project) {
+  const all = project.codeNames();
+  const inBook = (c) => project.codeCards.of(c).fromCodebook;
+  const fileCodes = all.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
+  const fromBook = all.filter(inBook).length;
+  return { all: all.length, fromBook, fileCodes, fromData: all.length - fromBook - fileCodes.filter((c) => !inBook(c)).length };
+}
+
 export function methodDraft(project, facts) {
   const out = [];
   // steps: the tools of the route steps the sentence is about, for the
@@ -144,7 +156,10 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    const term = NO_TERM.has(kind.id) ? null : TERM_OF[method.id] ?? approachOf(method.id, kind.id)?.term ?? group?.term;
+    const usual = NO_TERM.has(kind.id) ? null : TERM_OF[method.id] ?? approachOf(method.id, kind.id)?.term ?? group?.term;
+    // Plan 7: not called deductive when every code came from the data.
+    const origins = codeOrigins(project);
+    const term = usual === 'deductive' && origins.all && origins.fromData === origins.all ? null : usual;
     // Design round 33 (round 12 walk): the draft names the method and its
     // source, but never describes the method's textbook steps: those
     // sentences claimed focused coding, theoretical coding and memos that
@@ -265,17 +280,10 @@ export function methodDraft(project, facts) {
     if (check?.done) say(`${termCheckSentence(project.termName(key), check.words, check)}${check.stale ? ' Its words changed after the check.' : ''} (Grimmer and Stewart 2013)`, [], ['concordance']);
   }
 
-  // Method review (directed D1, hybrid H1): where the codes came from is
-  // read from each code's own record (made in the codebook, or imported),
-  // not guessed from the wording of the audit trail.
+  // Method review (directed D1, hybrid H1): where the codes came from.
   const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
-  const allCodes = project.codeNames();
-  const fromBook = allCodes.filter((c) => project.codeCards.of(c).fromCodebook).length;
-  // 9 Dec: codes that came in with the data file (a codes column or a
-  // REFI-QDA project) are earlier coding, and the draft says so.
+  const { fromBook, fileCodes, fromData } = codeOrigins(project);
   const wereCodes = [`${project.codeNoun[0]} was`, `${project.codeNoun[1]} were`];
-  const fileCodes = allCodes.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
-  const fromData = allCodes.length - fromBook - fileCodes.filter((c) => !project.codeCards.of(c).fromCodebook).length;
   if (fileCodes.length) say(`${count(fileCodes.length, ...wereCodes)} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
   if (fromBook) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;

@@ -101,5 +101,8 @@ test('codes drafted from the data are not called a deductive approach', () => {
   const text = draft(project('quant', 'emergent'));
   assert.match(text, /with emergent coding/);
   assert.doesNotMatch(text, /deductive approach/);
-  assert.match(draft(project('quant', 'krippendorff')), /deductive approach/);
+  const p = project('quant', 'krippendorff');
+  assert.match(draft(p), /deductive approach/);
+  p.codes.add('a1', 'Peer learning');
+  assert.doesNotMatch(draft(p), /deductive approach/, 'made while reading, though the method starts from a codebook');
 });

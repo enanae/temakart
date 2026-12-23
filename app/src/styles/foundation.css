@@ -142,6 +142,8 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .startColumns{display:grid;gap:16px 32px;margin:12px 0 24px}
 @media (min-width:861px){.startColumns{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start}}
 .startTries{display:grid;gap:8px;justify-items:stretch}
+.startTries .btn{white-space:normal}
+.carryCard h2{overflow-wrap:anywhere}
 .startColumns section .startTries{margin-top:12px}
 .startColumns.coming .drop{padding:24px 16px}
 .startColumns .startNew{margin-top:0}
@@ -202,7 +204,10 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .kept p{margin:0}
 .size{color:var(--soft);font-size:var(--t-sub);white-space:nowrap}
 .kept .confirm p{margin:6px 0}
-.parts{list-style:none;margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;font-size:var(--t-sub)}
+.stored{margin-top:10px}
+.stored>summary{width:fit-content;list-style:none}
+.stored>summary::-webkit-details-marker{display:none}
+.parts{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;font-size:var(--t-sub)}
 .carryCard .parts .plainRemove{margin-left:0}
 .parts .part:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .where{margin:0 0 20px}

@@ -24,7 +24,7 @@ import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { inMethodWords } from '../core/methods.js';
 import { bindChoicePick } from './choicePick.js';
 import { namedIn, LEAVES_OUT } from './leaveOutWho.js';
-import { exportCheckHtml, checkTitle } from './exportCheckView.js';
+import { exportCheckHtml, checkTitle, watchShown } from './exportCheckView.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -343,6 +343,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       const named = sampleOf(ws, formats[0], context);
       if (!words.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
+      ws.reportShown = new Set();
       const left = words.length + groups.length;
       redraw('checkTitle', left ? `${left} things to look at before saving.` : formats.length > 1 ? 'Choose the format to save.' : 'Check before saving.');
     };
@@ -371,6 +372,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       redraw('checkQuotes', 'The quote is out of the report and this file. You can choose it again from the answer.');
     };
   }
+  watchShown(body, ws.reportShown ?? new Set());
   const who = $('#leaveOutWho', body);
   if (who) who.onchange = () => { ws.reportLeaveOutWho = who.checked; redraw('leaveOutWho'); };
   const vectors = $('#withVectors', body);

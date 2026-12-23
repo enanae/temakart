@@ -12,6 +12,9 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 
 export const FEW = 5;
+// A group named as the one that differs most needs more: 60 % of five answers
+// is three of them (round 26, and the teacher of the method in round 7b).
+const FEW_TO_NAME = 10;
 const NAMES = 190;
 const PHONE_NAMES = 110;
 const COUNT = 26;
@@ -43,7 +46,7 @@ const percent = (n, total) => `${Math.round((100 * n) / total)}\u00a0%`;
 export function widestGap(rows, totals) {
   let best = null;
   for (const { label, counts } of rows) {
-    const shares = counts.map((n, group) => ({ group, n, total: totals[group] })).filter(({ total }) => total >= FEW);
+    const shares = counts.map((n, group) => ({ group, n, total: totals[group] })).filter(({ total }) => total >= FEW_TO_NAME);
     if (shares.length < 2) continue;
     const sorted = shares.sort((a, b) => b.n / b.total - a.n / a.total);
     const [high, low] = [sorted[0], sorted.at(-1)];
