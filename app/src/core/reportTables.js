@@ -17,7 +17,7 @@ import { analysisRows, csvCells, HEAD } from './analysisTable.js';
 // Design round 47: sheet names and the app's own column heads say the
 // method's own word (theme, category of description). Names users typed,
 // such as codes and groups, are never changed.
-const HEADS = new Set(['Category', 'Categories', 'Category or code']);
+const HEADS = new Set(['Category', 'Categories', 'Category or code', 'Code', 'Codes', 'Codes together']);
 function inOwnWords(sheets, method) {
   const w = (t) => (HEADS.has(t) ? inMethodWords(t, method) : t);
   return sheets.map((s) => ({ ...s, name: w(s.name), rows: s.rows.map((row, i) => (i === 0 || row.includes('Category') ? row.map((c, j) => (i === 0 || (c === 'Category' && j === 1) ? w(c) : c)) : row)) }));

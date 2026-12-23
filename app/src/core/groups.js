@@ -72,6 +72,6 @@ export function countByGroup(groups, inCategory, seen) {
 export function smallGroupsWarning(groups, seen) {
   const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
   if (reads.every((n) => n < SMALL_GROUP)) return `Every group has under ${SMALL_GROUP} students with an answer opened for coding, so each count says little.`;
-  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) return `Groups with under ${SMALL_GROUP} students with an answer opened for coding are marked; a count there says little.`;
+  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) return `* Under ${SMALL_GROUP} students with an answer opened for coding: counts there say little.`;
   return '';
 }

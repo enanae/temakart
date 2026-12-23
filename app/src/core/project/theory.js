@@ -29,7 +29,7 @@ export class ProjectTheory {
   saveVersion(note = '') {
     const n = this.round;
     this.rounds = [...this.rounds, { n, at: Date.now(), note: note.trim(), saved: snapshotOf(this), version: true }];
-    this.history.add(`Saved version ${n} of the codes and categories`, { ...METHOD, note });
+    this.history.add(this.words`Saved version ${n} of the codes and categories`, { ...METHOD, note });
   }
 
   // The person ends the loop; end is the method's own words for it.
@@ -186,7 +186,7 @@ export class ProjectTheory {
     if (order === this.familiarisation.order) return;
     this.familiarisation.order = order;
     const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'in clusters of similar answers', [ORDERS.FILE]: 'in file order' }[order];
-    this.history.add(`Familiarisation: read ${this.familiarisation.mode === 'question' ? 'the answers' : 'the interviews'} ${how}`, METHOD);
+    this.history.add(`Reading before coding: read ${this.familiarisation.mode === 'question' ? 'the answers' : 'the interviews'} ${how}`, METHOD);
   }
 
   // Familiarisation: read one interview at a time, or every answer to one
@@ -194,7 +194,7 @@ export class ProjectTheory {
   setFamiliarisationMode(mode) {
     if (mode === this.familiarisation.mode) return;
     this.familiarisation.mode = mode;
-    this.history.add(mode === 'question' ? 'Familiarisation: read every answer to one question at a time' : 'Familiarisation: read one student’s answers at a time', METHOD);
+    this.history.add(mode === 'question' ? 'Reading before coding: read every answer to one question at a time' : 'Reading before coding: read one student’s answers at a time', METHOD);
   }
 
   // label: the student, for the audit trail.

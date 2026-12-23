@@ -46,7 +46,7 @@ export function changeHtml(ws, answerId) {
     [CHANGE.NEW]: `Read before “${esc(change.label)}” was made: code it, or`,
     [CHANGE.DEFINITION]: `Coded “${esc(change.label)}” before its definition or rule changed:`,
     [CHANGE.THEORY]: `Surprising before you added “${esc(change.label)}”. Read it through that theory, mark it above if it surprises that one too, then`,
-    [CHANGE.TRIAL]: `${coded ? 'Coded' : 'Opened'} before the revision: ${coded ? 'change its codes' : 'code it'}, or`,
+    [CHANGE.TRIAL]: `${coded ? 'Coded' : 'Opened'} before the revision: ${coded ? ws.project.words('change its codes') : 'code it'}, or`,
     [CHANGE.TERM]: 'Its uses were coded before the search term’s words changed: change its codes, or',
     [CHANGE.PATTERN]: `Joined or left “${esc(change.label)}” in the new run. Read it, code it if it changes the pattern, then`,
   }[change.what];
@@ -54,7 +54,7 @@ export function changeHtml(ws, answerId) {
   // Not this takes the code off, so it looks like a removal.
   const fits = change.what === CHANGE.DEFINITION ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeFits">Still fits</button>` : '';
   const not = change.what === CHANGE.THEORY || change.what === CHANGE.PATTERN ? `<button class="btn small decide" data-change-decide="${DECISION.READ}" data-focus="changeNot">Read again</button>`
-    : change.what === CHANGE.TRIAL || change.what === CHANGE.TERM ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">${coded ? 'Codes stand' : 'Still no code'}</button>`
+    : change.what === CHANGE.TRIAL || change.what === CHANGE.TERM ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">${ws.project.words(coded ? 'Codes stand' : 'Still no code')}</button>`
       : `<button class="btn small${change.what === CHANGE.DEFINITION ? ' away' : ''}" data-change-decide="${DECISION.NOT}" data-focus="changeNot">Not this</button>`;
   // The revision names itself and its count in the list of steps and beside
   // Read, so its bar is only the question: answer, codes and question fit

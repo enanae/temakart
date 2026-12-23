@@ -105,14 +105,14 @@ test('codes move into categories and back; categories count students', async () 
   assert.equal(students.size, 2);
 });
 
-test('no limit on top-level categories: past six, colours repeat as evenly as they can; names are unique', async () => {
+test('no limit on top-level categories: past ten, colours repeat as evenly as they can; names are unique', async () => {
   const { CategoryBook } = await import('../src/core/categories.js');
   const book = new CategoryBook();
-  for (const n of [1, 2, 3, 4, 5, 6]) book.create(`C${n}`);
-  assert.equal(new Set(book.top.map((c) => c.colour)).size, 6, 'the first six all differ');
-  const seventh = book.create('C7');
-  assert.equal(seventh.colour, book.top[0].colour, 'the seventh reuses the first colour');
-  for (const n of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) book.create(`C${n}`);
+  for (let n = 1; n <= 10; n++) book.create(`C${n}`);
+  assert.equal(new Set(book.top.map((c) => c.colour)).size, 10, 'the first ten all differ');
+  const eleventh = book.create('C11');
+  assert.equal(eleventh.colour, book.top[0].colour, 'the eleventh reuses the first colour');
+  for (const n of [12, 13, 14, 15, 16, 17, 18, 19, 20]) book.create(`C${n}`);
   const uses = Object.values(book.top.reduce((m, c) => ({ ...m, [c.colour]: (m[c.colour] ?? 0) + 1 }), {}));
   assert.ok(Math.max(...uses) - Math.min(...uses) <= 1, `even spread: ${uses}`);
   const under = book.create('Under', book.top[0].id);
@@ -124,6 +124,13 @@ test('no limit on top-level categories: past six, colours repeat as evenly as th
   const two = new CategoryBook();
   two.create('A');
   assert.throws(() => two.create('a'), /already/);
+});
+
+test('a project saved with six colours: repeats get a free colour, the first keeps its own', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const saved = [1, 2, 3].map((n) => ({ id: `c${n}`, name: `C${n}`, colour: n === 3 ? '--hl1' : `--hl${n}`, codes: [], difference: '', parent: null }));
+  const book = CategoryBook.fromJSON({ categories: [...saved, { ...saved[2], id: 'c4', name: 'Under C3', parent: 'c3' }] });
+  assert.deepEqual(book.categories.map((c) => c.colour), ['--hl1', '--hl2', '--hl3', '--hl3']);
 });
 
 test('a line between two categories exists only when its text is written', async () => {

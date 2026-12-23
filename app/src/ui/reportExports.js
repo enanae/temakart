@@ -107,7 +107,7 @@ const EXPORTS = [
     about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
     make(ws, context) {
       const { sheets, texts } = countSheets(ws.project, context);
-      return { files: [{ name: datedName('counts'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codes.names().length, 'code') };
+      return { files: [{ name: datedName('counts'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codes.names().length, ...ws.project.codeNoun) };
     },
   },
   {
@@ -119,7 +119,7 @@ const EXPORTS = [
     format: 'Excel (.xlsx)',
     make(ws, context) {
       const { sheets, texts, sample } = codebookSheets(ws.project, context);
-      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], sample, held: plural(ws.project.codeNames().length, 'code') };
+      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], sample, held: plural(ws.project.codeNames().length, ...ws.project.codeNoun) };
     },
   },
   // The REFI-QDA codebook: the same codebook, in the exchange format
@@ -132,7 +132,7 @@ const EXPORTS = [
     disabled: (ws) => !ws.project.codeNames().length,
     make(ws, context) {
       const { xml, texts } = codebookQdc(ws.project, { answersById: context.answersById, numbers: context.numbers, origin: origin(context) });
-      return { files: [{ name: qdaName('codebook', '.qdc'), bytes: new TextEncoder().encode(xml), type: QDA_TYPE }], texts, quoted: [], held: `${plural(ws.project.codeNames().length, 'code')}, REFI-QDA codebook` };
+      return { files: [{ name: qdaName('codebook', '.qdc'), bytes: new TextEncoder().encode(xml), type: QDA_TYPE }], texts, quoted: [], held: `${plural(ws.project.codeNames().length, ...ws.project.codeNoun)}, REFI-QDA codebook` };
     },
   },
   // The REFI-QDA project: the whole project for another program, such as
@@ -146,7 +146,7 @@ const EXPORTS = [
     make(ws, context) {
       const made = projectQdpx(ws.project, { ...context, origin: origin(context) });
       return { files: [{ name: qdaName('project', '.qdpx'), bytes: made.bytes, type: QDA_TYPE }], texts: made.texts, quoted: context.answers,
-        held: `${plural(made.students, 'student')}, ${plural(ws.project.codeNames().length, 'code')}, REFI-QDA project` };
+        held: `${plural(made.students, 'student')}, ${plural(ws.project.codeNames().length, ...ws.project.codeNoun)}, REFI-QDA project` };
     },
   },
   {
@@ -314,7 +314,7 @@ function checkHtml(ws, formats, context) {
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample, groupNames: context.groupNames, on: leavesOutWho(ws, entry), answers: context.answers }) : ''}
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">You have checked every word that temakart found in this file.</p>'}
+      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">No word that temakart found in this file is left to check.</p>'}
     <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
     ${oftenHtml(often, leavesOutWho(ws, entry))}
     <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>

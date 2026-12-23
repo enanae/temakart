@@ -29,8 +29,8 @@ const PROJECT_NS = 'urn:QDA-XML:project:1.0';
 const CODEBOOK_NS = 'urn:QDA-XML:codebook:1.0';
 const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
-// The highlighter colours of the style guide (styles.css --hl1 to --hl6).
-const HIGHLIGHTER_HEX = { '--hl1': '#a7a9f3', '--hl2': '#f6959b', '--hl3': '#c2b868', '--hl4': '#45e2c2', '--hl5': '#bfd853', '--hl6': '#fdbdf5' };
+// The highlighter colours of the style guide (styles.css --hl1 to --hl10).
+const HIGHLIGHTER_HEX = { '--hl1': '#a7a9f3', '--hl2': '#f6959b', '--hl3': '#c2b868', '--hl4': '#45e2c2', '--hl5': '#bfd853', '--hl6': '#fdbdf5', '--hl7': '#ffb35c', '--hl8': '#8fb3c7', '--hl9': '#c9b5a6', '--hl10': '#ead2b0' };
 
 const RULE = 'Coding rule: ';
 const EXAMPLE = 'Anchor example: ';

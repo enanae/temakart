@@ -23,7 +23,7 @@ const THINGS = [
   { thing: 'answers not opened for coding', done: [`${N} answers? not opened for coding`] },
   { thing: 'answers left without a code', done: [`${N} answers? opened for coding and left without a code`] },
   { thing: 'coded answers with a focused code', pair: [`${PAIR} coded answers(?: with a focused code)?`] },
-  { thing: 'coded answers without a focused code', done: [`no focused code on ${N} coded answers`] },
+  { thing: 'coded answers without a focused code', done: [`${N} answers? with initial codes only`] },
   { thing: 'answers read in Familiarisation', pair: [`${PAIR} (?:answers|students) read\\b`] },
   { thing: 'meaning units condensed', pair: [`${PAIR} meaning units? condensed`, `condensed ${N} meaning units? of ${N}`] },
   { thing: 'codes without a definition', pair: [`${PAIR} codes? without a definition`] },

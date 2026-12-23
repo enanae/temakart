@@ -11,6 +11,7 @@ import { studentsOutOf } from './readBase.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
+import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { checkWordsHtml, coveredIn, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { hasLatentThemes } from './coding/categoryViews.js';
@@ -55,11 +56,13 @@ function quoteHtml(ws, quote, where, placedIn = null) {
   const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
+  // One set of buttons in view, for the quote in use (version 1.3): the
+  // student line opens the answer, as in the side panel; what changes the
+  // report shows when the quote is pointed at or reached with Tab.
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
-    <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in your data file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
+    ${quoteSourceHtml([studentLine(numbers.get(answer.personId), answer.personId), ...groups].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
-    <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
-    ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
+    <div class="nav">${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
 }
 
 const quotesHtml = (ws, quotes, where) => (quotes.length
@@ -175,7 +178,7 @@ function groupsHtml(ws) {
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
   if (!groups.length && !loose.length) {
-    return `${readyLineHtml(ws, `Your ${called} show here, and you choose quotes for each of them here. You have no ${called} yet.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its codes. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
+    return `${readyLineHtml(ws, `No ${called} yet. Once you have them, you choose quotes for each here.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const writes = writesHere(ws);
@@ -189,10 +192,10 @@ function groupsHtml(ws) {
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: ${codes.map(esc).join(', ')}` : project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
-  const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
+  const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
   return `${writes ? showAllHtml(ws) : ''}${blocks}${rest}`;
 }
@@ -206,7 +209,7 @@ function chooseQuotesHtml(ws, category) {
   if (!open) return button;
   const { byId } = answersOf(ws);
   const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null);
-  if (!passages.length) return `${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
+  if (!passages.length) return ws.project.words`${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
   const items = passages.map((p) => {
     const answer = byId.get(p.answerId);
     const words = piecesText(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
@@ -218,7 +221,7 @@ function chooseQuotesHtml(ws, category) {
   }).join('');
   return `${button}<p class="small">Use as quote keeps the whole passage. To quote fewer words, open the answer and select them.</p>
     <p class="small quoteReminder">${QUOTE_REMINDER}</p>
-    <ul class="reportQuotes">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
+    <ul class="reportQuotes toChoose">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
 }
 
 // light: without the steps not started (design round 51: a step's Help asks

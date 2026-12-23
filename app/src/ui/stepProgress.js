@@ -17,7 +17,8 @@ import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
 import { codingStepProgress, laterCodingRule, PART } from '../core/codingPasses.js';
-import { unmetOnStep } from '../core/methodChecks.js';
+import { definesEachCode } from '../core/kindRules.js';
+import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; open is true while something the method asks for on the step
@@ -26,7 +27,7 @@ import { unmetOnStep } from '../core/methodChecks.js';
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool));
-  if (share !== null) return { share, ...(open && { open }), ...(againOn(ws, step) && { worked: true }) };
+  if (share !== null) return { share, ...(open && { open }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
   return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
 }
 
@@ -38,6 +39,10 @@ const againOn = (ws, step) => {
   return project.codingPattern === null ? goingThroughAgain(project) : ws.patternScope?.()?.change ?? null;
 };
 const CODING = new Set(['readCode', 'preliminaryCoding']);
+
+// A codebook with codes in it is begun, also before the first definition:
+// "3 codes to define", not "Not started" (round 25).
+const hasUndefinedCodes = (ws, step) => step.tool === 'codeCards' && codebookCounts(ws.project).codes > 0;
 
 // Steps whose job is to look (a table, a chart, a list of words): Next
 // is never held back on them, because reading them is the work.
@@ -72,6 +77,8 @@ function shareOf(ws, step) {
     }
     case 'codeCards': {
       const c = codebookCounts(project);
+      if (needsCriterion(project)) return c.codes ? 0 : null; // unmetOnStep says so; categories alone do not fill the ring (round 25)
+      if (!definesEachCode(project.method)) return c.codes || project.selection.criterion.trim() ? 1 : null;
       return c.codes ? of(c.codes - c.undefinedCodes, c.codes) : null;
     }
     case 'categories': {
@@ -259,7 +266,8 @@ export function ringSvg(progress, number) {
   if (isFull(progress)) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
-    const shown = Math.max(0.08, progress.share) * c;
+    const most = progress.open ? 0.9 : 1; // something is missing: the arc never closes
+    const shown = Math.min(most, Math.max(0.08, progress.share)) * c;
     return `<svg class="ring part" viewBox="0 0 24 24" aria-hidden="true">${base}<circle class="arc" cx="12" cy="12" r="${r}" stroke-dasharray="${shown.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)" />${label}</svg>`;
   }
   return `<svg class="ring${progress.worked ? ' worked' : ''}" viewBox="0 0 24 24" aria-hidden="true">${base}${label}</svg>`;

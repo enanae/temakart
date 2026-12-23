@@ -21,8 +21,8 @@ const keyOf = ({ kind, ref }) => `${kind}|${ref ?? ''}`;
 const sameSubject = (a, b) => a.kind === b.kind && (a.kind === 'code' ? sameName(a.ref ?? '', b.ref ?? '') : a.ref === b.ref);
 
 function nameOf(project, { kind, ref }) {
-  if (kind === 'code') return `the code “${ref}”`;
-  if (kind === 'category') return `the category “${project.categories.byId(ref)?.name ?? 'since removed'}”`;
+  if (kind === 'code') return project.words`the code “${ref}”`;
+  if (kind === 'category') return project.words`the category “${project.categories.byId(ref)?.name ?? 'since removed'}”`;
   if (kind === 'answer') return 'an answer';
   if (kind === 'interview') return 'a student’s answers';
   return 'the whole project';
@@ -61,12 +61,12 @@ function writeHtml(project, state, label, steps = []) {
   const picked = state.picked.length
     ? state.picked.map((p, k) => `<button class="chip" data-unpick="${k}" data-focus="unpick-${k}" aria-label="Remove ${esc(label(p))} from this memo">${esc(label(p))} <span aria-hidden="true">×</span></button>`).join('')
     : '<span class="small">the whole project</span>';
-  const options = (codes.length ? `<optgroup label="Codes">${codes.map((c) => `<option value="code|${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : '')
-    + (categories.length ? `<optgroup label="Categories">${categories.map((c) => `<option value="category|${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>` : '');
+  const options = (codes.length ? `<optgroup label="${project.words('Codes')}">${codes.map((c) => `<option value="code|${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : '')
+    + (categories.length ? `<optgroup label="${project.words('Categories')}">${categories.map((c) => `<option value="category|${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>` : '');
   const two = state.picked.length > 1;
   return `<section class="box memoWrite" aria-labelledby="memoWriteTitle"><h3 id="memoWriteTitle">Write a memo</h3>
     <div class="memoAbout"><span class="small"><b>About:</b></span>${picked}</div>
-    ${options ? `<label class="memoAdd"><span class="small">Add a code or category</span>
+    ${options ? project.words`<label class="memoAdd"><span class="small">Add a code or category</span>
       <select class="field" id="memoAdd" data-focus="memoAdd"><option value="">Choose one</option>${options}</select></label>` : ''}
     <form id="memoForm" class="memoFormStep">
       <label class="srOnly" for="memoText">Memo</label>
@@ -96,10 +96,10 @@ function listHtml(project, label, memoTarget) {
   const blocks = sorted.map(({ subject, memos }) => `<section class="memoGroup"><h4>${esc(heading(subject))}</h4><ul class="memoList">${memos.map((m) => memoItem(project, m, subject, label, memoTarget)).join('')}</ul></section>`).join('');
   const without = project.codes.names().filter((code) => !project.memos.about('code', code).length);
   const missing = without.length
-    ? `<div class="memoMissing"><p class="small"><b>Codes without a memo:</b></p><div class="nav" data-arrows role="group" aria-label="Codes without a memo">${without.map((code, k) => `<button class="btn small" data-write="${esc(code)}" data-focus="write-${k}">${esc(code)}</button>`).join('')}</div>
+    ? project.words`<div class="memoMissing"><p class="small"><b>Codes without a memo:</b></p><div class="nav" data-arrows role="group" aria-label="Codes without a memo">${without.map((code, k) => `<button class="btn small" data-write="${esc(code)}" data-focus="write-${k}">${esc(code)}</button>`).join('')}</div>
 </div>`
     : '';
-  return `<section class="box memoAll" aria-labelledby="memoAllTitle"><h3 id="memoAllTitle">Your memos</h3>
+  return project.words`<section class="box memoAll" aria-labelledby="memoAllTitle"><h3 id="memoAllTitle">Your memos</h3>
     <p data-help="">Every memo in the project, by what it is about, newest first. Memos on an answer, a code or a category are written there and listed here too. Press a code without a memo to write one.</p>
     <p class="small">Kept in this browser with your codes; nothing in them is sent anywhere.</p>
     ${blocks || '<p class="small">No memos yet.</p>'}${missing}</section>`;

@@ -62,7 +62,10 @@ export function startArrowGroups(root = document.body) {
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
-    queueMicrotask(() => { queued = false; settleAll(); });
+    // In a task of its own: asking which buttons are in view makes the browser
+    // lay out the new screen, which on a slow laptop doubled the wait of the
+    // press that drew it (version 1.3).
+    setTimeout(() => { queued = false; settleAll(); });
   }).observe(root, { childList: true, subtree: true });
   document.addEventListener('keydown', onKey);
   document.addEventListener('focusin', (event) => {

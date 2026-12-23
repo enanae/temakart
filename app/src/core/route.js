@@ -4,6 +4,7 @@
 // code, codebook, categories, negative cases, compare groups) and "reading"
 // (paragraphs with similar ones beside, grow a theme, outliers). The route
 // moves between them, so the person sees one row of steps.
+import { inMethodWords } from './methodWords.js';
 import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS, startsFromCodebook } from './methods.js';
 import { HELP } from './project.js';
 import { sampleEndOf } from './firstSample.js';
@@ -109,7 +110,7 @@ export const homeOf = (tool) => HOMES[tool] ?? null;
 const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
 function inOwnWords(label, from, to) {
   if (!from || !to || from === to) return label;
-  const swap = (text, a, b) => text.replace(new RegExp(`\\b${a}\\b`, 'gi'), (m) => (m[0] === m[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b));
+  const swap = (text, a, b) => text.replace(new RegExp(`(?<!main )\\b${a}\\b`, 'gi'), (m) => (m[0] === m[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b));
   return swap(swap(label, from, to), ONE[from] ?? from, ONE[to] ?? to);
 }
 
@@ -299,6 +300,8 @@ const STEP_PURPOSES = {
 // survey answers alike.
 const VARIANT_PURPOSES = {
   'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under” (Elo and Kyngäs 2008).',
+  'qca/eloKyngas|Making sense of the data': 'Read the material through several times, one student or one question at a time, to make sense of the data and the whole (Elo and Kyngäs 2008).',
+  'qca/graneheim|Reading for a sense of the whole': 'Read all the answers through several times, one student or one question at a time, for a sense of the whole (Graneheim and Lundman 2004).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
   'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
@@ -360,11 +363,11 @@ export function purposeOf(tool, method) {
   if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why. For one that is not yet saturated, choose which answers to read next (theoretical sampling). The curve of new codes shows code saturation only.';
   if (tool === 'relate') return (method?.id === 'gt' ? RELATE_PURPOSE[method.kind] ?? RELATE_PURPOSE.constructivist : RELATE_PURPOSE.other);
   if (tool === 'readCode' && method && startsFromCodebook(method)) {
-    return 'Read whole answers and code them, or parts of them, with your codebook, adding codes where it falls short.';
+    return inMethodWords('Read whole answers and code them, or parts of them, with your codebook, adding codes where it falls short.', method);
   }
   const note = TOOLS.find(({ id }) => id === tool)?.note ?? '';
   const called = method?.called;
-  return called === 'codes' ? note : inOwnWords(note, 'categories', called);
+  return called === 'codes' ? note : inMethodWords(note, method);
 }
 
 // The method's loop as the route shows it: { type, ...the kind's loop,
@@ -410,7 +413,7 @@ export function toolSwitches(project) {
   const offered = ({ id, phase, unused }) => homeOf(id) && !NO_SWITCH.includes(id) && (!(phase || unused) || toolOn(project, id));
   return TOOLS.filter(offered).map(({ id, name, note }) => {
     const on = toolOn(project, id);
-    return { id, name: project.method.called === 'codes' ? name : inOwnWords(name, 'categories', project.method.called), note: purposeOf(id, project.method) || note, on, where: on ? whereOf(id) : null, reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null };
+    return { id, name: project.method.called === 'codes' ? name : inMethodWords(name, project.method), note: purposeOf(id, project.method) || note, on, where: on ? whereOf(id) : null, reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null };
   });
 }
 

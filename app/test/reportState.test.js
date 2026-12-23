@@ -31,9 +31,13 @@ test('Mayring’s inductive kind says when no selection criterion is written', (
 });
 
 test('answers not read and codes with no definition are counted', () => {
-  const ws = reporting('qca', 'mayringInductive');
+  const ws = reporting('quant', 'krippendorff');
   ws.project.codes.add('a1', 'working together');
   assert.ok(reportFacts(ws).includes('1 of 1 code without a definition'));
+  // Mayring (2019): inductive categories need no definition each.
+  const inductive = reporting('qca', 'mayringInductive');
+  inductive.project.codes.add('a1', 'working together');
+  assert.ok(!reportFacts(inductive).some((fact) => /without a definition/.test(fact)));
   const reading = reporting('ta', 'reflexive');
   reading.answers.push({ id: 'a2', personId: 'p2', text: 'I read alone.' });
   reading.project.familiarisation.seen.add('a1');

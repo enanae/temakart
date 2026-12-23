@@ -65,7 +65,7 @@ test('words are counted in any script', () => {
 
 test('the codebook counts come from the codes, categories and code cards', () => {
   const project = new Project({ codes: { a1: ['teamwork', 'time'], a2: ['time'] } });
-  assert.deepEqual(codebookCounts(project), { codes: 2, categories: 0, loose: 2, undefinedCodes: 2 });
+  assert.deepEqual(codebookCounts(project), { codes: 2, categories: 0, loose: 2, undefinedCodes: 2, toDefine: 2 });
 });
 
 test('a kept project with work opens on the overview, and the step header opens it', () => {

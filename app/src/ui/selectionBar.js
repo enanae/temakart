@@ -215,7 +215,7 @@ function makeUnit() {
   document.getSelection()?.removeAllRanges();
   workspace.part = null;
   workspace.chosen = null;
-  workspace.say(unit.relevant ? 'Marked relevant. Code it now, or later in Answers no code fits.' : 'A meaning unit of its own. Condense it and code it under the answer.');
+  workspace.say(unit.relevant ? workspace.project.words('Marked relevant. Code it now, or later in Answers no code fits.') : 'A meaning unit of its own. Condense it and code it under the answer.');
   workspace.changed();
   return true;
 }
@@ -275,7 +275,7 @@ function codeInVivo() {
   const { code, added } = workspace.codePart(selected.quote, name, { inVivo: true });
   bar.hidden = true;
   document.getSelection()?.removeAllRanges();
-  workspace.say(added ? `Applied the in vivo code “${code}”.` : `These words already have “${code}”.`);
+  workspace.say(added ? workspace.project.words`Applied the in vivo code “${code}”.` : `These words already have “${code}”.`);
 }
 
 function widenToSentences() {

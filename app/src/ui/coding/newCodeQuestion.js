@@ -36,7 +36,7 @@ export const whatAddingMeans = (project) => (project.coders.tested
 export function askBeforeAdding(ws, line, typed, { add, back }) {
   const name = typed.trim();
   const means = whatAddingMeans(ws.project);
-  line.innerHTML = `<span class="askTitle">“${esc(name)}” is not in the codebook.</span><span class="askMeans">${means}</span><span class="nav"><button type="button" class="btn small" id="codeFromBook" data-focus="codeFromBook">Use a code from the codebook</button><button type="button" class="btn small make" id="addToCodebook" data-focus="addToCodebook">Add to the codebook</button></span>`;
+  line.innerHTML = `<span class="askTitle">“${esc(name)}” is not in the codebook.</span><span class="askMeans">${means}</span><span class="nav"><button type="button" class="btn small main" id="codeFromBook" data-focus="codeFromBook">Use a code from the codebook</button><button type="button" class="btn small" id="addToCodebook" data-focus="addToCodebook">Add to the codebook</button></span>`;
   $('#codeFromBook', line).onclick = () => { line.textContent = ''; back(); };
   $('#addToCodebook', line).onclick = () => {
     ws.project.codeCards.set(name, 'origin', AFTER_TEST);

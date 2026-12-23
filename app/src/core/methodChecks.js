@@ -15,12 +15,12 @@ const listed = (names) => names.map((name) => `“${name}”`).join(', ');
 const isKind = ({ method }, id, kind) => method?.id === id && method.kind === kind;
 const hasCodes = (project) => project.codes.byAnswer.size > 0;
 
-const noCriterion = (project) => isKind(project, 'qca', 'mayringInductive') && !project.selection?.criterion?.trim();
+export const needsCriterion = (project) => isKind(project, 'qca', 'mayringInductive') && !project.selection?.criterion?.trim();
 
 // Mayring (2014): the criterion and the categories are revised after 10 to
 // 50 % of the material. Not said while the first sample is still coded.
 function unrevised(project) {
-  return !noCriterion(project) && hasCodes(project) && [REVISION_STATE.REVISE, REVISION_STATE.DUE].includes(revisionState(project));
+  return !needsCriterion(project) && hasCodes(project) && [REVISION_STATE.REVISE, REVISION_STATE.DUE].includes(revisionState(project));
 }
 
 // Two codings that are not compared have no agreement to report.
@@ -95,7 +95,7 @@ const noLatentTheme = (project) => isKind(project, 'qca', 'graneheim') && projec
 const ON_LEAVING = [
   {
     tools: ['codeCards', 'readCode'],
-    unmet: noCriterion,
+    unmet: needsCriterion,
     words: 'No selection criterion written yet.',
     says: 'Mayring 2014: categories are formed by applying the criterion, so it comes first. A first version is enough; you revise it after the first sample.',
     go: 'Go on without it',
@@ -145,7 +145,7 @@ const countedOr = (n, words) => (n ? words(n) : '');
 // for, each on the one step where it is done. A step with one of these left
 // is not finished, whatever its own count says (ui/stepProgress.js).
 const LEFT_ON_STEP = {
-  codeCards: [(project) => noCriterion(project) && 'No selection criterion', (project) => unrevised(project) && 'Not revised yet'],
+  codeCards: [(project) => needsCriterion(project) && 'No selection criterion', (project) => unrevised(project) && 'Not revised yet'],
   intercoder: [(project) => untested(project) && project.coders.recode && 'Not compared yet'],
   categories: [
     (project) => noLatentTheme(project) && 'No theme yet',
@@ -178,7 +178,7 @@ export function unmetInReport(project, answers) {
   const small = smallSample(project, answers.length);
   return [
     unreadAnswers(project, answers),
-    noCriterion(project) && 'no selection criterion written',
+    needsCriterion(project) && 'no selection criterion written',
     unrevised(project) && 'selection criterion and categories not revised after a first part of the answers',
     unreviewedThemes(project),
     unchangedThemes(project),

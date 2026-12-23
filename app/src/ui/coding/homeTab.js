@@ -18,6 +18,8 @@ import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { goingThroughAgain } from '../../core/revision.js';
+import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
 import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
@@ -89,7 +91,12 @@ function statusWithLeft(ws, step) {
 export function continueTarget(ws) {
   const { steps } = ws.routeNav;
   const planned = ws.project.plan ? steps.findIndex((s) => s.number && s.label === ws.project.plan.label) : -1;
-  return planned >= 0 ? { at: planned, planned: true } : { at: ws.workStep ?? ws.routeNav.current, planned: false };
+  if (planned >= 0) return { at: planned, planned: true };
+  // In the middle of a revision the work is on the coding step, not on the
+  // step where the criterion was reworded (round 25).
+  const again = goingThroughAgain(ws.project)?.label === REVISION ? steps.findIndex((s) => s.tool === 'readCode') : -1;
+  if (again >= 0) return { at: again, planned: false };
+  return { at: ws.workStep ?? ws.routeNav.current, planned: false };
 }
 
 // Plan 6, week 3 (12 of 18 simulated users, 7 of 8 experts): coming back asks
@@ -114,10 +121,10 @@ const nameOfStep = (step) => (step.number ? `step ${step.number}: ${step.label}`
 const upper = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 function lastSessionHtml(ws, step) {
-  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
+  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer, { noun: ws.project.codeNoun[0] });
   const about = session?.minutes >= 5 ? `, for about ${lengthWords(session.minutes)}` : '';
   const when = session ? ` · ${esc(memoWhen(session.start))}${about}` : '';
-  const done = session ? doneWords(session, (code) => ws.project.findCode(code) ?? code) : '';
+  const done = session ? doneWords(session, (code) => ws.project.findCode(code) ?? code, ws.project.codeNoun) : '';
   return `<p><b>${esc(upper(nameOfStep(step)))}</b>${when}</p>${done ? `<p>${esc(done)}</p>` : ''}${lastMemoHtml(ws)}`;
 }
 
@@ -134,10 +141,10 @@ const named = (codes) => codes.slice(0, CODES_NAMED).map((c) => `“${c}”`).jo
 
 // What the session did. One with no coding in it says its last entries in the
 // audit trail instead.
-function doneWords(session, nameOf) {
+function doneWords(session, nameOf, nouns) {
   const { answersCoded, codesMade, lastCodes, lastSteps } = session;
   const coded = answersCoded ? `Coded ${plural(answersCoded, 'answer')}, the last ones with ${named(lastCodes.map(nameOf))}.` : '';
-  const made = codesMade.length ? `Made ${plural(codesMade.length, 'new code')}: ${named(codesMade)}.` : '';
+  const made = codesMade.length ? `Made ${plural(codesMade.length, ...nouns.map((noun) => `new ${noun}`))}: ${named(codesMade)}.` : '';
   return [coded, made].filter(Boolean).join(' ') || `${lastSteps.slice(0, 2).join('. ')}.`;
 }
 

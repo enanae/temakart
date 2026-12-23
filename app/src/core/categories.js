@@ -1,9 +1,10 @@
 // Categories group a researcher's codes, after coding. Each says what makes
 // it different from the others, and pairs of categories can say what
 // separates them (the lines on the map). Categories wear the theme
-// highlighter colours. There are six; from the seventh top-level category
-// on, a colour is used again (the least used one), so a Nelson run with
-// many named patterns is not cut off at six (design round 31).
+// highlighter colours. There are ten (six until version 1.3: ten categories
+// then shared five or six, and two that shared one looked related); from
+// the eleventh top-level category on, a colour is used again (the least
+// used one), so a run with many named patterns is not cut off.
 // Codes are referred to by name, so nothing here holds interview text.
 // Levels (design round 5, option A): a category can be grouped under
 // another, up to three levels of categories above the codes (Elo and
@@ -67,6 +68,7 @@ export class CategoryBook {
     this.next = next;
     this.order = [...order];
     this.dimensions = dimensions.filter((d) => d && typeof d.name === 'string').map((d) => ({ id: String(d.id), name: d.name, cells: { ...(d.cells ?? {}) } }));
+    this.separateColours();
   }
 
   // ---- dimensions of variation (Åkerlind 2005, 2012) ----
@@ -198,6 +200,16 @@ export class CategoryBook {
     for (const c of this.top) if (c !== except && uses.has(c.colour)) uses.set(c.colour, uses.get(c.colour) + 1);
     const fewest = Math.min(...uses.values());
     return HIGHLIGHTERS.find((h) => uses.get(h) === fewest);
+  }
+
+  // Projects saved when there were fewer colours: a category that repeats an
+  // earlier one's colour gets a free one, as long as there are any.
+  separateColours() {
+    const seen = new Set();
+    for (const category of this.top) {
+      if (seen.has(category.colour) && this.top.length <= HIGHLIGHTERS.length) this.colourTree(category, this.freeColour(category));
+      seen.add(category.colour);
+    }
   }
 
   colourTree(category, colour) {

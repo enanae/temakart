@@ -112,12 +112,12 @@ export function codeChips(ws) {
   const answer = ws.answer(ws.current);
   const whole = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code));
   const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
-  if (!whole.length && !parts.length) return '<span class="small">No codes yet.</span>';
+  if (!whole.length && !parts.length) return ws.project.words('<span class="small">No codes yet.</span>');
   // Design round 64: the condensed meaning units sit above the code field
   // (meaningUnitsView.js); a meaning unit with no code yet shows here too.
   const rows = parts.map((part, k) => {
     const n = k + 1;
-    const codes = part.codes.length ? part.codes.map((code) => chip(ws, code)).join('') : `<span class="small">${part.unit ? 'No code yet' : ''}</span>`;
+    const codes = part.codes.length ? part.codes.map((code) => chip(ws, code)).join('') : `<span class="small">${part.unit ? ws.project.words('No code yet') : ''}</span>`;
     return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes" data-arrows>${codes}</span></li>`;
   }).join('');
   return `${whole.length ? `<span class="codes" data-arrows>${whole.map((code) => chip(ws, code)).join('')}</span>` : ''}${parts.length ? `<ol class="partList" aria-label="Coded parts">${rows}</ol>` : ''}`;
@@ -131,9 +131,9 @@ export function peekCard(ws) {
   const onWhole = ws.project.codes.onWhole(answer.id, code);
   return `<div class="peek" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${codeCountWords(ws, code)}</span></div>
-    <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : 'the code'} to write one.`}</p>
+    <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : ws.project.words('the code')} to write one.`}</p>
     ${segmentRows(ws, answer, code, !onWhole)}
-    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : ws.project.words('Open the code')}</button><button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
   </div>`;
 }
 

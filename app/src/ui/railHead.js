@@ -13,7 +13,7 @@ const LOGO = '<img class="addedMark" src="icons/mark-small.svg" alt="" width="14
 export const addedMarkHtml = (step) => (step.added ? ` ${LOGO}<span class="srOnly">, added by temakart</span>` : '');
 
 // Under the step's heading, on every screen size.
-export const addedWords = (step) => (step.added ? `temakart adds this step to your method, ${step.added}.` : '');
+export const addedWords = (step) => (step.added ? `temakart adds this step, ${step.added}.` : '');
 
 export function railHeadHtml(project, steps = []) {
   const method = project.method && methodById(project.method.id);

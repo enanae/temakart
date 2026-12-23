@@ -260,8 +260,9 @@ export class CodingWorkspace {
       openMemos: () => this.showTab('memos', 'memoText'),
       outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
-    if (this.sampleDrawn) { this.sampleDrawn = false; this.save(); }
     this.render();
+    // Saved once the screen is drawn, so the press that opened it is answered sooner.
+    if (this.sampleDrawn) { this.sampleDrawn = false; setTimeout(() => this.save()); }
   }
 
   // Design round 13 (5A): the Overview button in the step header opens
@@ -355,7 +356,7 @@ export class CodingWorkspace {
   // naming the step it opens when that step is another one.
   closeSearchLabel() {
     const away = this.closeSearchInPlace() ? null : this.stepAwayWithTab('challenge');
-    return away ? `Find answers close to this code in “${esc(away)}”` : 'Find answers close to this code';
+    return away ? this.project.words`Find answers close to this code in “${esc(away)}”` : this.project.words('Find answers close to this code');
   }
 
   focusNext(key) { this.focusRequest = key; }

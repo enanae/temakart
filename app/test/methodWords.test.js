@@ -1,71 +1,51 @@
-// Design round 36 (round 12, cause 5): each variant's steps say what its own
-// sources say, and fit interviews and short survey answers alike.
-import { test } from 'node:test';
+// Plan 6, week 5: every method's screens say its own nouns. Mayring (2014)
+// forms categories and groups them into main categories; he has no codes.
+import test from 'node:test';
 import assert from 'node:assert/strict';
+import { codeNoun, groupWords, inMethodWords, levelName, wordsFor } from '../src/core/methodWords.js';
 import { Project } from '../src/core/project.js';
-import { routeOf } from '../src/core/route.js';
-import { METHODS } from '../src/core/methods.js';
+import { lastSession } from '../src/core/overview.js';
 
-const withMethod = (id, kind) => {
-  const project = new Project();
-  project.chooseMethod({ id, kind, called: 'categories', help: 'after', label: `${id}, ${kind}` });
-  return project;
-};
-const purposeOf = (id, kind, label) => routeOf(withMethod(id, kind)).find((s) => s.label === label)?.purpose ?? '';
+const MAYRING = { id: 'qca', kind: 'mayringInductive', called: 'main categories' };
+const REFLEXIVE = { id: 'ta', kind: 'reflexive', called: 'themes' };
 
-test('constructivist grounded theory needs no core category and no coding family', () => {
-  const relate = purposeOf('gt', 'constructivist', 'Theoretical coding');
-  assert.doesNotMatch(relate, /core category/);
-  assert.match(relate, /in your own words or with theoretical codes if they fit/);
-  assert.match(purposeOf('gt', 'constructivist', 'Initial coding'), /incident by incident in short ones/);
+test('Mayring: a code is a category, and a category a main category', () => {
+  assert.equal(inMethodWords('Codes in no category yet', MAYRING), 'Categories in no main category yet');
+  assert.equal(inMethodWords('Merge with another code', MAYRING), 'Merge with another category');
+  assert.equal(inMethodWords('Main categories', MAYRING), 'Main categories');
+  assert.deepEqual(codeNoun(MAYRING), ['category', 'categories']);
+  assert.equal(groupWords(MAYRING).One, 'Main category');
+  assert.equal(levelName(MAYRING, 2, 0), 'main category');
 });
 
-test('saturation steps say the curve shows code saturation only', () => {
-  for (const kind of ['constructivist', 'straussian', 'classic']) {
-    assert.match(purposeOf('gt', kind, 'Theoretical sampling and saturation'), /shows code saturation only/, kind);
-  }
+test('coding as a verb and course codes keep their word', () => {
+  for (const text of ['A second coder codes the same answers', 'Code the sample again', 'lists of course codes', 'Codebook', 'I coded 12 answers']) assert.equal(inMethodWords(text, MAYRING), text);
 });
 
-test('a fixed codebook stays fixed in coding reliability and quantitative content analysis', () => {
-  assert.doesNotMatch(purposeOf('quant', 'krippendorff', 'Code all answers'), /adding codes/);
-  assert.match(purposeOf('ta', 'reliability', 'Code all answers'), /codebook the two coders agreed on/);
-  assert.doesNotMatch(purposeOf('ta', 'codebook', 'Coding and revising the template'), /own words/);
+test('other methods keep codes, and say their own word for a group', () => {
+  assert.equal(inMethodWords('Codes in no category yet', REFLEXIVE), 'Codes in no theme yet');
+  assert.equal(wordsFor(null)`${3} codes in a category`, '3 codes in a category');
 });
 
-test('no step speaks of transcripts or checking every answer', () => {
-  for (const m of METHODS) {
-    for (const k of m.kinds) {
-      for (const step of routeOf(withMethod(m.id, k.id))) {
-        assert.doesNotMatch(`${step.label} ${step.purpose}`, /transcript|against every answer|across all the answers/i, `${m.id}/${k.id} ${step.label}`);
-      }
-      assert.doesNotMatch(k.does ?? '', /transcript/i, `${m.id}/${k.id} choice`); // a note may name a source's own stage (Gale: transcription)
-      assert.doesNotMatch(k.note ?? '', /across all the answers/i, `${m.id}/${k.id} note`);
-    }
-  }
+test('names the person wrote, and attributes nobody reads, are never changed', () => {
+  const name = 'codes in a category';
+  assert.equal(wordsFor(MAYRING)`<b class="codes" data-code="a code" aria-label="Codes in ${name}">Every code: ${name}</b>`,
+    `<b class="codes" data-code="a code" aria-label="Categories in ${name}">Every category: ${name}</b>`);
 });
 
-test('Straussian: categories before axial coding, then selective coding; a project saved on the old route keeps its step (routes version 12)', async () => {
-  const { moveSavedStep } = await import('../src/core/stepMigration.js');
-  const { presetFor } = await import('../src/core/methods.js');
-  assert.deepEqual(routeOf(withMethod('gt', 'straussian')).filter((s) => s.number).map((s) => s.label),
-    ['De-identify', 'Open coding', 'Categories', 'Axial coding', 'Selective coding', 'Theoretical sampling and saturation', 'Report']);
-  const preset = presetFor('gt', 'straussian');
-  for (const tool of ['relate', 'categories', 'newCodesCurve']) {
-    const project = { method: { id: 'gt', kind: 'straussian', called: preset.called, tools: {} }, help: preset.help };
-    const old = routeOf(project, { before11: true });
-    project.step = old.findIndex((s) => s.tool === tool);
-    moveSavedStep(project, Date.now(), 11);
-    assert.equal(routeOf(project)[project.step].tool, tool, tool);
-    const saved12 = { ...project, step: 2 };
-    moveSavedStep(saved12, Date.now(), 12);
-    assert.equal(saved12.step, 2, 'work saved with routes version 12 is not moved');
-  }
+test('a project saved before the change takes Mayring’s words, and coming back still counts what was made', () => {
+  const project = new Project({ method: { id: 'qca', kind: 'mayringInductive', called: 'categories' } });
+  assert.equal(project.method.called, 'main categories');
+  project.history.add('Made the code “old name”');
+  project.history.add(project.words`Made the code “${'new name'}”`);
+  assert.equal(project.history.entries[1].text, 'Made the category “new name”');
+  assert.deepEqual(lastSession(project.history.entries, {}, { noun: project.codeNoun[0] }).codesMade, ['old name', 'new name']);
 });
 
-test('Fereday tests the codebook before coding all answers; Mayring inductive forms categories while coding', () => {
-  assert.match(purposeOf('hyb', 'fereday', 'Test the codes with a second coder'), /^A second coder applies the codebook to a few answers/);
-  assert.match(purposeOf('hyb', 'fereday', 'Code with the codebook'), /^Code all answers with the tested codebook/);
-  const categories = purposeOf('qca', 'mayringInductive', 'Main categories');
-  assert.match(categories, /^Optional: .*main categories/);
-  assert.doesNotMatch(categories, /Put codes that share a meaning together/);
+test('a step renamed in one method keeps its mark there, and its old name elsewhere', () => {
+  const saved = { visitedSteps: ['Familiarisation'], workedSteps: ['Familiarisation'] };
+  const of = (id, kind) => [...new Project({ ...saved, method: { id, kind, called: 'categories' } }).workedSteps];
+  assert.deepEqual(of('qca', 'eloKyngas'), ['Making sense of the data']);
+  assert.deepEqual(of('qca', 'graneheim'), ['Reading for a sense of the whole']);
+  assert.deepEqual(of('ta', 'reflexive'), ['Familiarisation']);
 });

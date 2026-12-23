@@ -10,13 +10,13 @@
 --t-foot:13px;--t-sub:14px;--t-body:16px;--t-title3:18px;--t-title2:20px;--t-large:24px;--t-read:var(--t-title3);
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
---hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
---hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--r-s:6px;--round:999px;--routeH:58px;
+--hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;--hl7:#ffb35c;--hl8:#8fb3c7;--hl9:#c9b5a6;--hl10:#ead2b0;
+--hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--hl7-ink:var(--ink);--hl8-ink:var(--ink);--hl9-ink:var(--ink);--hl10-ink:var(--ink);--r:10px;--r-s:6px;--round:999px;--routeH:58px;
 /* Version 1.2: two widths for what stands in a step. Text and forms stop at --w-text, where a line is still easy to read; lists, tables and boards take the whole step. */
 --w-text:760px;
 /* Version 1.1: two corners (--r a box or control, --r-s a thing inside one; --round only for what is a circle),
-   one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for open or shown and one for chosen. */
---fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--picked:color-mix(in srgb,var(--green) 45%,var(--paper));
+   one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for what is open or selected, and one green for what is finished. */
+--fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--done:color-mix(in srgb,var(--green) 78%,var(--ink));
 --i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 --i-make:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 --i-show:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23000' stroke-width='1.9'/%3E%3C/svg%3E");
@@ -71,26 +71,29 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
 /* One INTED colour per kind of effect, each with its own icon so colour is never the only sign.
    A plain white button backs out safely (Cancel, Keep it, Undo, Close). */
-/* Design round 37 (7 Dec): one rule for how buttons look.
-   1 Colour says what a button does (go, make, show, decide, away; 12-04 mapping).
-   2 A full fill means "your next move": one per view, set by ui/mainMove.js
-     from the screen's main job (class main). Every other coloured button
-     wears a pale wash of its colour with an ink edge and ink words.
-   3 Open and selected are a light-blue wash (open things add ▾); the ink
-     ring is keyboard focus only.
-   4 Codes on an answer are tags: grey and flat (pressing one opens its entry).
-   Disabled stays grey with a grey edge, so a wash never reads as disabled. */
-.btn.go{--c:var(--dblue);--wash:22%}.btn.make{--c:var(--yellow);--wash:30%}.btn.show{--c:var(--lblue);--wash:22%}.btn.decide{--c:var(--orange);--wash:22%}
-.btn:is(.go,.make,.show,.decide){background:color-mix(in srgb,var(--c) var(--wash),var(--paper));border-color:var(--ink);color:var(--ink)}
-.btn.main.go{background:var(--dblue);border-color:var(--dblue);color:#fff}
-.btn.main:is(.make,.decide){background:var(--c)}
+/* Version 1.3: one role, one look (walked by 18 simulated users and 5 expert views; test/buttonRule.test.js).
+   Main       your next move, one per view (ui/mainMove.js): filled dark blue. Adding your own: filled yellow once you have typed.
+   Other      white with an ink edge; the icon has the colour of what the button does.
+   Add        yellow wash and a plus: a code, a theme, a memo of your own. The only wash on a button.
+   Open       light blue (--shown): the step, row, tab or button that is open, and a value you selected. A theme keeps its own
+              colour and gets an ink edge instead. What you chose has a tick as well.
+   Finished   green, and nothing else is.
+   Remove     red edge and bin.
+   The thick ink ring is keyboard focus only; codes on an answer are grey tags; disabled is grey with a grey edge. */
+.btn.go{--c:var(--dblue)}.btn.make{--c:var(--yellow)}.btn.show{--c:var(--lblue)}.btn.decide{--c:var(--orange)}
+.btn:is(.go,.show,.decide){background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.btn.make{background:color-mix(in srgb,var(--c) 38%,var(--paper));border-color:color-mix(in srgb,var(--c) 45%,var(--ink));color:var(--ink)}
+.btn.main{--c:#fff;background:var(--dblue);border-color:var(--dblue);color:#fff}
+.btn.main.make{--c:var(--ink);background:var(--yellow);border-color:var(--ink);color:var(--ink)}
 .btn.away{border:1.5px solid var(--red)}
 .btn.away.final{background:var(--redFill);border:1px solid var(--ink)}
 /* Guidelines assessment (8 Dec, Norman signifiers): the eye means "show or hide this here", so
    only a show button that shows or hides something in place wears it (class showHide). Buttons
-   that open Help, a sheet, a list or a tool keep the light-blue wash without the eye. */
+   that open Help, a sheet, a list or a tool have no icon. */
 .btn:is(.go:not(.back),.make,.show.showHide,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 .btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
+.btn:is(.go,.show,.decide)::before{background:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.btn.main::before{background:var(--c)}
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
 .btn:is(.on,[aria-expanded="true"]):not(.main){background:var(--shown);border-color:var(--ink);color:var(--ink)}
@@ -257,7 +260,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .mthGroup h2 .small{font-weight:400}
 .mthOther{display:flex;flex-wrap:wrap;gap:10px}
 .mth{display:grid;gap:2px;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
-.mth.on{border-color:var(--ink);background:var(--picked)}
+.mth.on{border-color:var(--ink);background:var(--shown)}
 .mth:hover{border-color:var(--ink)}
 .mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
 .mthDetail p{margin:0}
@@ -274,7 +277,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
 .handIn{margin:0}.handIn p{margin:6px 0 0}.handIn summary{cursor:pointer} /* design round A3, part 2: what the picked procedure would make */
 .draftPreview{margin:6px 0 0;padding:4px 0 4px 12px;border-left:3px solid var(--dblue);font-size:var(--t-sub);color:var(--soft)}
-.kind.on{border-color:var(--ink);background:var(--picked)} /* chosen = green, as a chosen method (laptop review 2) */
+.kind.on{border-color:var(--ink);background:var(--shown)}
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
 .computerHelp p{margin:0}
@@ -333,11 +336,8 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 
 .bar{height:4px;background:var(--line);margin-bottom:14px}
 .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width var(--m-quick) var(--ease-in)}
-/* Week 6 polish (backlog 7.5, laptop review in user-tests/round-22-walk/look-and-feel.md):
-   1. A wash button keeps an edge, so it still looks like a button (design round 37),
-      but the edge is a deep tone of its own colour, not ink: ink on a wash read as a 2010 form. */
-.btn:is(.go,.make,.show,.decide):not(.main){border-color:color-mix(in srgb,var(--c) 45%,var(--ink))}
-/* 2. The footer sits at the bottom of the window on short pages (the start page left
+/* Week 6 polish (backlog 7.5, laptop review in user-tests/round-22-walk/look-and-feel.md).
+   The footer sits at the bottom of the window on short pages (the start page left
       160 px of white under it), and follows the content on long ones. */
 body{display:flex;flex-direction:column;min-height:100dvh}
 #screen{flex:1 0 auto;width:100%}

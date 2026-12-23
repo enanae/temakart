@@ -47,8 +47,8 @@ function readCount(ws) {
 // Where the method keeps a codebook, a code is applied by its definition.
 function undefinedCount(ws) {
   if (!stepsBefore(ws).some((step) => step.tool === 'codeCards') && !definesCodes(ws)) return '';
-  const { codes, undefinedCodes } = codebookCounts(ws.project);
-  return undefinedCodes ? `${number(undefinedCodes)} of ${plural(codes, 'code')} without a definition` : '';
+  const { codes, toDefine } = codebookCounts(ws.project);
+  return toDefine ? `${number(toDefine)} of ${plural(codes, ...ws.project.codeNoun)} without a definition` : '';
 }
 
 // Where codes are grouped, the ones left outside every group. Grounded
@@ -57,7 +57,7 @@ function ungroupedCount(ws) {
   const { method } = ws.project;
   if (method?.id === 'gt' || !stepsBefore(ws).some((step) => step.tool === 'categories')) return '';
   const { codes, categories, loose } = codebookCounts(ws.project);
-  return categories && loose ? `${number(loose)} of ${plural(codes, 'code')} in no ${groupWords(method).one}` : '';
+  return categories && loose ? `${number(loose)} of ${plural(codes, ...ws.project.codeNoun)} in no ${groupWords(method).one}` : '';
 }
 
 function condensedCount(ws) {

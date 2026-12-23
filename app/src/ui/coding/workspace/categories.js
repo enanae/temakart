@@ -84,7 +84,7 @@ export class WorkspaceCategories {
     this.project.history.add(`Made the ${groupWords(this.project.method).one} “${category.name}”${parent ? ` under “${parent.name}”` : ''}${what}`);
     this.focusNext('categoryField');
     this.changed();
-    this.say(`${groupWords(this.project.method).One} “${category.name}” made${codes.length ? ` with ${codes.length === 1 ? 'one code' : `${codes.length} codes`}` : ''}.`);
+    this.say(`${groupWords(this.project.method).One} “${category.name}” made${codes.length ? ` with ${codes.length === 1 ? `one ${this.project.codeNoun[0]}` : `${codes.length} ${this.project.codeNoun[1]}`}` : ''}.`);
   }
 
   // The loose codes pressed together, as they still are: a code renamed,
@@ -99,12 +99,12 @@ export class WorkspaceCategories {
     if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
     this.cueCodes(codes, { toId });
     for (const code of codes) this.project.categories.move(code, toId);
-    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
-    this.project.history.add(`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `loose ${this.project.codeNoun[1]}`;
+    this.project.history.add(this.project.words`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
     this.picked = [];
     this.focusNext('categoryField');
     this.changed();
-    this.say(`Moved ${codes.length} codes to ${to}.`);
+    this.say(`Moved ${codes.length} ${this.project.codeNoun[1]} to ${to}.`);
   }
 
   // Design round 5: categories at several levels.
@@ -232,8 +232,8 @@ export class WorkspaceCategories {
     this.cueCodes([code], { travel, toId });
     this.focusAfterLeaving(code, toId, `code-${code}`);
     this.project.categories.move(code, toId, fromId);
-    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
-    this.project.history.add(`Moved the code “${code}” to ${to}`);
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `loose ${this.project.codeNoun[1]}`;
+    this.project.history.add(this.project.words`Moved the code “${code}” to ${to}`);
     this.changed();
     this.say(`Moved “${code}” to ${to}.`);
   }
@@ -264,7 +264,7 @@ export class WorkspaceCategories {
   alsoIn(code, toId) {
     if (!this.project.categories.alsoIn(code, toId)) return;
     const to = this.project.categories.byId(toId).name;
-    this.project.history.add(`Also put the code “${code}” in “${to}”`);
+    this.project.history.add(this.project.words`Also put the code “${code}” in “${to}”`);
     this.focusNext(`code-${code}`);
     this.changed();
     this.say(`“${code}” is also in “${to}”.`);
@@ -411,10 +411,10 @@ export class WorkspaceCategories {
     this.project.relations.dropCategory(category.id);
     const lost = relations ? `, and its ${relations === 1 ? 'relation was' : `${relations} relations were`} removed` : '';
     const up = removed.children.length ? `; the ${removed.children.length === 1 ? 'category' : `${removed.children.length} categories`} under it moved up a level` : '';
-    this.project.history.add(`Removed the ${groupWords(this.project.method).one} “${category.name}”; its codes are in no ${groupWords(this.project.method).one} again${up}${lost}`);
+    this.project.history.add(this.project.words`Removed the ${groupWords(this.project.method).one} “${category.name}”; its codes are in no ${groupWords(this.project.method).one} again${up}${lost}`);
     this.focusNext('categoryField');
     this.changed();
-    this.say(`${groupWords(this.project.method).One} “${category.name}” removed. Its codes are in no ${groupWords(this.project.method).one} again.`);
+    this.say(this.project.words`${groupWords(this.project.method).One} “${category.name}” removed. Its codes are in no ${groupWords(this.project.method).one} again.`);
     return removed;
   }
 }

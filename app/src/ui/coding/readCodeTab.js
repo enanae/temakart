@@ -149,7 +149,7 @@ function sidePanel(ws) {
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
   const form = formOn(ws);
   const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : form ? codingForm(ws) : yourCodes(ws);
-  const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}`;
+  const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', ws.project.words`Your codes <span class="n">${codes}</span>`)}`;
   return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tabs}${student}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
 }
@@ -251,7 +251,7 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
-  const keyText = inList ? 'Enter applies the code · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter applies the code · Shift+Enter applies it and opens the next answer · Esc leaves the field';
+  const keyText = inList ? ws.project.words('Enter applies the code · Shift+Enter, or ↓ in an empty field, opens the next answer') : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer · Esc leaves the field');
   const moves = `<div class="readBar">
       <div class="nav moveBar">
         ${backButton(ws)}
@@ -264,17 +264,17 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       ${formSummary(ws)}`;
-  const form = `${parts && (!inList || sentences) ? codeWhatHtml(ws) : ''}${chosenUnitHtml(ws)}<form class="newTheme" id="newCode">
+  const form = ws.project.words`${parts && (!inList || sentences) ? codeWhatHtml(ws) : ''}${chosenUnitHtml(ws)}<form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>`;
-  const codesSlot = `<div class="codesSlot${coded ? '' : ' noCodes'}">
+  const codesSlot = ws.project.words`<div class="codesSlot${coded ? '' : ' noCodes'}">
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>`;
   const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
-      ${sentences ? `<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
+      ${sentences ? ws.project.words`<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
   // what follows it never moves between answers: the condensed field where
@@ -323,7 +323,7 @@ export function renderReadCodeTab(body, ws) {
     <div class="side pane" id="side">
       ${scopeHtml || refineLine(ws) ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}${refineLine(ws)}</div>` : ''}
       ${changedBookLine(ws)}
-      ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
+      ${similarInRow ? ws.project.words`<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
     </div>
   </div>`;
@@ -404,7 +404,7 @@ function wire(body, ws) {
   }
 
   const field = $('#codeField', body);
-  attachCodeSuggest(field, () => ws.project.codeNames());
+  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'));
   // Returns whether the code was added.
   const add = (draw = true) => {
     if (outsideFixedCodebook()) return false;

@@ -17,7 +17,7 @@ export class WorkspaceCoding {
     const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) return { code: name.trim(), added: false };
-    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
     cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
@@ -77,7 +77,7 @@ export class WorkspaceCoding {
     this.peekCode = null;
     this.project.uncodeAnswer(this.answers[this.current].id, code);
     const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
-    if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
+    if (!stillUsed) this.project.history.add(this.project.words`Removed the code “${code}”`);
     this.focusNext('quote');
     this.changed();
     this.say(`Removed “${code}” from this answer.`);
@@ -93,7 +93,7 @@ export class WorkspaceCoding {
     const { from, to } = snapToWords(answer.text, place.from, place.to);
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
-    if (isNew) this.project.history.add(inVivo ? `Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : `Made the code “${code}”`);
+    if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);
     this.chosen = null;
     this.part = null;
     this.focusNext(focus);
@@ -103,7 +103,7 @@ export class WorkspaceCoding {
 
   uncodePart(segmentId, code) {
     this.project.uncodeSegment(segmentId, code);
-    if (!this.project.codes.find(code)) this.project.history.add(`Removed the code “${code}”`);
+    if (!this.project.codes.find(code)) this.project.history.add(this.project.words`Removed the code “${code}”`);
     if (!this.project.codes.hasCode(this.answers[this.current].id, code)) this.peekCode = null;
     this.focusNext(this.peekCode ? 'peekOpen' : 'quote');
     this.changed();

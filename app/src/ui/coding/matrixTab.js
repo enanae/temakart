@@ -17,11 +17,20 @@ import { findingSubjects } from '../../core/findings.js';
 import { recodedCells } from '../../core/lookAgain.js';
 import { keepInView } from '../bench.js';
 import { codingCount } from '../stepProgress.js';
+import { stepState } from '../passedSteps.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { ITEM, PART_SIZE, partWith, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, refreshParts, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
+
+// The framework teacher's request (version 1.3): said once, where the
+// charting starts; it stops nobody.
+const INDEX_FIRST = 'Gale et al. (2013) index all the answers with the framework before they chart them. Then summarise in your own words.';
+function indexingAhead(ws) {
+  const step = ws.routeNav.steps.find((s) => s.label === 'Indexing');
+  return Boolean(step) && stepState(ws, step)?.started === false;
+}
 
 // Round 18 walk: a question column is named as the rest of the app names
 // the question ("Question 1"), not by its bare value in the file.
@@ -258,7 +267,7 @@ export function renderMatrixTab(body, ws) {
     <div class="matrixTop">${sheetPickerHtml(sheets.map((one) => choiceOf(ws, one)), sheets.indexOf(sheet), 'Category to chart')}</div>
     ${partStripHtml(view, { beside: soFarHtml(ws, sheet) })}
     ${definitionsHtml(ws, sheet)}
-    <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
+    <p class="small" id="chartHelp">${indexingAhead(ws) ? INDEX_FIRST : HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, r, recoded)).join('')}</ol>
     ${partFootHtml(view)}
   </div>`;

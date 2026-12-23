@@ -21,8 +21,8 @@ function codingLeft(ws, step) {
   const again = goingThroughAgain(ws.project);
   if (again) return `${plural(again.ids.length, 'answer')} to go through again`;
   if (ws.project.codingPattern !== null) return ''; // reading a pattern has no total (design round 31)
-  const { decided, of } = codingStepCount(ws, step);
-  const answers = orNone(of - decided, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);
+  const { done, of } = codingStepCount(ws, step); // the count the coding screen says, so the two agree (round 25)
+  const answers = orNone(of - done, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);
   const { units, condensed } = meaningUnitCounts(ws);
   return [answers, units && !condensed ? 'none condensed' : ''].filter(Boolean).join(', ');
 }
@@ -31,7 +31,7 @@ function codingLeft(ws, step) {
 function groupingLeft(ws) {
   const { categories, loose } = codebookCounts(ws.project);
   if (!categories || ws.project.method?.id === 'gt') return '';
-  return orNone(loose, (n) => `${plural(n, 'code')} in no ${groupWords(ws.project.method).one}`);
+  return orNone(loose, (n) => `${plural(n, ...ws.project.codeNoun)} in no ${groupWords(ws.project.method).one}`);
 }
 
 const LEFT = {
@@ -39,11 +39,11 @@ const LEFT = {
   familiarisation: (ws) => { const { done, of, unit } = familiarisationProgress(ws); return orNone(of - done, (n) => `${plural(n, unit)} to read`); },
   preliminaryCoding: codingLeft,
   readCode: codingLeft,
-  codeCards: (ws) => orNone(codebookCounts(ws.project).undefinedCodes, (n) => `${plural(n, 'code')} to define`),
+  codeCards: (ws) => orNone(codebookCounts(ws.project).toDefine, (n) => `${plural(n, ...ws.project.codeNoun)} to define`),
   categories: groupingLeft,
   // Charmaz sets no number of answers a focused code must reach, so this is
-  // said as it is, not as work that must be done (grounded theory teacher).
-  focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `no focused code on ${plural(n, 'coded answer')}`) : ''; },
+  // said as it is, not as something missing (grounded theory teacher).
+  focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `${plural(n, 'answer')} with initial codes only`) : ''; },
 };
 
 // A step counted by its source: "1,063 cells to chart".

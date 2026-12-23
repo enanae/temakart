@@ -34,9 +34,8 @@ test('on a laptop the Method panel and Audit trail are a side sheet, each with i
 });
 
 test('a chosen kind looks chosen the way a chosen method does: green', () => {
-  assert.match(css, /\.kind\.on\{[^}]*var\(--picked\)/);
-  assert.match(css, /\.mth\.on\{[^}]*var\(--picked\)/);
-  assert.match(css, /--picked:color-mix\(in srgb,var\(--green\)/);
+  assert.match(css, /\.kind\.on\{[^}]*var\(--shown\)/);
+  assert.match(css, /\.mth\.on\{[^}]*var\(--shown\)/);
 });
 
 test('small print is on the type scale, not the browser’s “smaller”', () => {

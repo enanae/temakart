@@ -132,7 +132,7 @@ export function startCodeFrom(project, name, origin) {
   if (!typed) throw new Error('Type a name for the code first.');
   const code = project.findCode(typed) ?? typed;
   if (!project.codeCards.of(code).origin) project.codeCards.set(code, 'origin', origin);
-  project.history.add(`Started the code “${code}” from a computer suggestion: ${origin}`, COMPUTER);
+  project.history.add(project.words`Started the code “${code}” from a computer suggestion: ${origin}`, COMPUTER);
   return code;
 }
 

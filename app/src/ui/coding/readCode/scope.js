@@ -107,13 +107,13 @@ export function thisStudent(ws) {
     const answer = ws.answer(j);
     const prompt = promptName(ws, answer.question) || tabLabel(ws, answer.question);
     const codes = ws.project.codes.codesOf(answer.id);
-    const codeLine = codes.length ? `<span class="small">Codes: ${codes.map((c) => `“${esc(c)}”`).join(', ')}</span>` : '';
+    const codeLine = codes.length ? `<span class="small">${ws.project.words('Codes')}: ${codes.map((c) => `“${esc(c)}”`).join(', ')}</span>` : '';
     const body = `<span class="small prompt">${esc(prompt)}</span><span class="t">${shownHtml(ws.project, answer, partsDecorator(ws, answer, { open: null, sentences: false }))}</span>${codeLine}`;
     if (j === ws.current) return `<li class="studentAnswer here" aria-current="true"><span class="small"><b>Coding now</b></span>${body}</li>`;
     return `<li><button class="studentAnswer" data-page="${j}" data-focus="page-${j}">${body}</button></li>`;
   }).join('');
   return `<div class="sideHead"><h2>This student's answers</h2></div>
-    <p data-help="This student">Every answer by this student, in the order of the file, with its codes. Compare what you code with what the same student says elsewhere (Charmaz 2014). Press an answer to open it.</p>
+    <p data-help="This student">Every answer by this student, in the order of the file, with its ${ws.project.codeNoun[1]}. Compare what you code with what the same student says elsewhere (Charmaz 2014). Press an answer to open it.</p>
     <ol class="studentAnswers">${rows}</ol>`;
 }
 

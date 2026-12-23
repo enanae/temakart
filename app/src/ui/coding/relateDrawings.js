@@ -7,6 +7,7 @@
 // 1990; Charmaz 2014). The relations stay as a list beside it, which is
 // also what a screen reader reads, so the drawings are aria-hidden.
 import { esc } from '../dom.js';
+import { nameLines, nameTextHtml } from './nameLines.js';
 
 const PARTS = [['onlyA', 'Only A'], ['both', 'Both'], ['onlyB', 'Only B']];
 
@@ -27,7 +28,7 @@ export function overlapHtml(counts, chosen, colours = {}) {
   return `<div class="overlapBox">${svg}<div class="seg overlapParts" role="radiogroup" aria-label="Answers to show" data-arrows>${buttons}</div></div>`;
 }
 
-const clip = (text, n = 22) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
+const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
 
 // things: [{ key, label }]; relations: [{ from, words, to }] by key;
 // core: the key of the core category, or null.
@@ -35,7 +36,7 @@ export function relationsMapHtml(things, relations, core) {
   const used = things.filter((t) => t.key === core || relations.some((r) => r.from === t.key || r.to === t.key));
   if (!used.length) return '';
   const BOX_W = 160;
-  const BOX_H = 34;
+  const BOX_H = 42;
   // The others on an ellipse around the core, wide enough that every
   // arrow is longer than the words on it.
   const ring = used.filter((t) => t.key !== core);
@@ -79,7 +80,7 @@ export function relationsMapHtml(things, relations, core) {
     const { x, y } = at.get(t.key);
     const isCore = t.key === core;
     return `<g class="relNode${isCore ? ' core' : ''}"><rect x="${(x - BOX_W / 2).toFixed(1)}" y="${(y - BOX_H / 2).toFixed(1)}" width="${BOX_W}" height="${BOX_H}" rx="10"/>
-      <text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${esc(clip(t.label))}</text></g>`;
+      ${nameTextHtml(nameLines(t.label, 22), x, y, 16)}</g>`;
   }).join('');
   return `<figure class="relationsMap"><svg viewBox="${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" style="width:${Math.round(W)}px" aria-hidden="true" focusable="false">
     <defs><marker id="relHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="relHeadPath"/></marker></defs>
@@ -101,7 +102,7 @@ export function relationsMapHtml(things, relations, core) {
 export function pickMapHtml(nodes, together, relations, chosen, core, draft = '') {
   const BOX_W = 150;
   const MENU_W = 230; // the widest relation, as drawn
-  const BOX_H = 40;
+  const BOX_H = 46;
   const ring = nodes.filter((n) => n.key !== core);
   const RX = 180;
   const RY = Math.max(110, 26 * ring.length);
@@ -158,10 +159,9 @@ export function pickMapHtml(nodes, together, relations, chosen, core, draft = ''
   const boxes = nodes.map((n) => {
     const { x, y } = at.get(n.key);
     const role = n.key === chosen.a ? 'A' : n.key === chosen.b ? 'B' : '';
-    const name = clip(n.label, role ? 15 : 19);
     return `<g class="pickNode${role ? ' on' : ''}${n.key === core ? ' core' : ''}" role="button" tabindex="0" data-node="${esc(n.key)}" data-focus="node-${esc(n.key)}" aria-pressed="${Boolean(role)}" aria-label="${esc(n.label)}${role ? `, ${role}` : ''}">
       <rect x="${(x - BOX_W / 2).toFixed(1)}" y="${(y - BOX_H / 2).toFixed(1)}" width="${BOX_W}" height="${BOX_H}" rx="10"${n.colour ? ` style="fill:var(${n.colour})"` : ''}/>
-      <text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${role ? `${role} · ` : ''}${esc(name)}</text></g>`;
+      ${nameTextHtml(nameLines(`${role ? `${role} · ` : ''}${n.label}`, 19), x, y, 18)}</g>`;
   }).join('');
   return `<figure class="pickMap"><svg viewBox="${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" role="group" aria-label="Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.">
     <defs><marker id="pickHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="relHeadPath"/></marker></defs>

@@ -27,7 +27,7 @@ export function yourCodes(ws) {
   const counts = codeCounts(ws);
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
-  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} Codes you add show here, with how many ${countUnit(ws)}s have each.</p>`;
+  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} ${ws.project.words('Codes')} you add show here, with how many ${countUnit(ws)}s have each.</p>`;
   const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
   const loose = { category: null, items: [] };
   for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
@@ -35,16 +35,16 @@ export function yourCodes(ws) {
   // Code and category names are the person's own words (data-own, as in
   // the codebook): the screen's word limits count the app's words.
   const row = ({ code, count }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(count, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${countWords(ws, count)}">${count}</span></button></li>`;
-  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
-  const head = `${plural(counts.length, 'code')}${groupedWords(counts.length, counts.length - loose.items.length, plural(book.categories.length, g.one, g.many))} · ${countsAnswers(ws) ? 'answers with each' : 'students who have each'}`;
+  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, ...ws.project.codeNoun)}</span></span><ul>${items.map(row).join('')}</ul></li>`;
+  const head = `${plural(counts.length, ...ws.project.codeNoun)}${groupedWords(counts.length, counts.length - loose.items.length, plural(book.categories.length, g.one, g.many))} · ${countsAnswers(ws) ? 'answers with each' : 'students who have each'}`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws)}${pairsHtml(ws, counts)}
-    <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
+    <ul class="codeRows" data-arrows aria-label="${ws.project.words('Your codes')}">${[...groups.values(), loose].map(group).join('')}</ul>
     ${bookButtonHtml(ws)}`;
 }
 
 // One name per place (round 77, terminology.md): "codebook" only where the
 // method keeps one (Braun and Clarke: reflexive thematic analysis has none).
-export const bookButtonHtml = (ws) => `<button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
+export const bookButtonHtml = (ws) => `<button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : ws.project.words('Your codes and notes')}</button>`;
 
 // Design round "Coming back tidy" (9 Dec, walk chose A): look-alike codes
 // in pairs above the list, each with Merge, into the code more students
@@ -81,5 +81,5 @@ function undefinedLine(ws) {
   if (ws.project.method?.id !== 'dca') return '';
   const { codes, undefinedCodes: without } = codebookCounts(ws.project);
   if (!without) return '';
-  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes, 'code')} without a definition</span>${rulerHtml(without, codes, '--red')}</p>`;
+  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes, ...ws.project.codeNoun)} without a definition</span>${rulerHtml(without, codes, '--red')}</p>`;
 }

@@ -139,7 +139,7 @@ function firstSampleHtml(project) {
   const source = sample?.source ?? sampleSourceOf(project.method);
   const body = `<div class="seg ruleSeg" role="group" aria-label="Where coding starts" data-arrows>
     ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source && ownTag(project))}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source) && ownTag(project))}</div>`;
-  const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students. temakart drew them at random, as a place to start. That is temakart’s choice, not a rule of the method.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''} ${esc(sampleChoiceOf(project.method))}</p>`
+  const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students. temakart drew them at random, so your first codes do not come only from the students at the top of the file. That is temakart’s choice, not a rule of the method.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''} ${esc(sampleChoiceOf(project.method))}</p>`
     : source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : '';
   return ruleRow('Where coding starts', body, note);
 }
@@ -162,8 +162,8 @@ function rulesHtml(project) {
   const tag = ownTag(project);
   const changed = (name) => (rules[name] !== own[name] ? '<p class="small ruleChanged">You changed this from your method’s choice; it is in the audit trail and the methods section draft.</p>' : '');
   const places = parentsFixed(own)
-    ? ruleRow(`Where a code can sit`, `<p class="ruleFixed">${placesSvg(false)}<span>In one ${esc(g.one)}: one value per answer${source}.</span></p>`)
-    : ruleRow('Where a code can sit', `<div class="seg ruleSeg" role="group" aria-label="Where a code can sit" data-arrows>
+    ? ruleRow(project.words('Where a code can sit'), `<p class="ruleFixed">${placesSvg(false)}<span>In one ${esc(g.one)}: one value per answer${source}.</span></p>`)
+    : ruleRow(project.words('Where a code can sit'), `<div class="seg ruleSeg" role="group" aria-label="${project.words('Where a code can sit')}" data-arrows>
       ${choice('parents', 'one', rules.parents === 'one', placesSvg(false), `In one ${esc(g.one)}`, own.parents === 'one' && tag)}${choice('parents', 'many', rules.parents === 'many', placesSvg(true), `In several ${esc(g.many)}`, own.parents === 'many' && tag)}</div>`, changed('parents'));
   const depths = [...new Set([own.levels, ...CHANGEABLE.levels])].sort((a, b) => a - b);
   const levels = levelsFixed(own) ? ''
@@ -171,7 +171,7 @@ function rulesHtml(project) {
       ${depths.map((n) => choice('levels', n, rules.levels === n, levelsSvg(n), `${n} level${n === 1 ? '' : 's'}`, own.levels === n && tag)).join('')}</div>`, changed('levels'));
   const condense = own.condense == null ? ''
     : ruleRow('Condensed meaning units', `<div class="seg ruleSeg" role="group" aria-label="Condensed meaning units" data-arrows>
-      ${choice('condense', 'on', rules.condense === 'on', condenseSvg(true), 'A field before each code', own.condense === 'on' && tag)}${choice('condense', 'off', rules.condense === 'off', condenseSvg(false), 'Code the text as it is', own.condense === 'off' && tag)}</div>`, changed('condense'));
+      ${choice('condense', 'on', rules.condense === 'on', condenseSvg(true), project.words('A field before each code'), own.condense === 'on' && tag)}${choice('condense', 'off', rules.condense === 'off', condenseSvg(false), 'Code the text as it is', own.condense === 'off' && tag)}</div>`, changed('condense'));
   const strategy = own.strategy == null ? ''
     : ruleRow('How you start (Hsieh and Shannon 2005)', `<div class="seg ruleSeg" role="group" aria-label="How you start" data-arrows>
       ${choice('strategy', 'mark first', rules.strategy === 'mark first', strategySvg(true), 'Mark relevant text first, then code', own.strategy === 'mark first' && tag)}${choice('strategy', 'code at once', rules.strategy === 'code at once', strategySvg(false), 'Code at once', own.strategy === 'code at once' && tag)}</div>`, changed('strategy'));

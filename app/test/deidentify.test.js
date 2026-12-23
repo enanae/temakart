@@ -146,3 +146,20 @@ test('words that say someone was the only one are found; "det eneste", about a t
   assert.deepEqual(findWords(texts).map((r) => [r.key, r.reasons, r.uses]), [['den eneste', ['only'], 1]]);
   assert.ok(wordsToCheckIn('I was the only one there', new Map([['the only one', false]])).some((p) => p.check && p.text === 'the only one'));
 });
+
+test('looking through the answers ahead finds the same words, and stops for another file', async () => {
+  const { findWords, lookThroughAhead } = await import('../src/core/deidentify.js');
+  const texts = Array.from({ length: 90 }, (_, i) => `Svar ${i}. Vi møtte Kari i Oslo, og EXPHIL${1000 + i} var fint.`);
+  const asked = texts.map((text, i) => ({ text, personId: `s${i}`, where: 'answer' }));
+  const before = findWords(asked);
+  let pauses = 0;
+  await lookThroughAhead(texts, async () => { pauses += 1; });
+  assert.ok(pauses > 1, 'a few answers at a time');
+  assert.deepEqual(findWords(asked), before);
+  let goOn;
+  const first = lookThroughAhead(texts, () => new Promise((go) => { goOn = go; }));
+  await lookThroughAhead(['Bergen'], async () => {});
+  goOn();
+  await first;
+  assert.deepEqual(findWords([{ text: 'Vi var i Bergen', personId: 's1', where: 'answer' }]).map((r) => r.word), ['Bergen']);
+});

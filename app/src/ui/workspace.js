@@ -270,7 +270,7 @@ export class Workspace {
     const isNew = !this.project.findCode(name);
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) throw new Error('This answer already has that code.');
-    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
     this.focusNext('quote'); // back to the answer, so the move keys work
     this.changed();
     return code;
@@ -279,7 +279,7 @@ export class Workspace {
   removeCode(code) {
     this.project.uncodeAnswer(this.corpus.unit(this.current).answerId, code);
     const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
-    if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
+    if (!stillUsed) this.project.history.add(this.project.words`Removed the code “${code}”`);
     this.say(`Removed “${code}” from this answer.`);
     this.focusNext('codeHere');
     this.changed();

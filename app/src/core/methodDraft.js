@@ -60,7 +60,7 @@ const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n ==
 // The tools of steps where answers are read and coded (design round 51).
 const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
 const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
-const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code', 'main categories': 'main category' };
 
 // facts: what the screen knows beyond the project: { answers, students,
 // modelId (null when the computer did not read), groupNames, toolOn(id),
@@ -167,8 +167,8 @@ export function methodDraft(project, facts) {
   const changed = { ...(project.ruleChanges ?? {}) };
   if (rulesFor(project).parents !== changed.parents) delete changed.parents;
   const g = groupWords(project.method);
-  if (changed.parents === 'many') say(`A code could sit in more than one ${g.one}.`, [], ['categories']);
-  if (changed.parents === 'one') say(`Each code sat in one ${g.one} only.`, [], ['categories']);
+  if (changed.parents === 'many') say(project.words`A code could sit in more than one ${g.one}.`, [], ['categories']);
+  if (changed.parents === 'one') say(project.words`Each code sat in one ${g.one} only.`, [], ['categories']);
   if (rulesFor(project).levels === changed.levels) say(`The ${g.many} could have up to ${changed.levels} levels.`, [], ['categories']);
   if (project.theories?.size) {
     const names = project.theories.theories.map((t) => t.name);
@@ -194,7 +194,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
   const codes = project.codes.names().length;
   if (codes && quant) {
     // Expert review Q9: variables and values, one value of each per answer.
@@ -213,9 +213,9 @@ export function methodDraft(project, facts) {
   } else if (codes) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
-    const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
+    const where = parts ? project.words`Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : project.words('Codes were applied to whole answers');
     const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
-    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25], READ);
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, ...project.codeNoun)}, and an answer could have more than one.`, [25], READ);
   }
   const { focused } = project;
   if (focused?.chosen.length) {
@@ -225,7 +225,7 @@ export function methodDraft(project, facts) {
   // In quantitative content analysis these are the variables, said above.
   const categories = quant ? 0 : project.categories.categories.length;
   const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
-  if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
+  if (categories && withProperties) say(project.words`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
   // Design round 77: the answers placed along the properties' ranges.
   const placed = placementCounts(project.judgements, project.categories);
   const reviewed = themeReviewSentence(project);
@@ -235,7 +235,7 @@ export function methodDraft(project, facts) {
     // Method review (QCA): "each with a written description" only when each has one.
     const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
     const which = !described ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
-    say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}${which}.`, [25], GROUPING);
+    say(project.words`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}${which}.`, [25], GROUPING);
   }
   // Method review (phenomenography, P11): the outcome space as it stands.
   const order = method?.id === 'phen' ? project.categories.outcomeOrder?.() ?? [] : [];
@@ -269,13 +269,14 @@ export function methodDraft(project, facts) {
   const fromBook = allCodes.filter((c) => project.codeCards.of(c).fromCodebook).length;
   // 9 Dec: codes that came in with the data file (a codes column or a
   // REFI-QDA project) are earlier coding, and the draft says so.
+  const wereCodes = [`${project.codeNoun[0]} was`, `${project.codeNoun[1]} were`];
   const fileCodes = allCodes.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
   const fromData = allCodes.length - fromBook - fileCodes.filter((c) => !project.codeCards.of(c).fromCodebook).length;
-  if (fileCodes.length) say(`${count(fileCodes.length, 'code was', 'codes were')} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
+  if (fileCodes.length) say(`${count(fileCodes.length, ...wereCodes)} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
   if (fromBook) {
-    const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, 'code')})` : `${count(fromBook, 'code was', 'codes were')} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
-    say(`${start}; ${fromData ? `${count(fromData, 'code was', 'codes were')} added from the data while coding` : 'no codes were added from the data'}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
-  } else if (codes > fileCodes.length) say(`${fileCodes.length ? 'The other codes' : 'The codes'} were derived from the data while reading, not fixed in advance.`, [26], READ);
+    const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
+    say(`${start}; ${fromData ? `${count(fromData, ...wereCodes)} added from the data while coding` : project.words('no codes were added from the data')}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
+  } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.`, [26], READ);
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what
   // the method assumes (method review cause 7).
@@ -299,7 +300,7 @@ export function methodDraft(project, facts) {
     if (cellsOpen) parts.push(`${count(cellsOpen, 'framework summary', 'framework summaries')} charted before the answers were recoded ${cellsOpen === 1 ? 'is' : 'are'} still to look at again`);
     say(`${parts.join('; ')}.`, [25]);
   }
-  if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the codes and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
+  if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the ${project.codeNoun[1]} and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
   else if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
   if (project.help === HELP.WHILE && facts.modelId) say('The computer showed similar answers, found with the embedding model, beside each answer while I read and coded.', [27], READ);
@@ -551,6 +552,7 @@ function quantReliability(project, facts, say) {
   if (scores) say(`${scores}. Each disagreement was then settled one at a time and written in the audit trail.`, [], steps, [6]);
   const after = suggestedAfterTest(project);
   if (after) say(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them.`, [], steps, []);
+  say('[This test came before the coding of all answers. Neuendorf (2017) also asks for a final test, on a sample of the full coding: report it here, or say why it was left out.]', [], steps, []);
   say('[Say how the coders were trained before the test: on which answers, for about how many hours, and in how many pilot rounds (Lombard, Snyder-Duch and Bracken 2002).] [Say where readers can find the codebook with its definitions and value numbers, for example as an appendix; Draft and exports saves it as a file.]', [], steps, [7, 8]);
 }
 

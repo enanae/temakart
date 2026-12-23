@@ -9,6 +9,7 @@ import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { startOf, startsFromCodebook, groupWords } from '../../core/methods.js';
+import { definesEachCode } from '../../core/kindRules.js';
 import { plural } from '../plural.js';
 import { waitingAttrs } from '../computerWait.js';
 import { memoBlockHtml } from '../memoBlock.js';
@@ -44,7 +45,7 @@ function sharePanel(ws) {
     <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
   return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
     <h3 id="shareTitle">A codebook file for a second coder</h3>
-    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Names in it show as placeholders, also the ones not checked yet${ws.project.studiedWords.length ? '; your search terms go as you typed them' : ''}. It never holds the answers themselves, which codes you applied to which answers, or the embeddings of the answers.</p>
+    <p>It holds your ${plural(codes, ...ws.project.codeNoun)} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on ${ws.project.codeNoun[1]}` : ' and your method settings'}. Names in it show as placeholders, also the ones not checked yet${ws.project.studiedWords.length ? '; your search terms go as you typed them' : ''}. It never holds the answers themselves, which ${ws.project.codeNoun[1]} you applied to which answers, or the embeddings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
     <p data-help="Share with a second coder">Your partner opens the same data file in their own browser and imports this file on the Codebook step. A fingerprint of the data file goes with it, so their app can check that you both have the same file.</p>
@@ -63,12 +64,12 @@ export function bookReportHtml(ws) {
   if (!r) return '';
   if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the ${esc(coderStep(ws)?.label ?? 'Codebook')} step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
-  const parts = [r.codes || !r.terms ? `Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.` : `From “${esc(r.fileName)}”:`];
+  const parts = [r.codes || !r.terms ? `Imported ${plural(r.codes, ...ws.project.codeNoun)} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.` : `From “${esc(r.fileName)}”:`];
   if (r.terms) parts.push(`${plural(r.terms, 'search term word')} added to your search terms.`);
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one in the codebook entry.`);
-  if (r.grouped) parts.push(`${plural(r.grouped, 'code')} grouped into ${plural(r.categories, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} from ${r.groupedFrom}.`);
+  if (r.grouped) parts.push(`${plural(r.grouped, ...ws.project.codeNoun)} grouped into ${plural(r.categories, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} from ${r.groupedFrom}.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
@@ -108,8 +109,8 @@ function codeList(ws, shown) {
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
-  return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+  const note = undefinedCount && !definesEachCode(ws.project.method) ? `${plural(undefinedCount, ...ws.project.codeNoun)} without a definition. Mayring (2019) does not ask for one when categories are formed inductively.` : undefinedCount ? `${plural(undefinedCount, ...ws.project.codeNoun)} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : ws.project.words('A definition also helps find answers close to the code.')}` : ws.project.words('Every code has a definition.');
+  return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, ...ws.project.codeNoun)}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
 // Method review F14: template analysis does not hold coding to agreement
@@ -138,7 +139,7 @@ function groupedRows(ws, counts, shown, row) {
   const fold = (name, list, colour = null) => {
     if (!list.length) return '';
     const open = list.some((c) => c.code === shown);
-    return `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${colour ? hlName({ colour: esc(colour), name }) : esc(name)}</b> <span class="small">${plural(list.length, 'code')}</span></summary>${list.map(row).join('')}</details>`;
+    return `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${colour ? hlName({ colour: esc(colour), name }) : esc(name)}</b> <span class="small">${plural(list.length, ...ws.project.codeNoun)}</span></summary>${list.map(row).join('')}</details>`;
   };
   const placed = new Set();
   const groups = book.top.map((category) => {
@@ -180,7 +181,7 @@ export function answerLine(ws, id, code = null) {
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
-  if (!example) return '<div class="example small">No example yet. Choose one of the answers that have this code.</div>';
+  if (!example) return ws.project.words('<div class="example small">No example yet. Choose one of the answers that have this code.</div>');
   return `<div class="example"><span class="t">${example.html}</span> <small>${esc(example.who)}</small></div>`;
 }
 
@@ -233,23 +234,23 @@ function versionList(ws, code) {
 
 function mergePanel(ws, code) {
   const others = codeCounts(ws, ws.project.codeNames().filter((c) => c !== code));
-  if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
+  if (!others.length) return ws.project.words('<p class="small">There is no other code to merge with yet.</p>');
   const answers = ws.project.codes.answersWith(code).length;
   return `<form class="bookForm" id="mergeForm">
     <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
     <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${countWords(ws, c.count)})</option>`).join('')}</select>
     <div class="nav"><button class="btn small make" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
-    <p data-help="Merge">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
+    <p data-help="Merge">The ${ws.project.codeNoun[0]} you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
   </form>`;
 }
 
 function splitPanel(ws, code) {
   const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id, code)]).filter(([, line]) => line);
   return `<form class="bookForm" id="splitForm">
-    <p class="small">Tick the answers that belong to a new or another code.</p>
+    <p class="small">Tick the answers that belong to a new or another ${ws.project.codeNoun[0]}.</p>
     <div class="bookAnswers">${lines.map(([id, { html, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${html}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
     <label class="small label" for="splitTo">Move to</label>
-    <input class="field" id="splitTo" data-focus="splitTo" placeholder="A new code, or one you have" autocomplete="off">
+    <input class="field" id="splitTo" data-focus="splitTo" placeholder="${ws.project.words('A new code, or one you have')}" autocomplete="off">
     <p class="formError" id="splitError" role="alert"></p>
     <div class="nav"><button class="btn small make" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn small" type="button" id="splitCancel">Cancel</button></div>
   </form>`;
@@ -271,7 +272,7 @@ function panelButton(ws, panel, code) {
   const label = {
     answers: `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}`,
     example: hasExample ? PANELS.example : 'Choose an example',
-  }[panel] ?? PANELS[panel];
+  }[panel] ?? ws.project.words(PANELS[panel]);
   const open = ws.bookPanel === panel;
   // Look and feel review (6 Dec): the eye means show or hide. Merge and
   // Split open a small form whose own button does the change, so they are
@@ -337,7 +338,7 @@ function appliesLine(ws, variable) {
 function categoryLine(ws, code) {
   if (usesVariables(ws.project.method)) return variableLine(ws, code);
   const category = ws.project.categories.categoryOf(code);
-  const where = category ? `in the category ${hlName(category)}` : 'not in a category yet';
+  const where = category ? `in the ${groupWords(ws.project.method).one} ${hlName(category)}` : `not in a ${groupWords(ws.project.method).one} yet`;
   return `<p class="small">${codeCountWords(ws, code)} · ${where}</p>`;
 }
 
@@ -346,17 +347,17 @@ const originLine = (origin) => (origin ? `<p class="small cardOrigin">Started fr
 
 function card(ws, code) {
   const { definition, rule, source } = ws.project.codeCards.of(code);
-  return `<div class="codeCard pane">
+  return ws.project.words`<div class="codeCard pane">
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
     ${originLine(ws.project.codeCards.of(code).origin)}
-    <label class="cardField"><span>Definition</span>
+    <label class="cardField"><span>${definesEachCode(ws.project.method) ? 'Definition' : 'Definition (optional)'}</span>
       <textarea class="field" data-card="definition" data-focus="card-definition" rows="3" placeholder="What does this code mean? When does an answer get it?">${esc(definition)}</textarea></label>
     <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>
     <div class="nav">${panelButton(ws, 'example', code)}</div>
     ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
-    ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>${isTemplate(ws.project.method) ? 'Coding rule (optional)' : 'Coding rule'}</span>
+    ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>${isTemplate(ws.project.method) || !definesEachCode(ws.project.method) ? 'Coding rule (optional)' : 'Coding rule'}</span>
       <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>` : ''}
     ${codingWordsGroup(ws) !== 'inductive' || source ? `<label class="cardField"><span>Source</span>
       <input class="field" data-card="source" data-focus="card-source" value="${esc(source)}" placeholder="Where it comes from: a theory, an earlier study, the interview guide" autocomplete="off"></label>` : ''}
@@ -375,8 +376,8 @@ function card(ws, code) {
 function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
-    <input class="field" id="defineField" data-focus="defineField" placeholder="A code set in advance" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
-    <button class="btn small make" type="submit" data-focus="defineField">Add code</button>
+    <input class="field" id="defineField" data-focus="defineField" placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words('New code for the codebook')}" aria-describedby="defineError" autocomplete="off">
+    <button class="btn small make" type="submit" data-focus="defineField">${ws.project.words('Add code')}</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }
 
@@ -390,7 +391,7 @@ function wireDefine(body, ws) {
   const add = (name) => {
     try {
       const code = ws.project.defineCode(name);
-      ws.say(`Code “${code}” added to the codebook.`);
+      ws.say(ws.project.words`Code “${code}” added to the codebook.`);
       ws.changed();
       ws.chooseBookCode(code);
       $('#defineField', ws.container)?.focus(); // ready for the next code
@@ -414,9 +415,9 @@ export function renderCodebookTab(body, ws) {
     // the person to the coding step first.
     const fromTheory = codingWordsGroup(ws) !== 'inductive';
     const how = fromTheory
-      ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
-      : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can import it.</p>
+      ? ws.project.words('Write the codes from your theory or framework in the field above, one at a time, then write what each one means.')
+      : ws.project.words`Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
+    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>${ws.project.words('No codes yet.')} ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can import it.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
@@ -426,7 +427,7 @@ export function renderCodebookTab(body, ws) {
   }
   const head = ws.keepsCodebook()
     ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
+    : ws.project.words('<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>');
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${defineHtml(ws)}
     <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;

@@ -17,6 +17,7 @@ const label = (methodId, kind, onLabel) => {
   project.help = 'after';
   const steps = routeOf(project);
   const ws = Object.create(CodingWorkspace.prototype);
+  ws.project = project;
   ws.routeNav = { steps, step: steps.find((s) => s.label === onLabel) ?? steps[0] };
   return { text: ws.closeSearchLabel(), holder: steps.find((s) => s.home?.screen === SCREENS.CODING && s.home.tab === 'challenge') };
 };

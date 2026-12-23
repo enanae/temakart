@@ -7,6 +7,7 @@
 // (what "Choose quotes" listed under each theme before) and the memos on
 // the theme and its codes (Charmaz 2014: memos become the draft). A quote
 // chosen and not placed yet waits under the text until it is.
+import { quoteSourceHtml } from './quoteSource.js';
 import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
@@ -81,7 +82,7 @@ function condenseOne(ws, category, label, g) {
   const book = ws.project.categories;
   return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
-      <p class="small">${category.codes.length ? `Codes: <span data-own>${category.codes.map(esc).join(', ')}</span>` : 'No codes yet'}</p>
+      <p class="small">${category.codes.length ? `${ws.project.words('Codes')}: <span data-own>${category.codes.map(esc).join(', ')}</span>` : ws.project.words('No codes yet')}</p>
       ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
     </section>`;
@@ -154,7 +155,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     : words.condensate && !prompt ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
   return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
     ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in your analysis text</p>
-      <ul class="reportQuotes">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
+      <ul class="reportQuotes toChoose">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
     ${narrow ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}`;
 }
 
@@ -227,7 +228,7 @@ function memosOf(ws, category) {
 }
 
 function aboutLine(ws, memo) {
-  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
+  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? ws.project.words`the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
 }
 
 // Why the coded answers list is empty, said truly for each kind of item.
@@ -236,7 +237,7 @@ function emptyAnswers(ws, holder) {
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
-  return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
+  return ws.project.words('No coded answers left to quote: each is a quote already, or none has its codes yet.');
 }
 
 // The side panel: the evidence for the theme being written.
@@ -275,7 +276,7 @@ export function writingSideHtml(ws, known) {
         : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
       return `<li class="reportQuote">${body}${checkWordsHtml(ws, coveredIn(pieces), `side-${esc(p.key)}`)}
-        <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
+        ${quoteSourceHtml(who, `data-open-answer="${esc(p.answerId)}"`)}</li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small show" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {
@@ -283,7 +284,7 @@ export function writingSideHtml(ws, known) {
       const inText = text.includes(m.text.trim());
       return `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
         <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
-    }).join('')}</ul>` : '<p class="small">No memos on it or its codes yet.</p>';
+    }).join('')}</ul>` : ws.project.words('<p class="small">No memos on it or its codes yet.</p>');
   }
   // A finding over several categories (integrating them, the storyline)
   // draws on part of all coded answers: a count there read as a second

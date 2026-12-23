@@ -20,7 +20,8 @@ import { fileKeyOf } from './core/analysisKey.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
 import { forgetResultsOwnedBy } from './core/keptResults.js';
-import { placeInAnswers, placeInParagraphs } from './core/answers.js';
+import { answersFromUnits, placeInAnswers, placeInParagraphs } from './core/answers.js';
+import { lookThroughAhead } from './core/deidentify.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { computerMeter } from './ui/computerMeter.js';
@@ -234,6 +235,7 @@ function read(file) {
   }
   atTop();
   const reading = beginReading(file); // plan 4 week 5: the wait runs while the person chooses
+  lookThroughAhead(answersFromUnits(reading.corpus.units).map((a) => a.text), () => new Promise((go) => { setTimeout(go); }));
   renderMethodScreen(screen, {
     // Design round 42: shown on the column check; only files that skipped it get it here.
     // Design round A3: the shape also says "Your file" beside the procedures.
