@@ -11,6 +11,7 @@ import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
 import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, condensedOf, relevanceOf, unitCounts, wholeUnit, partUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
+import { FIRST_CHOOSE, waitsForPart } from './readCode/unitFirst.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
@@ -36,6 +37,8 @@ export function unitCountsHtml(ws) {
   return `<p class="small unitCounts" id="unitCounts">All answers: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
+const IN_FEWER_WORDS = 'In fewer words';
+
 // The condensed meaning unit of what is chosen at the code field: the whole
 // answer, or a part of it (plan 5, week 3; a panel reader asked whether to
 // choose the unit before condensing it). The method's order: choose the
@@ -43,7 +46,7 @@ export function unitCountsHtml(ws) {
 export function chosenUnitHtml(ws) {
   if (!condenses(ws)) return '';
   return `<div class="meaningUnits unitRow"><label class="small" for="condensed-whole">Condensed meaning unit</label>
-      <input class="field condenseField" id="condensed-whole" data-focus="condensed-whole" value="${esc(condensedChosen(ws))}" autocomplete="off" placeholder="In fewer words" aria-describedby="partWhere unitCounts">${LANGUAGE_HELP}</div>`;
+      <input class="field condenseField" id="condensed-whole" data-focus="condensed-whole" value="${esc(condensedChosen(ws))}" autocomplete="off" placeholder="${IN_FEWER_WORDS}" aria-describedby="partWhere unitCounts">${LANGUAGE_HELP}</div>`;
 }
 
 const segmentOf = (ws, place) => ws.project.codes.segmentsOf(place.answerId).find((s) => s.from === place.from && s.to === place.to);
@@ -57,12 +60,17 @@ function condensedChosen(ws) {
 // The field follows when another part, or the whole answer, is chosen.
 export function showChosenUnit(body, ws) {
   const field = $('#condensed-whole', body);
-  if (field) field.value = condensedChosen(ws);
+  if (!field) return;
+  const waits = waitsForPart(ws);
+  field.value = waits ? '' : condensedChosen(ws);
+  field.readOnly = waits;
+  field.placeholder = waits ? FIRST_CHOOSE : IN_FEWER_WORDS;
 }
 
 // Keeps what is written for the chosen unit. A part becomes a meaning unit
 // of its own with its first condensed words.
 function keepChosen(ws, field) {
+  if (waitsForPart(ws)) return;
   const { answerId } = ws.chosen ?? { answerId: ws.answer(ws.current).id };
   const segment = ws.chosen && (segmentOf(ws, ws.chosen) ?? (field.value.trim() && ws.project.makeUnit(answerId, ws.chosen.from, ws.chosen.to)));
   if (ws.chosen && !segment) return;

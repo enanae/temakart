@@ -1,6 +1,6 @@
 // Epic D0, framework method: charting into the framework matrix. Until plan
 // 4 week 3 it went one code at a time (19-user walk, 5 Dec: the whole grid
-// failed for 3 of 19); since then one theme at a time, student by student
+// failed for 3 of 19); since then one category at a time, student by student
 // (Gale et al. 2013, stage 6), see below. Enter keeps a summary and
 // goes to the next cell, Shift+Enter to the one before. The boxes above
 // show which students are charted (ui/partStrip.js). Each student's groups show beside their
@@ -28,15 +28,15 @@ const HELP = 'Summarise in your own words, keeping the student’s words where y
 const shownName = (ws, column) => (isQuestionColumn(column) ? ws.corpus?.questionName?.(columnName(column)) || columnName(column) : column);
 
 // Plan 4, week 3 (teachers, two rounds; Gale et al. 2013, stage 6:
-// chart each case's data for a theme): charting goes one theme (sheet) at
-// a time, student by student. Each student's answers for the theme show
-// once, with a summary field for each code of the theme they have. The
+// chart each case's data for a category): charting goes one category (sheet) at
+// a time, student by student. Each student's answers for the category show
+// once, with a summary field for each code of the category they have. The
 // 19-user walk on sketches picked an editable grid by one vote (8 to 7)
 // and the teachers this form (5 to 4 on fit); the grid failed for 3 of 19
 // on 5 Dec, so this form was built. A field is one cell: student and code.
 const fieldKey = (personId, code) => `sum-${personId}-${code}`.replace(/[^\p{L}\p{N}-]+/gu, '_');
 
-// Plan 5, week 2: the students of a theme in boxes of ten, one box open.
+// Plan 5, week 2: the students of a category in boxes of ten, one box open.
 const partKey = (sheet) => `chart:${sheetKey(sheet)}`;
 
 // Story B1: the cells charted before the student's answers were recoded,
@@ -108,10 +108,10 @@ function rowState(ws, row, recoded) {
 }
 
 // While answers are still to be coded, more students can come into the
-// theme, so its last box is not the end of the charting.
+// category, so its last box is not the end of the charting.
 function soFarHtml(ws, sheet) {
   const { done, of } = codingCount(ws);
-  return !sheet.byQuestion && done < of ? '<span>with a code of this theme so far</span>' : '';
+  return !sheet.byQuestion && done < of ? '<span>with a code of this category so far</span>' : '';
 }
 
 function partViewOf(ws, sheet, all, recoded = recodedIn(ws)) {
@@ -126,7 +126,7 @@ function sheetOf(ws, sheets) {
   if (chosen) return chosen;
   return sheets.find((s) => { const c = chartedIn(ws.project, ws.answers, s.codes); return c.charted < c.of; }) ?? sheets[0];
 }
-const sheetName = (s) => (s.byQuestion ? 'By question' : s.theme ? s.theme.name : 'Codes in no theme yet');
+const sheetName = (s) => (s.byQuestion ? 'By question' : s.category ? s.category.name : 'Codes in no category yet');
 
 const choiceOf = (ws, sheet) => ({ key: sheetKey(sheet), name: sheetName(sheet), ...chartedIn(ws.project, ws.answers, sheet.codes) });
 
@@ -138,7 +138,7 @@ function definitionsHtml(ws, sheet) {
     const card = ws.project.codeCards.of(code);
     return `<li><b>${esc(code)}</b>${card.definition ? `: ${own(card.definition)}` : ': no definition yet'}${card.rule ? ` <span class="small">Coding rule: ${own(card.rule)}</span>` : ''}</li>`;
   }).join('');
-  return `<ul data-help="Definitions in this theme">${rows}</ul>`;
+  return `<ul data-help="Definitions in this category">${rows}</ul>`;
 }
 
 // What a cell says beside its field when it is not charted yet.
@@ -151,7 +151,7 @@ function cellNote(state) {
 // Plan 6, week 2 (16 of 18 simulated users, 6 of 7 experts): the box being
 // written in lights the words it summarises. With every coded part marked
 // alike, 10 of 18 took other boxes' words for theirs. A code on the whole
-// answer lights all of it. codes: the student's codes in this theme, whose
+// answer lights all of it. codes: the student's codes in this category, whose
 // words are marked pale; label: the box in use, or null for none.
 function litHtml(ws, answer, codes, label = null) {
   const lit = label === null ? [] : codedWordsOf(ws.project, [answer], label);
@@ -255,7 +255,7 @@ export function renderMatrixTab(body, ws) {
   const view = partViewOf(ws, sheet, all, recoded);
   const { from, to } = partProgress(view.states, view.at);
   body.innerHTML = `<div class="matrixStep">
-    <div class="matrixTop">${sheetPickerHtml(sheets.map((one) => choiceOf(ws, one)), sheets.indexOf(sheet), 'Theme to chart')}</div>
+    <div class="matrixTop">${sheetPickerHtml(sheets.map((one) => choiceOf(ws, one)), sheets.indexOf(sheet), 'Category to chart')}</div>
     ${partStripHtml(view, { beside: soFarHtml(ws, sheet) })}
     ${definitionsHtml(ws, sheet)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
@@ -323,7 +323,7 @@ function wire(body, ws, sheet, all, view) {
       const nextPart = $('#partNext', body);
       if (next) goTo(next);
       else if (nextPart && !event.shiftKey) nextPart.focus(); // the end of a box is a place to pause; Enter goes on
-      else ws.say(event.shiftKey ? 'This is the first cell here.' : 'That was the last student in this theme. Choose the next theme above.');
+      else ws.say(event.shiftKey ? 'This is the first cell here.' : 'That was the last student in this category. Choose the next category above.');
     };
   });
   for (const button of $$('[data-stands]', body)) button.onclick = () => {

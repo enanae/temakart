@@ -22,7 +22,7 @@ import { UNNAMED } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
-import { AFTER_TEST } from '../../core/codeCards.js';
+import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
 import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
@@ -33,6 +33,7 @@ import { acrossLine, pageTabs, placeScopeOnPhone, questionScope, studentPages, t
 import { moreLinesHtml, scrollAnswerBox, wireAnswerBox } from './readCode/answerBox.js';
 import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
+import { waitsForPart } from './readCode/unitFirst.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
@@ -281,11 +282,14 @@ export function renderReadCodeTab(body, ws) {
   // answer's codes. Apply code and Next answer are one short
   // move apart, and the new answer appears just above the move that asked
   // for it. Memos on the answer follow the work.
+  // An answer to look at again: its codes and the decision come before the
+  // moves (plan 6, week 4).
+  const change = changeHtml(ws, answer.id);
   const here = inList
     ? `${reading}
       <div class="codeDock">${form}${codesSlot}${partUnitsHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
-      ${changeHtml(ws, answer.id)}
+      ${change}
       </div>
       ${notRelevantHtml(ws)}
       ${unitCountsHtml(ws)}
@@ -293,10 +297,9 @@ export function renderReadCodeTab(body, ws) {
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
     : `<div class="answerRead${condenses(ws) ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${moreLinesHtml}${form}${moves}${codesSlot}${partUnitsHtml(ws)}
+      <div class="codeDock dockFoot">${moreLinesHtml}${form}${change ? `${codesSlot}${change}${moves}` : `${moves}${codesSlot}`}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
-      ${changeHtml(ws, answer.id)}
       ${unitCountsHtml(ws)}
       ${keyLine}</div>
       ${answerMemos(ws)}`;
@@ -374,7 +377,11 @@ function wire(body, ws) {
     if (!$('#codeField', body) || !matchMedia('(pointer: fine)').matches) return;
     ws.focusNext(condenses(ws) ? 'condensed-whole' : 'codeField');
   };
-  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => { toCodeField(); act(); };
+  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => {
+    toCodeField();
+    act();
+    if (waitsForPart(ws)) $('.quote', ws.container)?.focus({ preventScroll: true }); // ↓ chooses its first sentence
+  };
   $('#toDetection', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.readyStep), ws)); // F11
   const scope = $('#questionScope', body);
   if (scope) {
@@ -400,7 +407,11 @@ function wire(body, ws) {
   attachCodeSuggest(field, () => ws.project.codeNames());
   // Returns whether the code was added.
   const add = (draw = true) => {
-    if (outsideFixedCodebook(ws, field.value)) return false;
+    if (outsideFixedCodebook()) return false;
+    if (waitsForPart(ws)) {
+      $('#codeError', body).textContent = 'Click a sentence or select the words first, or choose Whole answer.';
+      return false;
+    }
     const part = ws.chosen;
     try {
       const { code, added } = part ? ws.codePart(part, field.value, { draw, focus: 'codeField' }) : ws.addCode(field.value, { draw });
@@ -414,29 +425,20 @@ function wire(body, ws) {
       return false;
     }
   };
-  // Week 5 (3 of 3 evaluators, quant teacher; Neuendorf 2017): in a priori
-  // quantitative content analysis the codebook is fixed before the
-  // reliability test. Plan 4 week 3 (design walk, option A, 10 of 19 and
-  // the quant teacher): a name not in it is not added by pressing again;
-  // "Add to the codebook" codes the answer, keeps the code's origin, and
-  // the codebook and reliability steps show that it came after the test.
-  function outsideFixedCodebook(workspace, typed) {
-    const name = typed.trim();
-    const method = workspace.project.method;
-    if (!name || method?.id !== 'quant' || workspace.routeNav?.step?.tool !== 'readCode' || workspace.project.findCode(name)) return false;
-    const error = $('#codeError', body);
-    error.innerHTML = `Not in the codebook. <button type="button" class="btn small make" id="addToCodebook" data-focus="addToCodebook">Add “${esc(name)}” to the codebook</button>`;
-    $('#addToCodebook', body).onclick = () => {
-      workspace.project.codeCards.set(name, 'origin', AFTER_TEST);
-      workspace.project.history.add(`Added “${name}” to the codebook while coding all answers, after the reliability test`);
-      error.textContent = '';
-      const { code } = workspace.addCode(name);
-      workspace.say(`Added “${code}” to the codebook and coded this answer with it.`);
-    };
-    workspace.say(`“${name}” is not in the codebook, so the reliability test did not cover it. Add it to the codebook to code with it.`);
+  // In quantitative content analysis a name that is not in the codebook is
+  // asked about before it is added (newCodeQuestion.js).
+  function outsideFixedCodebook() {
+    if (!asksBeforeAdding(ws, field.value)) return false;
+    askBeforeAdding(ws, $('#codeError', body), field.value, {
+      add: (name) => {
+        const { code } = ws.addCode(name);
+        ws.say(`Added “${code}” to the codebook and coded this answer with it.`);
+      },
+      back: () => { field.value = ''; field.focus(); field.dispatchEvent(new Event('input', { bubbles: true })); },
+    });
     return true;
   }
-  ws.askAboutCodebook = () => outsideFixedCodebook(ws, field.value); // asked again after the computer redraws
+  ws.askAboutCodebook = outsideFixedCodebook; // asked again after the computer redraws
   $('#newCode', body).onsubmit = (event) => {
     event.preventDefault();
     add();

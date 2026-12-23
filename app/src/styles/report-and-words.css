@@ -229,7 +229,7 @@ mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);
    under the answer, one row per part (number, place, codes, condensed unit) */
 sup.partNo{font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:var(--r-s);background:var(--ink);color:#fff}
 .partList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:var(--r-s);border-bottom:2px solid transparent}
+.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:1px 6px;border-radius:var(--r-s);border-bottom:2px solid transparent}
 .partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:var(--r-s);background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
 .partRow .codes{gap:6px}
 .partRow.hot{border-bottom-color:var(--ink);background:var(--panel)}
@@ -410,6 +410,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    form), over the work, so nothing below the field moves (stillness). */
 #newCode{position:relative}
 #newCode .formError:has(#addToCodebook){position:absolute;top:100%;left:0;z-index:6;margin-top:4px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 14px rgb(0 0 0 / .12);color:var(--ink);font-weight:400;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(560px,90vw)}
+.formError:has(#addToCodebook){display:grid;gap:8px;color:var(--ink);font-weight:400}
+#newCode .formError:has(#addToCodebook){display:grid;border-color:var(--ink)}
+.formError .askTitle{font-weight:600}
 .productHead .codedFrom{font-weight:400;color:inherit}
 .freqTable caption .overNote{display:block;font-weight:400}
 .reportQuote .notCheckedTag{align-self:flex-start;justify-self:start;width:auto}

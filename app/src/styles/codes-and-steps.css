@@ -265,8 +265,13 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .version{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
 .version p{margin:0;font-size:var(--t-body)}
 /* memos (epic A3): the same block on an answer, a code card, a category and in the Memos panel */
+.catPlain{display:grid;gap:8px;align-content:start}
+.catWork{display:grid;gap:12px}
+@media (min-width:1100px){.catWork{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.memoInView textarea.field{width:100%;min-height:96px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .memos{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.memoHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.memos.memoInView{align-content:start;border-top:0;padding-top:0}
+.memoHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.memoHead .btn{flex:none}
 .memoHead b{font-size:var(--t-sub)}
 .memoForm{display:grid;gap:8px}
 .memoForm textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
@@ -445,8 +450,17 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
 .defineCode{max-width:var(--w-text);margin-bottom:16px}
+/* A field that waits until a part of the answer is chosen. */
+:is(input,textarea).field:read-only{background:var(--panel);cursor:default}
 .selectionRule{display:grid;gap:4px;max-width:var(--w-text);margin-bottom:16px}
 .selectionRule .field{width:100%}
+.selectionRule.withBefore{grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:20px;max-width:none}
+.selectionRule.withBefore > *{grid-column:1/-1}
+.selectionRule.withBefore > .field{grid-column:1}
+.selectionRule.withBefore > .wordingBefore{grid-column:2}
+.selectionRule .wordingBefore{align-self:start;margin:0 0 8px;padding-left:10px;border-left:3px solid var(--line);color:var(--soft)}
+.settleRevision{margin-top:8px}
+.settleRevision p{margin:0 0 8px}
 .unusualCount{margin:0 0 8px}
 /* Plan 6, week 1: the choice to leave out who said what, with a quote from
    the file under it. The line under the quote keeps its height, so nothing

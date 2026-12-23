@@ -16,6 +16,9 @@ const LEVELS = {
   themes: { 2: ['theme', 'subtheme'], 3: ['overarching theme', 'theme', 'subtheme'] },
   'qca/eloKyngas': { 2: ['main category', 'subcategory'], 3: ['main category', 'generic category', 'subcategory'] },
   'qca/graneheim': { 2: ['category', 'subcategory'], 3: ['theme', 'category', 'subcategory'] },
+  // Gale et al. 2013: categories under a theme ("a number of categories
+  // would fall under each theme").
+  'fw/gale': { 2: ['category', 'subcategory'], 3: ['theme', 'category', 'subcategory'] },
   'code groups': { 2: ['code group', 'subgroup'], 3: ['main group', 'code group', 'subgroup'] },
 };
 

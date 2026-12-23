@@ -4,6 +4,7 @@
 // nothing. All three fresh-eyes reviewers read the old "been here" tick as
 // "done", which made a methods draft and a list of ticks claim work no one
 // had done.
+import { goingThroughAgain } from '../core/revision.js';
 import { codebookCounts, medianInterviewWords } from '../core/overview.js';
 import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
@@ -25,9 +26,18 @@ import { unmetOnStep } from '../core/methodChecks.js';
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool));
-  if (share !== null) return { share, ...(open && { open }) };
+  if (share !== null) return { share, ...(open && { open }), ...(againOn(ws, step) && { worked: true }) };
   return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
 }
+
+// Answers looked at again after a change were worked on before: the step is
+// begun, also with none of them done yet.
+const againOn = (ws, step) => {
+  if (!CODING.has(step.tool)) return null;
+  const { project } = ws;
+  return project.codingPattern === null ? goingThroughAgain(project) : ws.patternScope?.()?.change ?? null;
+};
+const CODING = new Set(['readCode', 'preliminaryCoding']);
 
 // Steps whose job is to look (a table, a chart, a list of words): Next
 // is never held back on them, because reading them is the work.
@@ -54,6 +64,8 @@ function shareOf(ws, step) {
     case 'readCode':
     case 'preliminaryCoding': {
       const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
+      const again = againOn(ws, step);
+      if (again) return of(again.all - again.ids.length, again.all);
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
       const { decided, coded, of: answers } = codingStepCount(ws, step);
       return of(coded ? decided : 0, answers); // opening answers alone does not start coding

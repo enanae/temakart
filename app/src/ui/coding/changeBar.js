@@ -41,11 +41,12 @@ export function changeHtml(ws, answerId) {
   const change = readingChange(ws);
   if (!change || !change.ids.includes(answerId)) return '';
   const left = change.required ? ` · ${change.ids.length} to look at` : '';
+  const coded = ws.project.codes.codesOf(answerId).length > 0;
   const ask = {
     [CHANGE.NEW]: `Read before “${esc(change.label)}” was made: code it, or`,
     [CHANGE.DEFINITION]: `Coded “${esc(change.label)}” before its definition or rule changed:`,
     [CHANGE.THEORY]: `Surprising before you added “${esc(change.label)}”. Read it through that theory, mark it above if it surprises that one too, then`,
-    [CHANGE.TRIAL]: 'Coded in the first sample, before the categories were revised: change its codes, or',
+    [CHANGE.TRIAL]: `${coded ? 'Coded' : 'Opened'} before the revision: ${coded ? 'change its codes' : 'code it'}, or`,
     [CHANGE.TERM]: 'Its uses were coded before the search term’s words changed: change its codes, or',
     [CHANGE.PATTERN]: `Joined or left “${esc(change.label)}” in the new run. Read it, code it if it changes the pattern, then`,
   }[change.what];
@@ -53,13 +54,17 @@ export function changeHtml(ws, answerId) {
   // Not this takes the code off, so it looks like a removal.
   const fits = change.what === CHANGE.DEFINITION ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeFits">Still fits</button>` : '';
   const not = change.what === CHANGE.THEORY || change.what === CHANGE.PATTERN ? `<button class="btn small decide" data-change-decide="${DECISION.READ}" data-focus="changeNot">Read again</button>`
-    : change.what === CHANGE.TRIAL || change.what === CHANGE.TERM ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">Codes stand</button>`
+    : change.what === CHANGE.TRIAL || change.what === CHANGE.TERM ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">${coded ? 'Codes stand' : 'Still no code'}</button>`
       : `<button class="btn small${change.what === CHANGE.DEFINITION ? ' away' : ''}" data-change-decide="${DECISION.NOT}" data-focus="changeNot">Not this</button>`;
+  // The revision names itself and its count in the list of steps and beside
+  // Read, so its bar is only the question: answer, codes and question fit
+  // one laptop window.
+  const heading = change.what === CHANGE.TRIAL ? '' : `<p class="small" id="changeAsk"><b>${esc(changeName(change))}</b>${left}</p>`;
   const leaving = ws.leavingChange === change.id
     ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel data-focus="changeLeave">Cancel</button></div></form>`
     : '';
-  return `<div class="changeBar" role="group" aria-labelledby="changeAsk"><p class="small" id="changeAsk"><b>${esc(changeName(change))}</b>${left}</p>
-    <div class="changeActs"><span class="small">${ask}</span>${fits}${not}<button class="btn small" data-change-leave data-focus="changeLeave" aria-expanded="${!!leaving}">Leave the rest…</button></div>${leaving}</div>`;
+  return `<div class="changeBar" role="group" aria-labelledby="changeAsk">${heading}
+    <div class="changeActs"><span class="small"${heading ? '' : ' id="changeAsk"'}>${ask}</span>${fits}${not}<button class="btn small" data-change-leave data-focus="changeLeave" aria-expanded="${!!leaving}">Leave the rest…</button></div>${leaving}</div>`;
 }
 
 export function wireChange(body, ws) {

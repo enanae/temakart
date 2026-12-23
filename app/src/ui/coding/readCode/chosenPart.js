@@ -6,6 +6,7 @@
 // { answerId, from, to } in the answer's text, or null for the whole answer.
 import { $, $$ } from '../../dom.js';
 import { showChosenUnit } from '../meaningUnitsView.js';
+import { FIRST_CHOOSE, waitsForPart } from './unitFirst.js';
 import { placeWords, selectSentences, sentencesOf, snapToWords } from '../parts.js';
 
 const HIGHLIGHT = 'chosen';
@@ -15,10 +16,12 @@ export const WHOLE_FIELD = 'Code for the whole answer';
 const SELECT_WORDS = 'Select the words in the answer';
 const PART_FIELD = 'Code for the chosen part of the answer';
 
+const onPart = (ws) => Boolean(ws.chosen) || waitsForPart(ws);
+
 // The two choices above the code field, with how a part is chosen, or
 // which part is.
 export function codeWhatHtml(ws) {
-  const part = Boolean(ws.chosen);
+  const part = onPart(ws);
   const choice = (id, label, on) => `<button type="button" class="${on ? 'on' : ''}" data-code-what="${id}" data-focus="codeWhat-${id}" aria-pressed="${on}">${label}</button>`;
   return `<div class="codeWhat"><div class="seg" role="group" data-arrows aria-label="What to code">${choice('whole', 'Whole answer', !part)}${choice('part', 'Part of the answer', part)}</div>
     <span class="small" id="partWhere" role="status">${whereWords(ws)}</span></div>`;
@@ -41,6 +44,7 @@ export function chooseCodePart(body, ws, place, range = null) {
   if (place) {
     const { text } = ws.answer(ws.current);
     ws.chosen = { answerId: place.answerId, ...snapToWords(text, place.from, place.to) };
+    ws.unitChoice = { answerId: place.answerId, part: true };
   } else {
     ws.chosen = null;
     ws.part = null;
@@ -55,7 +59,7 @@ export function chooseCodePart(body, ws, place, range = null) {
 
 function showChosen(body, ws) {
   for (const button of $$('[data-code-what]', body)) {
-    const on = (button.dataset.codeWhat === 'part') === Boolean(ws.chosen);
+    const on = (button.dataset.codeWhat === 'part') === onPart(ws);
     button.classList.toggle('on', on);
     button.setAttribute('aria-pressed', String(on));
   }
@@ -65,8 +69,10 @@ function showChosen(body, ws) {
   const field = $('#codeField', body);
   if (!field) return;
   field.dataset.whole ??= field.placeholder;
-  field.placeholder = ws.chosen ? 'Add a code for these words' : field.dataset.whole;
-  field.setAttribute('aria-label', ws.chosen ? PART_FIELD : WHOLE_FIELD);
+  const waits = waitsForPart(ws);
+  field.placeholder = waits && !$('#condensed-whole', body) ? FIRST_CHOOSE : onPart(ws) ? 'Add a code for these words' : field.dataset.whole;
+  field.setAttribute('aria-label', onPart(ws) ? PART_FIELD : WHOLE_FIELD);
+  field.readOnly = waits;
 }
 
 // Chooses whole sentences first..last. selecting: also as the browser's own
@@ -96,12 +102,13 @@ export function sentenceAfter(ws, part) {
 }
 
 export function wireCodeWhat(body, ws) {
-  if (ws.chosen) showChosen(body, ws);
+  if (onPart(ws)) showChosen(body, ws);
   if (canHighlight()) CSS.highlights.delete(HIGHLIGHT); // drawn again with the words marked (parts.js)
   for (const button of $$('[data-code-what]', body)) {
     button.onclick = () => {
       if (button.dataset.codeWhat === 'whole') {
         document.getSelection()?.removeAllRanges();
+        ws.unitChoice = { answerId: ws.answer(ws.current).id, part: false };
         chooseCodePart(body, ws, null);
       } else if (!ws.chosen && !(sentencesOf(ws.answer(ws.current)).length > 1 && chooseSentences(body, ws, 0, 0, { selecting: false }))) {
         $('#partWhere', body).textContent = SELECT_WORDS;

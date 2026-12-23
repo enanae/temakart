@@ -6,7 +6,8 @@ import { $ } from '../dom.js';
 
 export function firstCodingField(container) {
   if (!matchMedia('(pointer: fine)').matches || !wholeAnswerInView(container)) return null;
-  return $('#tabBody [data-focus="condensed-whole"]', container) ?? $('#codeField', container);
+  const field = $('#tabBody [data-focus="condensed-whole"]', container) ?? $('#codeField', container);
+  return field?.readOnly ? $('#tabBody .answer .quote', container) : field; // a part of the answer is chosen first
 }
 
 function wholeAnswerInView(container) {

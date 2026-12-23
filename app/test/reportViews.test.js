@@ -50,10 +50,10 @@ test('the framework method ends in its matrix, summative content analysis in its
   assert.deepEqual(extrasOf(p), []);
 });
 
-test('the matrix has a sheet per theme, then the codes in no theme yet', () => {
+test('the matrix has a sheet per category, then the codes in no category yet', () => {
   const p = framework();
   const sheets = matrixSheetsOf(p);
-  assert.deepEqual(sheets.map((s) => s.theme?.name ?? null), ['Working together', null]);
+  assert.deepEqual(sheets.map((s) => s.category?.name ?? null), ['Working together', null]);
   assert.deepEqual(sheets[0].codes, ['shared language', 'workload']);
   assert.deepEqual(sheets[1].codes, ['career']);
   assert.deepEqual(studentsWithCode(p, answers, 'shared language').map((s) => s.personId), ['s1', 's2']);
@@ -112,9 +112,9 @@ test('the matrix tables: an empty cell is not indexed, a coded cell without summ
   assert.deepEqual(sheet.rows[0].cells, ['[person 1] helped with terms', CELL.NOT_CHARTED]);
   assert.deepEqual(sheet.rows[1].cells, ['“Tverrfaglig arbeid ga meg nye venner.”', CELL.NOT_INDEXED], 'a short answer stands as its own summary');
   assert.deepEqual(sheet.rows[1].groups, ['MN']);
-  assert.equal(loose.name, 'Codes in no theme yet');
+  assert.equal(loose.name, 'Codes in no category yet');
   const book = matrixWorkbook(p, context);
-  assert.deepEqual(book.sheets.map((s) => s.name), ['Working together', 'Codes in no theme yet', 'About']);
+  assert.deepEqual(book.sheets.map((s) => s.name), ['Working together', 'Codes in no category yet', 'About']);
   assert.deepEqual(book.sheets[0].rows[0], ['Student', 'Id in the file', 'Fakultet', 'shared language', 'workload']);
   assert.ok(book.texts.some((t) => t.where === 'summary in the framework matrix' && t.text.startsWith('[person 1]')));
   assert.deepEqual(book.quoted.map((a) => a.personId).sort(), ['s1', 's2', 's3']);

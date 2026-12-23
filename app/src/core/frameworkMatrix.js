@@ -1,8 +1,8 @@
 // Epic D0, framework method: the framework matrix (Gale et al.
 // 2013). One row per student, one column per code of the working
 // analytical framework, and in each cell a short summary the person
-// writes while charting. Codes are grouped by theme (category): the
-// method keeps one sheet per theme. A cell is kept by student and code
+// writes while charting. Codes are grouped by category: the
+// method keeps one sheet per category. A cell is kept by student and code
 // name, never with interview text: the summary is the person's own words.
 import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { sameName } from './names.js';
@@ -108,29 +108,29 @@ export class FrameworkMatrix {
   }
 }
 
-// The working framework as the matrix shows it: each theme with its codes,
-// then the codes in no theme yet. [{ theme: category | null, codes }].
+// The working framework as the matrix shows it: each category with its codes,
+// then the codes in no category yet. [{ category: … | null, codes }].
 // With answers, the questions are one more sheet ({ byQuestion: true,
 // codes: question columns }); charting can start there, before any code.
 // Returning-user walk (9 Dec, cause 1): it comes last, so the framework's
-// own themes lead once they exist (Gale et al. 2013: one chart per
-// theme, students by codes).
+// own categories lead once they exist (Gale et al. 2013: one chart per
+// category, students by codes).
 export function matrixSheetsOf(project, answers = null) {
   const codes = project.codeNames();
-  const themes = project.categories.categories
-    .map((theme) => ({ theme, codes: codes.filter((code) => theme.codes.some((c) => sameName(c, code))) }))
+  const categories = project.categories.categories
+    .map((category) => ({ category, codes: codes.filter((code) => category.codes.some((c) => sameName(c, code))) }))
     .filter((sheet) => sheet.codes.length);
   const loose = project.categories.loose(codes);
   const questions = answers ? questionsOf(answers).map(questionColumn) : [];
   return [
-    ...themes,
-    ...(loose.length ? [{ theme: null, codes: loose }] : []),
-    ...(questions.length ? [{ theme: null, byQuestion: true, codes: questions }] : []),
+    ...categories,
+    ...(loose.length ? [{ category: null, codes: loose }] : []),
+    ...(questions.length ? [{ category: null, byQuestion: true, codes: questions }] : []),
   ];
 }
 
 // Which sheet: the same name for it in charting, interpreting and the report.
-export const sheetKey = ({ theme, byQuestion = false }) => (byQuestion ? 'questions' : theme ? `theme:${theme.id}` : 'loose');
+export const sheetKey = ({ category, byQuestion = false }) => (byQuestion ? 'questions' : category ? `category:${category.id}` : 'loose');
 
 // True when a cell under a question column holds a summary.
 export const chartedByQuestion = (project) => project.matrix.all().some((cell) => isQuestionColumn(cell.code));
@@ -208,7 +208,7 @@ export function chartedOf(project, answers, code) {
   return { charted: students.filter((s) => isCharted(project, s, code)).length, of: students.length };
 }
 
-// The same for a sheet (a theme's codes), or every sheet: the one count of
+// The same for a sheet (a category's codes), or every sheet: the one count of
 // "charted" that the charting step, its step mark and the Report all use.
 export function chartedIn(project, answers, codes) {
   return codes.map((code) => chartedOf(project, answers, code)).reduce((sum, c) => ({ charted: sum.charted + c.charted, of: sum.of + c.of }), { charted: 0, of: 0 });
@@ -223,10 +223,10 @@ const quoted = (text) => `“${text}”`;
 export const answersIn = (project, answers, personId, label) => answers.filter((a) => a.personId === personId && inColumn(project, a, label));
 
 // The matrix as sheets, for the Report step and the spreadsheet: one per
-// theme, every read student as a row (expert review F8: a student with
-// nothing on a theme keeps an empty row, which the method reads). context:
+// category, every read student as a row (expert review F8: a student with
+// nothing on a category keeps an empty row, which the method reads). context:
 // { answers, numbers, groupNames }. shown(text): the person's text with
-// its placeholders. Returns [{ key, name, theme, labels, codes, rows: [{
+// its placeholders. Returns [{ key, name, category, labels, codes, rows: [{
 // personId, student, groups, states, texts, cells: [text] }] }]. A text is
 // what the cell itself says; a cell adds the quote chosen for it, as the
 // file writes it.
@@ -247,7 +247,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   };
   // F7: the question sheet shows once a question cell is charted.
   const sheets = matrixSheetsOf(project, chartedByQuestion(project) ? answers : null);
-  return sheets.map(({ theme, codes, byQuestion = false }) => {
+  return sheets.map(({ category, codes, byQuestion = false }) => {
     const rows = [...people.values()].filter((p) => read.has(p.personId)).map((p) => {
       const { personId } = p;
       const states = codes.map((code) => (has(personId, code) ? cellState(project, { personId, answers: theirs(personId, code) }, code) : ''));
@@ -265,8 +265,8 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
         cells: codes.map((code, k) => `${texts[k]}${states[k] && states[k] !== 'own' ? quoteOf(personId, code) : ''}`),
       };
     });
-    const name = byQuestion ? 'By question' : theme ? shown(theme.name, 'category name') : 'Codes in no theme yet';
-    return { key: sheetKey({ theme, byQuestion }), name, theme, byQuestion, labels: codes, codes: codes.map((code) => (byQuestion ? columnName(code) : shown(code, 'code name'))), rows };
+    const name = byQuestion ? 'By question' : category ? shown(category.name, 'category name') : 'Codes in no category yet';
+    return { key: sheetKey({ category, byQuestion }), name, category, byQuestion, labels: codes, codes: codes.map((code) => (byQuestion ? columnName(code) : shown(code, 'code name'))), rows };
   });
 }
 
@@ -275,7 +275,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
 export function sheetNames(names) {
   const used = new Set();
   return names.map((name) => {
-    const base = name.replace(/[:\\/?*[\]]/g, ' ').trim().slice(0, 28) || 'Theme';
+    const base = name.replace(/[:\\/?*[\]]/g, ' ').trim().slice(0, 28) || 'Category';
     let candidate = base;
     for (let n = 2; used.has(candidate.toLocaleLowerCase('nb')); n += 1) candidate = `${base} ${n}`;
     used.add(candidate.toLocaleLowerCase('nb'));
@@ -290,7 +290,7 @@ function sampleRow(tables) {
   return { text: row.cells.find(Boolean), who: [row.student, row.personId, ...row.groups].join(', '), without: 'A letter for this student, such as “Student A”' };
 }
 
-// The spreadsheet: one sheet per theme, as Gale et al. lay it
+// The spreadsheet: one sheet per category, as Gale et al. lay it
 // out, and an About sheet. Returns { sheets, texts } (texts for the check
 // before export).
 export function matrixWorkbook(project, context) {
@@ -314,7 +314,7 @@ export function matrixWorkbook(project, context) {
   ] }));
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['Framework matrix', 'One sheet per theme, one row per student with an answer opened for coding, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
+    ['Framework matrix', 'One sheet per category, one row per student with an answer opened for coding, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
     ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
     ['Empty cell', 'None of the student’s answers has the code (not indexed), or they are not opened for coding yet.'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],

@@ -7,6 +7,7 @@ import { agreementRule, AGREEMENT } from './kindRules.js';
 import { reliabilitySampleSize } from './hypotheses.js';
 import { subjectsOf } from './memos.js';
 import { decidesOnThemes, reviewOf, THEME_REVIEW, THEME_REVIEW_NAMES } from './themeReviews.js';
+import { REVISION_STATE, revisionState } from './revision.js';
 import { codesEveryAnswer, isReadForCoding } from './readForCoding.js';
 
 const MOST_NAMED = 4; // more categories than this are counted, not named
@@ -19,8 +20,7 @@ const noCriterion = (project) => isKind(project, 'qca', 'mayringInductive') && !
 // Mayring (2014): the criterion and the categories are revised after 10 to
 // 50 % of the material. Not said while the first sample is still coded.
 function unrevised(project) {
-  if (!isKind(project, 'qca', 'mayringInductive') || noCriterion(project) || project.activeSample || !hasCodes(project)) return false;
-  return project.selectionState === 'revise' || (project.selectionState === null && project.round === 1);
+  return !noCriterion(project) && hasCodes(project) && [REVISION_STATE.REVISE, REVISION_STATE.DUE].includes(revisionState(project));
 }
 
 // Two codings that are not compared have no agreement to report.
@@ -37,9 +37,12 @@ export function smallSample(project, total) {
 
 const MEMO_SOURCES = { constructivist: 'Charmaz 2014', straussian: 'Strauss and Corbin 1990', classic: 'Glaser 1978' };
 
+// Whether the method writes memos on its categories throughout.
+export const writesMemosOnCategories = (method) => method?.id === 'gt' && Boolean(MEMO_SOURCES[method.kind]);
+
 // Grounded theory's categories that no memo is about, and none is sorted to.
 export function categoriesWithoutMemo(project) {
-  if (project.method?.id !== 'gt' || !MEMO_SOURCES[project.method.kind]) return [];
+  if (!writesMemosOnCategories(project.method)) return [];
   const book = project.categories;
   const { memos } = project.memos;
   const about = (category) => memos.some((memo) => subjectsOf(memo).some((s) => s.kind === 'category' && s.ref === category.id) || project.relations.pileOf(memo, book) === category.id);
@@ -86,7 +89,9 @@ function unreadAnswers(project, answers) {
 
 const noLatentTheme = (project) => isKind(project, 'qca', 'graneheim') && project.categories.top.length > 0 && !project.findings.themes.length;
 
-// What leaving a step with one of these unmet says: { words, says, go }.
+// What leaving a step with one of these unmet says: { words, says, go, fix }.
+// fix: a button that opens the step where it is put right, with the field to
+// start in (plan 6, week 4: a prompt that names a fault leads to its remedy).
 const ON_LEAVING = [
   {
     tools: ['codeCards', 'readCode'],
@@ -100,6 +105,7 @@ const ON_LEAVING = [
     unmet: unrevised,
     words: 'The selection criterion and the categories are not revised yet.',
     says: 'Mayring 2014: both are revised after 10 to 50 % of the material.',
+    fix: { label: 'Revise now', tool: 'codeCards', focus: 'selCriterion' },
     go: 'Go on without revising',
   },
   {

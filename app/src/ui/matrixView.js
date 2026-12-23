@@ -1,9 +1,9 @@
 // The framework matrix as it is read (Gale et al. 2013, stages 6 and 7): one
-// theme at a time, a row per student, a column per code. The same view in
-// the Interpreting step and in the Report. The theme is chosen in one place,
+// category at a time, a row per student, a column per code. The same view in
+// the Interpreting step and in the Report. The category is chosen in one place,
 // the list over the table, and the choice is the one made in Charting (plan
 // 6, week 2: 8 of 18 simulated users and 5 of 7 experts; a block of tabs
-// repeated the step list's themes before).
+// repeated the step list's categories before).
 //
 // A coded cell opens to the words that carry the code, so a reader can go
 // back from the summary to what was said (16 of 18 and 7 of 7).
@@ -17,14 +17,14 @@ import { quoteText } from '../core/quotes.js';
 const LOOK = 'matrixTable';
 const CHARTED = 'charted';
 
-// The list of themes, each with how far its charting is, and the way to the
+// The list of categories, each with how far its charting is, and the way to the
 // next. sheets: [{ key, name, charted, of }]; at: the one shown.
 export const sheetOptionText = ({ name, charted, of }) => `${esc(name)} (${charted} of ${of} cells charted)`;
 export function sheetPickerHtml(sheets, at, label) {
   return `<div class="matrixPick">
     <label class="small" for="matrixSheet">${label}</label>
     <select class="field" id="matrixSheet" data-focus="matrixSheet">${sheets.map((s, i) => `<option value="${esc(s.key)}"${i === at ? ' selected' : ''}>${sheetOptionText(s)}</option>`).join('')}</select>
-    <button class="btn small" id="matrixNextSheet" data-focus="matrixNextSheet"${at < sheets.length - 1 ? '' : ' disabled'}>Next theme</button>
+    <button class="btn small" id="matrixNextSheet" data-focus="matrixNextSheet"${at < sheets.length - 1 ? '' : ' disabled'}>Next category</button>
   </div>`;
 }
 
@@ -108,8 +108,8 @@ export function matrixHtml(ws, context) {
   const table = tables[at];
   const words = `${plural(table.rows.length, 'student')} with an answer opened for coding${emptyCellWords(ws, table)}.`;
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle">
-    <div class="matrixHead"><h4 id="matrixTitle">Framework matrix</h4>${sheetPickerHtml(tables.map((t) => ({ ...t, ...countOf(t) })), at, 'Theme')}</div>
-    <p data-help="Framework matrix">One sheet per theme, one row per student with an answer opened for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
+    <div class="matrixHead"><h4 id="matrixTitle">Framework matrix</h4>${sheetPickerHtml(tables.map((t) => ({ ...t, ...countOf(t) })), at, 'Category')}</div>
+    <p data-help="Framework matrix">One sheet per category, one row per student with an answer opened for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
     <div class="matrixLine"><p class="small">${words}</p>${columnsInViewHtml(LOOK, table.byQuestion ? 'Questions' : 'Codes')}</div>
     ${wideTableHtml({
     label: `${table.name}, framework matrix`, look: LOOK, columns: table.codes.length, caption: `${table.name}. ${words}`,

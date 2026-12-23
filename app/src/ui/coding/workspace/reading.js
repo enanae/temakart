@@ -6,7 +6,7 @@ import { WAYS } from '../../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from '../changeBar.js';
 import { SURPRISE_SCOPE } from '../../../core/theories.js';
-import { changeName } from '../../../core/changes.js';
+import { changeName, REVISION } from '../../../core/changes.js';
 import { codesEveryAnswer } from '../../../core/readForCoding.js';
 import { RELIABILITY } from '../../../core/coders.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
@@ -114,7 +114,8 @@ export class WorkspaceReading {
 
   // Design round 58: reads the answers a change reopened.
   readChange(change) {
-    this.project.readPattern(`${CHANGE_SCOPE}${change.id}`, `the answers to look at again ${changeName(change).replace(/^Since/, 'since')}`);
+    const which = change.label === REVISION ? 'the answers again, after the revision' : `the answers to look at again: ${changeName(change)}`;
+    this.project.readPattern(`${CHANGE_SCOPE}${change.id}`, which);
     this.leavingChange = null;
     const first = this.patternScope()?.ids.map((id) => this.indexById.get(id))[0];
     if (this.tab !== 'code') this.tab = 'code';
@@ -128,7 +129,7 @@ export class WorkspaceReading {
     const i = this.nextInMixedOrder();
     if (i !== null && this.patternScope()?.change) { this.go(i, { way: WAYS.OTHER }); return; }
     this.project.codingPattern = null;
-    this.say(`Every answer ${changeName(change).replace(/^Since/, 'since')} has been looked at.`);
+    this.say(`Every answer to look at again is done: ${changeName(change)}.`);
     this.changed();
   }
 

@@ -154,7 +154,7 @@ export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
       const at = Number(button.dataset.step);
       const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
       const next = $('#nextStep', container);
-      if (next && at > current && warnBeforeNext(container, next, current, (pressed) => goBy(pressed)(at))) return;
+      if (next && at > current && warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to))) return;
       go(at);
     };
   }
@@ -168,7 +168,7 @@ export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
     // A round that is due takes the slot (round 77): it names where it goes.
     const at = next.dataset.to ? Number(next.dataset.to) : nextBuilt(routeSteps(container), current);
     if (at < 0) { onOutputs(); return; }
-    if (warnBeforeNext(container, next, current, (pressed) => goBy(pressed)(at))) return;
+    if (warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to))) return;
     go(at);
   };
 }
@@ -245,6 +245,7 @@ export class RouteNav {
   wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.()), () => ws.projectBar?.open('outputs')); }
 
   open(i, ws) {
+    ws.saveMemoDrafts?.();
     this.show(i, ws);
     // Design round 70: a step starts at its top, from wherever it is opened
     // (the step list, the Project overview, a step's own button). Week 3:

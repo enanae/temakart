@@ -529,6 +529,12 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .codeDefined{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center}
 .codeDefined .code{justify-self:start;text-align:left}
 .codeDefined .field{width:100%;min-height:32px;box-sizing:border-box;field-sizing:content;resize:vertical}
+.themeWhole{display:grid;gap:8px;padding:12px;margin-bottom:14px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 26%,var(--paper))}
+.themeWhole h3,.themeAnswersHead{margin:0}
+.themeWholeCols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.themeWholeCols > *{display:grid;gap:8px;align-content:start}
+.themeWhole textarea.field{width:100%;min-height:96px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
+.themeCodes{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .reviewStep > .cmpTop{margin:0}
 .reviewStep > .cmpTop > .seg{margin-left:auto}
 @media (max-width:600px){.codeDefined{grid-template-columns:minmax(0,1fr)}}

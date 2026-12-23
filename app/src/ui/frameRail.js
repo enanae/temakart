@@ -165,6 +165,8 @@ function markWarn(next, ws, step) {
   put('warn', said?.words);
   put('says', said?.says);
   put('goOn', said?.go);
+  const at = said?.fix ? ws.routeNav.steps.findIndex(({ tool }) => tool === said.fix.tool) : -1;
+  put('fix', at >= 0 ? JSON.stringify({ ...said.fix, at }) : '');
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
@@ -462,14 +464,15 @@ function markLeft(container, ws) {
 }
 
 // Beside a long step name the words would squeeze it into more lines than it
-// has alone; then they go under it.
+// has alone, or run over it; then they go under it.
 function placeLeftWords(container) {
   for (const word of $$('.leftWords', container)) {
     const button = word.closest('.routeStep');
     const name = $('.railName', button);
     const beside = linesOf(name);
+    const cut = name.scrollWidth > name.clientWidth + 1; // one long word cannot wrap: it would run under the words
     button.classList.add('wordBelow');
-    if (beside <= linesOf(name)) button.classList.remove('wordBelow');
+    if (!cut && beside <= linesOf(name)) button.classList.remove('wordBelow');
   }
 }
 const linesOf = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));

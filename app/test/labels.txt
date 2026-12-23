@@ -177,7 +177,6 @@ Codes	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.t
 Codes by group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Codes for the core	field: Glaser 1978, selective coding
 Codes for this answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
-Codes in no theme yet	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Codes in no … yet	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes in …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes were applied to whole answers	software: ATLAS.ti "Apply codes"
@@ -1511,7 +1510,6 @@ Back	software: browsers and most apps; shown when there is no answer to go back 
 Back to … (K)	plain: the Back button names the student it returns to, with its key (design round 64)
 First version · revise after the first sample	field: Mayring 2014 (inductive category formation: criterion revised after 10-50 % of the material); design round A4
 Revise now: the first sample is coded	field: Mayring 2014 (revision after part of the material); design round A4
-Revised after the first sample	field: Mayring 2014; design round A4
 To revise	field: Mayring 2014 (revision of categories and criterion); design round A4
 Selection criterion and level of abstraction	field: Mayring 2014 (the two terms the step already uses); design round A4
 Svar	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
@@ -1714,9 +1712,6 @@ What this version does (build …)	plain: shown on the pointer over the version,
 Version …	software: the app's version at the foot of the page, as in About boxes (Apple HIG, Microsoft Windows app guidelines)
 … (Likert items) (…)	guide (Rating scale (Likert item); full phrasing read 15 Dec)
 Malterud 2012: write a condensate for each subgroup	field: Malterud 2012, step 3 (condensation: a condensate for each code subgroup)
-Next theme	plain: Gale et al. 2013, one sheet per theme; charting goes theme by theme (plan 4 week 3)
-Theme to chart	field: Gale et al. 2013, stage 6, charting by theme (plan 4 week 3)
-Add “…” to the codebook	plain: Krippendorff 2019; Neuendorf 2017, the codebook is fixed before the reliability test; a new code goes into it (plan 4 week 3)
 Another variable	field: Neuendorf 2017, variable in the codebook; Riffe et al. 2019 (plan 4 week 3)
 Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
 Integrating the categories	field: Charmaz 2014, theoretical integration from sorted memos and diagrams; replaces Storyline for the constructivist kind (plan 4 week 3, teachers)
@@ -1794,3 +1789,21 @@ Not compared yet	field: Krippendorff 2019, Mayring 2014 (two codings are compare
 No theme yet	field: Graneheim and Lundman 2004 (a theme links the categories)
 Last time, …: …	plain: project card: what the last session did, in counts (plan 6 week 3)
 Last opened …	software: macOS Finder “Date Last Opened”, Word and Google Docs lists of recent files
+Revision	field: Mayring 2014, revision of the categories; plan 6 week 4; the answers listed after it; Mayring 2014, p. 13: after a change of the category system "the material has to be coded again from the beginning"
+Revise now	field: Mayring 2014 (revision of the categories after part of the material); plan 6 week 4: button in the question before the next step
+Coded	plain: qualitative content analysis, the answer has a code
+Opened	plain: plan 6 week 3, an answer opened for coding
+Still no code	plain: plan 6 week 4, an answer looked at again after the revision and left without a code
+Revised after the first part of the answers	field: Mayring 2014 (revision after 10 to 50 % of the material)
+Go through the … again	field: Mayring 2014, p. 13: the material is coded again from the beginning; "go through" says that the person does it
+Nothing to change	plain: plan 6 week 4, the revision ends with everything left as it was
+Codes in no category yet	field: Gale et al. 2013, stage 4: codes are grouped into categories
+Next category	field: Gale et al. 2013, charting by category
+Category to chart	field: Gale et al. 2013, "summarizing the data by category from each transcript"
+Memo on this category	field: Charmaz 2014, memos on categories throughout the analysis
+Use a code from the codebook	field: codebook (Neuendorf 2017; Krippendorff 2019); plan 6 week 4
+Add to the codebook	field: codebook (Neuendorf 2017); plan 4 week 3, asked again in plan 6 week 4
+First choose a part of the answer	guide (Part of the answer); plan 6 week 4, the meaning unit is chosen before it is condensed (Graneheim and Lundman 2004)
+Its answers	plain: the answers of the theme named above (plan 6 week 4)
+What is the one central idea of this theme?	field: Braun and Clarke 2013, 2021, central organising concept, in plain words
+Its central organising concept: an idea the answers share, not only a topic	field: Braun and Clarke 2021, central organising concept, shared meaning and not topic
