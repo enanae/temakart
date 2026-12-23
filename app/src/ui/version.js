@@ -26,11 +26,12 @@ async function liveVersion() {
 }
 
 export function mountVersion(container) {
+  // One link, not a line and a link (22 Dec: the frame's word limit). The
+  // date stands on the version page and on the pointer (23 Dec: with the date
+  // the frame was two words over while the similar answers were being found).
   const date = BUILD.date ? new Date(BUILD.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  // One link, not a line and a link (22 Dec: the frame's word limit); the
-  // build shows on the pointer, and the exports name it.
-  const shown = `Version ${shortNumber(BUILD.number) || BUILD.id}${date ? `, ${date}` : ''}`;
-  container.innerHTML = `<a href="version.html" target="_blank" rel="noopener" title="What this version does (build ${BUILD.id})">${shown}</a>
+  const shown = `Version ${shortNumber(BUILD.number) || BUILD.id}`;
+  container.innerHTML = `<a href="version.html" target="_blank" rel="noopener" title="What this version does (build ${BUILD.id}${date ? `, ${date}` : ''})">${shown}</a>
     <span class="update" id="update" hidden>
       <span>A newer version is live. Your work is saved; after reloading, open your file again.</span>
       <button class="btn small go" id="reload">Reload to update</button>
