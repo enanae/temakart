@@ -436,6 +436,7 @@ function wire(body, ws) {
     workspace.say(`“${name}” is not in the codebook, so the reliability test did not cover it. Add it to the codebook to code with it.`);
     return true;
   }
+  ws.askAboutCodebook = () => outsideFixedCodebook(ws, field.value); // asked again after the computer redraws
   $('#newCode', body).onsubmit = (event) => {
     event.preventDefault();
     add();

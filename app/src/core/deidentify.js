@@ -5,7 +5,7 @@
 //
 // The result is pseudonymised, never anonymised: the original file and the
 // browser's copy keep the real words. The rules can miss things, such as
-// "the only Sámi student in my class", which is why the person can add
+// "my mother is the mayor of the town", which is why the person can add
 // their own words.
 import { analysisTexts } from './analysis.js';
 
@@ -38,17 +38,37 @@ export const REASONS = Object.freeze({
   place: 'on the list of places',
   institution: 'on the list of universities and colleges',
   course: 'looks like a course code',
+  only: 'can point to one person',
   capital: 'a capital letter in the middle of a sentence',
   own: 'added by you',
 });
 
+// What a saved file says about its placeholders, and what no rule looks
+// for (plan 5, week 6: the wording must not promise more than is checked).
+export const NOT_LOOKED_FOR = 'details that together point to one student, or dialect';
+export const PLACEHOLDER_NOTE = `Words replaced in De-identify, and words found there but not checked yet, are shown as placeholders such as [person 1]. temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}.`;
+
 // The versions of the lists, for the audit trail (B4).
 export const LIST_VERSION = '2026-12-04';
 
-const lower = (word) => word.toLocaleLowerCase('nb');
+const lower = (word) => word.toLowerCase(); // the same as in Norwegian, and much faster than asking for its locale at every word
 const NAME_SET = new Set(FIRST_NAMES.map(lower));
 const PLACE_SET = new Set(PLACES.map(lower));
 const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
+
+// Words that say someone was the only one ("den eneste fra mitt studium"):
+// with a study programme or a background beside it, one person is left
+// (Saunders, Kitzinger and Kitzinger 2015, jigsaw identification; plan 5,
+// week 6). "Det eneste" is about a thing and is not looked for,
+// and in the person's own words it names a code, not a person. The word
+// that says which one goes with it ("den eneste samiske"), or that detail
+// would stay readable beside the placeholder. A name keeps its own row.
+const FEW_WORDS = 'fra|frå|som|i|på|med|av|til|og|eller|er|var|from|in|who|that|with|of|to|and|or|is|was';
+const ONLY_ONE = [
+  new RegExp(`(?<!\\p{L})[Dd]en (?:eneste|einaste)(?: (?!(?:${FEW_WORDS})(?!\\p{L}))\\p{Ll}[\\p{L}-]*)?(?!\\p{L})`, 'gu'),
+  /(?<!\p{L})[Tt]he only (?:[\p{L}-]+ )?(?:one|student|person|woman|man|girl|boy)(?!\p{L})/gu,
+];
+const onlyOneIn = (text) => ONLY_ONE.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => ({ word: m[0], start: m.index })));
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
 const SENTENCE_END = /[.!?:;\n«"“(]\s*$/;
@@ -84,8 +104,13 @@ export function wordsIn(text) {
 
 // Every word in one text with the reasons a rule finds, [] for most.
 function everyWordIn(text) {
+  // Only what stands between two words can end a sentence, so only that is
+  // looked at (plan 5, week 6: reading everything before each word again
+  // took a third of the wait when a method opens on a slow laptop).
+  let lastEnd = 0;
   return [...text.matchAll(WORD)].map((match) => {
-    const atStart = match.index === 0 || SENTENCE_END.test(text.slice(0, match.index));
+    const atStart = match.index === 0 || SENTENCE_END.test(text.slice(lastEnd, match.index));
+    lastEnd = match.index + match[0].length;
     return { word: match[0], start: match.index, reasons: reasonsFor(match[0], atStart) };
   });
 }
@@ -131,6 +156,10 @@ export function findWords(texts, own = []) {
       if (reasons.length) note(keyOf(word), word, reasons, i, start);
       else if (/^\p{Lu}/u.test(word)) atSentenceStart.push({ key: keyOf(word), word, i, start });
     }
+    // A phrase the person added over the same words is the one to decide on.
+    const added = own.flatMap((phrase) => phraseIn(text, phrase).map(({ word, start }) => ({ from: start, to: start + word.length })));
+    const covered = (from, length) => added.some((a) => from < a.to && from + length > a.from);
+    if (texts[i].personId !== null) for (const { word, start } of onlyOneIn(text)) if (!covered(start, word.length)) note(keyOf(word), word, ['only'], i, start);
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
   const inSentence = new Map([...rows].map(([key, row]) => [key, row.uses]));
@@ -154,7 +183,7 @@ export function findWords(texts, own = []) {
 
 // Whether only the uses of a found word with a capital letter are that
 // word: so unless the person added it.
-export const capitalOnly = (row) => /^\p{Lu}/u.test(row.word) && !row.reasons.includes('own');
+export const capitalOnly = (row) => /^\p{Lu}/u.test(row.word) && !row.reasons.some((reason) => reason === 'own' || reason === 'only');
 
 // The words still to check in one text, for the marks while reading:
 // pieces { text, check }. keys: the keys not yet decided, a Set, or a Map

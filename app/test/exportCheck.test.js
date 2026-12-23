@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wordsLeft, smallGroups, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
+import { readFileSync } from 'node:fs';
+import { wordsLeft, smallGroups, quotedOften, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../src/core/reportFiles.js';
 import { findWords, projectTexts } from '../src/core/deidentify.js';
 import { buildParagraphUnits } from '../src/core/units.js';
@@ -72,4 +73,17 @@ test('the quotes file has a heading per category and cites each quote', () => {
   const sheet = quotesSheet(rows, ['Fakultet']);
   assert.deepEqual(sheet[0], ['Category or theme', 'Quote', 'Student', 'Id in the file', 'Fakultet', 'Why this quote', 'Answer id']);
   assert.equal(sheet.length, 3);
+});
+
+test('students quoted more than once are listed with their quotes, a quote under two themes once', () => {
+  const quotes = [{ student: 'Student 1', quote: 'a' }, { student: 'Student 1', quote: 'a' }, { student: 'Student 2', quote: 'b' },
+    { student: 'Student 2', quote: 'c' }, { student: 'Student 3', quote: 'd' }, { student: 'Student 3', quote: 'e' }, { student: 'Student 3', quote: 'f' }];
+  assert.deepEqual(quotedOften(quotes), [{ student: 'Student 3', quotes: ['d', 'e', 'f'] }, { student: 'Student 2', quotes: ['b', 'c'] }]);
+  assert.deepEqual(quotedOften([]), []);
+});
+
+test('no file promises that every identifying detail is a placeholder', () => {
+  const files = ['reportFiles', 'reportTables', 'refiQda', 'frameworkMatrix'].map((f) => readFileSync(new URL(`../src/core/${f}.js`, import.meta.url), 'utf8'));
+  for (const source of files) assert.doesNotMatch(source, /details that could identify a student are shown/);
+  assert.match(quotesText(quoteRows(project(), context), { title: 'T', groupNames: [] }), /it does not look for details that together point to one student/);
 });

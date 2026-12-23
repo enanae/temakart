@@ -17,7 +17,7 @@ export const codedWords = (coded) => `${num(coded)} coded`;
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
 export function stepStatus(ws, step, { underBracket = false } = {}) {
-  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
+  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words found are checked';
   const inSample = sampleOf(ws);
   const sampleWords = inSample && !underBracket ? ' in the first sample' : '';
   if (step.tool === 'familiarisation') {

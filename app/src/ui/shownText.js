@@ -53,10 +53,20 @@ const stepWords = (ws) => new Set((ws.routeNav?.steps ?? []).flatMap((step) => s
 
 const isStepWord = (row, ofSteps) => ofSteps.has(row.key) && !row.students && row.reasons.every((reason) => reason === 'capital');
 
-// The words the rules find now, for De-identify's own list.
+// The words the rules find now, for De-identify's own list. A screen and its
+// step count ask for them in the same moment, so the last result is given
+// again while every text and every word of the person's own is the same.
+const lastFound = new WeakMap();
+const sameTexts = (a, b) => a.length === b.length && a.every((t, i) => t.text === b[i].text && t.personId === b[i].personId);
+
 export function foundWords(ws) {
+  const texts = projectTexts(ws.project, ws.corpus.units);
+  const own = ws.project.deid.own.join('\n');
+  const last = lastFound.get(ws);
+  const rows = last?.own === own && sameTexts(last.texts, texts) ? last.rows : findWords(texts, ws.project.deid.own);
+  lastFound.set(ws, { texts, own, rows });
   const ofSteps = stepWords(ws);
-  return findWords(projectTexts(ws.project, ws.corpus.units), ws.project.deid.own).filter((row) => !isStepWord(row, ofSteps));
+  return rows.filter((row) => !isStepWord(row, ofSteps));
 }
 
 // The words that may identify a student, from the rules over every text

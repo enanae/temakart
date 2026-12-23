@@ -12,6 +12,8 @@
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
 --hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
 --hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--r-s:6px;--round:999px;--routeH:58px;
+/* Version 1.2: two widths for what stands in a step. Text and forms stop at --w-text, where a line is still easy to read; lists, tables and boards take the whole step. */
+--w-text:760px;
 /* Version 1.1: two corners (--r a box or control, --r-s a thing inside one; --round only for what is a circle),
    one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for open or shown and one for chosen. */
 --fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--picked:color-mix(in srgb,var(--green) 45%,var(--paper));
@@ -103,7 +105,8 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* A decision just made stays in its place, pressed, until Next answer (stillness, 8 Dec). */
 .yesNo .btn.decide.on:disabled{background:var(--shown);border-color:var(--ink);color:var(--ink)}
 .btn:hover:not(:disabled){filter:brightness(.96)}
-.field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid var(--edge);border-radius:var(--r);background:var(--paper)}
+/* Round 24: the edge of a field is 3:1 against the page (WCAG 1.4.11); it was 1.6:1 */
+.field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid var(--pencil);border-radius:var(--r);background:var(--paper)}
 /* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
    2 px ink, 2 px away (WCAG 2.4.7). A select looks like the fields and
    buttons beside it (same height, corner and edge) and keeps the
@@ -111,7 +114,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
    40 px (small 36); with touch they stay 44. */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html{scrollbar-gutter:stable} /* no sideways jump between short and long pages */
-select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
+select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--pencil);border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
 select{max-width:100%;overflow:hidden;text-overflow:ellipsis} /* plan 4, week 1: a long code name in an option made a select wider than a phone (Selective coding, 385 px). overflow:hidden keeps the text of a narrowed select inside it; WebKit otherwise widens the page with it (Thematic map, relate picks). */
 select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default}
 @media (pointer:fine){
@@ -133,7 +136,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .list small,.card small{display:block;color:var(--soft);font-weight:600;font-size:var(--t-foot);margin-top:4px}
 
 /* start */
-.start{max-width:720px}
+.start{max-width:var(--w-text)}
 .drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
 .drop.over,.drop:hover{border-color:var(--ink);background:var(--panel)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
@@ -323,7 +326,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .columns .dataShape{border:0;padding:0;margin:16px 0 0}
 .columns .shapeBands{gap:1px}
 .shapeBar{display:block;height:10px;border-radius:var(--r-s);background:var(--lblue);min-width:2px}
-.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
+.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:var(--w-text)}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid var(--edge);border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .startNav{margin-top:20px;align-items:center}

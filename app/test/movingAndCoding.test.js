@@ -42,6 +42,25 @@ test('after a code is applied the cursor stays in the code field', async () => {
   assert.equal(document.activeElement.id, 'codeField');
 });
 
+test('what the person is typing stays when the computer finishes and the screen is drawn again', async () => {
+  const { $, ws } = await coding();
+  $('#codeField').focus();
+  $('#codeField').value = 'waiting for';
+  ws.useMeaning = () => {};
+  ws.meaningReady();
+  assert.equal($('#codeField').value, 'waiting for');
+  // In quantitative content analysis the question about a new name stays too.
+  const quant = await codingScreen({ method: { id: 'quant', kind: 'krippendorff' }, answers: madeUp(), step: 'Code all answers' });
+  quant.$('#codeField').value = 'a new name';
+  quant.$('#newCode').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  assert.ok(quant.$('#addToCodebook'));
+  quant.ws.useMeaning = () => {};
+  quant.ws.meaningReady();
+  assert.ok(quant.$('#addToCodebook'), 'the question is still there');
+  quant.$('#addToCodebook').onclick();
+  assert.deepEqual(quant.ws.project.codes.codesOf(quant.ws.answers[quant.ws.current].id), ['a new name']);
+});
+
 test('a new answer marks the student line where the eye starts', async () => {
   const { $ } = await coding();
   animations.length = 0;

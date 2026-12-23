@@ -87,7 +87,7 @@
 <ul>
   <li>temakart is not a data processor: no person or company other than the user receives the data. The rules for the computer or environment where it runs are what apply.</li>
   <li>De-identification in temakart replaces names with placeholders in what you see and export. A word it found that you have not decided on yet is underlined where you read, and is a placeholder in the report and in the files you save from it. The original file keeps the real words, so the data is pseudonymised, not anonymised.</li>
-  <li>Exports are checked for words that may identify a student before they are saved; the check warns and never blocks.</li>
+  <li>Before a file is saved, temakart looks in it for names, places, institutions, course codes and a few other words that can identify a student; the check warns and never blocks. It can miss a name, and it does not look for details that together point to one student, or for dialect.</li>
 </ul>
 
 <h2>Check it yourself</h2>

@@ -26,7 +26,7 @@
 .catName:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .cat .diff,.defineRow .diff{display:grid;gap:4px;font-size:var(--t-sub);color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
 .cat .diff b,.defineRow .diff b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
-.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;color:var(--ink)}
+.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--pencil);border-radius:var(--r);padding:6px 8px;color:var(--ink)}
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* Design round 44: a grounded theory category's properties, each with its
    range (dimension), in a grid under the definition. */
@@ -74,7 +74,7 @@
 .tmWritten li{display:grid;gap:2px;justify-items:start}
 .tmPlaced{margin-top:6px}
 .pairsHead{margin:8px 0 4px}
-.outcomeSpace{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;max-width:860px}
+.outcomeSpace{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .osLevel{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-left:4px solid var(--line);padding-left:12px}
 .osNumber{font-weight:600;color:var(--soft);padding-top:10px}
 .osCats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -95,7 +95,7 @@
 /* Design round 30 part 2: the flagged answer beside the answer it is compared with. */
 .flagTabs{margin:0 0 12px}
 .flagTabs .count{margin-left:4px;font-weight:400}
-.flagPanel{display:grid;gap:12px;max-width:1100px}
+.flagPanel{display:grid;gap:12px}
 .flagPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .flagSide{display:grid;align-content:start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
 .flagSide:first-child{border-color:var(--ink)}
@@ -142,10 +142,10 @@
 .proposal.first{border-style:solid;border-color:var(--ink)}
 .proposal p{margin:0;font-size:var(--t-body);line-height:1.45}
 .yesNo{display:flex;gap:8px;flex-wrap:wrap}
-.empty{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:10px;justify-items:start;max-width:640px}
+.empty{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:10px;justify-items:start;max-width:var(--w-text)}
 .empty p{margin:0}
 /* Design round 24: what a step needs, what you have, and the step that makes it. */
-.readyLine{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:760px}
+.readyLine{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:var(--w-text)}
 .readyLine p{margin:0;flex:1 1 280px}
 .box .readyLine{border:0;padding:0} /* inside a box the line takes no frame of its own (one border per region) */
 
@@ -154,7 +154,7 @@
 .codesHere b{color:var(--ink)}
 
 /* unusual */
-.unusual{max-width:780px}
+.unusual{max-width:var(--w-text)}
 
 @media (max-width:860px){.read,.read2,.grow,.choice,.boardWrap{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.answer{position:static}
   .route ol{flex-wrap:nowrap} /* one line that scrolls sideways, so the answer starts high */
@@ -251,7 +251,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 /* Round 20 walk: "Find answers close to this code in “Code suggestions”" names a step and can be longer than its box: its words wrap inside the button. */
 .btn#bookClose,.btn#peekClose{white-space:normal;text-align:start;line-height:1.25;padding-block:6px}
 .bookForm{display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px}
-.sharePanel{margin-bottom:16px;max-width:760px}
+.sharePanel{margin-bottom:16px;max-width:var(--w-text)}
 .sharePanel h3,.sharePanel p{margin:0}
 .bookAnswers{display:grid;gap:6px;max-height:360px;overflow:auto}
 .bookAnswer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
@@ -284,10 +284,10 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 @media (max-width:600px){.workInfo{order:1;border-top:0;margin:0;padding:0 0 10px;gap:8px}.projectPanels{order:1}}
 
 /* Epic E1: the Saturation step */
-.satStep{display:grid;gap:12px;max-width:760px}.satStep h2,.satStep p{margin:0}
+.satStep{display:grid;gap:12px;max-width:var(--w-text)}.satStep h2,.satStep p{margin:0}
 /* Design round 44: the per-category table has a column more in grounded
    theory; it takes the room beside it rather than wrapping every heading. */
-.satStep:has(.satRows){max-width:1120px}
+.satStep:has(.satRows){max-width:none}
 .satNotYet{display:block;margin-top:4px}
 .satChart{display:block;max-width:100%;height:auto}
 .satHit{fill:transparent}.satStepHit{cursor:pointer;outline:none}.satStepHit:hover .satHit{fill:var(--panel)}.satStepHit.on .satHit{fill:var(--shown)}.satStepHit:focus-visible .satHit{stroke:var(--ink);stroke-width:2}
@@ -297,7 +297,10 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .satAxis{font:var(--t-foot) "Figtree",system-ui,sans-serif;fill:var(--soft)}
 .satTable{overflow-x:auto}.satTable table{width:100%;border-collapse:collapse;font-size:var(--t-sub)}
 .satTable th,.satTable td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+.satTable caption{text-align:left;padding-bottom:4px}
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
+.satRows .satTable:nth-child(n) :is(td,th):nth-child(2){text-align:left}
+.satTable:where(:not(.matrixTable,.analysisTable,.dimTable)) thead th:nth-child(2){text-align:right}
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
 .satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .satRow:not(.themeName){background:var(--paper)}
@@ -306,7 +309,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .satChanges h4{margin:4px 0 8px}
 .satSnippet{display:block;color:var(--soft);font-size:var(--t-sub);margin:4px 0}
 /* Epic F: Compare coders, three numbered parts */
-.coderParts{list-style:none;counter-reset:part;padding:0;margin:0;display:grid;gap:12px;max-width:820px}
+.coderParts{list-style:none;counter-reset:part;padding:0;margin:0;display:grid;gap:12px;max-width:var(--w-text)}
 .coderPart{counter-increment:part;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px 52px;position:relative}
 .coderPart::before{content:counter(part);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:var(--t-sub)}
 .coderPart h3,.coderPart p{margin:0}
@@ -364,6 +367,8 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .exportList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exportItem{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .exportCheck{grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
+.quotedOften{display:grid;gap:6px}.quotedOften h5{margin:4px 0 0;font-size:var(--t-sub)}
+.oftenList{display:grid;gap:4px}.oftenList ul{margin:4px 0 8px;padding-left:22px}
 .exportCheck h4{margin:0}.exportCheck p{margin:0}
 .checkList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .checkItem{display:grid;gap:4px}
@@ -439,8 +444,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
   /* a field or button brought into view never ends up behind the two bars */
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
-.defineCode{max-width:640px;margin-bottom:16px}
-.selectionRule{display:grid;gap:4px;max-width:640px;margin-bottom:16px}
+.defineCode{max-width:var(--w-text);margin-bottom:16px}
+.selectionRule{display:grid;gap:4px;max-width:var(--w-text);margin-bottom:16px}
 .selectionRule .field{width:100%}
-.matrixStep.matrixWhole{max-width:none}
 .unusualCount{margin:0 0 8px}

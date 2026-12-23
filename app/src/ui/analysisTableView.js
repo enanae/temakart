@@ -13,11 +13,27 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { analysisRows, shownLevels, examplesOf } from '../core/analysisTable.js';
 import { rulesFor } from '../core/kindRules.js';
+import { groupWords, levelName } from '../core/methodWords.js';
 import { quoteText } from '../core/quotes.js';
 import { withUncheckedCovered } from './shownText.js';
 
 export const TABLE_PAGE = 50;
-const LEVEL_NAMES = { subcategory: 'Subcategory', category: 'Category', theme: 'Theme' };
+// The levels in the method's own words: in thematic analysis the column
+// beside the code is Theme, not Category (plan 5, week 6).
+const LEVELS = ['theme', 'category', 'subcategory']; // the highest first
+function levelHead(project, levels, level) {
+  const height = levels.includes('theme') ? LEVELS.length : levels.length;
+  const depth = LEVELS.slice(LEVELS.length - height).indexOf(level);
+  const name = height === 1 ? groupWords(project.method).one : levelName(project.method, height, depth);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+// One answer can stand on several rows, so both are counted, each with its
+// unit (649 answers coded beside 1,114 rows read as two totals).
+const rowsOf = (rows) => {
+  const answers = new Set(rows.map((r) => r.answerId)).size;
+  return `${plural(rows.length, 'row')} from ${plural(answers, 'answer')}${rows.length > answers ? ', one row for each code applied' : ''}`;
+};
 // "Meaning unit" is Graneheim and Lundman's and Malterud's term; the other
 // methods code segments. The condensed column shows where meaning units are
 // condensed, or once one is.
@@ -28,7 +44,7 @@ function columnsOf(project, rows) {
     { head: usesMeaningUnits(project) ? 'Meaning unit' : 'Coded segment', cell: (row) => row.meaningUnit },
     ...(rulesFor(project).condense === 'on' || rows.some((row) => row.condensed) ? [{ head: 'Condensed meaning unit', cell: (row) => row.condensed, html: condensedHtml }] : []),
     { head: 'Code', cell: (row) => row.label, html: codeHtml },
-    ...shownLevels(rows).map((level) => ({ head: LEVEL_NAMES[level], cell: (row) => row[level] })),
+    ...shownLevels(rows).map((level, _, levels) => ({ head: levelHead(project, levels, level), cell: (row) => row[level] })),
   ];
 }
 
@@ -85,7 +101,7 @@ export function analysisTableHtml(ws, context) {
   const shown = onlyExamples ? examples.rows : rows.slice(0, ws.tableShown ?? TABLE_PAGE);
   const more = onlyExamples ? 0 : rows.length - shown.length;
   return `<h3 id="tableHead" tabindex="-1" data-focus="tableHead">Analysis table</h3>
-    <p class="small" role="status" id="tableCount">${plural(rows.length, 'row')}; ${examples.rows.length ? `${plural(examples.rows.length, 'example row')} chosen for the appendix` : 'tick rows to choose examples for the appendix'}.</p>
+    <p class="small" role="status" id="tableCount">${rowsOf(rows)}. ${examples.rows.length ? `${plural(examples.rows.length, 'example row')} chosen for the appendix` : 'Tick rows to choose examples for the appendix'}.</p>
     <div class="nav">${examples.rows.length ? `<button class="btn small show" id="tableExamples" data-focus="tableExamples" aria-pressed="${Boolean(onlyExamples)}">Only the example rows</button>
       <button class="btn small" id="tableCopy" data-focus="tableCopy">Copy the example rows</button>` : ''}</div>
     <div class="satTable analysisTable"><table>

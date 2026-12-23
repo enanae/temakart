@@ -16,6 +16,7 @@
 // - memos as notes, linked to what they are about; the audit trail as one
 //   note on the project.
 // Every text goes out as it shows in the project, with placeholders.
+import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { condensedOf, partUnit } from './meaningUnits.js';
 import { element, textElement, readXml } from '../file/xml.js';
 import { zipStored } from '../file/zip.js';
@@ -267,7 +268,7 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
   const days = answers.length ? `${people.length} students, ${answers.length} answers` : 'no answers';
   const users = [{ guid: userGuid, name: partner ? project.coders.me.trim() || 'Coder 1' : 'temakart' }, ...(partner ? [{ guid: partner.guid, name: partner.name }] : [])];
   const coders = partner ? ` Coded by two coders, ${users[0].name} and ${users[1].name}, each alone: every coding names its coder as its creating user.` : '';
-  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. Names and details that could identify a student are shown as placeholders such as [person 1].${coders}`;
+  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. ${PLACEHOLDER_NOTE}${coders}`;
   const qde = `${XML_HEAD}${element('Project', {
     xmlns: PROJECT_NS, name: fileName ? `${fileName.replace(/\.[^.]+$/, '')} (temakart)` : 'temakart project', origin,
     creatingUserGUID: userGuid, creationDateTime: isoTime(at), modifiedDateTime: isoTime(at),

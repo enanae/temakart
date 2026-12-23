@@ -44,10 +44,10 @@ export function matrixHtml(ws, context) {
   const charted = table.rows.reduce((n, r) => n + r.states.filter((s) => s === 'charted').length, 0);
   const cells = table.rows.reduce((n, r) => n + r.states.filter(Boolean).length, 0);
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>
-    <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. A dash: they have it, but no summary is written yet. Pale text: the student’s own words or a summary copied from the answer, not charted yet.</p>
+    <p data-help="Framework matrix">One sheet per theme, one row per student read for coding, one column per code. An empty cell: the student’s answers have no such code. A dash: they have it, but no summary is written yet. Pale text: the student’s own words or a summary copied from the answer, not charted yet.</p>
     <p class="small">${chartedWords(table, charted, cells)} on this sheet.</p>
     ${sheets}
-    <div class="satTable matrixTable" tabindex="0" role="region" aria-label="${esc(table.name)}, framework matrix"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
+    <div class="satTable matrixTable" tabindex="0" role="region" aria-label="${esc(table.name)}, framework matrix"><table><caption class="small">${esc(table.name)}. One row for each student read for coding: ${plural(table.rows.length, 'row')}</caption>
     <thead><tr>${head}</tr></thead><tbody data-own>${rows}</tbody></table></div></section>`;
 }
 

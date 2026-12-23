@@ -261,7 +261,9 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   const worked = plausible ? steps.slice(0, reached + 1).filter((s) => HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
   project.workedSteps = new Set(worked.map((s) => s.label));
   project.visitedSteps = new Set(steps.slice(0, reached + 1).map((s) => s.label));
-  project.step = steps[codingAt]?.label ?? project.step;
+  // Both are places in the route, as numbers. A name here was read as no
+  // step at all, so the return opened on step 1 (plan 5, week 6).
+  if (codingAt >= 0) { project.step = codingAt; project.workStep = codingAt; }
 
   // The audit trail: the method chosen, then the work, in time order.
   const json = project.toJSON();

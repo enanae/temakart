@@ -88,11 +88,11 @@
 .hypothesis>.btn{margin-left:auto}
 .hypothesis .small{flex-basis:100%;color:var(--soft)}
 .lateTag{--chip:color-mix(in srgb,var(--orange) 22%,var(--paper))}
-.hypothesisAdd{display:grid;gap:8px;max-width:760px}
+.hypothesisAdd{display:grid;gap:8px;max-width:var(--w-text)}
 .hypothesisAdd .sentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hypothesisAdd .sentence select{width:auto;max-width:100%;min-height:44px}
 .hypothesisAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
-.describeState{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px;max-width:760px}
+.describeState{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px;max-width:var(--w-text)}
 .testLabel{margin:12px 0 0}
 .testLabel.planned{border-left:4px solid var(--green);padding-left:8px}
 .testLabel.exploratory{border-left:4px solid var(--orange);padding-left:8px}
@@ -150,12 +150,14 @@
 .accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:var(--r-s);background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
 
 /* Expert review Q10: frequency tables in the quant report (APA 7 form: rules above and below the head, a rule above the total). */
-.freqTables{display:flex;flex-wrap:wrap;gap:18px 32px;margin:10px 0 16px}
+.freqTables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),max-content));align-items:start;gap:18px 32px;margin:10px 0 16px}
 .freqTable{border-collapse:collapse;font-variant-numeric:tabular-nums;width:auto}.freqTable tbody th{font-weight:400}.reportProduct .freqTable{width:auto}
 .freqTable caption{text-align:left;font-weight:600;padding-bottom:4px;white-space:nowrap}
 .freqTable th,.freqTable td{padding:3px 14px 3px 0;text-align:left}
 .freqTable td{text-align:right}
 .freqTable thead th{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+/* Plan 5, week 6: a long table keeps its column names under the report's header while it scrolls */
+@media (min-width:1024px){.reportProduct .freqTable thead th{position:sticky;top:75px;z-index:1;background:var(--paper)}}
 .freqTable thead th+th{text-align:right}
 .freqTable tfoot tr:first-child>*{border-top:1px solid var(--ink)}
 .quotesOptional{margin-top:14px}.quotesOptional>summary{display:inline-flex;width:auto}
@@ -246,7 +248,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .satFormRow textarea{width:100%;max-width:560px}
 
 /* Round 16 re-walk: machine-assisted coding as a view of the step, full width. */
-.machinePane{max-width:960px}
+.machinePane{max-width:none}
 #viewSlot .seg+.seg{margin-left:8px}
 /* Story B2 (supports and contradicts): each theory's Fits and Surprising sit together as one group; evidence marks under a relation's answers; B1 marks on cards and rows to look at again. */
 .theoryPair{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 10px;border:1px solid var(--line);border-radius:var(--r)}
@@ -476,7 +478,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .codePairs li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
 .codePairs .pairInto{flex:none;color:var(--soft)}
 .codePairs .pairKeep{min-width:0;flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.criterionLine+.criterionLine{margin-top:-4px}
 .criterionLine b{color:var(--ink);font-weight:600}
 .pendingRows{display:grid;gap:10px;margin:12px 0}
 .pendingRows > span{display:block;height:44px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
@@ -507,12 +510,12 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:var(--r-s)}
 .ownKey{font-weight:400;padding:0 6px;margin-left:8px}
 #nextStep[data-after-round]{display:none} /* round 78: the round's foot holds the move on */
-/* Round 18 walk: on Interpreting the whole matrix scrolls inside its own
+/* Round 18 walk, and plan 5 week 6 for the report: the whole matrix scrolls inside its own
    frame, like a spreadsheet, with the codes' row and the students' column
    kept in view, so a full matrix no longer makes the step 12 windows long. */
-.matrixWhole .matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
-.matrixWhole .matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
-.matrixWhole .matrixTable thead th:first-child{z-index:3}
+.matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
+.matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
+.matrixTable thead th:first-child{z-index:3}
 /* Round 79: while the way waits, only De-identify is listed */
 .wayPending #routeList li:has(.routeStep:not([data-step="0"])),.wayPending #routeList .bracketLabel,.wayPending #routeList .bracketFoot{display:none}
 

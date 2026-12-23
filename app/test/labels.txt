@@ -844,7 +844,7 @@ Frequency here	guide (Frequency)
 Similarity	field: cosine similarity (Manning, Raghavan and Schütze 2008)
 Similarity to …, from … to 1	field: cosine similarity (Manning, Raghavan and Schütze 2008); screen reader name of the ruler
 Apply code	guide (Applying a code; ATLAS.ti Apply codes)
-… · …, found … times	guide (Frequency, not Uses; plain count of how often the word is found)
+… · …, found …	guide (Frequency, not Uses; plain count of how often the word is found)
 Remove … from this memo	guide (Remove)
 Why (optional, kept in the audit trail)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
 Recode the sample yourself, after a few days	field: intracoder agreement, Mayring 2014; some days between the codings, Schreier 2012 (plan 2 B3)
@@ -1177,7 +1177,6 @@ Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; C
 Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
 Coded answers…	field: coded segments (CAQDAS); as the side panel of coding steps
-Memos …	guide
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong et al. 2007); software: Word
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
@@ -1190,6 +1189,7 @@ Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sort
 Code groups and subgroups	field: Malterud 2012 (code groups divided into subgroups, step 3)
 Synthesising	field: Malterud 2012 (step 4: synthesising)
 Add a code, close to the student’s words	field: Tjora 2021 (empirical close codes)
+Add a code, at your level of abstraction	field: level of abstraction, inductive category formation (Mayring 2014)
 Reliability sample leaves out students	plain: the students of the first sample, left out of the reliability sample (design round 53)
 “…” differs by …	field: research hypothesis of a difference between groups (Riffe, Lacy, Watson and Fico 2019, ch. 3)
 Hypotheses	field: Riffe, Lacy, Watson and Fico 2019, ch. 3; Neuendorf 2017, ch. 4
@@ -1549,7 +1549,6 @@ Moved on a rerun	plain: answers that landed in another cluster on the stability 
 Clustering	field: established term for the method (terminology.md)
 All …	plain: spoken name of the list of all answers in an open cluster, as its heading All N
 Not about the question	plain: an answer judged off topic (design round 64, directed content analysis expert)
-Subcategory	field: Graneheim and Lundman 2004, analysis table column
 Not relevant…	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
 Relevant, no code yet	field: Hsieh and Shannon 2005, first strategy, text highlighted as relevant before coding (design round 64)
 Example row: …	plain: a row chosen to show in the thesis appendix (design round 64, walk change 4)
@@ -1741,7 +1740,6 @@ Does the answer fit?	plain: screen reader name for the choices on one answer in 
 Code for the chosen part of the answer	guide (Code, Part of an answer); screen reader name of the code field while a part is chosen (plan 5 week 3)
 Part of the answer	guide (Part of an answer): the code field's second choice (plan 5 week 3, option A of the design walk)
 What to code	plain: screen reader name of the two choices at the code field (plan 5 week 3)
-Click a sentence to choose it	plain: how a part of an answer is chosen, shown until a part is coded (plan 5 week 3)
 Add a code for these words	guide (Code)
 Select the words in the answer	plain: what to do where the answer has one sentence (plan 5 week 3)
 From the export check: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004)
@@ -1780,3 +1778,8 @@ Remember this file on this computer Next time the similar answers are ready in s
 Go on without comparing	plain: the way past a step's warning, as the other “Go on without …” buttons
 Groups	plain: background groups of students, as on Compare groups
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
+Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
+… · … quotes	plain: a student’s number and how many of their quotes are in the file
+Click a sentence, or press ↓	plain: the two ways to choose a part of the answer (WCAG 2.1.1: every action by keyboard too)
+Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
+Memos on it	plain: as “Memos on this code”; the theme’s name stands just above

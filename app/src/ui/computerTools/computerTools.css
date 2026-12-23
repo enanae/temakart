@@ -1,7 +1,7 @@
 /* Epic H7 to H9: the Computer tools screen. Parts are panels like the
    method screen's detail; anything the computer suggests is grey pencil,
    dashed, with a count and never a colour. */
-.computerTools{max-width:960px;display:grid;gap:20px}
+.computerTools{max-width:none;display:grid;gap:20px}
 .computerTools h1:focus{outline:none}
 .computerTools .lede{margin:0}
 .ctPart{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:20px 24px;display:grid;gap:14px}
