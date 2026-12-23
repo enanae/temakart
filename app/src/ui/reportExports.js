@@ -1,6 +1,6 @@
 // Epic D: the files the Report step saves, each after the check before
-// export (B3). The check opens in place under the button that was
-// pressed; it warns and never blocks. A file is made in this browser and
+// export (B3), which is drawn in exportCheckView.js and takes the place of
+// the list; it warns and never blocks. A file is made in this browser and
 // saved to this computer only.
 import { deidCount } from './stepProgress.js';
 import { wordHeadOf } from './lexicon.js';
@@ -8,8 +8,8 @@ import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
 import { withUncheckedCovered, wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
-import { projectTexts, REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
-import { wordsLeft, smallGroups, quotedOften } from '../core/exportCheck.js';
+import { projectTexts } from '../core/deidentify.js';
+import { wordsLeft, smallGroups } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, sampleQuote, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
@@ -22,8 +22,9 @@ import { mapOn } from '../map/readingMap.js';
 import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
 import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { inMethodWords } from '../core/methods.js';
-import { choicePickHtml, bindChoicePick } from './choicePick.js';
-import { leaveOutWhoHtml, namedIn, LEAVES_OUT } from './leaveOutWho.js';
+import { bindChoicePick } from './choicePick.js';
+import { namedIn, LEAVES_OUT } from './leaveOutWho.js';
+import { exportCheckHtml, checkTitle } from './exportCheckView.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -237,14 +238,34 @@ function checkOf(ws, entry, context) {
   const decided = ws.project.report.smallGroups;
   // With the groups left out of the whole file there is no group to ask about.
   const groups = leavesOutWho(ws, entry) ? [] : smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
-  return { words, groups, often: quotedOften(made.quotes ?? []) };
+  // What the file quotes and what the person wrote in it, as it will be saved.
+  const saved = made.quotes ? fileOf(ws, entry, context) : null;
+  return { words, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [] };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
 const chosenOf = (ws, formats) => formats.find((f) => f.id === ws.reportFormat) ?? formats[0];
 
+// The check before saving a file, in place of the list of files while it is
+// open (plan 7, part 2: under a file in the list, its Save stood 190 px
+// below a laptop window). Returns '' when no file is being checked.
+export function openCheckHtml(ws, context) {
+  if (!ws.reportCheck) return '';
+  const formats = formatsFor(ws, context, ws.reportCheck);
+  if (!formats.length) return '';
+  const entry = chosenOf(ws, formats);
+  return exportCheckHtml({
+    entry, formats, context,
+    found: checkOf(ws, entry, context),
+    sample: sampleOf(ws, entry, context),
+    leftOut: leavesOutWho(ws, entry),
+    embeddings: entry.id === 'answers' && context.vectors ? { on: ws.reportVectors, dims: ws.corpus.vectors[0]?.length ?? 0 } : null,
+  });
+}
+
+export const openCheckTitle = (ws) => checkTitle(inMethodWords(exportById(ws.reportCheck).label, ws.project.method));
+
 export function exportsHtml(ws, context) {
-  const open = ws.reportCheck;
   const shown = EXPORTS.filter((entry) => !entry.shown || entry.shown(ws, context));
   // An entry inside another is the same thing in another format: its
   // button sits beside the first one, in the same item.
@@ -255,7 +276,7 @@ export function exportsHtml(ws, context) {
   const buttonHtml = (entry, formats) => {
     const disabled = (entry.id === 'map' && !ws.reportLayout) || formats.every((f) => f.disabled?.(ws));
     const label = formats.length > 1 ? 'Save' : entry.button ?? 'Save';
-    return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
+    return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
   };
   const items = shown.filter((entry) => !entry.inside).map((entry) => {
     const formats = formatsOf(entry);
@@ -264,8 +285,7 @@ export function exportsHtml(ws, context) {
     const own = (text) => esc(inMethodWords(text, ws.project.method)); // design round 47
     return `<li class="exportItem"><div><b>${own(entry.label)}</b><p class="small">${own(entry.short ?? entry.about)}</p>${entry.short ? `<p data-help="Exports"><b>${own(entry.label)}:</b> ${own(entry.about)}</p>` : ''}</div>
     ${buttons}
-    ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
-    ${open === entry.id ? checkHtml(ws, formats.filter((f) => !f.disabled?.(ws)), context) : ''}</li>`;
+    ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}</li>`;
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
@@ -279,56 +299,6 @@ function deidLeftHtml(ws) {
   const count = deidCount(ws);
   const left = count ? count.of - count.done : 0;
   return left ? `De-identify has ${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet. ` : '';
-}
-
-// Embeddings go in only when asked for, with what they are and why to
-// take care with them.
-const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" switch id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
-  <p class="small" id="vectorsHelp">Text can partly be rebuilt from embeddings: keep this file as safe as the answers.</p>
-  <p data-help="Exports">The embedding of each answer is ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
-
-const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'methods section draft': 'in the methods section draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a search term', 'condensed meaning unit': 'in a condensed meaning unit' };
-
-// formats: the item's files that can be made now, the first the item.
-// With several, the format is chosen first and the check reads that file
-// (select, then act).
-function checkHtml(ws, formats, context) {
-  const entry = chosenOf(ws, formats);
-  const { words, groups, often } = checkOf(ws, entry, context);
-  const sample = sampleOf(ws, entry, context);
-  const wordItems = words.map(({ row, where, context: c, uses }) => {
-    const key = esc(row.key);
-    return `<li class="checkItem"><p><b>${esc(row.word)}</b> <span class="small">${esc(row.reasons.map((r) => REASONS[r]).join('; '))} · found ${uses} ${uses === 1 ? 'time' : 'times'} in this file</span></p>
-      <p class="small">${esc(WHERE[where] ?? where)}: ${esc(c.before)}<mark class="deidWord">${esc(c.word)}</mark>${esc(c.after)}</p>
-      <div class="nav"><button class="btn small decide" data-check-replace="${key}" data-focus="checkReplace-${key}">Replace with a placeholder</button>
-      <button class="btn small decide" data-check-not="${key}" data-focus="checkNot-${key}">Not identifying</button></div></li>`;
-  }).join('');
-  const groupItems = groups.map((g) => `<li class="checkItem"><p><b>${esc(g.key)}</b> <span class="small">a group of ${g.students} ${g.students === 1 ? 'student' : 'students'} in the file · ${g.quotes} ${g.quotes === 1 ? 'quote' : 'quotes'}</span></p>
-      <p class="small">With fewer than five students, naming the group beside a quote can point to the student.</p>
-      <div class="nav"><button class="btn small decide" data-group-leave="${esc(g.key)}" data-students="${g.students}" data-focus="groupLeave-${esc(g.key)}">Leave the group out</button>
-      <button class="btn small decide" data-group-keep="${esc(g.key)}" data-students="${g.students}" data-focus="groupKeep-${esc(g.key)}">Keep it</button></div></li>`).join('');
-  const left = words.length + groups.length;
-  return `<div class="exportCheck" role="region" aria-labelledby="checkTitle">
-    <h4 id="checkTitle" tabindex="-1" data-focus="checkTitle">Check before saving: ${esc(formats[0].label.toLowerCase())}</h4>
-    ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
-    ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
-    ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample, groupNames: context.groupNames, on: leavesOutWho(ws, entry), answers: context.answers }) : ''}
-    ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">No word that temakart found in this file is left to check.</p>'}
-    <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
-    ${oftenHtml(often, leavesOutWho(ws, entry))}
-    <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
-    <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
-}
-
-// Design walk of plan 5, week 6 (11 of 19 chose it): each student quoted
-// more than once opens to their quotes, to read together (external
-// cognition: the comparison is laid out, not remembered).
-function oftenHtml(often, leftOut) {
-  if (!often.length) return '';
-  return `<section class="quotedOften" aria-labelledby="quotedOften"><h5 id="quotedOften">Students quoted more than once</h5>
-    <p class="small">Read each student’s quotes together: small details can point to one person.${leftOut ? ' These numbers are shown here only, not in the file.' : ''}</p>
-    <div class="oftenList">${often.map(({ student, quotes }) => `<details><summary>${esc(student)} · ${quotes.length} quotes</summary><ul data-own>${quotes.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}</div></section>`;
 }
 
 // What the audit trail says about a file saved before everything in its
@@ -393,6 +363,14 @@ export function wireExports(body, ws, context, after = () => {}) {
   }
   bindChoicePick(body, 'export-format', (id, focus) => { ws.reportFormat = id; redraw(focus); });
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context, after);
+  for (const button of $$('[data-check-out]', body)) {
+    button.onclick = () => {
+      const { checkOut: id } = button.dataset;
+      const { answerId } = project.quotes.byId(id);
+      project.removeQuote(id, ws.quoteWho?.(answerId) ?? `answer ${answerId}`);
+      redraw('checkQuotes', 'The quote is out of the report and this file. You can choose it again from the answer.');
+    };
+  }
   const who = $('#leaveOutWho', body);
   if (who) who.onchange = () => { ws.reportLeaveOutWho = who.checked; redraw('leaveOutWho'); };
   const vectors = $('#withVectors', body);

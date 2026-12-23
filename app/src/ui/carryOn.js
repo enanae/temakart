@@ -11,6 +11,7 @@ import { lastSession } from '../core/overview.js';
 import { sessionCounts } from './lastSessionWords.js';
 import { methodLabel } from './methodScreen.js';
 import { fileKeyOf } from '../core/analysisKey.js';
+import { partsHtml } from './keptData.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -52,7 +53,7 @@ function confirmHtml(s) {
 // project can be deleted without opening it (red data rules), but plain and
 // at the far right; red only in the confirm, where it does what it says.
 // main: this row holds the page's one filled button (the newest work).
-function analysisHtml(s, confirming, main) {
+function analysisHtml(s, confirming, main, analyses) {
   const place = placeOf(s.key);
   const where = [`<b>${esc(place.method)}</b>`, esc(place.step), esc(place.left ?? '')].filter(Boolean).join(' · ');
   const actions = confirming ? confirmHtml(s) : `<div class="nav">
@@ -62,7 +63,7 @@ function analysisHtml(s, confirming, main) {
   return `<div class="analysis${confirming ? ' confirm' : ''}">
     <p>${where}</p>
     <p class="small">${place.last?.did ? `Last time, ${when(place.last.at)}: ${esc(place.last.did)}` : `Last opened ${when(s.savedAt)}`}</p>
-    ${actions}</div>`;
+    ${actions}${confirming ? '' : partsHtml(s, analyses)}</div>`;
 }
 
 // Design round A6 (9 Dec; 13 of 19 chose A′): one card per file, with a
@@ -78,7 +79,7 @@ function fileCardHtml(analyses, confirming, main) {
     ? `<div class="nav addAnalysis"><button class="btn small make" data-new-analysis="${esc(withMethod.key)}">New analysis with another method</button></div>` : '';
   return `<li class="carryCard${asking ? ' confirm' : ''}">
     <h2>${esc(newest.fileName)}</h2>
-    ${analyses.map((s, i) => analysisHtml(s, s.key === confirming, main && i === 0)).join('')}
+    ${analyses.map((s, i) => analysisHtml(s, s.key === confirming, main && i === 0, analyses)).join('')}
     ${add}</li>`;
 }
 

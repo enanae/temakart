@@ -215,7 +215,7 @@ try {
   await page.click('[data-tool="similar"]'); // the next visit opens on this step
 
   await page.reload();
-  check((await page.locator('.saved').count()) === 1, 'the start screen says the work is saved');
+  check((await page.locator('.carryCard .parts').count()) === 1, 'the start screen says the work is saved');
   await page.click('#tryTest');
   await page.waitForSelector('#go');
   await page.waitForFunction(() => document.querySelector('#remember')?.checked);
@@ -252,7 +252,7 @@ try {
   await page.click('[data-ask]');
   await page.click('[data-remove]');
   await page.waitForSelector('#removed:has-text("Removed")');
-  check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
+  check((await page.locator('.carryCard .parts').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
   const readingsLeft = () => page.evaluate(() => new Promise((resolve) => {
     const request = indexedDB.open('temakart-readings');
     request.onsuccess = () => {

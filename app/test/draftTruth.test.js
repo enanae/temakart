@@ -96,3 +96,10 @@ test('week 5: the draft says what was not done, in brackets, instead of implying
   m.selection = { criterion: 'experiences of working across fields', abstraction: '' };
   assert.doesNotMatch(draft(m), /No selection criterion was written/);
 });
+
+test('codes drafted from the data are not called a deductive approach', () => {
+  const text = draft(project('quant', 'emergent'));
+  assert.match(text, /with emergent coding/);
+  assert.doesNotMatch(text, /deductive approach/);
+  assert.match(draft(project('quant', 'krippendorff')), /deductive approach/);
+});

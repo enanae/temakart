@@ -113,10 +113,14 @@ function place() {
   bar.querySelector('#barUses').hidden ||= !corpusToolOn(workspace.project, 'concordance');
   bar.querySelector('#useQuote').hidden = !selected.quote;
   bar.querySelector('#barCode').hidden = !selected.codable;
-  bar.querySelector('#barInVivo').hidden = !selected.codable || !inVivoName(selected.words);
+  // The bar outlives a change of method, so its hints take the method's words here.
+  const inVivo = bar.querySelector('#barInVivo');
+  inVivo.title = workspace.project.words('Name a code with these words and apply it to them');
+  inVivo.hidden = !selected.codable || !inVivoName(selected.words);
   bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
   const unit = selected.codable ? unitButtonOf(workspace.project) : null;
   const unitButton = bar.querySelector('#barUnit');
+  unitButton.title = workspace.project.words('Make the selection a unit of its own, with no code yet (M)');
   unitButton.hidden = !unit || workspace.partTools.isWhole(selected.quote);
   if (unit) unitButton.firstChild.textContent = `${unit.name} `;
   const toDecide = Boolean(uncheckedRow(selected.words));
@@ -341,13 +345,11 @@ export function wireSelectionBar(ws) {
   code.title = 'Code the selection (C)';
   const inVivo = button('Code in vivo', 'make', codeInVivo);
   inVivo.id = 'barInVivo';
-  inVivo.title = 'Name a code with these words and apply it to them';
   const sentence = button('Whole sentence', 'show', widenToSentences);
   sentence.id = 'barSentence';
   sentence.title = 'Choose the whole sentence these words are in';
   const unitButton = button('Meaning unit ', 'make', makeUnit);
   unitButton.id = 'barUnit';
-  unitButton.title = 'Make the selection a unit of its own, with no code yet (M)';
   unitButton.insertAdjacentHTML('beforeend', '<kbd class="keyHint" aria-hidden="true">M</kbd>');
   unitButton.setAttribute('aria-keyshortcuts', 'M');
   words.append(unitButton, code, inVivo, sentence, concordance, hide, notIdentifying, quote);

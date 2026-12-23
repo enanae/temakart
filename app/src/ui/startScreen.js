@@ -26,8 +26,8 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
   // Design round 3, option B: someone coming back sees their projects
-  // first, each with a button that opens it where they stopped; starting
-  // something new comes next, and what this browser keeps after that.
+  // first, each with a button that opens it where they stopped and what this
+  // browser keeps for it; the rest of what it keeps comes last.
   // A first visit starts with what the app does (round 5, S13). One filled
   // button per page: Continue when there is work to come back to, else
   // Choose a file.
@@ -40,22 +40,24 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
   // Design round 23: what the app does and which files it reads are under Help.
   const lede = '<p data-help="">Open a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>'
     + '<p data-help="Files">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one.</p>';
-  const head = saved.length
-    ? `${titleWithHelpHtml('<h1 tabindex="-1">Welcome back</h1>')}
-      <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
-      ${carryOnHtml(saved, confirming)}${error}
-      <h2 class="startNew">Start something new</h2>${lede}`
-    : `${titleWithHelpHtml('<h1 tabindex="-1">Code interview and survey answers, with similar answers beside each one</h1>')}${lede}
-      <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>`;
-  container.innerHTML = `<section class="start">
-    ${head}
-    <label class="drop" id="drop">
+  const title = titleWithHelpHtml(saved.length ? '<h1 tabindex="-1">Welcome back</h1>' : '<h1 tabindex="-1">Code interview and survey answers, with similar answers beside each one</h1>');
+  const drop = `<label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.qdpx" multiple>
       <span class="btn${saved.length ? '' : ' go'} dropBtn">Choose a file</span><span>or drop it here</span>
       <span class="small">Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.</span>
-    </label>
-    ${tries ? `<div class="or"><span>or</span></div><div class="nav">${tries}</div>` : ''}
-    ${saved.length ? '' : error}
+    </label>`;
+  const trying = tries ? `<div class="startTries">${tries}</div>` : '';
+  // Plan 7, part 2 (P, first choice of 7 of 19 and of 3 of 5 experts): a
+  // person's own projects first, with something new beside them; the same two
+  // columns on a first visit.
+  const columns = saved.length
+    ? `<div>${carryOnHtml(saved, confirming)}${error}</div>
+      <section aria-labelledby="startNew"><h2 class="startNew" id="startNew">Start something new</h2>${drop}${trying}</section>`
+    : `<div>${drop}${error}</div>${trying}`;
+  container.innerHTML = `<section class="start">
+    ${title}${lede}
+    <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
+    <div class="startColumns${saved.length ? ' coming' : ''}">${columns}</div>
     ${kept}
     ${modelChoiceHtml()}
   </section>`;
@@ -88,12 +90,12 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
     pendingResume = null;
     openFiles([...e.target.files], resume);
   };
-  const drop = $('#drop', container);
-  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
-  drop.ondragleave = () => drop.classList.remove('over');
-  drop.ondrop = (e) => {
+  const dropBox = $('#drop', container);
+  dropBox.ondragover = (e) => { e.preventDefault(); dropBox.classList.add('over'); };
+  dropBox.ondragleave = () => dropBox.classList.remove('over');
+  dropBox.ondrop = (e) => {
     e.preventDefault();
-    drop.classList.remove('over');
+    dropBox.classList.remove('over');
     openFiles([...e.dataTransfer.files]);
   };
   const fetchTestFile = (url) => async () => {

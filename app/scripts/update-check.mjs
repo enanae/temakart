@@ -95,7 +95,7 @@ try {
   await page.reload();
   await page.waitForSelector('[data-open]:not([hidden])', { timeout: 5000 });
   check(true, 'after the update, the saved file has an Open again button');
-  check((await page.textContent('.kept')).includes('Copy of the file'), 'the start page lists the kept copy of the file');
+  check((await page.textContent('.carryCard')).includes('Copy of the file'), 'the start page lists the kept copy of the file');
   check(!(await page.content()).includes(fs.readdirSync(BUILT).find((n) => n.startsWith('app.') && n.endsWith('.js'))), 'the page now runs the new code files');
 
   await openTestFile({ tickRemember: false, again: true });
@@ -132,7 +132,7 @@ try {
   await page.waitForSelector('#removed:has-text("copy")');
   await page.waitForTimeout(300);
   check(await page.locator('[data-open]').isHidden(), 'the copy of the file can be deleted; Open again goes away');
-  check((await page.locator('.saved').count()) === 1, 'the work itself stays until it is removed');
+  check((await page.locator('.carryCard .parts').count()) === 1, 'the work itself stays until it is removed');
   await page.waitForSelector('[data-no-copy]:not([hidden])', { timeout: 5000 });
   check(true, 'without a copy, the start page says how to carry on, with a Choose the file button');
 

@@ -79,6 +79,7 @@ const DRAFT_KIND = {
   reflexive: 'Braun and Clarke’s reflexive variant',
   codebook: 'the codebook variant (template analysis)',
   reliability: 'the coding reliability variant',
+  emergent: 'with emergent coding',
   mayringInductive: 'Mayring’s inductive variant',
   mayringDeductive: 'Mayring’s deductive variant',
   // Method review (8 Dec, CGT F1): Nelson's computational grounded theory
@@ -91,7 +92,7 @@ const DRAFT_KIND = {
 // names no approach term (Braun and Clarke 2021: reflexive thematic
 // analysis can be inductive or deductive; Timmermans and Tavory 2012:
 // abduction is not deduction plus induction).
-const NO_TERM = new Set(['reflexive', 'timmermans', 'computational']);
+const NO_TERM = new Set(['reflexive', 'timmermans', 'computational', 'emergent']);
 // Method review (8 Dec, GT3): grounded theory's later stages are abductive
 // (Bryant 2017 calls the inductive label erroneous).
 const TERM_OF = { gt: 'inductive and abductive' };
@@ -154,7 +155,7 @@ export function methodDraft(project, facts) {
     say(`The analysis follows ${method.name.toLowerCase()}${how}${term ? `, ${/^[aeiou]/.test(term) ? 'an' : 'a'} ${term} approach` : ''}.`, [10]);
     // Design round 59: what the kind can claim on these data, said once.
     const claim = isShortSurvey(facts.shape) ? surveyClaim(project.method) : null;
-    if (claim) say(`The data were short written answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
+    if (claim) say(`The data were short answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
     // Method review (grounded theory, GT2): with a fixed file, theoretical
     // sampling can only choose what to read next.
     if (method.id === 'gt' && kind.id !== 'computational') {
@@ -441,6 +442,7 @@ function sourceOf(kind) {
 // each clustering and topic model run. All of it comes from the audit trail
 // and the reading record; none of it is answer text.
 const RUNS_SHOWN = 3;
+const LEAST_SHARE_TOLD = 0.05;
 export function computerHelpLines(project, facts, tagged = false) {
   const lines = [];
   const push = lines.push.bind(lines);
@@ -451,8 +453,10 @@ export function computerHelpLines(project, facts, tagged = false) {
   if (read) {
     const ways = project.readingWays.countOf([...project.readAnswers]);
     const parts = [];
-    if (ways[WAYS.VARIATION]) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
-    if (ways[WAYS.MIXED]) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
+    // A way behind a handful of the answers did not shape the reading order.
+    const told = (n) => n / read >= LEAST_SHARE_TOLD;
+    if (told(ways[WAYS.VARIATION] ?? 0)) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
+    if (told(ways[WAYS.MIXED] ?? 0)) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
     if (parts.length) line(`Of the ${count(read, 'answer')} I read, I first reached ${parts.join(' and ')}.`);
   }
   const fromSimilar = entries.filter((t) => /^Applied “.+” to (a similar answer|an answer found close to the code)/.test(t)).length;

@@ -7,6 +7,7 @@
 import { shareWords } from './share.js';
 import { agreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements } from './coders.js';
 import { atFinalTest } from './finalTest.js';
+import { valueVariables } from './variables.js';
 import { count } from './methodDraft.js';
 
 const ofTheFile = (n, facts) => (facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(n, facts.answers)})` : '');
@@ -31,6 +32,15 @@ export function rareVariables(project) {
 export function rareWords(project) {
   const names = rareVariables(project);
   return names.length ? `Alpha is not reliable with under ${FEWEST_WITH_VALUE} answers with a value: ${names.join(', ')}.` : '';
+}
+
+// In the draft a long list of names says little: the count does, and the
+// report's agreement table names each variable under itself.
+const MOST_NAMED = 5;
+function rareInDraft(project) {
+  const names = rareVariables(project);
+  if (names.length <= MOST_NAMED) return rareWords(project);
+  return `Alpha is not reliable for ${names.length} of the ${valueVariables(project).length} variables, which have under ${FEWEST_WITH_VALUE} answers with a value.`;
 }
 
 export function quantReliability(project, facts, say) {
@@ -69,7 +79,7 @@ function indexUsed(project, say) {
 
 function scoresOf(project, test, say, steps) {
   const scores = scoresLine(project);
-  if (scores) say([`${test}: ${scores}.`, rareWords(project), notCompared(project), settledWords(project)].filter(Boolean).join(' '), [], steps, [6]);
+  if (scores) say([`${test}: ${scores}.`, rareInDraft(project), notCompared(project), settledWords(project)].filter(Boolean).join(' '), [], steps, [6]);
   const after = suggestedAfterTest(project);
   if (after) say(`After ${test[0].toLowerCase()}${test.slice(1)}, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them.`, [], steps, []);
 }

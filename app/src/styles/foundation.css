@@ -139,12 +139,15 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .list small,.card small{display:block;color:var(--soft);font-weight:600;font-size:var(--t-foot);margin-top:4px}
 
 /* start */
-.start{max-width:var(--w-text)}
+.startColumns{display:grid;gap:16px 32px;margin:12px 0 24px}
+@media (min-width:861px){.startColumns{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start}}
+.startTries{display:grid;gap:8px;justify-items:stretch}
+.startColumns section .startTries{margin-top:12px}
+.startColumns.coming .drop{padding:24px 16px}
+.startColumns .startNew{margin-top:0}
 .drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
 .drop.over,.drop:hover{border-color:var(--ink);background:var(--panel)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
-.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:var(--t-sub);margin:18px 0}
-.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
 
 /* columns */
 .pick{display:grid;gap:6px}
@@ -192,20 +195,16 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .columns .colSide .dataShape{margin:0}.columns .colSide .shapeCols{grid-template-columns:minmax(0,1fr)}
 @media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
-.kept{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:8px}
+.kept{border-top:1px solid var(--line);padding:12px 0 0;margin:0 0 20px;display:grid;gap:8px}
 .kept h2{margin:0;font-size:var(--t-title3)}
 .kept.empty{border:0;padding:0}
 .kept.empty h2,.kept.empty .keptTotal{display:none}
 .kept p{margin:0}
-.kept .size{color:var(--soft);font-size:var(--t-sub);white-space:nowrap}
+.size{color:var(--soft);font-size:var(--t-sub);white-space:nowrap}
 .kept .confirm p{margin:6px 0}
-.saved{margin:0;padding-left:20px}
-.saved .nav{margin-top:6px}
-.parts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:var(--t-sub)}
-.parts .part{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.saved p{margin:0}
-.saved li{margin-bottom:6px}
-.saved li.confirm p{margin:6px 0}
+.parts{list-style:none;margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;font-size:var(--t-sub)}
+.carryCard .parts .plainRemove{margin-left:0}
+.parts .part:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .where{margin:0 0 20px}
 #removed:empty,#leftOut:empty{display:none}
 #removed{margin:0 0 12px;color:var(--ink)}

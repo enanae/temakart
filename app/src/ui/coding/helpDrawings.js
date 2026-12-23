@@ -7,6 +7,7 @@
 import { esc } from '../dom.js';
 import { groupWords } from '../../core/methodWords.js';
 
+const CODE_NOUN = ['code', 'codes'];
 const svg = (w, h, label, body, cls = '') => `<svg class="helpDrawing ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
 const text = (x, y, t, anchor = 'start', cls = 'hdSoft') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${esc(t)}</text>`;
 const arrow = (x1, y, x2) => `<path d="M${x1} ${y}H${x2 - 6}" class="hdLine"/><path d="M${x2 - 7} ${y - 4}L${x2} ${y}L${x2 - 7} ${y + 4}Z" class="hdInk"/>`;
@@ -55,7 +56,7 @@ export function sampleStripSvg(size, total, least) {
 export function dataFlowSvg() {
   const box = (x, a, b) => `<rect x="${x}" y="4" width="96" height="46" rx="8" class="hdBox"/>${text(x + 48, 24, a, 'middle', 'hdText')}${text(x + 48, 40, b, 'middle', 'hdText')}`;
   const body = `${box(0, 'your', 'computer')}${box(232, 'your partner’s', 'computer')}${arrow(98, 27, 230)}
-    <rect x="142" y="16" width="44" height="22" rx="3" class="hdFile"/>${text(164, 31, 'codes', 'middle', 'hdText')}
+    <rect x="128" y="16" width="72" height="22" rx="3" class="hdFile"/>${text(164, 31, 'codes', 'middle', 'hdText')}
     ${text(164, 64, 'you send it', 'middle')}
     <g transform="translate(345 12)"><path d="M10 26 Q0 26 2 17 Q4 8 14 11 Q20 2 30 9 Q42 7 40 18 Q44 26 34 26 Z" class="hdCloud"/><path d="M2 32L42 2" class="hdCross"/></g>${text(367, 64, 'no server', 'middle')}`;
   return svg(400, 70, 'Your coding file goes from your computer to your partner’s, sent by you. It holds codes and memos, not the answers, and goes through no server.', body, 'hdFlow');
@@ -66,8 +67,9 @@ export function dataFlowSvg() {
 // value: the overall alpha, or null. Design round 54 (review Q6): with
 // variables, the lowest variable's alpha and its name.
 // named: its name written over the left end, for the scale shown alone at
-// the top of the step (round 19 walk); W: its width.
-export function alphaScaleSvg(value, bar = null, variable = null, { named = false, W = 520 } = {}) {
+// the top of the step (round 19 walk); W: its width; noun: what the method
+// calls its codes, one and many.
+export function alphaScaleSvg(value, bar = null, variable = null, { named = false, W = 520, noun = CODE_NOUN } = {}) {
   const H = 54, L = 10, R = W - 10;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const mark = (v) => `<path d="M${x(v).toFixed(1)} 22V32" class="hdTick"/>${text(x(v), 46, String(v), 'middle')}`;
@@ -76,7 +78,7 @@ export function alphaScaleSvg(value, bar = null, variable = null, { named = fals
     ${named ? text(L, 16, 'Krippendorff’s alpha', 'start', 'hdText') : ''}${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
     ${bar ? `<path d="M${x(bar).toFixed(1)} 18V36" class="hdBar"/>` : ''}
     ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText')}`}`;
-  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
+  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : `all ${noun[1]}`}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
 }
 
 // Lane A, A6 part 2 ("Help that shows", direction D, ecological interface
@@ -84,7 +86,7 @@ export function alphaScaleSvg(value, bar = null, variable = null, { named = fals
 // overall one, Krippendorff's 0.667 and 0.800 drawn through all rows, so
 // "which codes to talk about" is seen, not read from a table.
 // rows: [{ name, alpha }] (alpha null when it cannot be computed).
-export function alphaRowsSvg(rows) {
+export function alphaRowsSvg(rows, noun = CODE_NOUN) {
   const shown = rows.filter((r) => r.alpha !== null && r.alpha !== undefined && Number.isFinite(r.alpha));
   if (shown.length < 2) return '';
   const W = 520, L = 150, R = W - 10, ROW = 18, top = 6, H = top + shown.length * ROW + 18;
@@ -97,7 +99,7 @@ export function alphaRowsSvg(rows) {
     return `${text(L - 8, y + 4, short(r.name), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/><circle cx="${x(r.alpha).toFixed(1)}" cy="${y}" r="5" class="hdMe"/>`;
   }).join('');
   const said = shown.map((r) => `${r.name} ${r.alpha.toFixed(3)}`).join('; ');
-  return svg(W, H, `Krippendorff’s alpha per code, on one scale: ${said}. Shaded from 0.667 (tentative) and 0.800 (reliable), Krippendorff 2004.`, bands + body + ticks, 'hdAlpha hdAlphaRows');
+  return svg(W, H, `Krippendorff’s alpha per ${noun[0]}, on one scale: ${said}. Shaded from 0.667 (tentative) and 0.800 (reliable), Krippendorff 2004.`, bands + body + ticks, 'hdAlpha hdAlphaRows');
 }
 
 // Plan 7: alpha per variable in the pilot test (open dot) and the final test

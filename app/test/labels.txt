@@ -609,8 +609,6 @@ Relate categories and codes	field: Strauss and Corbin 1990, relating categories
 Related …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Reload to update	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Remember this file on this computer …	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
-Remembered similar answers and map	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
-Remembered similar answers and map, …	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
 Remove	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Remove from search terms	guide (Remove; search terms)
 Remove from these words	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -1766,7 +1764,6 @@ Go on without comparing	plain: the way past a step's warning, as the other “Go
 Groups	plain: background groups of students, as on Compare groups
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
 Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
-… · … quotes	plain: a student’s number and how many of their quotes are in the file
 Click a sentence, or press ↓	plain: the two ways to choose a part of the answer (WCAG 2.1.1: every action by keyboard too)
 Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
 Memos on it	plain: as “Memos on this code”; the theme’s name stands just above
@@ -1830,3 +1827,13 @@ Arrow	software: the arrow keys, by their names in the browser (W3C UI Events)
 Reliability	field: stability is one kind of reliability (Krippendorff 2019)
 After the main coding	field: final reliability test, after the pilot (Lombard, Snyder-Duch and Bracken 2002)
 With … of the … answers coded	plain: how much of the main coding was done when the test was made
+Similar answers and map	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Similar answers and map, …	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Stored in this browser	guide (Data stored in this browser)
+Delete similar answers	software: Delete, with what it deletes (Apple HIG: name the action and its object)
+Delete model	software: Delete, with what it deletes (Apple HIG); field: embedding model
+Check before saving	plain: what the screen is, before a file is saved; read aloud, as its heading
+Quotes in this file	plain: read aloud name of the list of quotes the file will hold
+… from … in this file	plain: how many quotes from how many students the file will hold
+… of …	plain: position in a list, as in “3 of 8” (Nielsen: visibility of system status)
+Your own text in this file	plain: what the person wrote themselves that the file will hold

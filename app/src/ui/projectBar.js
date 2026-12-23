@@ -121,11 +121,12 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
     const body = $('.sheetOutputs', outputsBox);
     // The analysis table opens the sheet wide (plan 6, week 2: in 440 px it
-    // was cards, two quotes to a window), and holds the work it covers.
+    // was cards, two quotes to a window), and holds the work it covers. So
+    // does the check before saving a file with quotes (plan 7, part 2).
     const draw = () => {
       outputs?.(body, draw);
       sheetBar(outputsBox);
-      const wide = Boolean($('.wideTable', body));
+      const wide = Boolean($('.wideTable, .checkWide', body));
       if (wide === outputsBox.classList.contains(WIDE)) return;
       outputsBox.classList.toggle(WIDE, wide);
       if (wide) holdBehind(outputsBox, () => close({ focus: true })); else releaseBehind();
