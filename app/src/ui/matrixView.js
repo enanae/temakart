@@ -88,6 +88,16 @@ function rowsHtml(ws, context, table) {
 
 const tablesOf = (ws, context) => matrixTables(ws.project, context, (text) => ws.project.deid.shown(text, null));
 
+// What an empty cell means, said while the sheet has one. Answers still to
+// be read can give the student the code later.
+function emptyCellWords(ws, { rows, byQuestion }) {
+  if (!rows.some((row) => row.states.includes(''))) return '';
+  const { done, of } = codingCount(ws);
+  const left = of - done;
+  const means = byQuestion ? 'the student did not answer the question' : `none of their answers has the code${left ? ' so far' : ''}`;
+  return `${left ? `, ${plural(left, 'answer')} in the file not read yet` : ''}. An empty cell: ${means}`;
+}
+
 export function matrixHtml(ws, context) {
   const tables = tablesOf(ws, context);
   if (!tables.length) {
@@ -96,11 +106,7 @@ export function matrixHtml(ws, context) {
   }
   const at = shownAt(ws, tables);
   const table = tables[at];
-  // Answers still to be read can give the student the code later.
-  const { done, of } = codingCount(ws);
-  const left = of - done;
-  const empty = table.byQuestion ? 'the student did not answer the question' : `none of their answers has the code${left ? ' so far' : ''}`;
-  const words = `${plural(table.rows.length, 'student')} read for coding${left ? `, ${plural(left, 'answer')} in the file not read yet` : ''}. An empty cell: ${empty}.`;
+  const words = `${plural(table.rows.length, 'student')} read for coding${emptyCellWords(ws, table)}.`;
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle">
     <div class="matrixHead"><h4 id="matrixTitle">Framework matrix</h4>${sheetPickerHtml(tables.map((t) => ({ ...t, ...countOf(t) })), at, 'Theme')}</div>
     <p data-help="Framework matrix">One sheet per theme, one row per student read for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
