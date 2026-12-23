@@ -73,7 +73,7 @@ const viewOf = (ws) => {
 
 function grid(ws, groups, seen) {
   const markEach = !allFew(groups, seen);
-  const head = `<tr><th scope="col" class="rowName"><span class="srOnly">${rowWord(ws) === 'code' ? 'Code' : 'Category'}</span></th>${groups.map((g) => {
+  const head = `<tr><th scope="col" class="rowName"><span class="srOnly">${ws.project.words(rowWord(ws) === 'code' ? 'Code' : 'Category')}</span></th>${groups.map((g) => {
     const read = readIn(g, seen);
     // Guidelines round (8 Dec, rule 0 and Cleveland and McGill): how much
     // of the group is read is a position on a ruler, not a red number.
@@ -118,13 +118,13 @@ function sizesNote(ws, groups, seen) {
   const parts = [];
   const warn = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
-  parts.push('Each count is out of the students in that group with at least one answer opened for coding. Reading in Familiarisation does not count here, as it says nothing about whether a code is missing.');
+  parts.push(ws.project.words('Each count is out of the students in that group with at least one answer opened for coding. Answers only read before coding do not count, as reading them says nothing about whether a code is missing.'));
   const small = smallGroupsWarning(groups, seen);
   if (small) warn.push(small);
   // A tick-box set is compared box by box (multiple response set).
   if (overlapping(groups)) warn.push('A student who ticked more than one box is counted in each of those groups.');
   if (reads.some((n) => n === 0)) parts.push('“Not opened for coding yet” means you have opened no answer in that group while coding.');
-  parts.push(`Pale cells: nobody with an answer opened for coding in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
+  parts.push(`Pale cells: nobody with an answer opened for coding in that group ${ws.project.words(rowWord(ws) === 'code' ? 'has that code' : 'is in that category')}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
   return `${stripKeyHtml()}${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }
@@ -160,7 +160,7 @@ function viewSwitch(ws) {
   // The Map view (one map per group, G3) was dropped after round 5 (G5).
   // Method review (8 Dec, S12, F17, H10): the tab says the method's own
   // word for a group of codes, and a route without categories has none.
-  const own = VIEWS.map(([id, label, tool]) => [id, id === 'categories' ? `${groupWords(ws.project.method).Many} by group` : label, tool])
+  const own = VIEWS.map(([id, label, tool]) => [id, ws.project.words(label), tool])
     .filter(([id]) => id !== 'categories' || !ws.project.method || toolOn(ws.project, 'categories') || ws.project.categories.categories.length);
   const views = (usesVariables(ws.project.method) ? [['variables', 'Variables by group', null], ...VIEWS.slice(2)] : own).filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
   // Method variants, item 4: a kept clustering or topic run, counted by group.
@@ -217,14 +217,14 @@ export function renderCompareTab(body, ws) {
     return;
   }
   if (viewOf(ws) === 'codes' && !ws.project.codes.names().length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, 'Codes are counted by group here. You have no codes yet.', { tab: 'code' })}${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, ws.project.words('Codes are counted by group here. You have no codes yet.'), { tab: 'code' })}${expectationBox(ws)}`;
     wireViews(body, ws);
     wireReadyLine(body, ws);
     return;
   }
   if (viewOf(ws) === 'categories' && !ws.project.categories.categories.length) {
     const codes = ws.project.codes.names().length;
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, `Categories are compared by group here. You have ${plural(codes, 'code')} and no categories yet. Keywords need no categories.`)}${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, `${ws.project.words('Categories')} are compared by group here. You have ${plural(codes, ...ws.project.codeNoun)} ${ws.project.words(' and no categories yet. Keywords need no categories.')}`)}${expectationBox(ws)}`;
     wireViews(body, ws);
     wireReadyLine(body, ws);
     return;
@@ -234,7 +234,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? ws.project.codeNoun[1] : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">

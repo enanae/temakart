@@ -37,13 +37,17 @@
 //   unitFirst plan 6, week 4: true when a longer answer opens on “Part of
 //             the answer”: the meaning unit is chosen before it is
 //             condensed and coded (Graneheim and Lundman 2004)
+//   defined   plan 6, week 5: 'each' when every code needs a definition;
+//             'optional' where the method sees none as necessary: Mayring
+//             (2019, FQS 20(3), Art. 16, para. 19) keeps definitions, anchor
+//             examples and coding rules for deductive category application
 //   strategy  design round 64: Hsieh and Shannon's (2005) two strategies
 //             for directed analysis, 'code at once' or 'mark first'
 //             (mark relevant text, then code); null when not offered
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, unitFirst: false, strategy: null, relevance: null });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, unitFirst: false, strategy: null, relevance: null, defined: 'each' });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
@@ -54,7 +58,7 @@ export const KIND_RULES = Object.freeze({
   // p. 107); a theme still threads through categories as the level above.
   'qca/graneheim': rule({ goingBack: 'offered', condense: 'on', unitFirst: true }),
   'qca/malterud': rule({ levels: 2 }),
-  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off', relevance: 'selection criterion' }),
+  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off', relevance: 'selection criterion', defined: 'optional' }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
   'ta/codebook': rule({ parents: 'many', levels: 5, newCodes: true }), // King and Brooks: as many levels as the data need
   'ta/reliability': rule({ levels: 2, newCodes: true }),
@@ -103,6 +107,9 @@ export function rulesOf(method) {
   if (!method) return DEFAULT;
   return KIND_RULES[`${method.id}/${method.kind}`] ?? DEFAULT;
 }
+
+// Whether a code without a definition is work left to do.
+export const definesEachCode = (method) => rulesOf(method).defined === 'each';
 
 // Two rules an experienced researcher may change in the Method panel
 // (design round 57, D): whether a code may sit in more than one place, and

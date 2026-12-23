@@ -5,6 +5,7 @@
 // common scale; Norman: knowledge in the world; Victor: explorable
 // explanations (the drawing is what the computer measured).
 import { esc } from '../dom.js';
+import { groupWords } from '../../core/methodWords.js';
 
 const svg = (w, h, label, body, cls = '') => `<svg class="helpDrawing ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
 const text = (x, y, t, anchor = 'start', cls = 'hdSoft') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${esc(t)}</text>`;
@@ -137,17 +138,17 @@ function answersGlyph(x, n) {
   const card = (dx, dy) => `<rect x="${x + dx}" y="${8 + dy}" width="70" height="34" rx="5" class="hdBox"/><path d="M${x + dx + 8} ${20 + dy}h52M${x + dx + 8} ${30 + dy}h36" class="hdAxis"/>`;
   return { w: 84, body: card(10, 10) + card(5, 5) + card(0, 0) + text(x, 70, `${n} answers`) };
 }
-function codesGlyph(x, names, n) {
+function codesGlyph(x, names, n, noun) {
   const shown = names.slice(0, 3);
   const w = Math.max(70, ...shown.map((c) => short(c).length * 6.6 + 16));
   const chips = shown.map((c, i) => `<rect x="${x}" y="${4 + i * 20}" width="${w}" height="17" rx="5" class="hdBox"/>${text(x + 7, 16 + i * 20, short(c), 'start', 'hdText')}`).join('');
-  return { w, body: chips + text(x, 76, `${n} codes`) };
+  return { w, body: chips + text(x, 76, `${n} ${noun}`) };
 }
-function categoriesGlyph(x, cats) {
+function categoriesGlyph(x, cats, g) {
   const shown = cats.slice(0, 2);
   const w = Math.max(80, ...shown.map((c) => short(c.name).length * 6.8 + 20));
   const body = shown.map((c, i) => `<rect x="${x}" y="${2 + i * 30}" width="${w}" height="26" rx="12" class="hdCat hdCat${(i % 6) + 1}"/>${text(x + 10, 19 + i * 30, short(c.name), 'start', 'hdText')}`).join('');
-  return { w, body: body + text(x, 76, `${cats.length} ${cats.length === 1 ? 'category' : 'categories'}`) };
+  return { w, body: body + text(x, 76, `${cats.length} ${cats.length === 1 ? g.one : g.many}`) };
 }
 function agreementGlyph(x) {
   const s = (v) => x + v * 110;
@@ -161,16 +162,17 @@ export function inOutSvg(ws, tool) {
   const names = project.codes.names();
   const byUse = [...names].sort((a, b) => project.codes.answersWith(b).length - project.codes.answersWith(a).length);
   const cats = project.categories?.ordered?.() ?? [];
+  const g = groupWords(project.method);
   const glyph = (kind, x) => {
     if (kind === 'answers') return answersGlyph(x, ws.answers?.length ?? 0);
-    if (kind === 'codes') return codesGlyph(x, byUse, names.length);
-    if (kind === 'categories') return categoriesGlyph(x, cats.length ? cats : [{ name: 'your category' }]);
+    if (kind === 'codes') return codesGlyph(x, byUse, names.length, project.codeNoun[1]);
+    if (kind === 'categories') return categoriesGlyph(x, cats.length ? cats : [{ name: `your ${g.one}` }], g);
     return agreementGlyph(x);
   };
   const left = glyph(kinds[0], 0);
   if (kinds[0] === 'codes' && !names.length) return '';
   const right = glyph(kinds[1], left.w + 50);
   const W = left.w + 50 + right.w;
-  const label = `This step turns ${kinds[0]} into ${kinds[1]}.`;
+  const label = project.words(`This step turns ${kinds[0]} into ${kinds[1]}.`);
   return svg(W, 80, label, `${left.body}${arrow(left.w + 8, 30, left.w + 42)}${right.body}`, 'hdInOut');
 }

@@ -5,18 +5,27 @@
 // trail, the coding times, the read answers and the codes. It adds no new
 // kind of record. Pure functions: the page is ui/coding/homeTab.js.
 
+import { definesEachCode } from './kindRules.js';
+
 // Entries closer together than this belong to one working session.
 export const SESSION_GAP = 2 * 60 * 60 * 1000;
 
-const MADE = /^Made the code “(.+)”$/;
-const REMOVED = /^Removed the code “(.+)”$/;
-const RENAMED = /^Renamed the code “(.+)” to “(.+)”$/;
-const MERGED = /^Merged the code “(.+?)” into “(.+?)”/;
+// The audit trail says what the method calls a code (Mayring: a category).
+const trailPatterns = (noun) => {
+  const code = [...new Set(['code', noun])].join('|');
+  return {
+    made: new RegExp(`^Made the (?:${code}) “(.+)”$`),
+    removed: new RegExp(`^Removed the (?:${code}) “(.+)”$`),
+    renamed: new RegExp(`^Renamed the (?:${code}) “(.+)” to “(.+)”$`),
+    merged: new RegExp(`^Merged the (?:${code}) “(.+?)” into “(.+?)”`),
+  };
+};
 
 // The codes made in a session that still exist at its end, under their
 // latest names: a code made and removed again (or merged away) is not
 // reported as made (live walk, 7 December 2026).
-function codesStillMade(inSession) {
+function codesStillMade(inSession, noun) {
+  const { made: MADE, removed: REMOVED, renamed: RENAMED, merged: MERGED } = trailPatterns(noun);
   const made = [];
   for (const { text } of inSession) {
     const [, added] = text.match(MADE) ?? [];
@@ -34,7 +43,8 @@ function codesStillMade(inSession) {
 // the coding times keep them, newest first], lastSteps: [text] },
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
-export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
+// noun: what the method calls a code in the audit trail.
+export function lastSession(entries, codingTimes = {}, { gap = SESSION_GAP, noun = 'code' } = {}) {
   if (!entries.length) return null;
   // Round 78 re-measure (9 Dec): the audit trail names only new codes, so a
   // two-hour session spent coding with codes already made read as "about 7
@@ -48,7 +58,7 @@ export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
   const end = times.at(-1);
   const inSession = [...entries].filter((e) => e.at >= start).sort((a, b) => a.at - b.at);
   const answersCoded = codedAt.filter((at) => at >= start && at <= end).length;
-  const codesMade = codesStillMade(inSession);
+  const codesMade = codesStillMade(inSession, noun);
   const lastCodes = lastCodesUsed(codingTimes, start);
   const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
   return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastCodes, lastSteps };
@@ -127,10 +137,12 @@ export function defines(code, definition) {
 export function codebookCounts(project) {
   const names = project.codes.names();
   const every = project.codeNames?.() ?? names;
+  const undefinedCodes = every.filter((code) => !defines(code, project.codeCards.of(code).definition)).length;
   return {
     codes: every.length,
     categories: project.categories.categories.length,
     loose: project.categories.loose(names).length,
-    undefinedCodes: every.filter((code) => !defines(code, project.codeCards.of(code).definition)).length,
+    undefinedCodes,
+    toDefine: definesEachCode(project.method) ? undefinedCodes : 0, // what is left as work
   };
 }

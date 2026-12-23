@@ -67,7 +67,7 @@ export class WorkspaceCodebook {
       this.searchesNoted ??= new Set();
       if (!this.searchesNoted.has(`${code}\n${definition}`)) {
         this.searchesNoted.add(`${code}\n${definition}`);
-        this.project.history.add(`Searched for answers close to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
+        this.project.history.add(this.project.words`Searched for answers close to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
         this.save();
       }
     } catch (error) {
@@ -205,7 +205,7 @@ export class WorkspaceCodebook {
     const name = datedName('codebook');
     saveFile(name, writeSheets(sheets));
     const { codes, memos } = this.shareSummary();
-    this.project.history.add(`Exported a codebook file for a second coder: ${codes} ${codes === 1 ? 'code' : 'codes'}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
+    this.project.history.add(this.project.words`Exported a codebook file for a second coder: ${codes} ${this.project.codeNoun[codes === 1 ? 0 : 1]}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
     this.bookPanel = null;
     this.bookReport = { saved: name };
     this.focusNext('reportClose');

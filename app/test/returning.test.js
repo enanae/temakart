@@ -60,7 +60,7 @@ test('skipping steps: only coding holds work, a tenth read, and the student’s 
   assert.deepEqual(graneheim.workedSteps, ['Meaning units and coding']);
   assert.equal(graneheim.familiarisation.seen.length, Math.ceil(ids.length / 10));
   assert.equal(graneheim.judgements.length, 0, 'nothing condensed');
-  assert.match(graneheim.memos.memos[0].text, /Not done yet: De-identify, Familiarisation/);
+  assert.match(graneheim.memos.memos[0].text, /Not done yet: De-identify, Reading for a sense of the whole/);
 });
 
 test('the returning projects are the same on every run (pictures can be compared)', () => {

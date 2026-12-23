@@ -355,7 +355,7 @@ export class CodingWorkspace {
   // naming the step it opens when that step is another one.
   closeSearchLabel() {
     const away = this.closeSearchInPlace() ? null : this.stepAwayWithTab('challenge');
-    return away ? `Find answers close to this code in “${esc(away)}”` : 'Find answers close to this code';
+    return away ? this.project.words`Find answers close to this code in “${esc(away)}”` : this.project.words('Find answers close to this code');
   }
 
   focusNext(key) { this.focusRequest = key; }

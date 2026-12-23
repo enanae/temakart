@@ -98,7 +98,7 @@ export class ProjectCoding {
     Object.assign(run.spot, { done: at, n, alpha, groups });
     const v = (x) => (x === null ? `too few to judge` : x.toFixed(2));
     const perGroup = groups.length ? `; by group and question: ${groups.map((g) => `${g.group} ${v(g.alpha)}${g.alpha === null ? ` (${g.n})` : ''}`).join(', ')}` : '';
-    this.history.add(`Spot check of machine-assisted coding of “${run.variable}”: coded ${n} of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer ${v(alpha)}${perGroup}`, METHOD);
+    this.history.add(this.words`Spot check of machine-assisted coding of “${run.variable}”: coded ${n} of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer ${v(alpha)}${perGroup}`, METHOD);
   }
 
   // Takes a run's codes off, where the answer still has the value the
@@ -114,7 +114,7 @@ export class ProjectCoding {
       if (this.codes.hasCode(id, value) && this.suggested.unseen(id, value)) { this.uncodeAnswer(id, value); off += 1; }
     }
     run.undone = at;
-    this.history.add(`Undid machine-assisted coding of “${run.variable}”: removed ${off} computer codes${off < given.length ? `; ${given.length - off} you had looked at stay` : ''}`, METHOD);
+    this.history.add(this.words`Undid machine-assisted coding of “${run.variable}”: removed ${off} computer codes${off < given.length ? `; ${given.length - off} you had looked at stay` : ''}`, METHOD);
     return off;
   }
 
@@ -235,7 +235,7 @@ export class ProjectCoding {
   reopenForNewCode(code, except = null, at = Date.now()) {
     if (!rulesFor(this).newCodes || !this.hasCodebook(code)) return;
     const ids = [...this.readAnswers].filter((id) => id !== except && !this.codes.hasCode(id, code));
-    if (this.changes.madeCode(code, ids, at)) this.history.add(`Made the code “${code}” after ${ids.length} ${ids.length === 1 ? 'answer was' : 'answers were'} read: they are listed to look at again`);
+    if (this.changes.madeCode(code, ids, at)) this.history.add(this.words`Made the code “${code}” after ${ids.length} ${ids.length === 1 ? 'answer was' : 'answers were'} read: they are listed to look at again`);
   }
 
   // A codebook, template or framework other than the new code itself.
@@ -283,9 +283,9 @@ export class ProjectCoding {
     this.changes.decide(change.id, answerId, decision);
     if (change.what === CHANGE.PATTERN) this.history.add(`Read the answer from ${who} again after the pattern “${change.label}” changed in a rerun`);
     else if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
-    else if (change.what === CHANGE.TRIAL) this.history.add(`Checked the codes of ${who} against the revised categories: they stand`);
-    else if (change.what === CHANGE.TERM) this.history.add(`Checked the codes of ${who} after ${change.label ? `the search term “${change.label}”` : 'a search term'} changed: they stand`);
-    else this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
+    else if (change.what === CHANGE.TRIAL) this.history.add(this.words`Checked the codes of ${who} against the revised categories: they stand`);
+    else if (change.what === CHANGE.TERM) this.history.add(this.words`Checked the codes of ${who} after ${change.label ? `the search term “${change.label}”` : 'a search term'} changed: they stand`);
+    else this.history.add(this.words`Looked again at ${who} for the new code “${change.label}”: not this code`);
   }
 
   // The person leaves the rest of a list, with a reason.
@@ -312,7 +312,7 @@ export class ProjectCoding {
     this.renameBroughtIn(old, renamed);
     this.matrix.moveCode(old, renamed);
     this.changes.rename(old, renamed);
-    this.history.add(`Renamed the code “${old}” to “${renamed}”`);
+    this.history.add(this.words`Renamed the code “${old}” to “${renamed}”`);
     return renamed;
   }
 
@@ -337,7 +337,7 @@ export class ProjectCoding {
     this.matrix.moveCode(source, target);
     this.changes.forget(source);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
-    this.history.add(`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
+    this.history.add(this.words`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
     return { into: target, answers, lost };
   }
 
@@ -353,7 +353,7 @@ export class ProjectCoding {
     this.codeCards.forgetExample(source, moved);
     this.splitBroughtIn(source, moved);
     const count = `${moved.length} ${moved.length === 1 ? 'answer' : 'answers'}`;
-    this.history.add(`Split “${source}”: moved ${count} to ${isNew ? 'the new code' : 'the code'} “${to}”`);
+    this.history.add(this.words`Split “${source}”: moved ${count} to ${isNew ? this.words('the new code') : this.words('the code')} “${to}”`);
     return to;
   }
 

@@ -4,6 +4,7 @@
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
+import { definesEachCode } from '../core/kindRules.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
@@ -43,7 +44,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
     const { done, coded, of, part } = codingStepCount(ws, step);
     const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(coded)}`;
-    return `${num(done)} of ${num(of)} answers ${part ? 'on this step ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
+    return `${num(done)} of ${num(of)} answers ${part ? 'on this step ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.
@@ -52,7 +53,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
   }
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);
-    return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
+    return c.codes ? `${plural(c.codes, ...ws.project.codeNoun)}${definesEachCode(ws.project.method) ? `, ${num(c.toDefine)} without a definition` : ''}` : '';
   }
   if (step.tool === 'patterns') {
     const run = ws.project.computerTools.groups;

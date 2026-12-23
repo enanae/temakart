@@ -28,7 +28,7 @@ const KEYS = { j: 'nextUnread', k: 'back', s: 'nextSimilar' };
 function codesLine(ws, unit) {
   const codes = ws.project?.codes.codesOf(unit.answerId) ?? [];
   if (!codes.length || ws.codesHere) return '';
-  return `<p class="small codesHere"><b>Your codes for this answer:</b> ${codes.map(esc).join(', ')}</p>`;
+  return ws.project.words`<p class="small codesHere"><b>Your codes for this answer:</b> ${codes.map(esc).join(', ')}</p>`;
 }
 
 export function metaLine(ws, unit) {
@@ -89,9 +89,9 @@ function themeForm(ws) {
 function codeForm(ws, unit) {
   const codes = ws.project.codes.codesOf(unit.answerId);
   const chips = codes.length
-    ? codes.map((code) => `<button class="chip on" data-uncode="${esc(code)}" data-focus="code-${esc(code)}" aria-label="Remove the code ${esc(code)} from this answer">✓ ${esc(code)}</button>`).join('')
-    : '<span class="small">No codes yet.</span><span data-help="">A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>';
-  return `<div>
+    ? codes.map((code) => `<button class="chip on" data-uncode="${esc(code)}" data-focus="code-${esc(code)}" aria-label="${ws.project.words`Remove the code ${esc(code)} from this answer`}">✓ ${esc(code)}</button>`).join('')
+    : ws.project.words('<span class="small">No codes yet.</span><span data-help="">A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>');
+  return ws.project.words`<div>
         <div class="small label">Codes for this answer</div>
         <div class="themes" id="chips" data-arrows role="group" aria-label="Codes for this answer">${chips}</div>
       </div>
@@ -199,8 +199,8 @@ function codedSide(ws, code) {
   const more = ids.length - shown.length;
   return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead"><h2>Answers coded “${esc(code)}”</h2></div>
-      <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with this code. Does the answer you are reading fit it, stretch it, or show something else?` : 'No other answer has this code yet.'}</p>
-      ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">Apply code “${esc(code)}”</button></div>`}
+      <p class="why">${ids.length ? ws.project.words`${plural(ids.length, 'other answer')} with this code. Does the answer you are reading fit it, stretch it, or show something else?` : ws.project.words('No other answer has this code yet.')}</p>
+      ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">${ws.project.words`Apply code “${esc(code)}”`}</button></div>`}
       <div class="cards" id="cards">${cards}</div>
       ${more > 0 ? `<button class="btn small show" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
     </div>`;
@@ -228,7 +228,7 @@ function categorySide(ws, category) {
   const more = ids.length - shown.length;
   return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead"><h2>Answers in the ${esc(g.one)} “${esc(category.name)}”</h2></div>
-      <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with its codes (${esc(codes.join(', '))}). Does the answer you are reading fit the ${esc(g.one)}, stretch it, or show something else?` : `No other answer has a code in this ${esc(g.one)} yet.`}</p>
+      <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with its ${ws.project.codeNoun[1]} (${esc(codes.join(', '))}). Does the answer you are reading fit the ${esc(g.one)}, stretch it, or show something else?` : `No other answer has a ${ws.project.codeNoun[0]} in this ${esc(g.one)} yet.`}</p>
       ${has ? `<p class="small">This answer is in the ${esc(g.one)} too.</p>` : ''}
       <div class="cards" id="cards">${cards}</div>
       ${more > 0 ? `<button class="btn small show" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}

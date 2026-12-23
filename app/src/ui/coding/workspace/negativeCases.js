@@ -70,7 +70,7 @@ export class WorkspaceNegativeCases {
       if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested: true });
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
-    if (belongs) this.project.history.add(`${step}, “${code}”: applied the code to ${who}`, { note: why });
+    if (belongs) this.project.history.add(this.project.words`${step}, “${code}”: applied the code to ${who}`, { note: why });
     else this.project.history.add(`${step}, “${code}”: not this, ${who}`, { note: why });
     this.focusNext(belongs ? 'addCode' : 'notThis');
     this.changed();
@@ -101,7 +101,7 @@ export class WorkspaceNegativeCases {
       // A code brought in for a whole student leaves the whole student.
       const student = together.find((g) => g.includes(first.index)) ?? [first.index];
       for (const i of student) this.project.uncodeAnswer(this.answers[i].id, code);
-      this.project.history.add(`Least typical for “${code}”: removed the code from ${who}`, { note: why });
+      this.project.history.add(this.project.words`Least typical for “${code}”: removed the code from ${who}`, { note: why });
     }
     this.focusNext(keep ? 'keepCode' : 'removeCode');
     this.changed();

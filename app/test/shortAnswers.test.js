@@ -22,7 +22,7 @@ test('a framework cell counts a short answer as the student’s own words', () =
 test('one-sentence answers get no underline and no sentence-keys line', () => {
   const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /const near = hasSentences\(item\.text\) \? closestSentence/);
-  assert.match(src, /\$\{sentences \? `<p class="small" id="partKeys">/);
+  assert.match(src, /\$\{sentences \? ws\.project\.words`<p class="small" id="partKeys">/);
 });
 
 test('screens say “answers”, not “interview”, about one student’s text', () => {
@@ -42,7 +42,7 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
   // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
   // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
-  assert.match(src, /\$\{similarInRow \? `<h2>Your codes<\/h2>\$\{yourCodes\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
+  assert.match(src, /\$\{similarInRow \? ws\.project\.words`<h2>Your codes<\/h2>\$\{yourCodes\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(allCss(), /\.mineRow/);
 });

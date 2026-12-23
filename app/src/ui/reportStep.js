@@ -175,7 +175,7 @@ function groupsHtml(ws) {
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
   if (!groups.length && !loose.length) {
-    return `${readyLineHtml(ws, `Your ${called} show here, and you choose quotes for each of them here. You have no ${called} yet.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its codes. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
+    return `${readyLineHtml(ws, `Your ${called} show here, and you choose quotes for each of them here. You have no ${called} yet.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const writes = writesHere(ws);
@@ -189,10 +189,10 @@ function groupsHtml(ws) {
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: ${codes.map(esc).join(', ')}` : project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
-  const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
+  const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
   return `${writes ? showAllHtml(ws) : ''}${blocks}${rest}`;
 }
@@ -206,7 +206,7 @@ function chooseQuotesHtml(ws, category) {
   if (!open) return button;
   const { byId } = answersOf(ws);
   const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null);
-  if (!passages.length) return `${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
+  if (!passages.length) return ws.project.words`${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
   const items = passages.map((p) => {
     const answer = byId.get(p.answerId);
     const words = piecesText(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);

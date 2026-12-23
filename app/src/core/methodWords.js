@@ -20,7 +20,15 @@ const LEVELS = {
   // would fall under each theme").
   'fw/gale': { 2: ['category', 'subcategory'], 3: ['theme', 'category', 'subcategory'] },
   'code groups': { 2: ['code group', 'subgroup'], 3: ['main group', 'code group', 'subgroup'] },
+  // Mayring 2014 has main categories, and main categories on a higher level.
+  'main categories': { 2: ['main category', 'main category'], 3: ['main category', 'main category', 'main category'] },
 };
+
+// Plan 6, week 5: Mayring (2000, 2014) never calls what a passage is coded
+// with a code: he forms categories, and groups them into main categories.
+// Coding, coder and coding unit are his words, so the verb stays.
+const CODES_ARE_CATEGORIES = new Set(['qca/mayringInductive', 'dca/mayringDeductive']);
+const codesAreCategories = (method) => CODES_ARE_CATEGORIES.has(`${method?.id}/${method?.kind}`);
 
 // The level name of a category at `depth` (0 at the top) in a tree of
 // `height` levels; null in a tree of one level, where it is just a
@@ -31,7 +39,7 @@ export function levelName(method, height, depth) {
   return words[height]?.[depth] ?? null;
 }
 
-const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group' };
+const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', 'main categories': 'main category' };
 export function groupWords(method) {
   // Design round 48: in quantitative content analysis a category is a variable.
   if (method?.id === 'quant') return { many: 'variables', one: 'variable', Many: 'Variables', One: 'Variable' };
@@ -41,15 +49,37 @@ export function groupWords(method) {
   return { many, one, Many: cap(many), One: cap(one) };
 }
 
+// A code as a noun. After these words "codes" is the verb ("the answers your
+// partner codes"); a course code is not a code of the analysis.
+const CODES = /(?<!\b(?:course|partner|coder|who|each|code) )\bcodes\b/gi;
+const CODE = /(?<=\b(?:an?|the|this|that|each|every|any|another|one|other|no|new|same|its|your|apply|in vivo|for each main category and) )code\b|\bcode(?= (?:names?|definition)\b| “| for (?:the|these)\b)|(?<=^|>)Code(?=$|<)/gi;
+const GROUP = /(?<!\b(?:core|main) )\b(category|categories)\b(?! of description)/gi;
+const likeCase = (word, model) => (model[0] === model[0].toUpperCase() ? word.charAt(0).toUpperCase() + word.slice(1) : word);
+
 // Design round 47: screens and files every method shares say the method's
 // own word (theme, category of description) where they would say
 // "category". "Core category" and the codebook's file keys stay as they are.
 export function inMethodWords(text, method) {
   const g = groupWords(method);
   if (g.many === 'categories') return text;
-  const swap = { category: g.one, categories: g.many, Category: g.One, Categories: g.Many };
-  return text.replace(/(?<![Cc]ore )\b(category|categories|Category|Categories)\b(?! of description)/g, (w) => swap[w]);
+  const groups = text.replace(GROUP, (w) => likeCase(/y$/i.test(w) ? g.one : g.many, w));
+  if (!codesAreCategories(method)) return groups;
+  return groups.replace(CODES, (w) => likeCase('categories', w)).replace(CODE, (w) => likeCase('category', w));
 }
+
+// Plan 6, week 5: the same for a sentence with the person's own names in it.
+// Used as a tag (words`${n} codes in “${name}”`): only the app's own text is
+// changed, never what stands in ${…}, and no attribute but those read aloud.
+const HOLE = '\u0000';
+const READ_ALOUD = /((?:aria-label|placeholder|title|data-help)=")([^"]*)/g;
+export function wordsFor(method) {
+  const own = (text) => inMethodWords(text, method);
+  const inHtml = (html) => html.split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part.replace(READ_ALOUD, (all, name, text) => name + own(text)) : own(part))).join('');
+  return (strings, ...values) => inHtml([].concat(strings).join(HOLE)).split(HOLE).map((text, i) => (i ? `${values[i - 1]}${text}` : text)).join('');
+}
+
+// The noun as plural() takes it: plural(n, ...codeNoun(method)).
+export const codeNoun = (method) => (codesAreCategories(method) ? ['category', 'categories'] : ['code', 'codes']);
 
 // Design round 44: what a category holds. In grounded theory (not the
 // computational kind) a category has a definition and properties, each

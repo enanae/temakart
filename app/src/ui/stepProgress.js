@@ -17,6 +17,7 @@ import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
 import { codingStepProgress, laterCodingRule, PART } from '../core/codingPasses.js';
+import { definesEachCode } from '../core/kindRules.js';
 import { unmetOnStep } from '../core/methodChecks.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
@@ -72,6 +73,7 @@ function shareOf(ws, step) {
     }
     case 'codeCards': {
       const c = codebookCounts(project);
+      if (!definesEachCode(project.method)) return c.codes || project.selection.criterion.trim() ? 1 : null; // unmetOnStep says what is missing
       return c.codes ? of(c.codes - c.undefinedCodes, c.codes) : null;
     }
     case 'categories': {

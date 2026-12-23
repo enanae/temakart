@@ -198,7 +198,7 @@ export class ProjectReview {
 
   reviewMove(category, answerId, code, to, label) {
     const target = this.splitCode(code, [answerId], to);
-    this.history.add(`Reviewing themes: the answer from ${label} did not fit “${category.name}”; moved its code “${code}” to “${target}”`, METHOD);
+    this.history.add(this.words`Reviewing themes: the answer from ${label} did not fit “${category.name}”; moved its code “${code}” to “${target}”`, METHOD);
     return target;
   }
 

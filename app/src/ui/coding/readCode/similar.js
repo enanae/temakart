@@ -144,7 +144,7 @@ function nearCodeBox(ws, { code, source, items }) {
     const others = (item.same?.length ?? 1) - 1;
     const here = item.nearest !== undefined ? ws.answer(item.nearest).text : '';
     const meta = [item.similarity !== undefined ? closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
-    const decisions = `<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
+    const decisions = ws.project.words`<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
     return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, here, meta, decisions });
   };
   return `${head}<div class="cards" data-arrows role="group" aria-label="Answers close to “${esc(code)}”">${items.map(card).join('')}</div>`;
@@ -163,8 +163,8 @@ const pressHint = (ws) => (readsInPlace(ws) ? 'Press one to read it in full.' : 
 const sampleHint = (ws) => (ws.project.activeSample ? ' From the first sample.' : '');
 
 function helpOnPress(ws, code) {
-  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${code ? `apply code “${esc(code)}” to it, or open it to apply another` : 'open it to code it'}.`;
-  return `Press a similar answer to open it${code ? `, or apply code “${esc(code)}” to it` : ''}.`;
+  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${code ? `apply ${ws.project.codeNoun[0]} “${esc(code)}” to it, or open it to apply another` : 'open it to code it'}.`;
+  return `Press a similar answer to open it${code ? `, or apply ${ws.project.codeNoun[0]} “${esc(code)}” to it` : ''}.`;
 }
 
 // One similar answer in either list. decisions: its buttons, as HTML.
@@ -190,7 +190,7 @@ export function codeToApply(ws) {
 function applyHtml(ws, code, j, k) {
   if (!code) return '';
   const has = ws.project.codes.hasCode(ws.answer(j).id, code);
-  return `<button class="btn small apply" data-apply="${j}" data-focus="apply-${k}" title="${has ? `Coded “${esc(code)}”` : `Apply code “${esc(code)}”`}"${has ? ' disabled' : ''}>${has ? `Coded “${esc(code)}”` : `Apply code “${esc(code)}”`}</button>`;
+  return `<button class="btn small apply" data-apply="${j}" data-focus="apply-${k}" title="${has ? `Coded “${esc(code)}”` : ws.project.words`Apply code “${esc(code)}”`}"${has ? ' disabled' : ''}>${has ? `Coded “${esc(code)}”` : ws.project.words`Apply code “${esc(code)}”`}</button>`;
 }
 
 // An answer shown in full can push its decisions below the window; the page

@@ -97,7 +97,7 @@ export function noAutofill(field) {
 
 // Adds the list to a field. names: the codes, or a function that returns
 // them when the list opens.
-export function attachCodeSuggest(field, names) {
+export function attachCodeSuggest(field, names, label = 'Codes you have') {
   if (!field || field.dataset.suggest) return;
   noAutofill(field);
   const listId = `codeSuggest${next++}`;
@@ -111,7 +111,7 @@ export function attachCodeSuggest(field, names) {
   list.className = 'codeSuggest';
   list.id = listId;
   list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', 'Codes you have');
+  list.setAttribute('aria-label', label);
   list.hidden = true;
   const holder = field.parentElement;
   field.after(list);

@@ -90,7 +90,7 @@ export class ProjectCodebook {
     if (this.findCode(typed)) throw new Error(`There is already a code called “${this.findCode(typed)}”.`);
     this.codeCards.set(typed, 'fromCodebook', true);
     this.codeCards.commit(typed);
-    this.history.add(`Made the code “${typed}” in the codebook`);
+    this.history.add(this.words`Made the code “${typed}” in the codebook`);
     this.reopenForNewCode(typed);
     return typed;
   }
@@ -130,7 +130,7 @@ export class ProjectCodebook {
     const from = sheetName ? `“${fileName}” (sheet ${sheetName})` : `“${fileName}”`;
     const kept = report.kept.length ? `; kept your own ${report.kept.length === 1 ? report.kept[0] : `text in ${report.kept.length} places`}` : '';
     const grouped = report.grouped ? `; grouped ${report.grouped} ${report.grouped === 1 ? 'code' : 'codes'} into ${report.categories} ${report.categories === 1 ? 'category' : 'categories'} from ${report.groupedFrom}` : '';
-    this.history.add(`Imported a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${grouped}${kept}`);
+    this.history.add(this.words`Imported a codebook with ${rows.length} ${this.codeNoun[rows.length === 1 ? 0 : 1]} from ${from}${grouped}${kept}`);
     return report;
   }
 
@@ -143,7 +143,7 @@ export class ProjectCodebook {
       return code ?? null;
     });
     if (report.made || report.placed) {
-      this.history.add(`Grouped ${report.placed} imported ${report.placed === 1 ? 'code' : 'codes'} into ${report.made} ${report.made === 1 ? 'category' : 'categories'} from the parent codes in the REFI-QDA project`);
+      this.history.add(this.words`Grouped ${report.placed} imported ${this.codeNoun[report.placed === 1 ? 0 : 1]} into ${report.made} ${report.made === 1 ? 'category' : 'categories'} from the parent codes in the REFI-QDA project`);
     }
     return report;
   }
@@ -215,7 +215,7 @@ export class ProjectCodebook {
   // Story B1: a summary charted before a recode still stands.
   summaryStands(personId, code, who) {
     if (!this.matrix.restamp(personId, code)) return false;
-    this.history.add(`Looked again at the summary for ${who} under the code “${code}” after recoding: it stands`, { about: 'matrix' });
+    this.history.add(this.words`Looked again at the summary for ${who} under the code “${code}” after recoding: it stands`, { about: 'matrix' });
     return true;
   }
 
@@ -380,7 +380,7 @@ export class ProjectCodebook {
     const fresh = !this.readAnswers.size && !this.codes.byAnswer.size;
     const drawn = source && fresh ? drawSample(personIds, seed) : null;
     this.firstSample = drawn ? { ...drawn, source, done: false } : null;
-    if (drawn) this.history.add(`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
+    if (drawn) this.history.add(this.words`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
     return true;
   }
 
@@ -401,7 +401,7 @@ export class ProjectCodebook {
     // are coded again with the categories as they are now.
     if (rulesFor(this).recodeTrial) {
       const ids = [...this.readAnswers].filter((id) => this.codes.codesOf(id).length);
-      if (this.changes.madeOther(CHANGE.TRIAL, 'the first sample', ids)) this.history.add(`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} of the first sample are listed to code again with the revised categories`, METHOD);
+      if (this.changes.madeOther(CHANGE.TRIAL, 'the first sample', ids)) this.history.add(this.words`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} of the first sample are listed to code again with the revised categories`, METHOD);
     }
   }
 
@@ -419,7 +419,7 @@ export class ProjectCodebook {
     const drawn = drawSample(personIds, seed);
     if (!drawn) return;
     this.firstSample = { ...drawn, source, done: false };
-    this.history.add(`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
+    this.history.add(this.words`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
   }
 
   // Design round 9: the coding order keeps to one question (its value in

@@ -3,14 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beside, notYet } from '../src/ui/coding/categoryViews.js';
+import { wordsFor, codeNoun } from '../src/core/methodWords.js';
 import { groupWords } from '../src/core/methods.js';
 
 const category = (id, name, codes) => ({ id, name, codes, colour: '--hl1' });
 
+const method = { id: 'ta', kind: 'reflexive' };
+
 function workspace({ mine = [], theirs = [], codes = 3 } = {}) {
   return {
     project: {
-      method: { id: 'ta', kind: 'reflexive' },
+      method,
+      words: wordsFor(method),
+      codeNoun: codeNoun(method),
       categories: { ordered: () => mine },
       coders: { partner: { name: 'Kari', fileName: 'kari.xlsx', groups: theirs }, groupings: {} },
       codes: { names: () => Array.from({ length: codes }, (_, k) => `code ${k}`) },

@@ -62,7 +62,7 @@ function columnsOf(project, rows) {
       ...(condenses ? [{ head: 'Condensed meaning unit', cell: (row) => row.condensed, html: condensedHtml }] : []),
     ],
     perCode: [
-      { head: 'Code', cell: codeWords, html: codeHtml },
+      { head: project.words('Code'), cell: codeWords, html: codeHtml },
       ...levels.map((level, i) => {
         const missing = (row) => i === 0 && inNoGroup(row);
         return {
@@ -153,7 +153,7 @@ export function analysisTableHtml(ws, context) {
     body: shown.map((u) => unitHtml(ws, u, columns, context)).join(''),
   })}
     ${more ? `<button class="btn small show" id="tableMore" data-focus="tableMore">Show ${Math.min(TABLE_PAGE, more)} more of the ${formatNumber(more)} left</button>` : ''}
-    <p class="small">The analysis-table file under Exports has a row for each code applied instead (${formatNumber(rows.length)}), and the other judgements too (themes an answer fits, framework cells).</p>`;
+    <p class="small">The analysis-table file under Exports has a row for each ${ws.project.codeNoun[0]} applied instead (${formatNumber(rows.length)}), and the other judgements too (themes an answer fits, framework cells).</p>`;
 }
 
 // The rows are for readers of an appendix, so the student's number stays in

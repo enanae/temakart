@@ -81,7 +81,7 @@ function condenseOne(ws, category, label, g) {
   const book = ws.project.categories;
   return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
-      <p class="small">${category.codes.length ? `Codes: <span data-own>${category.codes.map(esc).join(', ')}</span>` : 'No codes yet'}</p>
+      <p class="small">${category.codes.length ? `${ws.project.words('Codes')}: <span data-own>${category.codes.map(esc).join(', ')}</span>` : ws.project.words('No codes yet')}</p>
       ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
     </section>`;
@@ -227,7 +227,7 @@ function memosOf(ws, category) {
 }
 
 function aboutLine(ws, memo) {
-  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
+  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? ws.project.words`the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
 }
 
 // Why the coded answers list is empty, said truly for each kind of item.
@@ -236,7 +236,7 @@ function emptyAnswers(ws, holder) {
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
-  return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
+  return ws.project.words('No coded answers left to quote: each is a quote already, or none has its codes yet.');
 }
 
 // The side panel: the evidence for the theme being written.
@@ -283,7 +283,7 @@ export function writingSideHtml(ws, known) {
       const inText = text.includes(m.text.trim());
       return `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
         <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
-    }).join('')}</ul>` : '<p class="small">No memos on it or its codes yet.</p>';
+    }).join('')}</ul>` : ws.project.words('<p class="small">No memos on it or its codes yet.</p>');
   }
   // A finding over several categories (integrating them, the storyline)
   // draws on part of all coded answers: a count there read as a second

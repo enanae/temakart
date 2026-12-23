@@ -162,9 +162,9 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
     kinds: [
       { id: 'eloKyngas', profile: 'qcaInterpretive', name: 'Elo and Kyngäs', does: 'Codes, then categories, step by step more abstract', cite: 'Elo and Kyngäs 2008', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
-        steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
+        steps: [['Making sense of the data', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
       { id: 'graneheim', profile: 'qcaInterpretive', name: 'Graneheim and Lundman', does: 'Meaning units; categories for what is said, themes for what is meant', cite: 'Graneheim and Lundman 2004', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
-        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest) and themes (latent)', 'categories'], ['Report with quotes', 'report']],
+        steps: [['Reading for a sense of the whole', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest) and themes (latent)', 'categories'], ['Report with quotes', 'report']],
         stepsBefore11: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
       // Design round 52 (option B): Malterud's systematic text condensation,
       // her four steps, with code groups and subgroups made on the board and
@@ -174,7 +174,7 @@ export const METHODS = Object.freeze([
       // Plan 6, week 4: Mayring's steps put the main categories before the
       // intra- and intercoder check, and the results after it (Mayring 2014;
       // step model in Mayring's chapter, d-nb.info/1248197224/34).
-      { id: 'mayringInductive', profile: 'qcaMayring', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', codingWords: { hint: 'When a passage fits your definition, code it with a new category close to its words, at your level of abstraction, or with a category you already have (subsumption, Mayring 2014).', field: 'Add a code, at your level of abstraction' }, note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
+      { id: 'mayringInductive', profile: 'qcaMayring', called: 'main categories', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', codingWords: { hint: 'When a passage fits your definition, code it with a new category close to its words, at your level of abstraction, or with a category you already have (subsumption, Mayring 2014).', field: 'Add a category, at your level of abstraction' }, note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
         steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Second coder', 'intercoder'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
@@ -263,7 +263,7 @@ export const METHODS = Object.freeze([
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', does: 'Codes from theory; a new code only for what fits none', cite: 'Hsieh and Shannon 2005', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
         steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'mayringDeductive', name: 'Mayring, deductive', does: 'Each code has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
+      { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
         steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Main categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },

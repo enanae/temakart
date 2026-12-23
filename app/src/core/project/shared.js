@@ -33,7 +33,14 @@ export const ROUTES_VERSION = 20;
 // its mark (design round 39: the grounded theory saturation step also
 // holds theoretical sampling).
 export const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes', 'Two coders, a sample': 'Intercoder reliability' });
-export const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
+// Plan 6, week 5: familiarisation is Braun and Clarke's word. Elo and Kyngäs
+// (2008) make sense of the data and the whole; Graneheim and Lundman (2004)
+// read all of it through for a sense of the whole.
+const RENAMED_IN_KIND = Object.freeze({
+  'qca/eloKyngas': { Familiarisation: 'Making sense of the data' },
+  'qca/graneheim': { Familiarisation: 'Reading for a sense of the whole' },
+});
+export const renamedStep = (name, method = null) => RENAMED_IN_KIND[`${method?.id}/${method?.kind}`]?.[name] ?? RENAMED_STEPS[name] ?? name;
 
 // When a judgement was made, in milliseconds (judgements keep an ISO time).
 export const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);

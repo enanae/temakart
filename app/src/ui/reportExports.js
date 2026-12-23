@@ -107,7 +107,7 @@ const EXPORTS = [
     about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
     make(ws, context) {
       const { sheets, texts } = countSheets(ws.project, context);
-      return { files: [{ name: datedName('counts'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codes.names().length, 'code') };
+      return { files: [{ name: datedName('counts'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codes.names().length, ...ws.project.codeNoun) };
     },
   },
   {
@@ -119,7 +119,7 @@ const EXPORTS = [
     format: 'Excel (.xlsx)',
     make(ws, context) {
       const { sheets, texts, sample } = codebookSheets(ws.project, context);
-      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], sample, held: plural(ws.project.codeNames().length, 'code') };
+      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], sample, held: plural(ws.project.codeNames().length, ...ws.project.codeNoun) };
     },
   },
   // The REFI-QDA codebook: the same codebook, in the exchange format
@@ -132,7 +132,7 @@ const EXPORTS = [
     disabled: (ws) => !ws.project.codeNames().length,
     make(ws, context) {
       const { xml, texts } = codebookQdc(ws.project, { answersById: context.answersById, numbers: context.numbers, origin: origin(context) });
-      return { files: [{ name: qdaName('codebook', '.qdc'), bytes: new TextEncoder().encode(xml), type: QDA_TYPE }], texts, quoted: [], held: `${plural(ws.project.codeNames().length, 'code')}, REFI-QDA codebook` };
+      return { files: [{ name: qdaName('codebook', '.qdc'), bytes: new TextEncoder().encode(xml), type: QDA_TYPE }], texts, quoted: [], held: `${plural(ws.project.codeNames().length, ...ws.project.codeNoun)}, REFI-QDA codebook` };
     },
   },
   // The REFI-QDA project: the whole project for another program, such as
@@ -146,7 +146,7 @@ const EXPORTS = [
     make(ws, context) {
       const made = projectQdpx(ws.project, { ...context, origin: origin(context) });
       return { files: [{ name: qdaName('project', '.qdpx'), bytes: made.bytes, type: QDA_TYPE }], texts: made.texts, quoted: context.answers,
-        held: `${plural(made.students, 'student')}, ${plural(ws.project.codeNames().length, 'code')}, REFI-QDA project` };
+        held: `${plural(made.students, 'student')}, ${plural(ws.project.codeNames().length, ...ws.project.codeNoun)}, REFI-QDA project` };
     },
   },
   {

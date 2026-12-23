@@ -370,7 +370,7 @@ function codeUses() {
       if (ws.project.codeSegment(place.answerId, place.from, place.to, name).code !== null) given++;
     }
     const code = ws.project.findCode(name);
-    if (isNew && code) ws.project.history.add(`Made the code “${code}”`);
+    if (isNew && code) ws.project.history.add(ws.project.words`Made the code “${code}”`);
     ws.project.history.add(`Coded ${plural(given, 'use')} of the search term “${st.word}” with “${code}”`);
   } catch (error) {
     $('#useCodeError', root).textContent = error.message;

@@ -7,6 +7,7 @@ import { $, esc } from './dom.js';
 import { LOOP, EVIDENCE } from '../core/methods.js';
 import { loopOf } from '../core/route.js';
 import { changesSince, coverageOf } from '../core/rounds.js';
+import { groupWords } from '../core/methodWords.js';
 import { answersFromUnits } from '../core/answers.js';
 import { newInLast } from '../core/saturation.js';
 
@@ -17,16 +18,17 @@ function changesLine(project, word = 'round') {
   const last = project.rounds.at(-1);
   if (!last) return word === 'round' ? 'What changed since the last round shows here from round 2 on.' : '';
   const c = changesSince(last.saved, project);
+  const group = groupWords(project.method);
   const parts = [
-    c.categoriesAdded && `${plural(c.categoriesAdded, 'category', 'categories')} added`,
-    c.categoriesRemoved && `${plural(c.categoriesRemoved, 'category', 'categories')} removed`,
-    c.codesMoved && `${plural(c.codesMoved, 'code', 'codes')} moved to another category`,
-    c.codesAdded && `${plural(c.codesAdded, 'new code', 'new codes')}`,
-    c.codesRemoved && `${plural(c.codesRemoved, 'code', 'codes')} removed`,
+    c.categoriesAdded && `${plural(c.categoriesAdded, group.one, group.many)} added`,
+    c.categoriesRemoved && `${plural(c.categoriesRemoved, group.one, group.many)} removed`,
+    c.codesMoved && project.words`${plural(c.codesMoved, ...project.codeNoun)} moved to another category`,
+    c.codesAdded && plural(c.codesAdded, ...project.codeNoun.map((noun) => `new ${noun}`)),
+    c.codesRemoved && `${plural(c.codesRemoved, ...project.codeNoun)} removed`,
     c.answersRecoded && `${plural(c.answersRecoded, 'answer', 'answers')} coded differently`,
     c.cardsChanged && `${plural(c.cardsChanged, 'codebook entry', 'codebook entries')} changed`,
-    c.descriptionsChanged && `${plural(c.descriptionsChanged, 'category description', 'category descriptions')} rewritten`,
-    c.orderChanged && 'the order of the categories changed',
+    c.descriptionsChanged && `${plural(c.descriptionsChanged, `${group.one} description`)} rewritten`,
+    c.orderChanged && `the order of the ${group.many} changed`,
     c.placementsChanged && `${plural(c.placementsChanged, 'placement', 'placements')} changed`,
   ].filter(Boolean);
   return parts.length ? `Since ${word} ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since ${word} ${last.n}.`;
@@ -37,7 +39,7 @@ function changesLine(project, word = 'round') {
 function curveLine(project) {
   const { answers, codes } = newInLast(project);
   if (!answers) return 'The saturation curve fills in as you code.';
-  return `New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
+  return project.words`New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
 }
 
 // Epic F4: alpha on the two independent codings (always shown since design round 50).
@@ -45,7 +47,7 @@ function agreementLine(project) {
   const agreement = agreementOf(project);
   if (!agreement) return 'Agreement shows here once your partner’s coding file is imported, on the Second coder step.';
   const alpha = agreement.overall === null ? 'cannot be computed yet' : agreement.overall.toFixed(3);
-  return `Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
+  return project.words`Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
 }
 
 // The evidence for the stopping rule, as plain sentences.
@@ -53,7 +55,7 @@ export function evidenceLines(project, loop, answerIds) {
   const lines = [];
   if (loop.evidence === EVIDENCE.COVERAGE) {
     const { coded, of } = coverageOf(project, answerIds);
-    lines.push(`${coded} of ${of} answers have a code.`);
+    lines.push(project.words`${coded} of ${of} answers have a code.`);
   }
   if (loop.evidence === EVIDENCE.AGREEMENT) lines.push(agreementLine(project)); // epic F4
   if (loop.evidence === EVIDENCE.CURVE) lines.push(curveLine(project));
@@ -102,7 +104,7 @@ function freeHtml(project, loop, folded, saving) {
         <button class="btn small make" id="roundYes" data-focus="roundYes">Save version ${project.round}</button>
         <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
     : `<div class="nav"><button class="btn small" id="startRound" data-focus="startRound">Save this version</button></div>`;
-  const body = `${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods section draft.</p>`;
+  const body = project.words`${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods section draft.</p>`;
   if (!folded || saving) return `<div class="small loopNote"><span aria-hidden="true">↻</span> ${body}</div>`;
   return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span> Steps can be revisited · ${project.rounds.length ? plural(project.rounds.length, 'version', 'versions') + ' saved' : 'save a version'}</summary>${body}</details>`;
 }

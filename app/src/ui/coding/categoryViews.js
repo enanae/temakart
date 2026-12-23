@@ -18,7 +18,7 @@ export function notYet(ws, what) {
   const codes = ws.project.codes.names().length;
   const here = ws.routeNav.steps.findIndex((s) => s.home?.tab === 'categories' && (!s.home.view || s.home.view === 'board')) === ws.routeNav.current;
   const button = here ? '<button class="btn small go" data-view="board" data-focus="view-board">Open Grouping</button>' : undefined;
-  return readyLineHtml(ws, `${what} You have ${plural(codes, 'code')} and no ${g.many} yet.`, { button });
+  return readyLineHtml(ws, `${what} You have ${plural(codes, ...ws.project.codeNoun)} and no ${g.many} yet.`, { button });
 }
 
 // Round 16 (design round 60, side by side, no score): the partner's
@@ -63,9 +63,9 @@ export function beside(ws) {
     <div class="sbs" role="table" aria-label="${esc(`Your ${g.many} beside ${who}’s`)}">
       <div class="sbsRow sbsHead" role="row"><b role="columnheader">You</b><b role="columnheader">${esc(who)}</b><span role="columnheader" class="srOnly">What you did</span></div>
       ${rows.map((row) => `<div class="sbsRow${row.same ? ' same' : ''}" role="row">
-        ${sideCell(row.mine, row.shared, `No ${g.one} of yours with these codes`)}
-        ${sideCell(row.theirs, row.shared, `No ${g.one} with these codes`)}
-        ${row.same ? '<p class="small sbsSame" role="cell">Same codes</p>' : recordLine(ws, row)}
+        ${sideCell(row.mine, row.shared, ws.project.words`No ${g.one} of yours with these codes`)}
+        ${sideCell(row.theirs, row.shared, ws.project.words`No ${g.one} with these codes`)}
+        ${row.same ? ws.project.words('<p class="small sbsSame" role="cell">Same codes</p>') : recordLine(ws, row)}
       </div>`).join('')}
     </div>
     <p data-help="Side by side">Your ${g.many} on the left, read-only here; change them in Grouping. On the right, the ${g.many} in ${esc(who)}’s coding file, each beside the one of yours that shares most codes with it. A code with a dotted underline is in this ${g.one} on one side only. Talk each difference through and record what you did: kept as you had it, changed after discussion, or the disagreement stands. The methods section draft counts the records. There is no agreement score here: as in reflexive thematic analysis, themes are discussed rather than scored (Braun and Clarke 2021).</p>`;

@@ -73,8 +73,8 @@ function queueHtml(ws) {
   const items = residueItems(ws);
   const marking = strategyOf(project) === STRATEGY.MARK_FIRST;
   const head = `<h3 id="noCodeTitle">${plural(items.length, 'item')} to look at</h3>`;
-  if (!project.readAnswers.size && !items.length) return `${head}<p>You have not read any answers yet. Code the answers first; ${marking ? 'what you mark relevant and leave without a code comes here' : 'what you leave without a code comes here'}.</p>`;
-  if (!items.length) return `${head}${undoHtml(ws)}<p>${marking ? 'Everything you marked relevant has a code.' : 'Everything you have read has a code or is marked not relevant.'}</p>`;
+  if (!project.readAnswers.size && !items.length) return `${head}<p>You have not read any answers yet. Code the answers first; ${marking ? project.words('what you mark relevant and leave without a code comes here') : project.words('what you leave without a code comes here')}.</p>`;
+  if (!items.length) return `${head}${undoHtml(ws)}<p>${marking ? project.words('Everything you marked relevant has a code.') : project.words('Everything you have read has a code or is marked not relevant.')}</p>`;
   const item = items[0];
   const i = ws.indexById.get(item.unit.answer);
   const answer = ws.answers[i];
@@ -90,10 +90,10 @@ function queueHtml(ws) {
       ${codable ? `<form class="noCodeNew" id="noCodeForm">
         <label class="small" for="noCodeField">Code</label>
         <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" autocomplete="off">
-        <button class="btn small make" type="submit" data-focus="noCodeAdd">Apply code</button></div>
+        <button class="btn small make" type="submit" data-focus="noCodeAdd">${project.words('Apply code')}</button></div>
       </form>
-      ${codes.length ? `<p class="small">${more ? 'Or one of the codes you use most:' : 'Or a code you already have:'}</p>
-      <div class="nav recodeButtons" role="group" data-arrows aria-label="${more ? 'The codes you use most' : 'Codes you already have'}">
+      ${codes.length ? `<p class="small">${more ? project.words('Or one of the codes you use most:') : project.words('Or a code you already have:')}</p>
+      <div class="nav recodeButtons" role="group" data-arrows aria-label="${more ? project.words('The codes you use most') : project.words('Codes you already have')}">
         ${codes.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
       </div>` : ''}`
       : `<div class="nav"><button class="btn small go" id="noCodeOpen" data-focus="noCodeOpen">Code it in the answer</button>
@@ -120,11 +120,11 @@ function wire(body, ws) {
   const done = (focus, said, undo = null) => { ws.noCodeUndo = undo; ws.focusNext(focus); ws.changed(); ws.say(said); };
   const apply = (code, focus) => {
     const name = code.trim();
-    if (!name) { ws.say('Write the new code first.'); return; }
+    if (!name) { ws.say(project.words('Write the new code first.')); return; }
     const segment = unit.segment ? project.codes.segmentById(unit.segment) : null;
     const added = segment ? project.codeSegment(unit.answer, segment.from, segment.to, name).code : project.codeAnswer(unit.answer, name);
     if (added !== null) project.history.add(`Applied “${name}” to an answer no code fit (${label.toLowerCase()})`);
-    done(focus, `Applied the code “${name}” to the ${segment ? 'meaning unit' : 'answer'} from ${label}.`);
+    done(focus, project.words`Applied the code “${name}” to the ${segment ? 'meaning unit' : 'answer'} from ${label}.`);
   };
   const mark = (role, value, said, focus) => {
     const before = project.unitMark(unit);
