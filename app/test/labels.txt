@@ -1783,7 +1783,6 @@ Tick rows to choose examples for the appendix	plain: what to do in the analysis 
 Click a sentence, or press ↓	plain: the two ways to choose a part of the answer (WCAG 2.1.1: every action by keyboard too)
 Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
 Memos on it	plain: as “Memos on this code”; the theme’s name stands just above
-Student A	field: a letter as a pseudonym for a participant in a file for readers (Saunders, Kitzinger and Kitzinger 2015, pseudonyms)
 Letters	plain: names the row that explains the letters in the saved framework matrix
 Example answer id: …	plain: as the column of the codebook file, in the check before saving
 Leave out …	plain: as Leave the group out; the tick that keeps student number, id and groups out of a file for readers (plan 6, week 1)

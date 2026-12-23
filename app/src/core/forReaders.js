@@ -13,7 +13,7 @@ export const whoWords = (groupNames) => listed(['student number', 'id', ...group
 
 // What a file of quotes says about its quotes, as its last line.
 export function quotesNote(groupNames, leaveOutWho) {
-  if (leaveOutWho) return 'Student numbers, ids and background information are left out of this file, so it does not show which quotes are from the same student. The researcher’s project keeps that.';
+  if (leaveOutWho) return 'No student number, id or background information stands beside a quote in this file, so quotes from the same student are not linked. Their words can still show it. The researcher’s project keeps who said what.';
   return `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}.`;
 }
 

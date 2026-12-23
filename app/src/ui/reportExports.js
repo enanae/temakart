@@ -35,6 +35,9 @@ const origin = (context) => `temakart ${context.draftFacts?.version ?? ''}`.trim
 const encode = (text) => new TextEncoder().encode(`\uFEFF${text}`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+// The report shows the memos too; this file does not.
+const titleOfFindings = (project) => productName(project).replace(/,? (?:and|beside) the memos by date$/, '');
+
 // Each export: make(ws, context) returns { files: [{ name, bytes, type }],
 // texts (what the check reads), quoted (answers named beside a group),
 // held (a few words for the audit trail), sample (a quote as the file
@@ -79,7 +82,7 @@ const EXPORTS = [
     about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group unless you leave them out. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      const text = findingsText(ws.project, rows, { ...context, title: productName(ws.project) });
+      const text = findingsText(ws.project, rows, { ...context, title: titleOfFindings(ws.project) });
       return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, sample: sampleQuote(rows), held: plural(rows.length, 'quote') };
     },
   },
@@ -313,7 +316,7 @@ function checkHtml(ws, formats, context) {
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
       <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Every word that temakart found in this file has been checked.</p>'}
     <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
-    ${oftenHtml(often)}
+    ${oftenHtml(often, leavesOutWho(ws, entry))}
     <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
@@ -321,10 +324,10 @@ function checkHtml(ws, formats, context) {
 // Design walk of plan 5, week 6 (11 of 19 chose it): each student quoted
 // more than once opens to their quotes, to read together (external
 // cognition: the comparison is laid out, not remembered).
-function oftenHtml(often) {
+function oftenHtml(often, leftOut) {
   if (!often.length) return '';
   return `<section class="quotedOften" aria-labelledby="quotedOften"><h5 id="quotedOften">Students quoted more than once</h5>
-    <p class="small">Read each student’s quotes together: small details can point to one person.</p>
+    <p class="small">Read each student’s quotes together: small details can point to one person.${leftOut ? ' These numbers are shown here only, not in the file.' : ''}</p>
     <div class="oftenList">${often.map(({ student, quotes }) => `<details><summary>${esc(student)} · ${quotes.length} quotes</summary><ul data-own>${quotes.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}</div></section>`;
 }
 

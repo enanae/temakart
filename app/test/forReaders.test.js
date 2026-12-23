@@ -54,7 +54,7 @@ test('the quotes themselves are the same, and the file says they are not linked'
   const { findings, quotes } = filesForReaders(true);
   for (const { quotes: said } of DATA.students) for (const quote of said) { assert.ok(findings.includes(`“${quote}”`)); assert.ok(quotes.includes(quote)); }
   assert.ok(findings.includes(quotesNote(['Studieprogram'], true)));
-  assert.match(findings, /does not show which quotes are from the same student/);
+  assert.match(findings, /quotes from the same student are not linked/);
 });
 
 test('concordance lines leave out the counts per group too', () => {
