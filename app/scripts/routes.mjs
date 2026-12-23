@@ -23,6 +23,8 @@
 //                              survey export twin, opened from the file picker)
 //   ONLY=qca,ta/reflexive     (families, or single methods as method/kind,
 //                              to walk; default all, plus own tools)
+//   PART=1/2                  (every second method, from the first; 2/2 the
+//                              others; so two jobs share the walk)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
 //                              of each size, in every route, or never)
 //   SHOTS=folder              (a screenshot of every screen it counts; the
@@ -85,6 +87,7 @@ const playwright = createRequire(import.meta.url)('playwright');
 const BROWSER = process.env.BROWSER || 'chromium';
 const SIZES = (process.env.SIZES || 'laptop,laptopShort,phone').split(',');
 const ONLY = process.env.ONLY?.split(',');
+const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number);
 const MEANING = process.env.MEANING || 'first';
 const SHOTS = process.env.SHOTS;
 const LIMITS_FAIL = /^fail(:|$)/.test(process.env.LIMITS ?? '');
@@ -163,7 +166,8 @@ export function variants() {
     });
   }
   list.push({ family: OWN.id, familyName: 'For any other method', approachName: null, kindName: null, label: 'own tools' });
-  return ONLY ? list.filter((v) => ONLY.includes(v.family) || ONLY.includes(v.label)) : list;
+  const asked = ONLY ? list.filter((v) => ONLY.includes(v.family) || ONLY.includes(v.label)) : list;
+  return asked.filter((_, k) => k % PARTS === PART - 1);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

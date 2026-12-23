@@ -105,8 +105,28 @@ export function wordsIn(text) {
   return everyWordIn(text).filter((w) => w.reasons.length);
 }
 
+// Looking through a whole file takes 0.2 s on a slow laptop, and it came on
+// top of drawing the first step (version 1.3). So the answers can be looked
+// through a few at a time before that, while the method is being chosen;
+// findWords then finds them done. Only the open file's answers are kept.
+const lookedThrough = new Map(); // text -> its words
+const AT_A_TIME = 40;
+let filesLookedAt = 0;
+
+export async function lookThroughAhead(texts, pause) {
+  lookedThrough.clear();
+  const mine = ++filesLookedAt;
+  for (let i = 0; i < texts.length; i += AT_A_TIME) {
+    await pause();
+    if (mine !== filesLookedAt) return; // another file was opened
+    for (const text of texts.slice(i, i + AT_A_TIME)) lookedThrough.set(text, readWords(text));
+  }
+}
+
+const everyWordIn = (text) => lookedThrough.get(text) ?? readWords(text);
+
 // Every word in one text with the reasons a rule finds, [] for most.
-function everyWordIn(text) {
+function readWords(text) {
   // Only what stands between two words can end a sentence, so only that is
   // looked at (plan 5, week 6: reading everything before each word again
   // took a third of the wait when a method opens on a slow laptop).

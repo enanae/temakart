@@ -260,8 +260,9 @@ export class CodingWorkspace {
       openMemos: () => this.showTab('memos', 'memoText'),
       outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
-    if (this.sampleDrawn) { this.sampleDrawn = false; this.save(); }
     this.render();
+    // Saved once the screen is drawn, so the press that opened it is answered sooner.
+    if (this.sampleDrawn) { this.sampleDrawn = false; setTimeout(() => this.save()); }
   }
 
   // Design round 13 (5A): the Overview button in the step header opens
