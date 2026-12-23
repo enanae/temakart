@@ -80,7 +80,10 @@ function cellHtml(ws, table, row, k) {
 // summaries), not words the app asks them to read (data-own, screenLoad).
 function rowsHtml(ws, context, table) {
   const opened = (row) => table.labels.map((label, k) => (row.states[k] && openCells(ws).has(cellKey(row.personId, label)) ? behindHtml(ws, context, table, row, k) : '')).join('');
-  return table.rows.map((row) => `<tr data-person="${esc(row.personId)}"><th scope="row">${esc(row.student)}</th>${table.codes.map((_, k) => cellHtml(ws, table, row, k)).join('')}</tr>${opened(row)}`).join('');
+  // How many codes the row has: with its codes out of view a row looks empty.
+  const coded = (row) => row.states.filter(Boolean).length;
+  const codesOfRow = (row) => (coded(row) ? ` <span class="small rowCodes">${plural(coded(row), table.byQuestion ? 'question' : 'code')}</span>` : '');
+  return table.rows.map((row) => `<tr data-person="${esc(row.personId)}"><th scope="row">${esc(row.student)}${codesOfRow(row)}</th>${table.codes.map((_, k) => cellHtml(ws, table, row, k)).join('')}</tr>${opened(row)}`).join('');
 }
 
 const tablesOf = (ws, context) => matrixTables(ws.project, context, (text) => ws.project.deid.shown(text, null));
@@ -97,7 +100,7 @@ export function matrixHtml(ws, context) {
   const { done, of } = codingCount(ws);
   const left = of - done;
   const empty = table.byQuestion ? 'the student did not answer the question' : `none of their answers has the code${left ? ' so far' : ''}`;
-  const words = `${plural(table.rows.length, 'student')} read for coding${left ? `, ${plural(left, 'answer')} not read yet` : ''}. An empty cell: ${empty}.`;
+  const words = `${plural(table.rows.length, 'student')} read for coding${left ? `, ${plural(left, 'answer')} in the file not read yet` : ''}. An empty cell: ${empty}.`;
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle">
     <div class="matrixHead"><h4 id="matrixTitle">Framework matrix</h4>${sheetPickerHtml(tables.map((t) => ({ ...t, ...countOf(t) })), at, 'Theme')}</div>
     <p data-help="Framework matrix">One sheet per theme, one row per student read for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
