@@ -9,7 +9,7 @@ import { passedSteps, passedWithNothingDone } from '../src/ui/passedSteps.js';
 
 const answers = ['p1', 'p2', 'p3', 'p4'].map((personId, k) => ({ id: `a${k + 1}`, personId, text: 'We worked together.' }));
 
-test('students are read for coding when an answer was opened while coding or has a code', () => {
+test('students are in the base when an answer was opened while coding or has a code', () => {
   const project = new Project({ readAnswers: ['a1'] });
   project.codes.add('a2', 'working together');
   assert.deepEqual([...studentsReadForCoding(project, answers)], ['p1', 'p2']);
@@ -30,7 +30,7 @@ test('a student whose whole account is placed was read for it', () => {
 });
 
 test('the base is said while it is not the whole file, and never as "of 0"', () => {
-  assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2'] }), answers), '2 of 4 students read for coding (at least one answer)');
+  assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2'] }), answers), '2 of 4 students with at least one answer opened for coding');
   assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2', 'a3', 'a4'] }), answers), '');
   assert.equal(studentsOutOf(1, 4), '1 of 4 students');
   assert.equal(studentsOutOf(0, 0), '0 students');

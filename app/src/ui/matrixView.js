@@ -19,7 +19,7 @@ const CHARTED = 'charted';
 
 // The list of themes, each with how far its charting is, and the way to the
 // next. sheets: [{ key, name, charted, of }]; at: the one shown.
-export const sheetOptionText = ({ name, charted, of }) => `${esc(name)} (${charted} of ${of} charted)`;
+export const sheetOptionText = ({ name, charted, of }) => `${esc(name)} (${charted} of ${of} cells charted)`;
 export function sheetPickerHtml(sheets, at, label) {
   return `<div class="matrixPick">
     <label class="small" for="matrixSheet">${label}</label>
@@ -95,7 +95,7 @@ function emptyCellWords(ws, { rows, byQuestion }) {
   const { done, of } = codingCount(ws);
   const left = of - done;
   const means = byQuestion ? 'the student did not answer the question' : `none of their answers has the code${left ? ' so far' : ''}`;
-  return `${left ? `, ${plural(left, 'answer')} in the file not read yet` : ''}. An empty cell: ${means}`;
+  return `${left ? `, ${plural(left, 'answer')} not opened yet` : ''}. An empty cell: ${means}`;
 }
 
 export function matrixHtml(ws, context) {
@@ -106,10 +106,10 @@ export function matrixHtml(ws, context) {
   }
   const at = shownAt(ws, tables);
   const table = tables[at];
-  const words = `${plural(table.rows.length, 'student')} read for coding${emptyCellWords(ws, table)}.`;
+  const words = `${plural(table.rows.length, 'student')} with an answer opened for coding${emptyCellWords(ws, table)}.`;
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle">
     <div class="matrixHead"><h4 id="matrixTitle">Framework matrix</h4>${sheetPickerHtml(tables.map((t) => ({ ...t, ...countOf(t) })), at, 'Theme')}</div>
-    <p data-help="Framework matrix">One sheet per theme, one row per student read for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
+    <p data-help="Framework matrix">One sheet per theme, one row per student with an answer opened for coding, one column per code. Press a cell to see the student’s words that have the code. Pale text is not charted yet: no summary, the student’s own words, or a summary copied from the answer.</p>
     <div class="matrixLine"><p class="small">${words}</p>${columnsInViewHtml(LOOK, table.byQuestion ? 'Questions' : 'Codes')}</div>
     ${wideTableHtml({
     label: `${table.name}, framework matrix`, look: LOOK, columns: table.codes.length, caption: `${table.name}. ${words}`,

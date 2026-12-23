@@ -17,9 +17,11 @@ import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../cor
 import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
-import { passedWithNothingDone, NOT_STARTED } from '../passedSteps.js';
+import { whatIsLeft } from '../whatIsLeft.js';
+import { nextBuilt } from '../../core/route.js';
+import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
-import { stepProgress, ringSvg, progressWords } from '../stepProgress.js';
+import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -59,7 +61,7 @@ function stepsHtml(ws) {
   const untouched = new Set(passedWithNothingDone(ws).map((i) => steps[i]));
   const inner = (stop) => {
     if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${NOT_STARTED}</span>`;
-    const status = stepStatus(ws, stop.step);
+    const status = statusWithLeft(ws, stop.step);
     return status ? `<span class="small">${esc(status)}</span>` : '';
   };
   return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
@@ -67,6 +69,15 @@ function stepsHtml(ws) {
     ${routeLineHtml({ stops, before: [] }, { name: button, inner, here: shown.findIndex(({ i }) => i === at) }).replace('class="routeLine"', 'class="routeLine homeRouteList"')}
     <div id="loopBox"></div>
   </section>`;
+}
+
+// A step's status, and what it has left where the status does not say how far
+// it is ("10 themes, 15 codes in no theme").
+const SAYS_WHAT_IS_LEFT = /\d of \d|to check|[1-9][\d,]* without/;
+function statusWithLeft(ws, step) {
+  const status = stepStatus(ws, step);
+  if (SAYS_WHAT_IS_LEFT.test(status) || !isStarted(stepProgress(ws, step))) return status;
+  return [...new Set([status, whatIsLeft(ws, step)])].filter(Boolean).join(', ');
 }
 
 // Design round 17 (round 8, problem 1): where you stopped and what you did
@@ -81,38 +92,86 @@ export function continueTarget(ws) {
   return planned >= 0 ? { at: planned, planned: true } : { at: ws.workStep ?? ws.routeNav.current, planned: false };
 }
 
-// The button names the step, not only its number (sixth measure, 3 of 3:
-// a memo saying "group the codes into categories" beside "Continue at
-// step 3" read as two places, while step 3 is Inductive category formation).
+// Plan 6, week 3 (12 of 18 simulated users, 7 of 8 experts): coming back asks
+// what I did last, what is left and what comes next, so the block at the top
+// answers in three rows with those names, from the audit trail and the
+// steps' own counts. The button names the step, not only its number (sixth
+// measure, 3 of 3: a memo saying "group the codes into categories" beside
+// "Continue at step 3" read as two places).
 function lastTimeHtml(ws) {
   const { steps } = ws.routeNav;
-  const step = steps[ws.workStep ?? ws.routeNav.current];
+  const at = ws.workStep ?? ws.routeNav.current;
+  const step = steps[at];
   if (!step) return '';
   const go = continueTarget(ws);
-  const goStep = steps[go.at];
-  const where = step.number ? `step ${step.number}: ${step.label}` : step.label;
-  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
-  const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
-  const last = session ? ` Last session ${esc(memoWhen(session.start))}${length}.${doneHtml(session)}` : '';
-  // Round 12 walk + Ane, 7 Dec (main job first): the note you left yourself
-  // for next time sits with where you stopped, not below the window.
-  // (A memo the user wrote, never an answer: the overview shows no answer text.)
-  const [newest] = ws.memosAbout({ kind: 'project' });
-  const { text: note = '', at } = newest ?? {};
-  const shown = note.length > 280 ? `${note.slice(0, 280)}…` : note;
-  const plannedLine = go.planned ? ` · planned next: step ${goStep.number}, ${esc(goStep.label)}` : '';
-  const memoLine = newest ? `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}${plannedLine}</span><br>${esc(shown)}</p>` : '';
-  return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>${memoLine}
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(goStep.number ? `step ${goStep.number}: ${goStep.label}` : goStep.label)}${go.planned ? ', as planned' : ''}</button></div></section>`;
+  const rows = [['Last time', lastSessionHtml(ws, step)], ['Still to do', stillToDoHtml(ws, at)], ['Next step', nextStepHtml(steps, at)]].filter(([, html]) => html);
+  return `<section class="homeWhere" aria-label="Where you stopped">
+    <dl class="homeBack">${rows.map(([name, html]) => `<div><dt>${name}</dt><dd>${html}</dd></div>`).join('')}</dl>
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(nameOfStep(steps[go.at]))}${go.planned ? ', as planned' : ''}</button></div></section>`;
 }
 
-// What the session did, in one sentence, or nothing when it coded nothing.
-function doneHtml(session) {
-  const names = session.codesMade.slice(0, 5).map((c) => `“${esc(c)}”`).join(', ') + (session.codesMade.length > 5 ? ', …' : '');
-  const made = session.codesMade.length ? `made ${plural(session.codesMade.length, 'new code')} (${names})` : ''; // round 12: "new", so it does not read as the project's total
-  const coded = session.answersCoded ? `coded ${plural(session.answersCoded, 'answer')}` : '';
-  const both = [coded, made].filter(Boolean).join(' and ');
-  return both ? ` In it you ${both}.` : '';
+const nameOfStep = (step) => (step.number ? `step ${step.number}: ${step.label}` : step.label);
+const upper = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+function lastSessionHtml(ws, step) {
+  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
+  const about = session?.minutes >= 5 ? `, for about ${lengthWords(session.minutes)}` : '';
+  const when = session ? ` · ${esc(memoWhen(session.start))}${about}` : '';
+  const done = session ? doneWords(session, (code) => ws.project.findCode(code) ?? code) : '';
+  return `<p><b>${esc(upper(nameOfStep(step)))}</b>${when}</p>${done ? `<p>${esc(done)}</p>` : ''}${lastMemoHtml(ws)}`;
+}
+
+// "35 minutes", "2 hours 20 minutes".
+function lengthWords(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = Math.round((minutes % 60) / 5) * 5;
+  if (!hours) return plural(minutes, 'minute');
+  return `${plural(hours, 'hour')}${rest && rest < 60 ? ` ${rest} minutes` : ''}`;
+}
+
+const CODES_NAMED = 3;
+const named = (codes) => codes.slice(0, CODES_NAMED).map((c) => `“${c}”`).join(', ') + (codes.length > CODES_NAMED ? ', …' : '');
+
+// What the session did. One with no coding in it says its last entries in the
+// audit trail instead.
+function doneWords(session, nameOf) {
+  const { answersCoded, codesMade, lastCodes, lastSteps } = session;
+  const coded = answersCoded ? `Coded ${plural(answersCoded, 'answer')}, the last ones with ${named(lastCodes.map(nameOf))}.` : '';
+  const made = codesMade.length ? `Made ${plural(codesMade.length, 'new code')}: ${named(codesMade)}.` : '';
+  return [coded, made].filter(Boolean).join(' ') || `${lastSteps.slice(0, 2).join('. ')}.`;
+}
+
+// Round 12 walk + Ane, 7 Dec (main job first): the note you left yourself for
+// next time sits with where you stopped. (A memo the user wrote, never an
+// answer: the overview shows no answer text.)
+const MEMO_CUT = 280;
+function lastMemoHtml(ws) {
+  const [newest] = ws.memosAbout({ kind: 'project' });
+  if (!newest) return '';
+  const { text, at } = newest;
+  const go = continueTarget(ws);
+  const planned = go.planned ? ` · planned next: ${nameOfStep(ws.routeNav.steps[go.at])}` : '';
+  return `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}${esc(planned)}</span><br>${esc(text.length > MEMO_CUT ? `${text.slice(0, MEMO_CUT)}…` : text)}</p>`;
+}
+
+// The step you stopped on first, then the others with work begun or gone past.
+const OTHERS_SHOWN = 2;
+function stillToDoHtml(ws, at) {
+  const { steps } = ws.routeNav;
+  const words = (i) => { const left = whatIsLeft(ws, steps[i]); return left && `step ${steps[i].number}: ${left}`; };
+  const untouched = new Set(passedWithNothingDone(ws));
+  const passed = new Set(passedSteps(ws));
+  const begun = (i) => { const state = stepState(ws, steps[i]); return Boolean(state?.started) && !state.met; };
+  const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i))).map((i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? `step ${steps[i].number}: ${NOT_STARTED.toLowerCase()}` : words(i))).filter(Boolean);
+  const more = others.length - OTHERS_SHOWN;
+  const here = steps[at].number ? words(at) : '';
+  const all = [here && `<b>${esc(upper(here))}</b>`, ...others.slice(0, OTHERS_SHOWN).map((w) => esc(upper(w))), more > 0 ? `${plural(more, 'more step')}, under Your steps` : ''].filter(Boolean);
+  return all.length ? `<p>${all.join(' · ')}</p>` : '';
+}
+
+function nextStepHtml(steps, at) {
+  const next = steps[nextBuilt(steps, at)];
+  return next?.number ? `<p>${esc(upper(nameOfStep(next)))}</p>` : '';
 }
 
 // The newest memo on the project only; the rest are on the Memos page.
@@ -131,14 +190,18 @@ function cellHtml(cell, label) {
   if (!cell.answers) return '<span class="gridCell none" aria-hidden="true"></span>';
   const read = share(cell.read, cell.answers);
   const coded = share(cell.coded, cell.answers);
-  const words = `${label}: ${plural(cell.answers, 'answer')}, ${cell.read} read, ${cell.coded} coded`;
-  return `<button class="gridOpen" data-arrow-cell tabindex="-1" style="--readW:${read}%;--codedW:${coded}%" data-ids="${esc(cell.ids.join(' '))}" aria-label="${esc(words)}. Open an unread answer" title="${esc(words)}"></button>`;
+  const words = `${label}: ${plural(cell.answers, 'answer')}, ${cell.read} opened for coding, ${cell.coded} coded`;
+  return `<button class="gridOpen" data-arrow-cell tabindex="-1" style="--readW:${read}%;--codedW:${coded}%" data-ids="${esc(cell.ids.join(' '))}" aria-label="${esc(words)}. Open an answer not opened yet" title="${esc(words)}"></button>`;
 }
 
 function gridHtml(ws) {
   const coded = new Set(ws.project.codes.byAnswer.keys());
   const band = gridBand(new Set(ws.answers.map((x) => x.personId)).size);
-  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readIds(), coded, band);
+  // Plan 6, week 3 (10 judges: "100% read" beside "896 opened for coding"):
+  // the strip opens an answer not opened for coding yet, so that is what it
+  // counts. What was read in Familiarisation is said on that step.
+  const opened = new Set([...ws.project.readAnswers, ...coded]);
+  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), opened, coded, band);
   const labels = questionLabels(ws, grid.questions);
   const chosen = ws.project.codingQuestion;
   const who = personWord(ws);
@@ -154,14 +217,14 @@ function gridHtml(ws) {
   const questions = grid.totals.map((t, i) => {
     const cells = grid.rows.map((row) => cellHtml(row.cells[i], `${labels[i].short}, ${who}s ${row.from}–${row.to}`)).join('');
     return `<li class="qRow">
-      <p class="qHead"><b>${labels[i].short}</b> ${esc(labels[i].name)} <span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% read, ${share(t.coded, t.answers)}% coded</span></p>
+      <p class="qHead"><b>${labels[i].short}</b> ${esc(labels[i].name)} <span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% opened for coding, ${share(t.coded, t.answers)}% coded</span></p>
       <div class="qStrip" role="group" aria-label="${esc(`${labels[i].short} by ${who}s`)}">${cells}</div>
       <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`;
   }).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
-    <p class="small">${Who} ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
-    <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} ${who}s’ answers. Choose a piece to open an answer there you haven’t read; the arrow keys move between pieces and questions.</p>
+    <p class="small">${Who} ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> opened for coding, <span class="key coded"></span> coded.</p>
+    <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} ${who}s’ answers. Choose a piece to open an answer there that you have not opened for coding; the arrow keys move between pieces and questions.</p>
     <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" aria-label="Your data by question and ${who}s">${questions}</ul>
     ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
     <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : ws.isSurveyFile() ? 'Read all of one student’s answers' : 'Read one whole interview'}</button></div>

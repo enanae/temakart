@@ -48,7 +48,7 @@ function themeHtml(ws, theme) {
 }
 
 function outsideHtml(ws, ids, g) {
-  if (!ids.length) return `<p class="small">Every answer read for coding is in a ${g.one}.</p>`;
+  if (!ids.length) return `<p class="small">Every answer opened for coding is in a ${g.one}.</p>`;
   const view = viewOf(ws, ids);
   const { from, to } = partProgress(view.states, view.at);
   const item = (id) => {

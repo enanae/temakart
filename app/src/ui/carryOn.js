@@ -7,6 +7,8 @@
 import { $$, esc } from './dom.js';
 import { loadSession } from '../core/session.js';
 import { routeOf, startStep, builtCount } from '../core/route.js';
+import { lastSession } from '../core/overview.js';
+import { sessionCounts } from './lastSessionWords.js';
 import { methodLabel } from './methodScreen.js';
 import { fileKeyOf } from '../core/analysisKey.js';
 
@@ -21,12 +23,15 @@ export function placeOf(key) {
   const at = steps[startStep(steps, project.workStep ?? project.step)]; // the last step with work, not one only looked at
   const method = project.method ? methodLabel(project.method.id, project.method.kind) : 'Started before methods were added';
   if (!at?.number) return { method, step: '', number: null };
-  return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number };
+  const session = lastSession(project.history.entries, project.codingTimes.byAnswer);
+  return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number, left: project.leftAtStop, last: session && { at: session.start, did: sessionCounts(session) } };
 }
 
 // Re-entry study (6 Dec): the button opens the project overview, which
-// says where you were and has Continue, so the card says no more than
-// which project this is and promises no step it does not open.
+// says where you were and has Continue, so the card promises no step it does
+// not open. Plan 6, week 3: it says in counts what was done last and what is
+// left, never a code name or a memo (data protection adviser: the page shows
+// before the project is opened).
 const OPEN_LABEL = 'Open the project';
 
 // Why the file is asked for again (Ane, 6 Dec 2026, Safari private window):
@@ -49,14 +54,14 @@ function confirmHtml(s) {
 // main: this row holds the page's one filled button (the newest work).
 function analysisHtml(s, confirming, main) {
   const place = placeOf(s.key);
-  const where = [`<b>${esc(place.method)}</b>`, esc(place.step)].filter(Boolean).join(' · ');
+  const where = [`<b>${esc(place.method)}</b>`, esc(place.step), esc(place.left ?? '')].filter(Boolean).join(' · ');
   const actions = confirming ? confirmHtml(s) : `<div class="nav">
       <button class="btn${main ? ' go' : ''}" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${OPEN_LABEL}</button>
       <button class="btn small plainRemove" data-ask="${esc(s.key)}">Remove from this browser</button></div>
     <div class="small noCopy" data-no-copy="${esc(s.key)}" hidden>${noCopyHtml(place.number)}</div>`;
   return `<div class="analysis${confirming ? ' confirm' : ''}">
     <p>${where}</p>
-    <p class="small">Last opened ${when(s.savedAt)}</p>
+    <p class="small">${place.last?.did ? `Last time, ${when(place.last.at)}: ${esc(place.last.did)}` : `Last opened ${when(s.savedAt)}`}</p>
     ${actions}</div>`;
 }
 

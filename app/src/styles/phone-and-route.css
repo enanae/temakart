@@ -299,8 +299,9 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .work:not(.atHome) .routeStep > span{min-width:0}
   .work:not(.atHome) .routeStep.wordBelow{flex-wrap:wrap}
   .work:not(.atHome) .routeStep.wordBelow .railName{flex:1 1 calc(100% - 40px)}
-  .work:not(.atHome) .routeStep.wordBelow .notStartedWord{margin:-4px 0 0 24px}
-  .work:not(.atHome) .routeStep .notStartedWord{flex:none;margin-left:auto;padding-left:8px;color:var(--ink);font-size:var(--t-foot);font-weight:600;white-space:nowrap}
+  .work:not(.atHome) .routeStep.wordBelow .leftWords{flex:0 1 calc(100% - 40px);margin:-4px 0 0 32px;padding-left:0;white-space:normal}
+  .work:not(.atHome) .routeStep .leftWords{flex:none;margin-left:auto;padding-left:8px;color:var(--soft);font-size:var(--t-foot);font-weight:400;white-space:nowrap}
+  .work:not(.atHome) .routeStep .notStartedWord{color:var(--ink);font-weight:600}
 }
 @media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(926px,calc(100vw - 440px));text-align:right} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px}
   /* With List and Map, or a note, on its left, the line takes two rows instead of covering them. */

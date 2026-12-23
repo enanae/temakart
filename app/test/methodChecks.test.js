@@ -23,7 +23,7 @@ test('Mayring: a first sample coded and not revised is said, and not while it is
   p.firstSample.doneAt -= 1000;
   p.setSelection('criterion', 'every statement about time');
   assert.equal(unmetOnLeaving(p, 'readCode'), null);
-  assert.deepEqual(unmetInReport(p, answers(200)), ['199 answers not read for coding']);
+  assert.deepEqual(unmetInReport(p, answers(200)), ['199 answers not opened for coding']);
 });
 
 test('quantitative: leaving the reliability step untested says what that costs; thematic analysis is not asked', () => {
@@ -50,7 +50,7 @@ test('Graneheim and Lundman: categories with no theme are said until a theme is 
   assert.ok(unmetOnLeaving(p, 'categories'));
   p.addLatentTheme('Being between');
   assert.equal(unmetOnLeaving(p, 'categories'), null);
-  assert.deepEqual(unmetInReport(p, answers(200)), ['199 answers not read for coding']);
+  assert.deepEqual(unmetInReport(p, answers(200)), ['199 answers not opened for coding']);
 });
 
 test('grounded theory: the report names the categories no memo is about', () => {

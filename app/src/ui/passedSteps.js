@@ -19,7 +19,7 @@ export function stepState(ws, step) {
   if (!step?.home || !step.number || (isView(step.tool) && !hasOwnCount(ws, step))) return null;
   let progress;
   try { progress = stepProgress(ws, step); } catch { return null; }
-  return { met: progress.share !== undefined ? isFull(progress) : Boolean(progress.worked), started: isStarted(progress) };
+  return { met: progress.share !== undefined ? isFull(progress) : Boolean(progress.worked) && !progress.open, started: isStarted(progress) };
 }
 
 // The steps passed before their end: every earlier step than the one that is

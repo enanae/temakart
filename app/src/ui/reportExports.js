@@ -314,7 +314,7 @@ function checkHtml(ws, formats, context) {
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample, groupNames: context.groupNames, on: leavesOutWho(ws, entry), answers: context.answers }) : ''}
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Every word that temakart found in this file has been checked.</p>'}
+      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">You have checked every word that temakart found in this file.</p>'}
     <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
     ${oftenHtml(often, leavesOutWho(ws, entry))}
     <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>

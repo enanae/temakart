@@ -1,6 +1,6 @@
 // Plan 5, week 1 (one number for one thing): what each screen says about
 // the counts of a project, so the route check can hold them against each
-// other. A claim is { thing, value }: "students read for coding" is
+// other. A claim is { thing, value }: "students opened for coding" is
 // "150 of 200". Two screens of the same project that name the same thing
 // with different values disagree, whatever each one's own words are.
 //
@@ -13,17 +13,25 @@ const plain = (n) => n.replaceAll(',', '');
 // Each thing and every way the app words it. A pair keeps both numbers; a
 // phrase with one number is checked against that part of the pair.
 const THINGS = [
-  { thing: 'students read for coding', pair: [`${PAIR} students? read for coding`], done: [`out of the ${N} students? read for coding`] },
-  { thing: 'answers coded', pair: [`${PAIR} answers? coded`, `Codes were applied to [^:]*: ${N} answers of the ${N}`], done: [`(?<!under )${N} coded answers`, `answers? read for coding, ${N} coded`, `with a focused code yet: ${N} coded`, `for coding, and ${N} got at least one`] },
-  { thing: 'answers read for coding', pair: [`${PAIR} answers? read for coding`], done: [`(?<!of |under )${N} answers read for coding(?! and left| are in no| is in no)`, `I read ${N} answers`, `Read ${N} of [\\d,]+ answers so far`] },
-  { thing: 'answers left without a code', done: [`${N} answers? read for coding and left without a code`] },
+  { thing: 'students opened for coding', pair: [`${PAIR} students? with at least one answer opened for coding`], done: [`out of the ${N} students? with an answer opened for coding`] },
+  { thing: 'answers coded', pair: [`${PAIR} answers? coded(?! in step)`, `Codes were applied to [^:]*: ${N} answers of the ${N}`], done: [`(?<!under |code on )${N} coded answers`, `[\\d,]+ answers? opened for coding, ${N} coded`, `with a focused code yet: ${N} coded`, `for coding, and ${N} got at least one`] },
+  { thing: 'answers opened for coding', pair: [`${PAIR} answers? opened for coding(?! in step)`], done: [`(?<!of |under )${N} answers opened for coding(?! and left| are in no| is in no)`, `I went through ${N} answers`, `Went through ${N} of [\\d,]+ answers so far`] },
+  // A method that codes twice counts each coding step on its own answers
+  // (plan 6, week 3), "298 of 597 answers on this step opened for coding" and
+  // "298 of 597 answers opened for coding in step 5" (or "coded in step 6"):
+  // not the project's count.
+  { thing: 'answers not opened for coding', done: [`${N} answers? not opened for coding`] },
+  { thing: 'answers left without a code', done: [`${N} answers? opened for coding and left without a code`] },
   { thing: 'coded answers with a focused code', pair: [`${PAIR} coded answers(?: with a focused code)?`] },
-  { thing: 'answers read in Familiarisation', pair: [`${PAIR} (?:answers|students) read(?! for coding)`] },
+  { thing: 'coded answers without a focused code', done: [`no focused code on ${N} coded answers`] },
+  { thing: 'answers read in Familiarisation', pair: [`${PAIR} (?:answers|students) read\\b`] },
   { thing: 'meaning units condensed', pair: [`${PAIR} meaning units? condensed`, `condensed ${N} meaning units? of ${N}`] },
   { thing: 'codes without a definition', pair: [`${PAIR} codes? without a definition`] },
   { thing: 'words checked', pair: [`${PAIR} words? checked`] },
   { thing: 'words to check', done: [`${N} words? to check`, `${N} found words? not checked`, `De-identify,? ${N} to check`] },
   { thing: 'coded cells charted', pair: [`${PAIR} coded cells charted(?! on this| :|:|\\))`] },
+  { thing: 'coded cells to chart', done: [`${N} coded cells? to chart`] },
+  { thing: 'codes in no group', pair: [`${PAIR} codes? in no (?:theme|category|group)`], done: [`(?<!of )${N} codes? in no (?:theme|category|group)`] },
   { thing: 'themes or categories saturated', pair: [`${PAIR} \\w+ saturated`] },
 ];
 
@@ -46,7 +54,7 @@ function groupClaims(text, names) {
   const pieces = text.split(new RegExp(`(${names.map(escaped).join('|')})`));
   const claims = [];
   for (let i = 1; i < pieces.length; i += 2) {
-    const found = pieces[i + 1].match(new RegExp(`^[^]{0,${NEAR}}?(?<![\\d,.])${PAIR} students?\\b(?! read for coding)|^\\t${PAIR} *(?=\\n(?!\\t)|$)`));
+    const found = pieces[i + 1].match(new RegExp(`^[^]{0,${NEAR}}?(?<![\\d,.])${PAIR} students?\\b(?! with (?:at least one|an) answer)|^\\t${PAIR} *(?=\\n(?!\\t)|$)`));
     if (found) claims.push({ thing: `students with “${pieces[i]}”`, value: `${plain(found[1] ?? found[3])} of ${plain(found[2] ?? found[4])}`, said: found[0].trim() });
   }
   return claims;

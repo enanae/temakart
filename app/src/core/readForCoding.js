@@ -1,7 +1,7 @@
 // Plan 5, week 1 (one number for one thing): what a count of students is
 // "out of". Reading in Familiarisation says nothing about whether a code is
 // missing from an answer, so every count of students with a code, category
-// or theme is out of the students read FOR CODING, and every screen, table
+// or theme is out of the students with an answer opened FOR CODING, and every screen, table
 // and export asks here.
 
 // An answer opened while coding, or given a code (codes brought in from the
@@ -15,7 +15,7 @@ export function isReadForCoding(project, answerId) {
 
 // Plan 5, week 2 (19 simulated users and three method experts): how far
 // coding is. An answer that no code fits is a finding, not work left over,
-// so an answer counts once it is read for coding. In quantitative content
+// so an answer counts once it is opened for coding. In quantitative content
 // analysis every unit gets a value of the codebook (Krippendorff 2018;
 // Neuendorf 2017), so there an answer counts once it has a code.
 export const codesEveryAnswer = (method) => method?.id === 'quant';
@@ -31,7 +31,7 @@ export function codingProgress(project, answers, isCoded = (id) => project.codes
   return { done: codedOr(project.readAnswers), coded, decided: codedOr(project.judgedAnswers), of };
 }
 
-// The students with an answer read for coding. A student whose summary is
+// The students with an answer opened for coding. A student whose summary is
 // charted (framework by question), or whose whole account is placed in a
 // category (phenomenography), was read for that too.
 export function studentsReadForCoding(project, answers) {

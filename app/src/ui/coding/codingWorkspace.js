@@ -8,6 +8,7 @@
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
 import { SIMILAR_SHOWN } from './codeSuggestions.js';
+import { isLaterCoding } from '../../core/codingPasses.js';
 import { registerSource } from '../palette.js';
 import { renderHypothesesTab } from './hypothesesTab.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
@@ -47,6 +48,7 @@ import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { SharedWords } from '../../core/sharedWords.js';
+import { whatIsLeft } from '../whatIsLeft.js';
 import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { WorkspaceReading } from './workspace/reading.js';
 import { WorkspaceCoding } from './workspace/codingActions.js';
@@ -105,8 +107,7 @@ export class CodingWorkspace {
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.project.familiarisation.carryOver(this.answers); // round 16 cause A: one reading record
-    this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
-    this.project.studentOfAnswer = (id) => { const a = this.answers[this.indexById.get(id)]; return a ? String(a.personId) : null; }; // story B1
+    this.tellProject();
     this.sampleDrawn = this.project.ensureFirstSample(this.answers.map((a) => a.personId)); // design round 42, saved on mount
     carryThemesIntoCodes(this.project, session.themes, (unitId) => corpus.unit(corpus.indexOf(unitId))?.answerId);
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
@@ -150,6 +151,14 @@ export class CodingWorkspace {
     // Round 76: the palette finds a code by name and opens its entry, as a press on its row in Your codes does.
     registerSource('codes', () => this.project.codeNames().map((name) => ({ name, key: '', run: () => this.openCard(name) })));
     this.announce();
+  }
+
+  // What the project asks the open file, never saved with it. Told again after
+  // an Undo, which puts back a project read from its saved form.
+  tellProject() {
+    this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
+    this.project.studentOfAnswer = (id) => { const a = this.answers[this.indexById.get(id)]; return a ? String(a.personId) : null; }; // story B1
+    this.project.onLaterCoding = () => isLaterCoding(this.routeNav.steps, this.routeNav.current);
   }
 
   // ---- the model's part ----
@@ -396,6 +405,7 @@ export class CodingWorkspace {
   save() {
     showMemoCount(this.container, this.project);
     this.project.currentAnswer = this.answers[this.current].id;
+    this.project.leftAtStop = whatIsLeft(this, this.routeNav.steps[this.workStep]);
     saveSession(this.key, {
       themes: this.session.themes,
       read: this.session.read,
@@ -422,7 +432,7 @@ export class CodingWorkspace {
     return i === undefined ? `answer ${answerId}` : `${this.studentName(i).toLowerCase()}'s answer`;
   }
 
-  personInFile(personId) { return `${this.personName(personId)} · ${personId} in the file`; }
+  personInFile(personId) { return `${this.personName(personId)} · ${personId} in your data file`; }
 
   // The same student's other answers, in file order.
   otherAnswers(i) {
@@ -442,7 +452,7 @@ export class CodingWorkspace {
   isRead(i) { return this.project.readAnswers.has(this.answers[i].id); }
 
   markRead(i) {
-    this.project.readAnswers.add(this.answers[i].id);
+    this.project.openForCoding(this.answers[i].id);
     this.variety?.markRead(i);
   }
 

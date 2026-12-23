@@ -56,7 +56,7 @@ function quoteHtml(ws, quote, where, placedIn = null) {
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
-    <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
+    <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in your data file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
     ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;

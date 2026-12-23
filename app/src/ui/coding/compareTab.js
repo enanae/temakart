@@ -97,7 +97,7 @@ function grid(ws, groups, seen) {
       ${rowIndent(ws, category)}${viewOf(ws) === 'codes' ? esc(category.name) : hlName(category)}</th>${cells}</tr>`;
   }).join('');
   const more = listed.cut || ws.compareAllCodes ? topRowsButton('cmpAllCodes', listed.total, Boolean(ws.compareAllCodes)) : '';
-  return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read for coding in each group</caption>${head}${rows}</table></div>${more}`;
+  return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students with an answer opened for coding in each group</caption>${head}${rows}</table></div>${more}`;
 }
 
 // Codes by group: the 10 codes the most read students have, then Show all
@@ -118,13 +118,13 @@ function sizesNote(ws, groups, seen) {
   const parts = [];
   const warn = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
-  parts.push('Each count is out of the students you have read for coding in that group. Reading in Familiarisation does not count here, as it says nothing about whether a code is missing.');
+  parts.push('Each count is out of the students in that group with at least one answer opened for coding. Reading in Familiarisation does not count here, as it says nothing about whether a code is missing.');
   const small = smallGroupsWarning(groups, seen);
   if (small) warn.push(small);
   // A tick-box set is compared box by box (multiple response set).
   if (overlapping(groups)) warn.push('A student who ticked more than one box is counted in each of those groups.');
-  if (reads.some((n) => n === 0)) parts.push('“Not read for coding yet” means you have read nobody in that group for coding.');
-  parts.push(`Pale cells: nobody read for coding in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
+  if (reads.some((n) => n === 0)) parts.push('“Not opened for coding yet” means you have opened no answer in that group while coding.');
+  parts.push(`Pale cells: nobody with an answer opened for coding in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
   return `${stripKeyHtml()}${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }
@@ -146,7 +146,7 @@ function answersBox(ws, groups) {
     && ws.project.codes.codesOf(ws.answer(i).id).some((c) => codes.has(c.toLocaleLowerCase())));
   const count = new Set(indexes.map((i) => ws.answer(i).personId)).size;
   return `<div class="box"><b>${esc(group.label)} · ${esc(category.name)} · ${plural(count, 'student')}</b>
-    ${indexes.length ? `<div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div>` : '<p class="small">Nobody read for coding in this group.</p>'}</div>`;
+    ${indexes.length ? `<div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div>` : '<p class="small">No answer opened for coding in this group.</p>'}</div>`;
 }
 
 function expectationBox(ws) {
@@ -234,7 +234,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those read for coding in each group (under its name)</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">

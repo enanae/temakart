@@ -99,7 +99,7 @@ test('findings as text: the analysis with quotes in place, cited; quotes not pla
   setText(theme, 2, 'This held across faculties.');
   const rows = quoteRows(p, context);
   const text = findingsText(p, rows, { title: 'Themes with quotes', groupNames: ['Fakultet'] });
-  assert.match(text, /SHARED WORDS TAKE TIME\r\nCodes: shared words\r\n\r\nStudents describe the first weeks as spent agreeing on words\.\r\n\r\n“Vi manglet et felles vokabular\.” \(Student \d+, s1, Fakultet: HF\)\r\n\r\nThis held across faculties\.\r\n\r\nQuotes not in the text yet:\r\n\r\n“Kari forklarte/);
+  assert.match(text, /SHARED WORDS TAKE TIME\r\nCodes: shared words\r\n\r\nStudents describe the first weeks as spent agreeing on words\.\r\n\r\n“Vi manglet et felles vokabular\.” \(Student \d+, s1, Fakultet: HF\)\r\n\r\nThis held across faculties\.\r\n\r\nQuotes not in the analysis text:\r\n\r\n“Kari forklarte/);
   assert.ok(findingsFileTexts(p, rows).some((t) => t.where === 'analysis of a category'));
 });
 

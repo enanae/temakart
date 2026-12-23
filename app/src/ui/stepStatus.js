@@ -7,7 +7,7 @@ import { groupWords } from '../core/methods.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
-import { sampleOf, familiarisationProgress, codingCount, codingVerb } from './stepProgress.js';
+import { sampleOf, familiarisationProgress, codingStepCount, codingVerb } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -41,9 +41,9 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     // gives the number of codes here, also when it is 0, so the line
     // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
-    const { done, coded, of } = codingCount(ws);
+    const { done, coded, of, part } = codingStepCount(ws, step);
     const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(coded)}`;
-    return `${num(done)} of ${num(of)} answers ${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
+    return `${num(done)} of ${num(of)} answers ${part ? 'on this step ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.

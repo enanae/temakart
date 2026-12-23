@@ -291,6 +291,10 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homePage .lede{margin:0}
 .homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .homeWhere p{margin:0}
+.homeBack{display:grid;gap:8px;margin:0;flex:1 1 560px}
+.homeBack > div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 12px}
+.homeBack dt{color:var(--soft);font-size:var(--t-sub);line-height:1.5}
+.homeBack dd{display:grid;gap:4px;margin:0}
 .homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:var(--t-body)}

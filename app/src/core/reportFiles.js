@@ -123,7 +123,7 @@ export function findingsText(project, rows, { title, groupNames, answersById = n
       if (row) { placed.add(row.quoteId); lines.push(...linesOf(row), ''); }
     }
     const rest = project.findings?.byId(category?.id) ? [] : list.filter((r) => !placed.has(r.quoteId));
-    if (placed.size && rest.length) lines.push('Quotes not in the text yet:', '');
+    if (placed.size && rest.length) lines.push('Quotes not in the analysis text:', '');
     for (const row of rest) lines.push(...linesOf(row), '');
   };
   // Design round 55: the kind's own result first (storyline, surprises,

@@ -206,7 +206,7 @@ export function methodDraft(project, facts) {
     const of = facts.answers && read < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(read, facts.answers)})` : '';
     const coded = project.codes.byAnswer.size;
     const work = coded < read
-      ? `I read ${count(read, 'answer')}${of} for coding, and ${coded.toLocaleString('en-GB')} got at least one ${loose ? 'value or code' : 'value'}.`
+      ? `I went through ${count(read, 'answer')}${of} for coding, and ${coded.toLocaleString('en-GB')} got at least one ${loose ? 'value or code' : 'value'}.`
       : `I coded ${count(coded, 'answer')}${of}.`;
     const range = sizes.length ? ` with ${Math.min(...sizes) === Math.max(...sizes) ? sizes[0] : `${Math.min(...sizes)} to ${Math.max(...sizes)}`} values each${ordinal ? ` (${ordinal === variables.length ? 'all' : ordinal} ordinal, the rest nominal)` : ', all nominal'}` : '';
     say(`The unit of analysis was one answer: one student’s answer to one question. The codebook had ${count(variables.length, 'variable')}${range}${loose ? `, and ${count(loose, 'code')} coded as present or absent` : ''}; each answer got at most one value of each variable, and an answer with none counted as “no value” (Neuendorf 2017). ${work} [Say where the variables came from: theory, earlier studies or the research questions.]`, [], ['codeCards', ...READ], [8]);

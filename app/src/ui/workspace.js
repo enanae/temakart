@@ -17,6 +17,7 @@ import { renderReadTab } from './readTab.js';
 import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
+import { whatIsLeft } from './whatIsLeft.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
 import { renderReportStep, renderOutputs } from './reportStep.js';
@@ -183,6 +184,7 @@ export class Workspace {
 
   save() {
     showMemoCount(this.container, this.project);
+    this.project.leftAtStop = whatIsLeft(this, this.routeNav?.steps[this.project.workStep]);
     saveSession(this.key, {
       themes: this.themes,
       read: this.read,

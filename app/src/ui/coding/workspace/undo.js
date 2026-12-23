@@ -16,7 +16,7 @@ const KEEP = 20;
 // its place, order and what was read in one record; both are reading, not
 // work, so Next answer and Next question made Undo say "Undo: Answer from
 // student 310" and take the person back instead of undoing their work.
-const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workStep', 'currentAnswer', 'readAnswers', 'judgedAnswers', 'readingWays', 'codingTimes', 'familiarisation'];
+const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workStep', 'currentAnswer', 'readAnswers', 'judgedAnswers', 'laterAnswers', 'leftAtStop', 'readingWays', 'codingTimes', 'familiarisation'];
 // The audit trail only grows: an undone change stays in it, with "Undid".
 const KEPT_AS_IS = [...PLACE, 'history'];
 
@@ -106,6 +106,7 @@ export class WorkspaceUndo {
     for (const key of KEPT_AS_IS) back[key] = here[key]; // stay where you are; the audit trail keeps what happened
     this.restoring = true;
     Object.assign(this.project, Project.fromJSON(back));
+    this.tellProject?.();
     this.project.history.add(`${record}: ${point.label}`);
     this.reviewMoving = null;
     if (this.reviewKept) this.reviewKept = new Map(point.kept);
