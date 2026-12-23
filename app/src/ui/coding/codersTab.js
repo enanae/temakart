@@ -103,7 +103,7 @@ function onlySampleBox(ws) {
 // "N of 108 read": three numbers in two units. The sentence names no
 // number; the sample's count beside Code the sample is the one, in "read".
 function fileHolds(ws, kept) {
-  return ws.testProject.words`The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer. Your codebook, judgements and memos go with it; the answers themselves do not.`;
+  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have read (not its text), your codes and a check that your files match. Your codebook, judgements and memos go with it, and a memo can quote an answer.`;
 }
 
 function savePart(ws) {
@@ -140,7 +140,7 @@ const percent = (share) => (share === null ? '' : `${Math.round(share * 100)}%`)
 function segmentTable(ws) {
   const r = segmentAgreementOf(ws.testProject, ws.answerLength);
   if (!r) return '';
-  if (r.again) return '<h3 class="unitHead">By coded segment</h3><p class="small">Your partner’s coding file was imported before the app kept where each code sits. Import your partner’s coding file again to compare coded segments.</p>';
+  if (r.again) return `<h3 class="unitHead">By coded segment</h3><p class="small">Your partner’s coding file was imported before the app kept where each ${ws.testProject.codeNoun[0]} sits. Import your partner’s coding file again to compare coded segments.</p>`;
   const rule = ws.testProject.words`<label class="small overlapRule">Two segments with the same code match when they share at least
       <select class="field small" id="overlapRule" data-focus="overlapRule">${OVERLAPS.map((o) => `<option value="${o}"${o === r.overlap ? ' selected' : ''}>${Math.round(o * 100)}%</option>`).join('')}</select>
       of their text, counted from the outer edges of the two (MAXQDA’s rule; 90% is its default).</label>`;
@@ -152,7 +152,7 @@ function segmentTable(ws) {
     <tbody data-own>${rows}</tbody>
     <tfoot><tr><th scope="row">${ws.testProject.words('All codes')}</th><td>${o.matched}</td><td>${o.onlyMine}</td><td>${o.onlyTheirs}</td><td>${percent(o.agreement)}</td><td>${alphaText(o.alpha)}</td></tr></tfoot></table>
     <p class="small">From the ${plural(r.answers, 'answer')} you both coded.</p>
-    <p data-help="By coded segment">A code on a whole answer counts as a segment over the whole answer. Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
+    <p data-help="By coded segment">${ws.testProject.words('A code on a whole answer counts as a segment over the whole answer.')} Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
 }
 
 // F4, design round 43: off by default; one switch shows one table with the
@@ -212,7 +212,7 @@ function barLine(ws) {
       <label class="small" for="barAlpha">Smallest acceptable alpha</label>
       <input class="field sampleSize" type="number" min="0.5" max="1" step="0.01" id="barAlpha" data-focus="barAlpha" value="${(bar?.alpha ?? DEFAULT_BAR).toFixed(2)}">
       ${bar ? `<span class="small">Set ${esc(when(bar.at))}, before the scores. It goes in your methods section draft.</span>` : '<button class="btn small" id="setBar" data-focus="setBar">Set before the scores</button><span class="small">Optional. Krippendorff (2019): decide it before the test.</span>'}</div>
-    ${bar ? alphaScaleSvg(null, bar.alpha) : ''}`;
+    ${bar ? alphaScaleSvg(null, bar.alpha, null, { noun: ws.testProject.codeNoun }) : ''}`;
 }
 
 function barResult(ws, alpha, variable = null) {
@@ -239,7 +239,7 @@ function alphaBlock(ws) {
     <tbody data-own>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">${ws.testProject.words('An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code')} neither coding used on these answers, or one both applied to every answer.</p></div>`;
-  return `${head}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name)}${lowest ? '' : alphaRowsSvg(a.codes.map((c) => ({ name: c.code, alpha: c.alpha })))}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
+  return `${head}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name, { noun: ws.testProject.codeNoun })}${lowest ? '' : alphaRowsSvg(a.codes.map((c) => ({ name: c.code, alpha: c.alpha })), ws.testProject.codeNoun)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
     ${segmentTable(ws)}`;
 }
 
@@ -388,10 +388,10 @@ function comparePart(ws) {
   const onlyWhere = rows.filter((r) => !r.onlyMine.length && !r.onlyTheirs.length).length;
   const summary = self(ws) ? `${esc(partnerName(ws))} and your second coding: you coded ${plural(both, 'answer')} both times, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently` : 'agree on every one'}.` : `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you applied the same ${ws.testProject.codeNoun[1]} to different words)` : ''}` : 'agree on every one'}.`;
   const models = otherModel(ws.testProject);
-  const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your methods section if either of you used the suggestions.</p>` : '';
+  const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The ${ws.testProject.codeNoun[1]} compare as usual; say so in your methods section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
     <p>${summary}</p>${ws.isFinalTest && self(ws) ? '<p class="small">This shows that you coded the same way over time, not that another coder would agree (Krippendorff 2019). Your first coding stays the one your results are counted from, unless you settle a difference below.</p>' : ''}
-    ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each code sits, so codes on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}
+    ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each ${ws.testProject.codeNoun[0]} sits, so ${ws.testProject.codeNoun[1]} on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}
     ${modelNote}
     ${scoresAfter(ws)}
     ${rows.length ? walker(ws, rows) : ''}
@@ -410,7 +410,7 @@ function targetScale(ws) {
   const { partner, recode, bar } = ws.testProject.coders;
   if ((partner && !recode) || agreementRule(ws.testProject.method).use === AGREEMENT.OFF) return '';
   if (hasBar(ws) && bar) return '';
-  return alphaScaleSvg(null, null, null, { named: true, W: 380 });
+  return alphaScaleSvg(null, null, null, { named: true, W: 380, noun: ws.testProject.codeNoun });
 }
 
 // Plan 4, week 3 (design walk Q2, quant teacher): codes added to the
@@ -445,7 +445,7 @@ export function renderCodersTab(body, ws) {
   const parts = ws.isFinalTest ? finalParts(ws) : alone(ws) ? `${aloneSamplePart(ws)}${againPart(ws)}${ws.testProject.coders.partner?.self ? comparePart(ws) : ws.testProject.coders.recode ? '' : LATER}` : `${sharePart(ws)}${savePart(ws)}${comparePart(ws)}`;
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${notCoveredHtml(ws)}${whoHtml(ws)}
-    ${ws.isFinalTest ? bothTestsHtml(ws) : `<div class="coderTop">${alone(ws) ? '' : dataFlowSvg()}${targetScale(ws)}</div>`}</div></div>
+    ${ws.isFinalTest ? bothTestsHtml(ws) : `<div class="coderTop">${alone(ws) ? '' : ws.testProject.words(dataFlowSvg())}${targetScale(ws)}</div>`}</div></div>
     <ol class="coderParts">${parts}</ol>`;
   $('#codingPartner', body)?.addEventListener('click', () => ws.setCodingAlone(false));
   $('#codingAlone', body)?.addEventListener('click', () => ws.setCodingAlone(true));

@@ -6,7 +6,7 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
-import { rareWords } from '../core/reliabilityDraft.js';
+import { rareVariables, TOO_FEW } from '../core/reliabilityDraft.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
@@ -140,11 +140,11 @@ function segmentSentence(ws, context) {
 // where the method has two.
 function variableAgreementHtml(project, test) {
   const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
-  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}</td></tr>`).join('');
+  const rare = rareVariables(project);
+  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}${rare.includes(v.name) ? ' (too few)' : ''}</td></tr>`).join('');
   if (!rows) return '';
-  const rare = rareWords(project);
   return `<table class="freqTable"><caption>${test ? `${test}: ` : ''}${project.coders.partner.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
-      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare ? `<p class="small">${esc(rare)}</p>` : ''}`;
+      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare.length ? `<p class="small">${TOO_FEW}</p>` : ''}`;
 }
 
 function codeAgreementHtml(ws) {

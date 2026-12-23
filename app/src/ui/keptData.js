@@ -1,5 +1,6 @@
-// "What this browser keeps": the start screen's list of everything temakart
-// keeps in this browser, with its size and a way to delete each part (Ane,
+// "What this browser keeps": everything temakart keeps in this browser, with
+// its size and a way to delete each part, on each project's card and, for the
+// embedding models and everything at once, under them (Ane,
 // 2026-12-03: people control what is kept and delete it when they want,
 // especially on weak computers). Per saved file: the work itself (themes,
 // codes, progress), a copy of the file if Remember was ticked, and the
@@ -15,30 +16,28 @@ import { forgetResultsOwnedBy, forgetAllResults } from '../core/keptResults.js';
 import { keptModel, deleteModel } from '../embed/modelStore.js';
 import { forgetModelChoice } from '../embed/modelChoice.js';
 
-const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
+export const WHERE = 'Your work is kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'Your work is your codes, codebook entries, categories or themes, memos, which answers they are on, which answers you have read, your focused codes, your preconceptions note or the theories you bring, the audit trail, the file’s name and how it was read (the sheet, the column names you picked or the names for the table’s groups). Of the answer text it holds only the single words you checked when de-identifying, so they stay replaced. '
   + 'A copy of the file, which holds the answer text, and the remembered similar answers and map of all answers are kept only for files where you ticked “Remember this file”. '
+  + 'If you delete the copy, you choose the file again the next time; if you delete the similar answers, they are found again. '
   + 'An embedding model holds none of your data; each model you have used is kept so it is not downloaded on every visit, and each can be deleted on its own. Your choice of model is kept too.';
 
 // One part of a saved file. Parts that are found later start hidden.
 const part = (kind, key, label, size, action = '') => `<li class="part" data-part="${kind}" data-key="${esc(key)}" ${size === null ? 'hidden' : ''}>
   <span>${label}</span> <span class="size">${size === null ? '' : formatBytes(size)}</span> ${action}</li>`;
 
-// The parts kept for one saved work; removing the whole project is on its
-// card at the top of the start page. The copy of the file belongs to the
-// file, so it is listed once, with the file's first analysis listed here
-// (design round A6).
-function savedItem(s, i, saved) {
+// What is kept for one saved work, on its card (plan 7, part 2: a list of
+// its own said every file name twice). The copy of the file belongs to the
+// file, so it is listed once, with the file's first analysis (design round
+// A6). Folded: nobody deletes on an ordinary return, and five delete buttons
+// round one project hid the one that opens it (round 26). analyses: the file's saved work, in the order of the card.
+export function partsHtml(s, analyses) {
   const file = fileKeyOf(s.key);
-  const firstOfFile = saved.findIndex((o) => fileKeyOf(o.key) === file) === i;
-  return `<li><b>${esc(s.fileName)}</b>
-    <ul class="parts">
+  return `<details class="stored"><summary class="btn small show">Stored in this browser</summary><ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
-      ${firstOfFile ? part('file', file, 'Copy of the file, with the answer text', null, `<button class="btn small away" data-delete-file="${esc(file)}">Delete copy</button>`) : ''}
-      ${part('readings', s.key, 'Remembered similar answers and map', null, `<button class="btn small away" data-delete-readings="${esc(s.key)}">Delete</button>`)}
-    </ul></li>`;
+      ${analyses[0] === s ? part('file', file, 'Copy of the file, with the answer text', null, `<button class="btn small plainRemove" data-delete-file="${esc(file)}">Delete copy</button>`) : ''}
+      ${part('readings', s.key, 'Similar answers and map', null, `<button class="btn small plainRemove" data-delete-readings="${esc(s.key)}">Delete similar answers</button>`)}
+    </ul></details>`;
 }
 
 function deleteAllLine(confirmingAll) {
@@ -55,7 +54,6 @@ export function keptHtml(saved, { confirmingAll = false } = {}) {
   // wireKept finds a kept model.
   return `<section class="kept${saved.length ? '' : ' empty'}" aria-labelledby="keptTitle">
     <h2 id="keptTitle">Data stored in this browser</h2>
-    ${saved.length ? `<ul class="saved">${saved.map(savedItem).join('')}</ul>` : ''}
     <ul class="modelLines" id="modelLines" hidden></ul>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE}</p>
@@ -86,7 +84,7 @@ export async function wireKept(container, saved, { again, models }) {
       const { count, bytes } = readings.get(s.key);
       show('readings', s.key, bytes);
       const row = container.querySelector(`[data-part="readings"][data-key="${CSS.escape(s.key)}"] span`);
-      if (row) row.textContent = `Remembered similar answers and map, ${plural(count, 'paragraph')}`;
+      if (row) row.textContent = `Similar answers and map, ${plural(count, 'paragraph')}`;
     }
   }
   total += [...files.values()].reduce((a, b) => a + b, 0);
@@ -96,7 +94,7 @@ export async function wireKept(container, saved, { again, models }) {
     const lines = $('#modelLines', container);
     lines.hidden = false;
     lines.innerHTML = keptModels.map(({ model, bytes }) => `<li class="modelLine"><span>Embedding model (${esc(model.name.toLowerCase())})</span> <span class="size">${formatBytes(bytes)}</span>
-      <button class="btn small away" data-delete-model="${esc(model.id)}">Delete</button></li>`).join('');
+      <button class="btn small away" data-delete-model="${esc(model.id)}">Delete model</button></li>`).join('');
     for (const b of $$('[data-delete-model]', lines)) {
       const { model, manifest } = keptModels.find((k) => k.model.id === b.dataset.deleteModel);
       b.onclick = async () => { await deleteModel(manifest); again({ removed: `the embedding model (${esc(model.name.toLowerCase())}). It is downloaded again the next time it is needed` }); };

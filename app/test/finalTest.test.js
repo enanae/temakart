@@ -9,7 +9,7 @@ import { atFinalTest, drawFinalSample, finalPool, finalSampleSize, receiveFinalS
 import { unmetOnLeaving, unmetOnStep, unmetInReport } from '../src/core/methodChecks.js';
 import { codebookFileSheets, aboutOf } from '../src/core/codebookFile.js';
 import { methodDraft } from '../src/core/methodDraft.js';
-import { rareWords } from '../src/core/reliabilityDraft.js';
+import { rareWords, rareVariables } from '../src/core/reliabilityDraft.js';
 
 const IDS = Array.from({ length: 600 }, (_, i) => `R${i + 2}`);
 const ANSWERS = IDS.map((id) => ({ id }));
@@ -164,6 +164,7 @@ test('a variable hardly used in the sample is named, as its alpha is not reliabl
   project.categories.move('Joke', rare.id);
   setSample(project, IDS, 50);
   codeAgain(project);
+  assert.deepEqual(rareVariables(project), ['Humour']);
   assert.match(rareWords(project), /under 5 answers with a value: Humour\.$/);
 });
 

@@ -32,11 +32,16 @@ export function namedIn(made, answers) {
   return named ? { text: named.text, who: '', without: '' } : null;
 }
 
+// sample: null where the check shows every quote of the file beside the tick.
 export function leaveOutWhoHtml({ leaves, sample, groupNames, on, answers }) {
   const { what, means } = LEAVES_OUT[leaves];
-  const who = on ? sample.without : sample.who;
   return `<div class="leaveOutWho"><label class="toggle"><input type="checkbox" switch id="leaveOutWho" data-focus="leaveOutWho"${on ? ' checked' : ''} aria-describedby="leaveOutMeans"> Leave out ${esc(what(groupNames))}</label>
-    <p class="small" id="leaveOutMeans">${means}</p>
+    <p class="small" id="leaveOutMeans">${means}</p>${sample ? sampleHtml(sample, on, answers) : ''}</div>`;
+}
+
+function sampleHtml(sample, on, answers) {
+  const who = on ? sample.without : sample.who;
+  return `
     <figure class="fileSample" aria-label="From the file"><figcaption class="small">From the file:</figcaption><blockquote data-own>${esc(short(on ? withoutWho(answers)(sample.text) : sample.text))}</blockquote>
-      ${sample.who ? `<p class="small cite" data-own>${esc(who) || '<span class="noWho">Nothing stands here in the file.</span>'}</p>` : ''}</figure></div>`;
+      ${sample.who ? `<p class="small cite" data-own>${esc(who) || '<span class="noWho">Nothing stands here in the file.</span>'}</p>` : ''}</figure>`;
 }

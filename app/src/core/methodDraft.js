@@ -79,6 +79,7 @@ const DRAFT_KIND = {
   reflexive: 'Braun and Clarke’s reflexive variant',
   codebook: 'the codebook variant (template analysis)',
   reliability: 'the coding reliability variant',
+  emergent: 'with emergent coding',
   mayringInductive: 'Mayring’s inductive variant',
   mayringDeductive: 'Mayring’s deductive variant',
   // Method review (8 Dec, CGT F1): Nelson's computational grounded theory
@@ -91,7 +92,7 @@ const DRAFT_KIND = {
 // names no approach term (Braun and Clarke 2021: reflexive thematic
 // analysis can be inductive or deductive; Timmermans and Tavory 2012:
 // abduction is not deduction plus induction).
-const NO_TERM = new Set(['reflexive', 'timmermans', 'computational']);
+const NO_TERM = new Set(['reflexive', 'timmermans', 'computational', 'emergent']);
 // Method review (8 Dec, GT3): grounded theory's later stages are abductive
 // (Bryant 2017 calls the inductive label erroneous).
 const TERM_OF = { gt: 'inductive and abductive' };
@@ -131,6 +132,18 @@ function unitLines(project, facts, say) {
   }
 }
 
+// Where the codes came from, read from each code's own record (made in the
+// codebook, or imported), not guessed from the wording of the audit trail.
+// 9 Dec: codes that came in with the data file (a codes column or a REFI-QDA
+// project) are earlier coding, and the draft says so.
+function codeOrigins(project) {
+  const all = project.codeNames();
+  const inBook = (c) => project.codeCards.of(c).fromCodebook;
+  const fileCodes = all.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
+  const fromBook = all.filter(inBook).length;
+  return { all: all.length, fromBook, fileCodes, fromData: all.length - fromBook - fileCodes.filter((c) => !inBook(c)).length };
+}
+
 export function methodDraft(project, facts) {
   const out = [];
   // steps: the tools of the route steps the sentence is about, for the
@@ -143,7 +156,10 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    const term = NO_TERM.has(kind.id) ? null : TERM_OF[method.id] ?? approachOf(method.id, kind.id)?.term ?? group?.term;
+    const usual = NO_TERM.has(kind.id) ? null : TERM_OF[method.id] ?? approachOf(method.id, kind.id)?.term ?? group?.term;
+    // Plan 7: not called deductive when every code came from the data.
+    const origins = codeOrigins(project);
+    const term = usual === 'deductive' && origins.all && origins.fromData === origins.all ? null : usual;
     // Design round 33 (round 12 walk): the draft names the method and its
     // source, but never describes the method's textbook steps: those
     // sentences claimed focused coding, theoretical coding and memos that
@@ -154,7 +170,7 @@ export function methodDraft(project, facts) {
     say(`The analysis follows ${method.name.toLowerCase()}${how}${term ? `, ${/^[aeiou]/.test(term) ? 'an' : 'a'} ${term} approach` : ''}.`, [10]);
     // Design round 59: what the kind can claim on these data, said once.
     const claim = isShortSurvey(facts.shape) ? surveyClaim(project.method) : null;
-    if (claim) say(`The data were short written answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
+    if (claim) say(`The data were short answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
     // Method review (grounded theory, GT2): with a fixed file, theoretical
     // sampling can only choose what to read next.
     if (method.id === 'gt' && kind.id !== 'computational') {
@@ -264,17 +280,10 @@ export function methodDraft(project, facts) {
     if (check?.done) say(`${termCheckSentence(project.termName(key), check.words, check)}${check.stale ? ' Its words changed after the check.' : ''} (Grimmer and Stewart 2013)`, [], ['concordance']);
   }
 
-  // Method review (directed D1, hybrid H1): where the codes came from is
-  // read from each code's own record (made in the codebook, or imported),
-  // not guessed from the wording of the audit trail.
+  // Method review (directed D1, hybrid H1): where the codes came from.
   const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
-  const allCodes = project.codeNames();
-  const fromBook = allCodes.filter((c) => project.codeCards.of(c).fromCodebook).length;
-  // 9 Dec: codes that came in with the data file (a codes column or a
-  // REFI-QDA project) are earlier coding, and the draft says so.
+  const { fromBook, fileCodes, fromData } = codeOrigins(project);
   const wereCodes = [`${project.codeNoun[0]} was`, `${project.codeNoun[1]} were`];
-  const fileCodes = allCodes.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
-  const fromData = allCodes.length - fromBook - fileCodes.filter((c) => !project.codeCards.of(c).fromCodebook).length;
   if (fileCodes.length) say(`${count(fileCodes.length, ...wereCodes)} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
   if (fromBook) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
@@ -441,6 +450,7 @@ function sourceOf(kind) {
 // each clustering and topic model run. All of it comes from the audit trail
 // and the reading record; none of it is answer text.
 const RUNS_SHOWN = 3;
+const LEAST_SHARE_TOLD = 0.05;
 export function computerHelpLines(project, facts, tagged = false) {
   const lines = [];
   const push = lines.push.bind(lines);
@@ -451,8 +461,10 @@ export function computerHelpLines(project, facts, tagged = false) {
   if (read) {
     const ways = project.readingWays.countOf([...project.readAnswers]);
     const parts = [];
-    if (ways[WAYS.VARIATION]) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
-    if (ways[WAYS.MIXED]) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
+    // A way behind a handful of the answers did not shape the reading order.
+    const told = (n) => n / read >= LEAST_SHARE_TOLD;
+    if (told(ways[WAYS.VARIATION] ?? 0)) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
+    if (told(ways[WAYS.MIXED] ?? 0)) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
     if (parts.length) line(`Of the ${count(read, 'answer')} I read, I first reached ${parts.join(' and ')}.`);
   }
   const fromSimilar = entries.filter((t) => /^Applied “.+” to (a similar answer|an answer found close to the code)/.test(t)).length;

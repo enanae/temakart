@@ -67,16 +67,18 @@ export function smallGroups(answers, quoted, groupNames) {
     .map(([key, n]) => ({ key, students: people.get(key).size, quotes: n }));
 }
 
-// Students quoted more than once in a file, the most quoted first: several
-// small details can point to one person together (Saunders, Kitzinger and
-// Kitzinger 2015, on jigsaw identification). quotes: [{ student, quote }];
-// a quote under two themes is one quote. Returns [{ student, quotes }].
-export function quotedOften(quotes) {
+// The quotes of a file by student, the most quoted first: several small
+// details can point to one person together (Saunders, Kitzinger and Kitzinger
+// 2015, on jigsaw identification). rows: from quoteRows; a quote under two
+// themes is one quote. Returns [{ personId, rows }].
+export function quotesByStudent(rows) {
   const said = new Map();
-  for (const { student, quote } of quotes) said.set(student, (said.get(student) ?? new Set()).add(quote));
-  return [...said].filter(([, own]) => own.size > 1)
-    .map(([student, own]) => ({ student, quotes: [...own] }))
-    .sort((a, b) => b.quotes.length - a.quotes.length);
+  for (const row of rows) {
+    const own = said.get(row.personId) ?? new Map();
+    said.set(row.personId, own.set(row.quoteId, own.get(row.quoteId) ?? row));
+  }
+  return [...said].map(([personId, own]) => ({ personId, rows: [...own.values()] }))
+    .sort((a, b) => b.rows.length - a.rows.length);
 }
 
 export const LEFT_OUT = 'left out: a group of fewer than five students';

@@ -3,12 +3,15 @@
 // failed for 3 of 19); since then one category at a time, student by student
 // (Gale et al. 2013, stage 6), see below. Enter keeps a summary and
 // goes to the next cell, Shift+Enter to the one before. The boxes above
-// show which students are charted (ui/partStrip.js). Each student's groups show beside their
-// name (expert review F4), as Gale charts with the case's attributes in view.
+// show which students are charted (ui/partStrip.js). A student's groups no longer
+// show beside their name (plan 7, part 2, reversing expert review F4): nobody of
+// five who would chart needed them for a summary, and a label in view slips
+// into it. They are in Compare groups and in the file.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { quoteText } from '../../core/quotes.js';
+import { QUOTE_REMINDER } from '../../core/deidentify.js';
 import { matrixHtml, wireMatrix, sheetPickerHtml, sheetOptionText, wireSheetPicker } from '../matrixView.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
 import { matrixSheetsOf, studentsWithCode, chartedIn, cellState, isCharted, ownWordsOf, codedWordsOf, sheetKey, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
@@ -189,7 +192,6 @@ const spokenWords = (ws, answers, code) => `Coded words: ${codedWordsOf(ws.proje
 // (data-own, screenLoad).
 function rowHtml(ws, row, recoded) {
   const name = ws.personName(row.personId);
-  const groups = row.answers.length ? ws.groupsLine(row.answers[0]) : '';
   const texts = row.answers.map((a) => `<p class="quote" data-answer="${esc(a.id)}">${litHtml(ws, a, [...row.codes, ...row.gone])}</p>`).join('');
   const cells = rowCells(ws, row).map(({ code, answers }) => {
     const key = fieldKey(row.personId, code);
@@ -201,7 +203,7 @@ function rowHtml(ws, row, recoded) {
       <textarea class="field chartField" id="${key}" data-person="${esc(row.personId)}" data-code="${esc(code)}" data-focus="${key}" rows="1" aria-describedby="chartHelp words-${key}"${own}>${esc(ws.project.matrix.summary(row.personId, code))}</textarea><span class="srOnly" data-own id="words-${key}">${esc(spokenWords(ws, answers, code))}</span>${cellNote(state)}</div>`;
   }).join('');
   return `<li class="chartRow" id="row-${esc(row.personId)}">
-    <h4>${esc(name)}${groups ? `<span class="small">${esc(groups)}</span>` : ''}</h4>
+    <h4>${esc(name)}</h4>
     <div class="chartRead"><div class="chartAnswer" data-own>${texts}</div></div>
     <div class="chartCells">${cells}</div>
   </li>`;
@@ -267,7 +269,7 @@ export function renderMatrixTab(body, ws) {
     <div class="matrixTop">${sheetPickerHtml(sheets.map((one) => choiceOf(ws, one)), sheets.indexOf(sheet), 'Category to chart')}</div>
     ${partStripHtml(view, { beside: soFarHtml(ws, sheet) })}
     ${definitionsHtml(ws, sheet)}
-    <p class="small" id="chartHelp">${indexingAhead(ws) ? INDEX_FIRST : HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
+    <p class="small" id="chartHelp">${indexingAhead(ws) ? INDEX_FIRST : HELP} ${QUOTE_REMINDER} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, r, recoded)).join('')}</ol>
     ${partFootHtml(view)}
   </div>`;

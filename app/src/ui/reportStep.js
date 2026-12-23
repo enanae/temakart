@@ -33,7 +33,7 @@ import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/meth
 import { reportStateHtml, stepsNotStarted } from './reportState.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { VERSION_NAME } from './version.js';
-import { exportsHtml, wireExports } from './reportExports.js';
+import { exportsHtml, openCheckHtml, openCheckTitle, wireExports } from './reportExports.js';
 
 // The answers and blind student numbers, worked out once per file.
 const known = new WeakMap();
@@ -352,10 +352,15 @@ function outputTabsHtml(ws, open) {
 export function renderOutputs(box, ws, draw) {
   const context = contextOf(ws);
   const open = openOutput(ws);
-  box.innerHTML = `<h2 tabindex="-1">Draft and exports</h2>
+  const check = open === 'exports' ? openCheckHtml(ws, context) : '';
+  box.innerHTML = check
+    ? `<h2 tabindex="-1" data-focus="checkTitle">${esc(openCheckTitle(ws))}</h2>${check}`
+    : `<h2 tabindex="-1">Draft and exports</h2>
     ${outputTabsHtml(ws, open)}
     <div id="outputPart" role="tabpanel" aria-labelledby="output-${open}">${OUTPUTS[open].html(ws, context)}</div>`;
-  const after = (focus) => { draw(); if (focus) box.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
+  // The heading moves into the sheet's bar (sheetBar), outside this box.
+  const sheet = box.parentElement ?? box;
+  const after = (focus) => { draw(); if (focus) sheet.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
   for (const tab of $$('[data-output]', box)) {
     tab.onclick = () => { ws.outputsPart = tab.dataset.output; after(tab.dataset.focus); };
   }

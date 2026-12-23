@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { wordsLeft, smallGroups, quotedOften, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
+import { wordsLeft, smallGroups, quotesByStudent, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
+import { exportCheckHtml, checkTitle } from '../src/ui/exportCheckView.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../src/core/reportFiles.js';
 import { findWords, projectTexts } from '../src/core/deidentify.js';
 import { buildParagraphUnits } from '../src/core/units.js';
@@ -75,11 +76,40 @@ test('the quotes file has a heading per category and cites each quote', () => {
   assert.equal(sheet.length, 3);
 });
 
-test('students quoted more than once are listed with their quotes, a quote under two themes once', () => {
-  const quotes = [{ student: 'Student 1', quote: 'a' }, { student: 'Student 1', quote: 'a' }, { student: 'Student 2', quote: 'b' },
-    { student: 'Student 2', quote: 'c' }, { student: 'Student 3', quote: 'd' }, { student: 'Student 3', quote: 'e' }, { student: 'Student 3', quote: 'f' }];
-  assert.deepEqual(quotedOften(quotes), [{ student: 'Student 3', quotes: ['d', 'e', 'f'] }, { student: 'Student 2', quotes: ['b', 'c'] }]);
-  assert.deepEqual(quotedOften([]), []);
+test('every student quoted is listed, the most quoted first, a quote under two themes once', () => {
+  const row = (personId, quoteId) => ({ personId, quoteId });
+  const rows = [row('s1', 'a'), row('s1', 'a'), row('s2', 'b'), row('s3', 'd'), row('s3', 'e')];
+  assert.deepEqual(quotesByStudent(rows).map((s) => [s.personId, s.rows.map((r) => r.quoteId)]), [['s3', ['d', 'e']], ['s1', ['a']], ['s2', ['b']]]);
+  assert.deepEqual(quotesByStudent([]), []);
+});
+
+const checkOf = (over = {}) => {
+  const quotes = quoteRows(project(), context);
+  return exportCheckHtml({
+    entry: { id: 'quotesText', leaves: 'who' }, formats: [{ id: 'quotesText' }], context: { ...context, answers },
+    found: { words: [], groups: [], quotes, texts: quoteFileTexts(quotes) }, sample: null, leftOut: false, embeddings: null, ...over,
+  });
+};
+
+test('the check shows every quote and the person’s own notes, with a button to leave each quote out', () => {
+  const html = checkOf();
+  assert.match(html, /2 quotes from 2 students in this file/);
+  assert.equal(html.match(/data-check-out=/g).length, 2);
+  assert.match(html, /Your own text in this file[\s\S]*Kari again/);
+  assert.match(html, /It can miss a name, and it does not look for/);
+});
+
+test('with the student left out of the file, the check says the number is not in it', () => {
+  assert.match(checkOf({ leftOut: true }), /Student \d+ <span class="notInFile">\(not in the file\)/);
+  assert.doesNotMatch(checkOf(), /not in the file/);
+});
+
+test('the check’s heading keeps the capitals of the programs it names', () => {
+  assert.equal(checkTitle('Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)'), 'Check before saving: project for NVivo, ATLAS.ti or MAXQDA');
+});
+
+test('a file with no quotes keeps the check in one column', () => {
+  assert.doesNotMatch(checkOf({ found: { words: [], groups: [], quotes: [], texts: [] } }), /checkWide|checkQuotes/);
 });
 
 test('no file promises that every identifying detail is a placeholder', () => {

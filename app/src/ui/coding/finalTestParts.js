@@ -9,7 +9,7 @@ import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { agreementOf, lowestFirst, variableAgreementOf } from '../../core/coders.js';
 import { atFinalTest, finalSampleSize } from '../../core/finalTest.js';
-import { rareWords } from '../../core/reliabilityDraft.js';
+import { rareVariables, TOO_FEW } from '../../core/reliabilityDraft.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { sampleStripSvg, alphaTwiceSvg } from './helpDrawings.js';
 
@@ -61,17 +61,19 @@ export function bothTestsHtml(ws) {
   const final = atFinalTest(ws.project);
   const alphas = (project) => new Map(variableAgreementOf(project).map((v) => [v.name, v.alpha]));
   const pilotAlphas = alphas(ws.project);
+  // Round 26: a dot in the reliable zone over a note calling it not reliable
+  // contradicted itself, so such a variable says "too few" and has no dot.
+  const rare = { pilot: rareVariables(ws.project), final: rareVariables(final) };
   const rows = lowestFirst(variableAgreementOf(final.coders.partner ? final : ws.project))
-    .map(({ name }) => ({ name, pilot: pilotAlphas.get(name) ?? null, final: alphas(final).get(name) ?? null }));
+    .map(({ name }) => ({ name, pilot: pilotAlphas.get(name) ?? null, final: alphas(final).get(name) ?? null, fewInPilot: rare.pilot.includes(name), fewInFinal: rare.final.includes(name) }));
   if (!rows.length) return '';
   const { partner: before } = ws.project.coders;
   const { partner: after } = final.coders;
   // A coder against themselves and two coders are not the same measure.
   const joined = Boolean(before && after) && Boolean(before.self) === Boolean(after.self);
-  const rare = rareWords(after ? final : ws.project);
   return `<section class="bothTests"><h3 class="unitHead">Krippendorff’s alpha${before && after ? ', pilot test and final test' : before ? ' in the pilot test' : ''}</h3>
     ${alphaTwiceSvg(rows, { joined, pilot: before ? legendOf(ws.project) : '', final: after ? legendOf(final) : '' })}
-    ${after ? `<p class="small">Report the final test’s levels; the pilot test’s go beside them (Lombard, Snyder-Duch and Bracken 2002).</p>` : ''}${rare ? `<p class="small">${esc(rare)}</p>` : ''}</section>`;
+    ${after ? `<p class="small">Report the final test’s levels; the pilot test’s go beside them (Lombard, Snyder-Duch and Bracken 2002).</p>` : ''}${rows.some((row) => row.fewInPilot || row.fewInFinal) ? `<p class="small">${TOO_FEW}</p>` : ''}</section>`;
 }
 
 export function wireFinalTest(body, ws) {
