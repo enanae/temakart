@@ -81,7 +81,7 @@ export const COMPUTER_DID = Object.freeze({
   wordCounts: ['Word frequencies', 'Words counted on this computer, by the counting rules.'],
   keywords: ['Keywords (keyness)', 'Words much more common in one group than in the others (log-likelihood).'],
   machineCoding: ['Machine-assisted coding', 'A model trained on this computer from the answers you coded (logistic regression on their embeddings), checked on answers it did not learn from. Kept only while the page is open.'],
-  deidentify: ['Words to check', 'Found by simple rules: lists of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence.'],
+  deidentify: ['Words to check', 'Found by simple rules: lists of first names, places, universities and colleges, course codes, capital letters in the middle of a sentence, and a few ways to say that someone was the only one.'],
 });
 
 // The one line shown on the screen itself, where a computer suggestion

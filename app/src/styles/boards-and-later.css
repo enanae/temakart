@@ -150,7 +150,7 @@
 .accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:var(--r-s);background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
 
 /* Expert review Q10: frequency tables in the quant report (APA 7 form: rules above and below the head, a rule above the total). */
-.freqTables{display:flex;flex-wrap:wrap;gap:18px 32px;margin:10px 0 16px}
+.freqTables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),max-content));align-items:start;gap:18px 32px;margin:10px 0 16px}
 .freqTable{border-collapse:collapse;font-variant-numeric:tabular-nums;width:auto}.freqTable tbody th{font-weight:400}.reportProduct .freqTable{width:auto}
 .freqTable caption{text-align:left;font-weight:600;padding-bottom:4px;white-space:nowrap}
 .freqTable th,.freqTable td{padding:3px 14px 3px 0;text-align:left}

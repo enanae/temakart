@@ -1779,5 +1779,6 @@ Groups	plain: background groups of students, as on Compare groups
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
 Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
 … · … quotes	plain: a student’s number and how many of their quotes are in the file
-Memos on it …	plain: as “Memos on this code”; the theme’s name stands just above
 Click a sentence, or press ↓	plain: the two ways to choose a part of the answer (WCAG 2.1.1: every action by keyboard too)
+Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
+Memos on it	plain: as “Memos on this code”; the theme’s name stands just above

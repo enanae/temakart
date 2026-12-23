@@ -19,6 +19,7 @@ const GROUPS = Object.freeze([
   { id: 'name', title: 'First names', fits: (r) => r.reasons.includes('name') },
   { id: 'place', title: 'Places and institutions', fits: (r) => r.reasons.includes('place') || r.reasons.includes('institution') },
   { id: 'course', title: 'Course codes', fits: (r) => r.reasons.includes('course') },
+  { id: 'only', title: 'Words that say someone was the only one', fits: (r) => r.reasons.includes('only') },
   { id: 'own', title: 'Words and phrases you added', fits: (r) => r.reasons.includes('own') },
   { id: 'capital', title: 'Other capitalised words', fits: () => true },
 ]);
@@ -41,7 +42,7 @@ const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 // data?). It says which of them the rules look for and which they do not.
 const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">Look for these yourself</h3>
     <ul><li>exact age</li><li>workplace, municipality</li><li>details that together point to one person</li></ul></section>`;
-const USUAL_HELP = `<p data-help="What usually needs replacing">The rules look for names, places, institutions and course codes. Replace an exact age with an age range, and a workplace or a municipality with the part of the country. Details can also point to one person together, such as gender, age, nationality and workplace. The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p>`;
+const USUAL_HELP = `<p data-help="What usually needs replacing">The rules look for names, places, institutions, course codes and a few ways to say that someone was the only one. Replace an exact age with an age range, and a workplace or a municipality with the part of the country. Details can also point to one person together, such as gender, age, nationality and workplace. The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p>`;
 
 // The words around one use, with the word itself marked, or shown as its
 // placeholder when it is replaced there.

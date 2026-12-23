@@ -260,7 +260,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .railThing:hover{background:var(--hover);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
   /* Round 18 walk: a dark fill in a list reads as a second selection beside the wash of the one shown. The next thing is outlined, like a button to press. */
-  .work:not(.atHome) .railThing.main{background:var(--paper);border:1.5px solid var(--dblue);color:var(--ink)}
+  .work:not(.atHome) .railThing.main:not([aria-current="true"]){background:none;border-color:transparent;color:var(--ink)} /* one thing looks selected; the rings say which are left (round 24) */
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
 .reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow-x:visible} /* plan 2, D4: the piles wrap, so every pile is in reach of a drag (9 piles in one row put 6 off screen) */

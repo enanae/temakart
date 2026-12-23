@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wordsIn, findWords, reasonsFor, kindFor, phraseIn, Deidentification } from '../src/core/deidentify.js';
+import { wordsIn, findWords, reasonsFor, kindFor, phraseIn, wordsToCheckIn, Deidentification } from '../src/core/deidentify.js';
 
 test('a first name is found with a capital letter, not as an ordinary word', () => {
   assert.deepEqual(reasonsFor('Per', false), ['name']);
@@ -127,4 +127,10 @@ test('a word found by its capital letter also counts its uses at the start of a 
 test('a word nearly always at the start of a sentence is an ordinary word', () => {
   const texts = [{ text: 'Det var bra, Ja altså.', personId: 's1' }, ...Array.from({ length: 6 }, (_, k) => ({ text: 'Ja, det var bra.', personId: `t${k}` }))];
   assert.equal(findWords(texts).some((r) => r.key === 'ja'), false);
+});
+
+test('words that say someone was the only one are found; "det eneste", about a thing, is not', () => {
+  const texts = [{ text: 'Jeg var den eneste fra mitt studium. Det var det eneste tidspunktet.', personId: 's1', where: 'answer' }];
+  assert.deepEqual(findWords(texts).map((r) => [r.key, r.reasons, r.uses]), [['den eneste', ['only'], 1]]);
+  assert.ok(wordsToCheckIn('I was the only one there', new Map([['the only one', false]])).some((p) => p.check && p.text === 'the only one'));
 });

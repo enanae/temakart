@@ -160,12 +160,13 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
 // Coded passages of a theme: whole answers and coded segments that carry
 // one of its codes, in the file's order. keep: keys of passages quoted in
 // this visit, shown in place as "In the text".
-function passagesOf(ws, category, byId) {
+// Every coded answer or part with the category's codes; chosen: it is a
+// quote in the report already.
+function codedPiecesOf(ws, category, byId) {
   const { project } = ws;
   const codes = findingCodes(ws, category) ?? project.categories.allCodes(category);
   const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
   const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
-  const keep = ws.reportPlaced ?? new Set();
   const found = [];
   const marked = surprising(ws, category);
   const ids = marked ? [...marked] : [...project.codes.byAnswer.keys()];
@@ -177,8 +178,12 @@ function passagesOf(ws, category, byId) {
     for (const s of project.codes.segmentsOf(answerId)) if (inIt(s.codes)) found.push({ answerId, from: s.from, to: s.to });
   }
   const key = (p) => `${p.answerId}|${p.from}|${p.to}`;
-  return found.filter((p) => !quoted.has(key(p)) || keep.has(key(p))).map((p) => ({ ...p, key: key(p), inText: quoted.has(key(p)) }));
+  return found.map((p) => ({ ...p, key: key(p), inText: quoted.has(key(p)) }));
 }
+
+// The pieces the panel lists: those not chosen yet, and those chosen in
+// this visit, which stay where they were pressed.
+const listedOf = (ws, pieces) => pieces.filter((p) => !p.inText || (ws.reportPlaced ?? new Set()).has(p.key));
 
 // A finding's evidence: the core category's codes for the storyline; the
 // answers marked surprising for a theory; otherwise its memos only.
@@ -239,7 +244,8 @@ export function writingSideHtml(ws, known) {
   if (!category) return '';
   const byId = known?.byId ?? ws.reportKnown?.byId;
   if (!byId) return '';
-  const passages = passagesOf(ws, category, byId);
+  const coded = codedPiecesOf(ws, category, byId);
+  const passages = listedOf(ws, coded);
   const memos = memosOf(ws, category);
   // A finding with no coded answers behind it, such as a storyline written
   // from sorted memos (Glaser 1978), opens on its memos.
@@ -251,7 +257,9 @@ export function writingSideHtml(ws, known) {
   if (view === 'answers') {
     const shown = all ? passages : passages.slice(0, SHOWN);
     // The answers are the person's data (data-own, screenLoad), as in Reviewing themes and Charting.
-    list = shown.length ? `<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
+    const elsewhere = coded.length - passages.length;
+    const chosen = elsewhere ? `<p class="small">${elsewhere} of them ${elsewhere === 1 ? 'is a quote' : 'are quotes'} in the report already.</p>` : '';
+    list = shown.length ? `${chosen}<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
       const answer = byId.get(p.answerId);
       const pieces = quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p);
       const words = piecesText(pieces).trim().split(/\s+/);
@@ -278,11 +286,11 @@ export function writingSideHtml(ws, known) {
   // A finding over several categories (integrating them, the storyline)
   // draws on part of all coded answers: a count there read as a second
   // number for "answers coded" (plan 5, week 1).
-  const left = subjectOf(ws, category.id) ? '' : ` ${passages.filter((p) => !p.inText).length}`;
+  const left = subjectOf(ws, category.id) ? '' : ` ${coded.length}`;
   return `<div class="sideHead"><h2>${hlName(category)}</h2></div>
     <div class="seg" role="group" data-arrows aria-label="Show">
       <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers${left}</button>
-      <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">Memos on it ${memos.length}</button>
+      <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">${subjectOf(ws, category.id) ? 'Memos' : 'Memos on it'} ${memos.length}</button>
     </div>
     <div class="sidePanel">${list}</div>`;
 }

@@ -38,6 +38,7 @@ export const REASONS = Object.freeze({
   place: 'on the list of places',
   institution: 'on the list of universities and colleges',
   course: 'looks like a course code',
+  only: 'may say that someone was the only one, which can point to them',
   capital: 'a capital letter in the middle of a sentence',
   own: 'added by you',
 });
@@ -54,6 +55,12 @@ const lower = (word) => word.toLowerCase(); // the same as in Norwegian, and muc
 const NAME_SET = new Set(FIRST_NAMES.map(lower));
 const PLACE_SET = new Set(PLACES.map(lower));
 const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
+
+// Words that say someone was the only one ("den eneste fra mitt studium"):
+// with a study programme or a background beside it, one person is left
+// (Saunders, Kitzinger and Kitzinger 2015, jigsaw identification; plan 5,
+// week 6). "Det eneste" is about a thing and is not looked for.
+const ONLY_ONE = ['den eneste', 'den einaste', 'the only one', 'the only student'];
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
 const SENTENCE_END = /[.!?:;\n«"“(]\s*$/;
@@ -141,6 +148,10 @@ export function findWords(texts, own = []) {
       if (reasons.length) note(keyOf(word), word, reasons, i, start);
       else if (/^\p{Lu}/u.test(word)) atSentenceStart.push({ key: keyOf(word), word, i, start });
     }
+    // A phrase the person added over the same words is the one to decide on.
+    const added = own.flatMap((phrase) => phraseIn(text, phrase).map(({ word, start }) => ({ from: start, to: start + word.length })));
+    const covered = (from, length) => added.some((a) => from < a.to && from + length > a.from);
+    for (const phrase of ONLY_ONE) for (const { word, start } of phraseIn(text, phrase)) if (!covered(start, word.length)) note(keyOf(phrase), word, ['only'], i, start);
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
   const inSentence = new Map([...rows].map(([key, row]) => [key, row.uses]));
@@ -164,7 +175,7 @@ export function findWords(texts, own = []) {
 
 // Whether only the uses of a found word with a capital letter are that
 // word: so unless the person added it.
-export const capitalOnly = (row) => /^\p{Lu}/u.test(row.word) && !row.reasons.includes('own');
+export const capitalOnly = (row) => /^\p{Lu}/u.test(row.word) && !row.reasons.some((reason) => reason === 'own' || reason === 'only');
 
 // The words still to check in one text, for the marks while reading:
 // pieces { text, check }. keys: the keys not yet decided, a Set, or a Map

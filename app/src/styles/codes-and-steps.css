@@ -26,7 +26,7 @@
 .catName:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .cat .diff,.defineRow .diff{display:grid;gap:4px;font-size:var(--t-sub);color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
 .cat .diff b,.defineRow .diff b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
-.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;color:var(--ink)}
+.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--pencil);border-radius:var(--r);padding:6px 8px;color:var(--ink)}
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* Design round 44: a grounded theory category's properties, each with its
    range (dimension), in a grid under the definition. */
@@ -299,6 +299,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .satTable th,.satTable td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
 .satTable caption{text-align:left;padding-bottom:4px}
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
+.satRows .satTable:nth-child(n) :is(td,th):nth-child(2){text-align:left}
 .satTable:where(:not(.matrixTable,.analysisTable,.dimTable)) thead th:nth-child(2){text-align:right}
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
 .satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
@@ -367,7 +368,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .exportItem{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .exportCheck{grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
 .quotedOften{display:grid;gap:6px}.quotedOften h5{margin:4px 0 0;font-size:var(--t-sub)}
-.oftenList{display:grid;gap:4px;max-height:240px;overflow:auto}.oftenList ul{margin:4px 0 8px;padding-left:22px}
+.oftenList{display:grid;gap:4px}.oftenList ul{margin:4px 0 8px;padding-left:22px}
 .exportCheck h4{margin:0}.exportCheck p{margin:0}
 .checkList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .checkItem{display:grid;gap:4px}
