@@ -82,10 +82,10 @@ function headHtml(variable, groups) {
   const gap = variable.yesNo ? null : widestGap(variable.rows, variable.totals);
   const said = ({ group, n, total }) => `${esc(groups[group].label)} ${percent(n, total)}`;
   return `<div class="gmHead"><button class="gmName" data-open-measure="${esc(variable.id)}" data-focus="measure-${esc(variable.id)}" title="Open its table">${esc(variable.name)}${variable.planned ? ` <span class="thingH">${variable.planned}</span>` : ''}</button>
-    ${gap ? `<p class="small">Groups differ most on ${esc(gap.label)}: ${said(gap.high)}, ${said(gap.low)}</p>` : ''}</div>`;
+    ${gap ? `<p class="small">Differ most: ${esc(gap.label)}: ${said(gap.high)}, ${said(gap.low)}</p>` : ''}</div>`;
 }
 
-function bandHtml(band, groups, names) {
+function bandHtml(band, groups, names, first) {
   const columns = band.map((v) => `${COUNT}px ${Math.max(LEAST - COUNT, v.rows.length * SQUARE)}px`).join(` ${GAP}px `);
   const cut = '<span></span>';
   const heads = band.map((v) => headHtml(v, groups)).join(cut);
@@ -94,7 +94,7 @@ function bandHtml(band, groups, names) {
     const squares = v.rows.map((row, r) => squareHtml(row.counts[g], total, `${v.place}.${r}.${g}`)).join('');
     return `<span class="gmCount${total < FEW ? ' few' : ''}">${total}</span><span class="gmSquares">${squares}</span>`;
   }).join(cut)}`).join('');
-  return `<div class="gmBand" style="grid-template-columns:${names}px ${columns}"><span class="gmCorner small">Answers with a value</span>${heads}${rows}</div>`;
+  return `<div class="gmBand" style="grid-template-columns:${names}px ${columns}"><span class="gmCorner small">${first ? 'Answers with a value' : ''}</span>${heads}${rows}</div>`;
 }
 
 const KEY = `<span class="gmKey small"><i></i>none<i style="--s:46%"></i>25 %<i style="--s:64%"></i>50 %<i style="--s:100%"></i>100 % of the answers<i class="tooFew has"></i>under ${FEW} answers</span>`;
@@ -109,7 +109,7 @@ export function groupMapHtml(variables, groups, width) {
   const names = namesWidth(width);
   const placed = variables.map((v, place) => ({ ...v, place }));
   return `<div class="gmTop">${KEY}<p class="gmRead" id="gmRead" role="status">${POINT}</p></div>
-    <div class="groupMap" id="groupMap" tabindex="0" role="group" aria-label="Map of ${plural(variables.length, 'variable')} by ${plural(groups.length, 'group')}. Arrow keys read out one square at a time." data-focus="groupMap">${bandsOf(placed, width - names).map((band) => bandHtml(band, groups, names)).join('')}</div>`;
+    <div class="groupMap" id="groupMap" tabindex="0" role="group" aria-label="Map of ${plural(variables.length, 'variable')} by ${plural(groups.length, 'group')}. Arrow keys read out one square at a time." data-focus="groupMap">${bandsOf(placed, width - names).map((band, i) => bandHtml(band, groups, names, i === 0)).join('')}</div>`;
 }
 
 function readOut(variable, value, group, g) {
