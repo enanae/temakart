@@ -33,7 +33,7 @@ export const MAIN_MOVES = [
   // The step's own things in the list of steps: the one that needs you first.
   '.railThing[data-next]',
   // Two coders (design round 43): code the sample, then compare.
-  '#codeSample.go', '#compareFirst',
+  '#drawSample.go', '#codeSample.go', '#compareFirst',
   // De-identify: the first word not decided yet.
   '[data-group-replace], [data-replace]',
   // Nothing left to do here: the next step.

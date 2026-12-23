@@ -4,6 +4,7 @@
 // nothing. All three fresh-eyes reviewers read the old "been here" tick as
 // "done", which made a methods draft and a list of ticks claim work no one
 // had done.
+import { FINAL_TEST } from '../core/finalTest.js';
 import { goingThroughAgain } from '../core/revision.js';
 import { codebookCounts, medianInterviewWords } from '../core/overview.js';
 import { readingProgress } from '../core/familiarisation.js';
@@ -39,6 +40,10 @@ const againOn = (ws, step) => {
   return project.codingPattern === null ? goingThroughAgain(project) : ws.patternScope?.()?.change ?? null;
 };
 const CODING = new Set(['readCode', 'preliminaryCoding']);
+// Whether the coding step now goes through a part with an end of its own. The
+// final test's sample is coded a second time: the step's end stays every answer.
+export const readsPart = ({ codingPattern }) => codingPattern !== null && codingPattern !== FINAL_TEST;
+export const isCoding = (tool) => CODING.has(tool);
 
 // A codebook with codes in it is begun, also before the first definition:
 // "3 codes to define", not "Not started" (round 25).
@@ -68,7 +73,7 @@ function shareOf(ws, step) {
     }
     case 'readCode':
     case 'preliminaryCoding': {
-      const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
+      const scope = readsPart(project) ? ws.patternScope?.() : null;
       const again = againOn(ws, step);
       if (again) return of(again.all - again.ids.length, again.all);
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
@@ -173,7 +178,7 @@ export function stepCount(ws, step) {
     return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
-  if (project.codingPattern !== null) return null; // reading a pattern has no total (design round 31)
+  if (readsPart(project)) return null; // reading a pattern has no total (design round 31)
   const inSample = sampleOf(ws);
   const { done, coded, of, part } = codingStepCount(ws, step);
   if (!of) return null;

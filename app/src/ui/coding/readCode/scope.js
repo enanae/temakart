@@ -13,6 +13,7 @@ import { UNNAMED, patternsOfRun } from '../../../core/patterns.js';
 import { SAMPLE } from '../../../core/theoreticalSampling.js';
 import { TheoryBook } from '../../../core/theories.js';
 import { RELIABILITY, sampleProgress } from '../../../core/coders.js';
+import { FINAL_TEST, atFinalTest } from '../../../core/finalTest.js';
 
 // "advantages" -> "Advantages"; ordinary files say "Question 3".
 export function promptName(ws, question) {
@@ -41,9 +42,10 @@ export function questionScope(ws) {
   const sample = ws.project.codingSample;
   const first = ws.project.activeSample; // design round 42
   const check = sampleProgress(ws.project);
+  const final = sampleProgress(atFinalTest(ws.project)); // plan 7
   const changes = ws.project.openChanges(); // design round 58
   const surprising = ws.project.theories.theories.filter((t) => ws.project.theories.surprisesFor(t.id).length); // expert review A6
-  if (questions.length < 2 && !patterns.length && !sample && !check && !first && !changes.length && !surprising.length) return '';
+  if (questions.length < 2 && !patterns.length && !sample && !check && !final && !first && !changes.length && !surprising.length) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -61,10 +63,11 @@ export function questionScope(ws) {
   const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
+  const finalOption = final ? option(`p:${FINAL_TEST}`, `the final test’s sample · ${final.done} of ${final.size} read`, pattern === FINAL_TEST) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
 }
 
 // Design round 59: in kinds that build themes across the questions, one

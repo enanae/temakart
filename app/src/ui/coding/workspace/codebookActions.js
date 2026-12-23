@@ -3,6 +3,7 @@
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
 import { searchVector, closestAnswers, searchedWith } from '../../../core/closeToCode.js';
 import { setSample } from '../../../core/coders.js';
+import { receiveFinalSample } from '../../../core/finalTest.js';
 import { readSheets } from '../../../file/workbook.js';
 import { readCodebook, readSearchTerms, findExampleAnswer, codebookFileSheets, codeMemos } from '../../../core/codebookFile.js';
 import { readQdc } from '../../../core/refiQda.js';
@@ -153,6 +154,8 @@ export class WorkspaceCodebook {
         // of the next, on both computers.
         if (book.about.sampleEarlier?.length && !this.bookReport.otherFile) this.leaveOutEarlier(book.about.sampleEarlier);
         if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip) }).ids.length;
+        // Plan 7: the final test's sample, unless it was drawn here.
+        if (!this.bookReport.otherFile && !this.project.finalCoders.sample) this.bookReport.finalSample = receiveFinalSample(this.project, book.about.finalSample.filter((answer) => this.indexById.has(answer)));
       }
       this.bookCode = null;
     } catch (error) {

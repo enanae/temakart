@@ -5,6 +5,7 @@
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
 import { shareWords } from './share.js';
+import { quantReliability } from './reliabilityDraft.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
@@ -56,7 +57,9 @@ export const LOMBARD = Object.freeze({
 });
 
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+// As newCodeQuestion.js writes it; “while coding” in projects before 1.3.
+const LATE_CODE = /^Added “.*” to the codebook (while coding all answers|after the coding of all answers had begun)/;
+export const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 // The tools of steps where answers are read and coded (design round 51).
 const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
 const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
@@ -286,7 +289,8 @@ export function methodDraft(project, facts) {
   const again = againOf(/^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/) - againAccounts - againSummaries
     + (project.changes?.made ?? []).reduce((n, c) => n + Object.values(c.decided).filter((d) => d === 'coded').length, 0);
   const leftLists = Object.values(project.changes?.left ?? {});
-  const stillOpen = project.openChanges?.().reduce((n, c) => n + c.ids.length, 0) ?? 0;
+  // An answer on two lists is one answer to look at.
+  const stillOpen = new Set(project.openChanges?.().flatMap((c) => c.ids)).size;
   // Story B1: accounts placed, and framework summaries charted, before a change.
   const accountsOpen = stalePlacements(project).reduce((n, x) => n + x.students.length, 0);
   const cellsOpen = recodedCells(project).length;
@@ -316,14 +320,16 @@ export function methodDraft(project, facts) {
   // Design round 60: no agreement scores where the method's rule leaves them out.
   const scored = agreementRule(project.method).use !== AGREEMENT.OFF;
   const scores = scored ? scoresLine(project) : '';
-  if (quant && (partner || sample)) quantReliability(project, facts, say);
+  if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
   else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
   // Week 5 (quant teacher): codes added to a fixed codebook after the test.
-  const lateCodes = quant ? project.history.entries.filter((e) => /^Added “.*” to the codebook while coding all answers/.test(e.text)).length : 0;
-  if (lateCodes) say(`${count(lateCodes, 'code was', 'codes were')} added to the codebook while coding all answers, after the reliability test, so the test did not cover ${lateCodes === 1 ? 'it' : 'them'}.`, [24], ['intercoder']);
+  // A code the final test covered is no gap (plan 7).
+  const finalTestedAt = project.finalCoders.tested?.at ?? 0;
+  const lateCodes = quant ? project.history.entries.filter((e) => LATE_CODE.test(e.text) && !(e.at < finalTestedAt)).length : 0;
+  if (lateCodes) say(`${count(lateCodes, 'code was', 'codes were')} added to the codebook while coding all answers, after ${finalTestedAt ? 'the final test' : 'the pilot test'}, so the test did not cover ${lateCodes === 1 ? 'it' : 'them'}.`, [24], ['intercoder']);
   // Design round 56: the draft says the procedure that was tested, from
   // what was kept: the bar and when it was set, whether the sample held
   // answers already used, and the codings the test did not include.
@@ -528,34 +534,6 @@ export function draftAbout(sentences, tool) {
 }
 
 // The COREQ items the draft covers, in number order.
-// Expert review Q9: the reliability test in quantitative content analysis,
-// sentence by sentence along Lombard et al.' (2002) elements:
-// the sample and how it was drawn, its share of the full file, the coders
-// and how much each coded, the index and why, alpha per variable (lowest
-// first), the bar, training, and where the codebook is.
-function quantReliability(project, facts, say) {
-  const { partner, sample, bar, earlier = [] } = project.coders;
-  const steps = ['intercoder'];
-  const self = Boolean(partner?.self);
-  if (sample) {
-    const share = facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(sample.ids.length, facts.answers)})` : '';
-    say(`The reliability sample was ${count(sample.ids.length, 'answer')}${share}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${earlier.length ? `. It held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}` : ''}.`, [], steps, [1, 2]);
-  }
-  if (self) say(`One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).`, [24], steps, [3, 4]);
-  else if (partner) say(`Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.`, [24], steps, [3, 4]);
-  if (!partner) {
-    say('[The reliability sample is drawn but not yet coded by a second coder: report the agreement once it is.]', [], steps, []);
-    return;
-  }
-  say(`Agreement is reported as Krippendorff’s alpha, which corrects for agreement by chance and works for any number of coders and values, nominal or ordinal (Krippendorff 2019); Cohen’s kappa is reported beside it for comparison${bar ? `. I set the smallest acceptable alpha at ${bar.alpha.toFixed(2)} ${barFirst(project) ? 'before' : 'after'} the scores were seen` : ''}.`, [], steps, [5]);
-  const scores = scoresLine(project);
-  if (scores) say(`${scores}. Each disagreement was then settled one at a time and written in the audit trail.`, [], steps, [6]);
-  const after = suggestedAfterTest(project);
-  if (after) say(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them.`, [], steps, []);
-  say('[This test came before the coding of all answers. Neuendorf (2017) also asks for a final test, on a sample of the full coding: report it here, or say why it was left out.]', [], steps, []);
-  say('[Say how the coders were trained before the test: on which answers, for about how many hours, and in how many pilot rounds (Lombard, Snyder-Duch and Bracken 2002).] [Say where readers can find the codebook with its definitions and value numbers, for example as an appendix; Draft and exports saves it as a file.]', [], steps, [7, 8]);
-}
-
 // The reporting checklist the draft follows, with the items it covers and
 // those it does not: COREQ for qualitative methods (Tong et al.
 // 2007), Lombard et al. (2002) for quantitative content analysis.

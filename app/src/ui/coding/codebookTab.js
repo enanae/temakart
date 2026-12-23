@@ -3,6 +3,7 @@
 // which codes are defined; the card on the right holds the name,
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
+import { FINAL_TEST } from '../../core/finalTest.js';
 import { CHANGE } from '../../core/changes.js';
 import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal, questionsOfVariable } from '../../core/variables.js';
@@ -31,7 +32,10 @@ export const BRING_IN = `<label class="btn small make fileBtn">Import a codebook
 // holds and saves it to the person's downloads.
 // Removal and merge audit (9 Dec): where the route has a Second coder
 // step, sharing the codebook happens there, in place, not one step away.
+const finalStep = (ws) => (ws.isFinalTest ? ws.routeNav?.steps?.find((s) => s.tool === FINAL_TEST) : null);
 const coderStep = (ws) => ws.routeNav?.steps?.find((s) => s.tool === 'intercoder') ?? null;
+// Where the partner imports the file: the step that shared it.
+const importStep = (ws) => finalStep(ws) ?? coderStep(ws);
 
 function shareButton(ws) {
   const open = ws.bookPanel === 'share';
@@ -48,7 +52,7 @@ function sharePanel(ws) {
     <p>It holds your ${plural(codes, ...ws.project.codeNoun)} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on ${ws.project.codeNoun[1]}` : ' and your method settings'}. Names in it show as placeholders, also the ones not checked yet${ws.project.studiedWords.length ? '; your search terms go as you typed them' : ''}. It never holds the answers themselves, which ${ws.project.codeNoun[1]} you applied to which answers, or the embeddings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
-    <p data-help="Share with a second coder">Your partner opens the same data file in their own browser and imports this file on the Codebook step. A fingerprint of the data file goes with it, so their app can check that you both have the same file.</p>
+    <p data-help="Share with a second coder">Your partner opens the same data file in their own browser and imports this file on the ${esc(importStep(ws)?.label ?? 'Codebook')} step. A fingerprint of the data file goes with it, so their app can check that you both have the same file.</p>
     <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Export the codebook</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
   </div>`;
 }
@@ -62,7 +66,7 @@ const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 export function bookReportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
-  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the ${esc(coderStep(ws)?.label ?? 'Codebook')} step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the ${esc(importStep(ws)?.label ?? 'Codebook')} step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   const parts = [r.codes || !r.terms ? `Imported ${plural(r.codes, ...ws.project.codeNoun)} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.` : `From “${esc(r.fileName)}”:`];
   if (r.terms) parts.push(`${plural(r.terms, 'search term word')} added to your search terms.`);
@@ -75,6 +79,7 @@ export function bookReportHtml(ws) {
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
   if (r.otherFile) parts.push('It was made with a different data file, or another version of it. Check with your partner that you both have the same file before you code.');
   if (r.sample) parts.push(`Its reliability sample came with it: the first ${r.sample} answers in the coding order, the same answers your partner codes.`);
+  if (r.finalSample) parts.push(`The final test’s sample came with it: ${plural(r.finalSample, 'answer')} to code on the Final reliability step.`);
   if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }

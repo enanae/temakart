@@ -194,7 +194,7 @@ test('routes version 4: directed and quantitative content analysis without Word 
     moveSavedStep(project, AFTER, 3);
     assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
   }
-  const now = projectWith('quant', 'krippendorff', 5);
+  const now = projectWith('quant', 'krippendorff', 6);
   moveSavedStep(now, AFTER, ROUTES_VERSION);
   assert.equal(toolAt(now), 'compare');
 });
@@ -251,4 +251,19 @@ test('routes version 20: Mayring’s main categories come before the second code
   }
   const tools = routeOf(projectWith('qca', 'mayringInductive', 0)).map((s) => s.tool);
   assert.ok(tools.indexOf('categories') < tools.indexOf('intercoder'));
+});
+
+test('routes version 21: quantitative content analysis tests the final coding, and saved steps keep their tool', () => {
+  // Version 20 route: deidentify hypotheses codeCards intercoder readCode compare report
+  for (const [step, tool] of [[3, 'intercoder'], [4, 'readCode'], [5, 'compare'], [6, 'report']]) {
+    const project = projectWith('quant', 'krippendorff', step);
+    moveSavedStep(project, AFTER, 20);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
+  // Emergent: deidentify preliminaryCoding codeCards intercoder hypotheses readCode compare report
+  for (const [step, tool] of [[5, 'readCode'], [6, 'compare'], [7, 'report']]) {
+    const project = projectWith('quant', 'emergent', step);
+    moveSavedStep(project, AFTER, 20);
+    assert.equal(toolAt(project), tool, `emergent step ${step}`);
+  }
 });

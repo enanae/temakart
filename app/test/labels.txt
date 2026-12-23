@@ -180,6 +180,7 @@ Codes for this answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA);
 Codes in no … yet	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes in …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes were applied to whole answers	software: ATLAS.ti "Apply codes"
+Codes outside the variables	field: variable, code (Neuendorf 2017); plain English
 Codes without a memo	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes you already have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes you have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
@@ -1067,6 +1068,7 @@ Code the sample again	plain: recoding for intracoder agreement (Mayring 2014)
 Code the sample	plain: reliability sample (Neuendorf 2017)
 Sample	field: Neuendorf 2017
 Code the sample alone, then export your coding file	plain: independent coding (Krippendorff 2019); Export per guide
+Agreement for each code	software: MAXQDA Intercoder agreement, code by code
 Agreement scores	software: MAXQDA Intercoder agreement, NVivo Coding comparison
 Only the second time	plain: intracoder check
 Cohen’s kappa	field: Cohen 1960; software: NVivo, MAXQDA
@@ -1483,7 +1485,6 @@ Values on this answer	plain: screen-reader name of the row of variables under th
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
 ‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
-… , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
 Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
 Place … here	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
 Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
@@ -1811,3 +1812,21 @@ Making sense of the data	field: Elo and Kyngäs 2008 (preparation phase: making 
 Reading for a sense of the whole	field: Graneheim and Lundman 2004 (the text read through several times to obtain a sense of the whole)
 Optional	software: GOV.UK Design System and Microsoft form guidelines mark what need not be done “optional”; temakart’s own Compare groups step, passed without work (version 1.3)
 Student … · … in your data file	plain: whose words a quote is, and where to find them in the person’s own file; the press opens the answer (version 1.3)
+Final test sample	field: Lombard, Snyder-Duch and Bracken 2002, the reliability test on the full sample; Neuendorf 2002 ch. 6, final reliability
+Final reliability	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002
+The pilot test	field: Lombard, Snyder-Duch and Bracken 2002, pilot test
+The final test	field: Lombard, Snyder-Duch and Bracken 2002, the reliability test on the full sample
+Share the codebook and the sample	plain: what the codebook file now carries to the second coder (plan 7)
+Draw the sample	field: drawing a random sample (Lombard, Snyder-Duch and Bracken 2002; Lacy and Riffe 1996)
+Test again on other answers	plain: a new final test after a change in the codebook (plan 7)
+Krippendorff’s alpha…	field: Krippendorff 2019, alpha
+Pilot test: …	field: Lombard, Snyder-Duch and Bracken 2002, pilot test
+Final test: …	field: Neuendorf 2002 ch. 6, final reliability
+Final test	field: Neuendorf 2002 ch. 6, final reliability
+Pilot test	field: Lombard, Snyder-Duch and Bracken 2002, pilot test
+Open its table	plain: what pressing a variable’s name does on the map by group (plan 7)
+Map of … by …. Arrow keys read out one square at a time.	plain: screen reader name for the map of variables by group (plan 7)
+Arrow	software: the arrow keys, by their names in the browser (W3C UI Events)
+Reliability	field: stability is one kind of reliability (Krippendorff 2019)
+After the main coding	field: final reliability test, after the pilot (Lombard, Snyder-Duch and Bracken 2002)
+With … of the … answers coded	plain: how much of the main coding was done when the test was made

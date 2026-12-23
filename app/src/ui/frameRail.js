@@ -7,13 +7,14 @@
 // pressable, in any order. On the Project overview the list is not shown:
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
+import { FINAL_TEST } from '../core/finalTest.js';
 import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingStepCount, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -120,13 +121,22 @@ function markWayPending(container, ws) {
 // Plan 4 week 3 re-measure (teachers: a filled Next at 0 of 1,101 cells
 // charted, and at 0 of 10 categories saturated): a step that only shows
 // earlier work is ready when its own count, if it has one, is full, else
-// once the step it is built on has any work.
+// once the step it is built on is at its end. Until plan 7 any work on that
+// step was enough, so the report was the main button at 649 of 1,195 answers
+// coded.
+const answersLeft = (ws) => {
+  const { steps, current } = ws.routeNav;
+  const coding = steps.slice(0, current).findLast((step) => isCoding(step.tool));
+  if (!coding) return false;
+  const { decided, of } = codingStepCount(ws, coding);
+  return decided < of;
+};
+
 function viewReady(ws, step) {
   try {
     const own = stepCount(ws, step);
     if (own) return own.done >= own.of;
-    const input = thinInput(ws);
-    return input < 0 || isStarted(stepProgress(ws, ws.routeNav.steps[input]));
+    return thinInput(ws) < 0 && !answersLeft(ws);
   } catch { return true; }
 }
 
@@ -140,7 +150,7 @@ function markNext(container, ws) {
   if (!next || !step) return;
   let progress = { worked: false };
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
-  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked); // laptop first (Ane, 7 Dec): phones keep their look
+  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
@@ -240,6 +250,8 @@ export function thinInput(ws) {
     // untouched. As the main move it read as "you skipped something" to all
     // three first-hour readers (9 Dec, third measure).
     if (step.tool === 'deidentify') continue;
+    // The final test checks the coding; nothing after it is built on it.
+    if (step.tool === FINAL_TEST) continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
     const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;

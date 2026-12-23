@@ -6,6 +6,7 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
+import { rareWords } from '../core/reliabilityDraft.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
@@ -13,6 +14,7 @@ import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
+import { atFinalTest, testsFinalCoding } from '../core/finalTest.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
@@ -133,24 +135,38 @@ function segmentSentence(ws, context) {
   return `<p>By coded segment, two segments with the same code matching when they share at least ${Math.round(r.overlap * 100)}% of their text: ${o.matched} matched, ${o.onlyMine} only yours, ${o.onlyTheirs} only your partner’s${o.agreement === null ? '' : `, ${Math.round(o.agreement * 100)}% agreement`}.${alpha}</p>`;
 }
 
-function agreementHtml(ws, context) {
-  const a = agreementOf(ws.project);
-  let body;
-  const variables = a ? lowestFirst(variableAgreementOf(ws.project)) : [];
+// Expert review Q6 and Q10: by variable, lowest alpha first, as a table,
+// with no score over all codes (Krippendorff 2019). test: which test it was,
+// where the method has two.
+function variableAgreementHtml(project, test) {
   const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
-  if (!a) body = '<p class="small">Shows here once a second coder’s file is imported.</p>';
-  else if (variables.length) {
-    // Expert review Q6 and Q10: by variable, lowest alpha first, as a
-    // table, with no score over all codes (Krippendorff 2019).
-    const rows = variables.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}</td></tr>`).join('');
-    body = `<table class="freqTable"><caption>${ws.project.coders.partner?.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
-      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${segmentSentence(ws, context)}`;
-  } else {
-    const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
-    const alpha = ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.`;
-    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
-  }
-  return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
+  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}</td></tr>`).join('');
+  if (!rows) return '';
+  const rare = rareWords(project);
+  return `<table class="freqTable"><caption>${test ? `${test}: ` : ''}${project.coders.partner.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare ? `<p class="small">${esc(rare)}</p>` : ''}`;
+}
+
+function codeAgreementHtml(ws) {
+  const a = agreementOf(ws.project);
+  const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
+  const alpha = ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.`;
+  return `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>`;
+}
+
+function agreementHtml(ws, context) {
+  const final = atFinalTest(ws.project);
+  // Plan 7: the final test's levels are the ones to report (Lombard,
+  // Snyder-Duch and Bracken 2002), so its table comes first.
+  const second = final.coders.partner ? variableAgreementHtml(final, 'Final test') : '';
+  let first = '';
+  if (ws.project.coders.partner) first = `${variableAgreementHtml(ws.project, testsFinalCoding(ws.project.method) ? 'Pilot test' : '') || codeAgreementHtml(ws)}${segmentSentence(ws, context)}`;
+  // Recoding one's own answers shows stability, not agreement between coders
+  // (Krippendorff 2019), so the heading claims no second coder.
+  const compared = [ws.project.coders.partner, final.coders.partner].filter(Boolean);
+  const alone = compared.length > 0 && compared.every((partner) => partner.self);
+  const body = `${second}${first}` || '<p class="small">Shows here once a second coder’s file is imported.</p>';
+  return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">${alone ? 'Reliability' : 'Agreement between coders'}</h4>${body}</section>`;
 }
 
 function noCodeHtml(ws, context) {

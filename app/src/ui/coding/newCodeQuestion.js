@@ -27,9 +27,8 @@ export function asksBeforeAdding(ws, typed) {
   return tool === FINAL_CODING || finalCodingBegun(ws);
 }
 
-export const whatAddingMeans = (project) => (project.coders.tested
-  ? 'Adding it changes the codebook: test reliability again, and check the answers already coded for it.'
-  : 'Adding it changes the codebook: check the answers already coded for it, and test reliability with it.');
+// Plan 7: the test that can cover it is the one on the final coding.
+export const whatAddingMeans = (project) => `Adding it changes the codebook: check the answers already coded for it, then test ${project.finalCoders.tested ? 'the final coding again' : 'agreement with it'} in “Final reliability”.`;
 
 // Asks in the field's own error line. add(name): adds the code; back(): the
 // field, to choose a code that is in the codebook.

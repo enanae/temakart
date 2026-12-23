@@ -71,6 +71,7 @@ const TABS = [
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
   ['coders', 'Second coder', renderCodersTab],
+  ['finalTest', 'Final reliability', renderCodersTab],
   ['hypotheses', 'Hypotheses', renderHypothesesTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
