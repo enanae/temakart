@@ -6,7 +6,7 @@
 import { agreementRule, AGREEMENT } from './kindRules.js';
 import { reliabilitySampleSize } from './hypotheses.js';
 import { subjectsOf } from './memos.js';
-import { decidesOnThemes, reviewOf } from './themeReviews.js';
+import { decidesOnThemes, reviewOf, THEME_REVIEW, THEME_REVIEW_NAMES } from './themeReviews.js';
 import { codesEveryAnswer, isReadForCoding } from './readForCoding.js';
 
 const MOST_NAMED = 4; // more categories than this are counted, not named
@@ -59,6 +59,14 @@ function unreviewedThemes(project) {
   return reviewed && reviewed < themes.length ? `${reviewed} of ${themes.length} themes reviewed against the whole dataset` : '';
 }
 
+// The changes decided on when the themes were reviewed; they are made where
+// themes are made, so until then the report shows the themes as they were.
+function unchangedThemes(project) {
+  const themes = decidesOnThemes(project.method) ? project.categories.top : [];
+  const marked = themes.map((theme) => ({ theme, choice: reviewOf(project, theme).choice })).filter(({ choice }) => choice && choice !== THEME_REVIEW.KEEP);
+  return marked.length ? `still in the report as before: ${marked.map(({ theme, choice }) => `“${theme.name}” (marked ${THEME_REVIEW_NAMES[choice]})`).join(', ')}` : '';
+}
+
 // Answers nobody has opened while coding. Where every answer needs a code,
 // the count of coded answers says it already.
 function unreadAnswers(project, answers) {
@@ -84,6 +92,13 @@ const ON_LEAVING = [
     words: 'The selection criterion and the categories are not revised yet.',
     says: 'Mayring 2014: both are revised after 10 to 50 % of the material.',
     go: 'Go on without revising',
+  },
+  {
+    tools: ['intercoder'],
+    unmet: (project) => untested(project) && project.coders.recode,
+    words: 'Your second coding is not compared with the first yet.',
+    says: 'What is left is comparing them, on this step.',
+    go: 'Go on without comparing',
   },
   {
     tools: ['intercoder'],
@@ -123,6 +138,7 @@ export function unmetInReport(project, answers) {
     noCriterion(project) && 'no selection criterion written',
     unrevised(project) && 'selection criterion and categories not revised after a first part of the answers',
     unreviewedThemes(project),
+    unchangedThemes(project),
     small && `reliability sample of ${small.size} answers, under the least of ${small.least} for this file`,
     bare.length > 0 && (bare.length === project.categories.categories.length ? 'no category has a memo' : bare.length > MOST_NAMED ? `${bare.length} categories without a memo` : `without a memo: ${listed(bare)}`),
   ].filter(Boolean);

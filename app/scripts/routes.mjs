@@ -162,15 +162,15 @@ export function variants() {
       }
     });
   }
-  list.push({ family: OWN.id, familyName: 'For a method not listed here', approachName: null, kindName: null, label: 'own tools' });
+  list.push({ family: OWN.id, familyName: 'For any other method', approachName: null, kindName: null, label: 'own tools' });
   return ONLY ? list.filter((v) => ONLY.includes(v.family) || ONLY.includes(v.label)) : list;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A kind's name ends with its source, then (round 13) when the computer suggests, in words.
-// Design round A3: a procedure card reads its source, then "Written for: …", then when the computer helps.
-const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
+// Design round A3: a procedure card reads its source, when the computer helps, then "Written for: …".
+const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*·?\\s*Computer suggests [a-z, ]+)?(\\s*Written for: [^]*?)?$`);
 const contains = (text) => new RegExp(escapeRe(text));
 // A step's button reads "3 Codebook": its number, then its name. A screen
 // reader hears whose it is after the name, where a sighted person sees the logo.
@@ -768,10 +768,12 @@ async function overviewAndMemos(page, run) {
     // project sheet, beside Memos, reachable before the last step.
     await press(page, run, 'Draft and exports');
     await sleep(600);
-    if (!(await page.locator('#projectOutputs:not([hidden]) #draftText').isVisible())) run.problems.push('Draft and exports did not show the methods section draft');
-    else if (!(await page.locator('#projectOutputs [data-export]').count())) run.problems.push('Draft and exports shows no export');
-    else run.seen.add('Draft and exports sheet');
+    if (!(await page.locator('#projectOutputs:not([hidden]) [data-export]').count())) run.problems.push('Draft and exports shows no export');
     await measure(page, run, 'Draft and exports sheet');
+    await openDraft(page);
+    if (!(await page.locator('#projectOutputs #draftText').isVisible())) run.problems.push('Draft and exports did not show the methods section draft');
+    else run.seen.add('Draft and exports sheet');
+    await measure(page, run, 'Draft and exports sheet, draft');
     await page.keyboard.press('Escape');
     await sleep(300);
     await page.locator('[data-home-step]').first().click();
@@ -852,6 +854,12 @@ async function walkFilled(page, run, device) {
   }
 }
 
+// The sheet opens on the exports; the draft is the tab beside them.
+async function openDraft(page) {
+  await page.locator('#output-draft').click();
+  await sleep(300);
+}
+
 // Plan 5, week 1: the same thing has the same number on every step, on the
 // Overview and in the methods section draft.
 async function checkOneNumber(page, run, name, numbers) {
@@ -861,6 +869,8 @@ async function checkOneNumber(page, run, name, numbers) {
   await page.getByRole('button', { name: /Draft and exports/ }).filter({ visible: true }).first().click();
   await sleep(600);
   await numbers.read('Draft and exports');
+  await openDraft(page);
+  await numbers.read('Methods section draft');
   await page.keyboard.press('Escape');
   await page.locator('[data-home-step]').first().click();
   for (const problem of numbers.problems()) run.problems.push(`${name}: not one number: ${problem}`);

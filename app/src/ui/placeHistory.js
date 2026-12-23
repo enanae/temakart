@@ -30,6 +30,9 @@ export class PlaceHistory {
   // A new file was opened: its places are new ones.
   newFile(file, session = null) { this.file = file; this.session = session; }
 
+  // Whether this page is a reload of the same project, not a new visit.
+  isReload(session) { return this.left?.session === session; }
+
   // The place a reload left in this project, once: null if none.
   takeLeft(session) {
     if (this.left?.session !== session) return null;

@@ -19,7 +19,7 @@ import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
-import { routeOf, builtCount, homeOf } from '../core/route.js';
+import { routeOf, homeOf } from '../core/route.js';
 import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine, nameHtml } from './routeLine.js';
 import { stopOfKind } from '../core/computerHelp.js';
 import { stopWordsHtml } from './computerHelpView.js';
@@ -40,7 +40,7 @@ const methodButton = ({ id, end, name }, picked) => `<button class="mth${picked 
 
 // A choice inside a method: what it is for, then its established name.
 // data: the "Written for" line of design round A3, under the source.
-const choiceHtml = (does, name, stops = [], data = '') => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>${data ? `<span class="small theirData">${esc(data)}</span>` : ''}${stops.length ? stopWordsHtml(stops) : ''}`;
+const choiceHtml = (does, name, stops = [], data = '') => `<b>${esc(does)}</b><span class="small">${esc(name)}${stops.length ? ` · ${stopWordsHtml(stops)}` : ''}</span>${data ? `<span class="small theirData">${esc(data)}</span>` : ''}`;
 
 // Design round A3: an approach that is one procedure carries its line; one
 // with several procedures leaves it to them.
@@ -57,7 +57,7 @@ function listHtml(methodId) {
   const picked = pickedOf(methodId);
   return `<h2 class="mthAsk" id="endLabel">What do you want to end with?</h2>
     <div class="mthGroup" data-arrows aria-labelledby="endLabel">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
-      ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For a method not listed here' }, picked)}
+      ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For any other method' }, picked)}
     </div>`;
 }
 
@@ -77,7 +77,7 @@ function approachStops(a) {
 // is picked until the person presses it; each question still open says so.
 // Design round A6: Change method leaves the Method panel at the first code
 // (another method is then a separate analysis), so the mark says until when.
-const LATER_MARK = '<p class="laterLine"><span class="tag laterMark">You can change it later in Method, until your first code</span></p>';
+const LATER_MARK = '<p class="laterLine"><span class="tag laterMark">You can change it until your first code</span></p>';
 const firstQuestion = (state) => (familyOf(state.method)?.approaches.length > 1 ? 'approach' : 'kind');
 const markUnder = (state, question) => (firstQuestion(state) === question ? LATER_MARK : '');
 
@@ -129,8 +129,8 @@ export const hasPreconceptionsStep = (state) => routeFor(state).some((s) => s.to
 
 
 // Design round 26: the steps in one line, in their order. Design round 27:
-// that line is the route line drawn across, with the computational and
-// corpus tools under the step they work in, as in the Method panel.
+// that line is the route line, with the computational and corpus tools
+// under the step they work in, as in the Method panel.
 function stepsHtml(state) {
   if (state.method === OWN.id) return ownLineHtml(state);
   if (state.open?.size) return '';
@@ -140,7 +140,7 @@ function stepsHtml(state) {
   const own = ownSteps(state);
   const name = (stop, i) => (own.has(stop.tool) ? `<span class="ownStep">${nameHtml(stop, i)}</span>` : nameHtml(stop, i));
   const key = own.size ? ` <span class="ownStep ownKey">${esc(ringKey(state))}</span>` : '';
-  return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}${key}</h3>${routeLineHtml(line, { label: 'Steps of this method', name }).replace('class="routeLine"', 'class="routeLine across"')}</div>`;
+  return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}${key}</h3>${routeLineHtml(line, { label: 'Steps of this method', name })}</div>`;
 }
 
 // The words beside the ringed steps: the kind's source, or its name
@@ -179,9 +179,8 @@ function ownLineHtml(state) {
   const own = new Set(OWN_STEP_TOOLS.map(({ id }) => id));
   const steps = routeFor(state).filter((s) => s.number && s.home);
   const stops = steps.map((step) => ({ step, tool: step.tool, name: step.label, switchable: own.has(step.tool), chips: [] }));
-  const tray = OWN_STEP_TOOLS.filter(({ id }) => !state.tools[id]).map(({ id, name }) => ({ id, name }));
   return `<div class="mthPart ownTools"><h3>Your steps</h3>
-    ${routeLineHtml({ stops, before: [] })}${trayHtml(tray, { title: 'Press a tool to add it as a step' })}</div>`;
+    ${routeLineHtml({ stops, before: [] })}</div>`;
 }
 
 function ownToolsHtml(state) {
@@ -189,7 +188,8 @@ function ownToolsHtml(state) {
   // Design round 26: what each tool does is reference text, behind the
   // page's Help button.
   const notes = OWN_STEP_TOOLS.map(({ name, note }) => `<li><b>${esc(name)}.</b> ${esc(note)}</li>`).join('');
-  return `<div data-help="The tools"><p>De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can add or remove tools later in the Method panel.</p><ul>${notes}</ul></div>`;
+  const tray = OWN_STEP_TOOLS.filter(({ id }) => !state.tools[id]).map(({ id, name }) => ({ id, name }));
+  return `${trayHtml(tray, { title: 'Press a tool to add it as a step' })}<div data-help="The tools"><p>De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can add or remove tools later in the Method panel.</p><ul>${notes}</ul></div>`;
 }
 
 // The bar's line: the method and how many steps it gives.
@@ -206,7 +206,7 @@ function summaryText(state, canWait = false) {
   // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
   // made, a mark says it is not final (Norman: knowledge in the world).
   // Round 78: nobody saw it down here, so it sits under the first question.
-  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
+  return `<b>${esc(methodLabel(state.method, state.kind))}</b>`;
 }
 
 function leftOutHtml(preset) {
@@ -233,7 +233,7 @@ export function previewOf(state, shape) {
   const sentences = methodDraft(project, { answers: shape.answers, students: shape.students, shape, toolOn: () => false, notDone: [], groupNames: [] })
     .filter(({ text, coreq }) => coreq.includes(10) || /^The material was [\d,]+ /.test(text))
     .map(({ text }) => text);
-  return { product: productName(project), sentences };
+  return { product: productName(project, { planned: true }), sentences };
 }
 
 // The product in one line; the methods section's opening one press away,
@@ -257,7 +257,6 @@ export function yourFileLine(shape) {
 }
 
 function detailHtml(state) {
-  if (!state.method) return '<p class="small">Choose a method to see its steps.</p>';
   const method = methodById(state.method);
   const kind = kindOf(method, state.kind);
   const preset = presetFor(method.id, kind.id);
@@ -265,8 +264,10 @@ function detailHtml(state) {
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   const file = method.id === OWN.id ? '' : yourFileLine(fileShape);
-  return `${choices ? '' : `<p>${esc(method.about)}</p>`}${file ? `<p class="small yourFile">${esc(file)}</p>` : ''}
-    ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
+  const gives = `${stepsHtml(state)}${state.open?.size ? '' : previewHtml(state)}`;
+  return `<div class="mthQuestions">${choices ? '' : `<p>${esc(method.about)}</p>`}${file ? `<p class="small yourFile">${esc(file)}</p>` : ''}
+    ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${ownToolsHtml(state)}${leftOutHtml(preset)}</div>
+    ${gives ? `<div class="mthGives">${gives}</div>` : ''}`;
 }
 
 // Round 78: the questions a newly picked family leaves open.
@@ -334,17 +335,12 @@ export function renderMethodScreen(container, options) {
   const startLabel = asking ? 'Go to step 2' : (current ? 'Use this method' : 'Start reading');
 
   container.innerHTML = `<section class="methodChoice${asking ? ' asking' : ''}">
-    ${current || shapeShown ? '' : shapeHtml(shape, nameOf)}
     ${titleWithHelpHtml(`<h1 tabindex="-1">${title}</h1>`, 'methodPageHelp')}
-    ${asking ? '' : '<p class="lede">It sets your steps.</p>'}
     <div class="mthCols">
-      <div class="mthLeft">
-        <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
-        <aside class="handInSide" id="handIn" aria-live="polite"></aside>
-      </div>
+      <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
+      <div class="expect" id="expectBox"></div>
     </div>
-    <div class="expect" id="expectBox"></div>
     ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
     <div class="nav startNav setupBar">
       <p class="barSummary" id="startHelp">${summaryText(state)}</p>
@@ -354,6 +350,9 @@ export function renderMethodScreen(container, options) {
     <p class="srOnly" id="methodSay" aria-live="polite"></p>
   </section>`;
 
+  // Until a method is picked, its place holds the shape of the data, for
+  // the files whose check did not show it.
+  const beforePickHtml = `${current || shapeShown ? '' : shapeHtml(shape, nameOf)}<p class="small">Choose a method to see its steps.</p>`;
   const list = $('#methodList', container);
   const detail = $('#methodDetail', container);
   const start = $('#start', container);
@@ -394,14 +393,11 @@ export function renderMethodScreen(container, options) {
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
     showExpect();
-    // Design round A3, part 2: what the picked procedure makes sits beside
-    // the procedures (left, under the methods), so arrow keys redraw it in
-    // view; on a phone page it follows the procedures.
-    const handIn = state.open?.size ? '' : previewHtml(state);
-    $('#handIn', container).innerHTML = onPage ? '' : handIn;
-    wireHandIn($('#handIn', container));
-    detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}${onPage ? handIn : ''}`;
-    if (onPage) wireHandIn(detail);
+    // Plan 5, week 5: on a laptop the questions stand in one column and what
+    // the picked procedure gives (its steps, what you hand in) in the next,
+    // so arrow keys redraw it in view and nothing needs scrolling.
+    detail.innerHTML = state.method ? `${onPage ? pageHead() : ''}${detailHtml(state)}` : beforePickHtml;
+    wireHandIn(detail);
     $('#mthBack', detail)?.addEventListener('click', leavePage);
     fillHelp($('#methodPageHelp', container), $('#methodPageHelpBtn', container), container);
     $('#startHelp', container).innerHTML = summaryText(state, canWait);
@@ -439,7 +435,7 @@ export function renderMethodScreen(container, options) {
   const placeDetail = (id) => {
     const narrow = window.matchMedia('(max-width: 900px)').matches && !phone();
     if (narrow) list.querySelector(`[data-method="${CSS.escape(id)}"]`).after(detail);
-    else $('.mthLeft', container).after(detail);
+    else list.after(detail);
     return narrow;
   };
 

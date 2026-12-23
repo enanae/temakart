@@ -132,13 +132,15 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     outputs: { box: outputsBox, button: find('#outputsToggle'), show: () => { showOutputs(); $('h2', outputsBox)?.focus(); } },
   };
   const openName = () => Object.keys(panels).find((name) => !panels[name].box.hidden) ?? null;
+  let opener = null; // the button elsewhere that opened a sheet, such as the last step's way on
   // Closes the panels; focus goes back to the button that opened one.
   const close = ({ focus = false } = {}) => {
     const name = openName();
     for (const { box, button } of Object.values(panels)) { box.hidden = true; button.setAttribute('aria-expanded', 'false'); }
     sheetClosed(close);
     releaseBehind();
-    if (focus && name) panels[name].button.focus();
+    if (focus && name) (opener?.isConnected ? opener : panels[name].button).focus();
+    opener = null;
     return name !== null;
   };
   const toggle = (name) => {
@@ -180,7 +182,11 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     // open('history'): opens a panel if it is closed.
     // focusKey: where focus goes in the Method panel.
     open: (name, focusKey = null) => {
-      if (panels[name].box.hidden) toggle(name);
+      if (panels[name].box.hidden) {
+        const from = document.activeElement?.closest?.('#stepHead button') ?? null;
+        toggle(name);
+        opener = from;
+      }
       if (name === 'method' && focusKey) showMethod(focusKey);
     },
     // refresh: keeps an open audit trail or memo list up to date after a change.

@@ -171,7 +171,7 @@ export function stepRule(method, count) {
   }
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
-  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset; some answers may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
+  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code the whole dataset; an answer may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
 }
 
 // The first sample's answers while there is one, else null.

@@ -176,7 +176,9 @@ function wireViews(body, ws) {
 
 export function renderCompareTab(body, ws) {
   if (ws.compareView === 'map') ws.compareView = 'categories'; // the Map view was dropped (round 5, G5)
-  const intro = `<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
+  // The framework matrix shows them already, so there only the second half is true.
+  const matrix = ws.routeNav.steps.some((s) => s.tool === 'frameworkMatrix');
+  const intro = `<p class="small groupsNote">${matrix ? 'Groups' : '<b>Groups are shown from here on.</b> They'} stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
     return;

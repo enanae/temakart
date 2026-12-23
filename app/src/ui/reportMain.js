@@ -24,7 +24,7 @@ export function matrixHtml(ws, context) {
   const at = Math.min(ws.reportSheet ?? 0, tables.length - 1);
   const table = tables[at];
   const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" data-arrows aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
-  const head = ['<span class="srOnly">Student</span>', ...context.groupNames.map(esc), ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
+  const head = ['<span class="srOnly">Student</span>', ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
   // Six-week plan week 3: at real size, “(no summary yet)” filled hundreds
   // of cells with the same words; a pale dash marks the cell (data-ink), and
   // the words stay for screen readers and in the spreadsheet.
@@ -36,9 +36,11 @@ export function matrixHtml(ws, context) {
     if (c.startsWith(CELL.NOT_CHARTED)) return `<td class="notCharted"><span aria-hidden="true">– </span><span class="srOnly">no summary yet</span>${esc(c.slice(CELL.NOT_CHARTED.length).replace(/^ · /, ''))}</td>`;
     return `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`;
   };
-  // The rows are the person's data (students, their groups, their
+  // A student's group beside every row could point to one person in a small
+  // group (plan 5, week 5); Compare groups shows groups, and the file asks
+  // about small ones. The rows are the person's data (students and their
   // summaries), not words the app asks them to read (data-own, screenLoad).
-  const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.groups.map((g) => `<td>${esc(g)}</td>`).join('')}${r.cells.map((c, k) => cell(c, r.states[k])).join('')}</tr>`).join('');
+  const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.cells.map((c, k) => cell(c, r.states[k])).join('')}</tr>`).join('');
   const charted = table.rows.reduce((n, r) => n + r.states.filter((s) => s === 'charted').length, 0);
   const cells = table.rows.reduce((n, r) => n + r.states.filter(Boolean).length, 0);
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>

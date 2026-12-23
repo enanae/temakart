@@ -9,6 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
+import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { plural } from './plural.js';
 import { stepStatus, codedWords } from './stepStatus.js';
@@ -214,7 +215,7 @@ function markAfterRound(next, ws, round) {
     // Shannon 2005: revise the coding scheme), so the move does not read as
     // going back (fresh eyes, 12 Dec: "Round 2: <step 2>" read as back);
     // "round", the step list's own word for the bracket. Codes stay as they are.
-    setForward(next, `Revise in round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, 'Your codes are kept');
+    setForward(next, `Revise in round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, { description: 'Your codes are kept' });
     next.dataset.to = String(round);
     next.hidden = false;
     delete next.dataset.afterRound;
@@ -277,6 +278,17 @@ const saysCoded = (count) => count.coded !== undefined && count.verb !== 'coded'
 // this one's input. On a step built on a thin one with a count, the line
 // gives that step's count and rule ("3 of 119 coded in step 3"). Nothing
 // is gated (Ane, 7 Dec). Laptop only.
+// The first sample ends where the remaining answers begin, finished or not.
+// Its count would otherwise be gone (plan 5, week 5: "2 of 119", then
+// "2 of 1,195"), so the line keeps it while part of it is left.
+function sampleLeft(ws) {
+  const sample = ws.project.firstSample;
+  if (!sample?.done || ws.routeNav.steps[ws.routeNav.current]?.tool === 'familiarisation') return '';
+  const inSample = new Set(sample.students);
+  const { done, of } = codingProgress(ws.project, ws.answers.filter((a) => inSample.has(a.personId)));
+  return done < of ? `first sample: ${done} of ${of}` : '';
+}
+
 function markStepRule(container, ws, step, input = -1) {
   const head = $('#stepHead', container);
   let line = $('#stepRule', container);
@@ -297,6 +309,7 @@ function markStepRule(container, ws, step, input = -1) {
   // is on that step, and the step list shows it left behind (plan 4 week 2
   // walk: a rule about step 6 on the Report read as the Report's own).
   if (from) rule = '';
+  else if (sampleLeft(ws)) rule = sampleLeft(ws);
   if (!line) {
     line = document.createElement('p');
     line.id = 'stepRule';

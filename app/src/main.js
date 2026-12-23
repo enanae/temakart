@@ -10,6 +10,7 @@ import { sheetFromGrid } from './file/grid.js';
 import { findCrossTab, codesForStudents, crossTabAnswers, groupNames } from './file/crossTab.js';
 import { codesOffer, codeCount } from './core/fileCodes.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
+import { KeepChoice } from './core/keepChoice.js';
 import { FirstUnits } from './core/firstUnits.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
@@ -115,7 +116,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   // design round 40), so they are used and kept, not forgotten.
   const isKept = Boolean(await keptFile(sessionKey));
   const remembered = async (answers) => isKept || isRemembered(model, answers);
-  const file = { fileName, buffer, sessionKey };
+  const file = { fileName, buffer, sessionKey, cameBack: true };
   if (setup?.kind === 'columns') {
     let sheet = sheets.find((s) => s.name === setup.sheetName);
     if (!sheet || columnsSessionKey(key, setup.mapping) !== fileKeyOf(sessionKey)) return false;
@@ -295,17 +296,19 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // Starts finding the similar answers of a file. Returns what startReading
 // needs to show them: done resolves as findMeaning does; keep() says there is
 // saved work now, so what the person ticked to remember may be written.
-function beginReading({ answers, questionTexts: texts, questionPrefix, remembering, fileName, buffer, sessionKey }) {
+function beginReading({ answers, questionTexts: texts, questionPrefix, remembering, fileName, buffer, sessionKey, cameBack = false }) {
   const mine = ++opened;
-  if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
+  const onForget = () => Promise.all([forgetFile(sessionKey), forgetResultsOwnedBy(sessionKey)]);
+  if (remembering === false) onForget();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
   corpus.maps = maps;
+  corpus.keepChoice = new KeepChoice({ offered: cameBack && !remembering });
   const progress = fanOut(meter); // design round 34: the meter in the top bar listens from the start
   progress.units(corpus.units);
   const first = new FirstUnits();
   let keep;
   const mayKeep = new Promise((resolve) => { keep = resolve; });
-  const done = findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted: () => mine === opened, onKeep: () => keepFile(sessionKey, fileName, buffer), mayKeep, first }, progress);
+  const done = findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted: () => mine === opened, onKeep: () => keepFile(sessionKey, fileName, buffer), mayKeep, first, choice: corpus.keepChoice, onForget }, progress);
   done.catch(() => {}); // startReading, which awaits it, tells the person
   return { mine, corpus, progress, first, done, keep };
 }
@@ -501,6 +504,7 @@ async function startReading(file, session, reading = beginReading(file)) {
   const returning = project.readAnswers.size > 0 || project.codes.names().length > 0;
   if (returning) {
     mountWorkspace(startStep(steps, project.step), { opening: true });
+    if (!places.isReload(sessionKey) && workspace instanceof CodingWorkspace) workspace.goOnFromLast();
     $('#homeTitle', screen)?.focus({ preventScroll: true });
   } else {
     openWorkspace();

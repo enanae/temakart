@@ -5,9 +5,12 @@
 // and export asks here.
 
 // An answer opened while coding, or given a code (codes brought in from the
-// file count too).
+// file count too). Where every answer gets a code, one without is not done
+// yet, so it is in no count (plan 5, week 5: the steps said 546 answers
+// left while the tables counted 896 of 1,195).
 export function isReadForCoding(project, answerId) {
-  return Boolean(project.readAnswers?.has(answerId)) || project.codes.codesOf(answerId).length > 0;
+  if (project.codes.codesOf(answerId).length > 0) return true;
+  return !codesEveryAnswer(project.method) && Boolean(project.readAnswers?.has(answerId));
 }
 
 // Plan 5, week 2 (19 simulated users and three method experts): how far

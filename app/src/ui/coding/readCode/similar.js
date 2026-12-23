@@ -5,6 +5,7 @@ import { readyLineHtml } from '../readyLine.js';
 import { HELP } from '../../../core/project.js';
 import { methodById, HELPS, readsBeforeCoding, startsFromCodebook } from '../../../core/methods.js';
 import { $, $$, esc } from '../../dom.js';
+import { rememberOfferHtml } from '../../rememberChoice.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { closenessLabel } from '../../../core/closeness.js';
 import { varietyWords } from '../../../core/variety.js';
@@ -79,7 +80,7 @@ export function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
     return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>${hiddenHelpHtml(ws)}</div>`;
   }
-  if (!ws.similarReady()) return readyLineHtml(ws, '', { waiting: true, first: waitsForSample(ws) });
+  if (!ws.similarReady()) return readyLineHtml(ws, '', { waiting: true, first: waitsForSample(ws) }) + rememberOfferHtml(ws.corpus.keepChoice);
   const near = codeNeighbours(ws);
   if (near) return nearCodeBox(ws, near);
   // Design round 50: "Why these?" explains them in place (whyThese.js);
