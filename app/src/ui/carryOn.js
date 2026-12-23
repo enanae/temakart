@@ -24,7 +24,7 @@ export function placeOf(key) {
   const method = project.method ? methodLabel(project.method.id, project.method.kind) : 'Started before methods were added';
   if (!at?.number) return { method, step: '', number: null };
   const session = lastSession(project.history.entries, project.codingTimes.byAnswer, { noun: project.codeNoun[0] });
-  return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number, left: project.leftAtStop, last: session && { at: session.start, did: sessionCounts(session) } };
+  return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number, left: project.leftAtStop, last: session && { at: session.start, did: sessionCounts(session, project.codeNoun) } };
 }
 
 // Re-entry study (6 Dec): the button opens the project overview, which

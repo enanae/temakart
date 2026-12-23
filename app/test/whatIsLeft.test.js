@@ -12,6 +12,8 @@ import { stepProgress, stepCount, isFull, progressWords } from '../src/ui/stepPr
 import { stepStatus } from '../src/ui/stepStatus.js';
 import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import { sessionCounts } from '../src/ui/lastSessionWords.js';
+import { continueTarget } from '../src/ui/coding/homeTab.js';
+import { goThroughAgain } from '../src/core/revision.js';
 import { writingSideHtml } from '../src/ui/reportWriting.js';
 import { reportFacts } from '../src/ui/reportState.js';
 
@@ -45,7 +47,7 @@ test('Indexing counts the answers that Coding left, from the framework on', () =
   codeOn(ws, ['a5', 'a6']);
   assert.equal(stepStatus(ws, indexing), '3 of 7 answers on this step opened for coding, 2 coded');
   assert.equal(stepStatus(ws, coding), '3 of 3 answers on this step opened for coding, 3 coded');
-  assert.equal(whatIsLeft(ws, indexing), '5 answers left', 'an answer still open is not left behind yet');
+  assert.equal(whatIsLeft(ws, indexing), '4 answers left', 'the same count as the status above: 3 of 7 opened');
 });
 
 test('an answer coded on the later step without being opened counts there; an uncoded one does not move back', () => {
@@ -135,4 +137,36 @@ test('choosing a quote leaves the answer in the count of coded answers beside th
   ws.project.quotes.add({ answerId: 'a1', personId: 'p1', from: 0, to: answers[0].text.length });
   assert.match(panel(), /Coded answers 3 /);
   assert.match(panel(), /1 of them is a quote in the report already\./);
+});
+
+// Round 25 (version 1.3): the ring and the words beside it say the same.
+test('categories without a selection criterion leave the ring empty and say what is missing', () => {
+  const ws = open('qca', 'mayringInductive', 'Inductive category formation');
+  codeOn(ws, ['a1']);
+  const definition = ws.routeNav.steps.find((s) => s.tool === 'codeCards');
+  assert.equal(stepProgress(ws, definition).share, 0);
+  assert.equal(whatIsLeft(ws, definition), 'No selection criterion');
+  ws.project.selection.criterion = 'What working together asked of them';
+  assert.equal(stepProgress(ws, definition).share, 1);
+});
+
+test('a codebook with codes in it is begun, also before the first definition', () => {
+  const ws = open('quant', 'krippendorff', 'Code all answers');
+  codeOn(ws, ['a1']);
+  const book = ws.routeNav.steps.find((s) => s.tool === 'codeCards');
+  assert.ok(stepProgress(ws, book).worked);
+  assert.equal(whatIsLeft(ws, book), '1 code to define');
+});
+
+test('in the middle of a revision, Continue goes to the answers to go through again', () => {
+  const ws = open('qca', 'mayringInductive', 'Inductive category formation');
+  codeOn(ws, ['a1', 'a2']);
+  ws.workStep = ws.routeNav.steps.findIndex((s) => s.tool === 'codeCards');
+  assert.equal(continueTarget(ws).at, ws.workStep);
+  goThroughAgain(ws.project, ['a1', 'a2']);
+  assert.equal(ws.routeNav.steps[continueTarget(ws).at].tool, 'readCode');
+});
+
+test('the project card says category where the method does', () => {
+  assert.equal(sessionCounts({ answersCoded: 0, codesMade: ['a', 'b'] }, ['category', 'categories']), 'made 2 new categories');
 });

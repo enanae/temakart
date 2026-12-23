@@ -18,6 +18,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { goingThroughAgain } from '../../core/revision.js';
 import { nextBuilt } from '../../core/route.js';
 import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
@@ -89,7 +90,12 @@ function statusWithLeft(ws, step) {
 export function continueTarget(ws) {
   const { steps } = ws.routeNav;
   const planned = ws.project.plan ? steps.findIndex((s) => s.number && s.label === ws.project.plan.label) : -1;
-  return planned >= 0 ? { at: planned, planned: true } : { at: ws.workStep ?? ws.routeNav.current, planned: false };
+  if (planned >= 0) return { at: planned, planned: true };
+  // In the middle of a revision the work is on the coding step, not on the
+  // step where the criterion was reworded (round 25).
+  const again = goingThroughAgain(ws.project) ? steps.findIndex((s) => s.tool === 'readCode') : -1;
+  if (again >= 0) return { at: again, planned: false };
+  return { at: ws.workStep ?? ws.routeNav.current, planned: false };
 }
 
 // Plan 6, week 3 (12 of 18 simulated users, 7 of 8 experts): coming back asks

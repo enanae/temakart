@@ -21,8 +21,8 @@ function codingLeft(ws, step) {
   const again = goingThroughAgain(ws.project);
   if (again) return `${plural(again.ids.length, 'answer')} to go through again`;
   if (ws.project.codingPattern !== null) return ''; // reading a pattern has no total (design round 31)
-  const { decided, of } = codingStepCount(ws, step);
-  const answers = orNone(of - decided, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);
+  const { done, of } = codingStepCount(ws, step); // the count the coding screen says, so the two agree (round 25)
+  const answers = orNone(of - done, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);
   const { units, condensed } = meaningUnitCounts(ws);
   return [answers, units && !condensed ? 'none condensed' : ''].filter(Boolean).join(', ');
 }

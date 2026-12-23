@@ -26,7 +26,7 @@ const HELP = 'Summarise in your own words, keeping the student’s words where y
 
 // The framework teacher's request (version 1.3): said once, where the
 // charting starts; it stops nobody.
-const INDEX_FIRST = 'Gale et al. (2013) index all the answers with the framework first, so that no cell is missed. Then summarise in your own words.';
+const INDEX_FIRST = 'Gale et al. (2013) index all the answers with the framework before they chart them. Then summarise in your own words.';
 function indexingAhead(ws) {
   const step = ws.routeNav.steps.find((s) => s.label === 'Indexing');
   return Boolean(step) && stepState(ws, step)?.started === false;

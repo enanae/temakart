@@ -153,7 +153,7 @@ export function analysisTableHtml(ws, context) {
     body: shown.map((u) => unitHtml(ws, u, columns, context)).join(''),
   })}
     ${more ? `<button class="btn small show" id="tableMore" data-focus="tableMore">Show ${Math.min(TABLE_PAGE, more)} more of the ${formatNumber(more)} left</button>` : ''}
-    <p class="small">The analysis-table file under Exports has a row for each ${ws.project.codeNoun[0]} applied instead (${formatNumber(rows.length)}), and the other judgements too (themes an answer fits, framework cells).</p>`;
+    <p class="small">“One row per answer (CSV)”, under Draft and exports, also saves an analysis-table file. It has a row for each ${ws.project.codeNoun[0]} applied (${formatNumber(rows.length)}), and for the other judgements (themes an answer fits, framework cells).</p>`;
 }
 
 // The rows are for readers of an appendix, so the student's number stays in

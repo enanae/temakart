@@ -212,7 +212,7 @@ function unusedHtml(ws) {
   const { project } = ws;
   const unused = project.codeNames().filter((code) => project.codeCards.of(code).fromCodebook && !project.codes.answersWith(code).length);
   return `<section class="reportCat" aria-labelledby="extraUnused"><h4 id="extraUnused">Theory codes not found in the data</h4>
-    ${unused.length ? `<ul class="reportList">${unused.map((code) => `<li>${esc(code)}</li>`).join('')}</ul>` : '<p class="small">Every code from your codebook was applied to at least one answer.</p>'}</section>`;
+    ${unused.length ? `<ul class="reportList">${unused.map((code) => `<li>${esc(code)}</li>`).join('')}</ul>` : '<p class="small">Every code in your codebook was applied.</p>'}</section>`;
 }
 
 // Expert review F10 (Nelson 2020): each named pattern with the data it was

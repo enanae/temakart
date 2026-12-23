@@ -44,5 +44,5 @@ test('the list explains the mark once, under the method’s name, and each marke
   assert.equal(railHeadHtml(p, []).includes('added by temakart'), false);
   const html = routeHtml(steps, 0);
   assert.equal(html.match(/, added by temakart/g).length, 2);
-  assert.match(html, /temakart adds this step to your method, to replace names and other identifying words/);
+  assert.match(html, /temakart adds this step, to replace names and other identifying words/);
 });

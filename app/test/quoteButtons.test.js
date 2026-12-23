@@ -14,8 +14,9 @@ test('the line under a quote says whose it is and is the way to the answer', () 
   assert.match(html, /, open the answer</);
 });
 
-test('the other quotes hide their buttons from the eye, not from the keyboard', () => {
-  const rule = css.split('\n').find((line) => line.includes('.reportQuote:not(:hover,:focus-within) > .nav'));
-  assert.match(rule, /\{opacity:0\}/, 'display:none or visibility:hidden would take them out of the Tab order');
+test('the other quotes show the words of their buttons without the frame', () => {
+  const rule = css.split('\n').find((line) => line.includes('.reportQuote:not(:hover,:focus-within) > .nav .btn{'));
+  assert.match(rule, /background:none;border-color:transparent/);
+  assert.doesNotMatch(rule, /opacity|display|visibility/, 'the words stay visible and in the Tab order (round 25)');
   assert.match(css, /@media \(hover:hover\)\{\s+\.reportQuote:not/, 'a touch screen shows them all');
 });

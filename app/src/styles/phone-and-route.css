@@ -264,7 +264,7 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .privacy .wideOnly{display:none}
 .privacy .narrowOnly{display:inline}
 .privacy .how .narrowOnly{display:block}
-.privacy #howMeasured{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.privacy #howMeasured{background:var(--paper);color:var(--ink)}
 .privacy #howMeasured::before{display:none}
 .privacy .how:not([hidden]){position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--ink);text-align:left}
 

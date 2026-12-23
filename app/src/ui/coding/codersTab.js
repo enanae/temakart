@@ -47,6 +47,10 @@ function smallSampleLine(ws, total) {
   return small ? `<p class="small few" id="smallSample">${small.size} is under ${small.least}, the least for this file. With so few answers, agreement in the sample can differ a lot from agreement in all of them (Lacy and Riffe 1996).</p>` : '';
 }
 
+// Round 25 (panel, quantitative): the sample was the main button beside an
+// empty codebook. It stays open to press; the line says what comes first.
+const NO_CODES_YET = '<p class="small">Your codebook is empty. Coders compare on the same codebook, so write it first.</p>';
+
 function samplePart(ws) {
   const sample = ws.project.coders.sample;
   const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
@@ -59,13 +63,14 @@ function samplePart(ws) {
   const recoding = ws.project.coders.recode;
   const done = progress && progress.done >= progress.size;
   const count = progress ? `<span class="small" id="sampleCount">${progress.done} of ${progress.size} ${recoding ? 'read again' : 'read'}</span>` : '';
-  return `<div class="sampleLine">
+  const noCodes = ws.project.codes.names().length === 0;
+  return `${noCodes ? NO_CODES_YET : ''}<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
       <span class="small">answers of ${total.toLocaleString('en-GB')}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
     ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}
     <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
-    <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
+    <div class="nav"><button class="btn small ${done || noCodes ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
 // Design round 60 (F8): while there is a reliability sample, the coding

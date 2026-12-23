@@ -4,8 +4,8 @@
 import { plural } from './plural.js';
 
 // "coded 206 answers and made 3 new codes", or '' when it coded nothing.
-export function sessionCounts({ answersCoded, codesMade }) {
-  const made = codesMade.length ? `made ${plural(codesMade.length, 'new code')}` : ''; // round 12: "new", so it does not read as the project's total
+export function sessionCounts({ answersCoded, codesMade }, nouns = ['code', 'codes']) {
+  const made = codesMade.length ? `made ${plural(codesMade.length, ...nouns.map((noun) => `new ${noun}`))}` : ''; // round 12: "new", so it does not read as the project's total
   const coded = answersCoded ? `coded ${plural(answersCoded, 'answer')}` : '';
   return [coded, made].filter(Boolean).join(' and ');
 }

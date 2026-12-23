@@ -13,7 +13,7 @@
 .seg button:focus-visible,.pageTab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pageTabs{width:max-content;max-width:100%}
 @media (pointer:coarse){.seg button,.pageTab{min-height:40px}}
-@media (max-width:600px){.seg.cmpView{display:grid;grid-template-columns:1fr 1fr;width:100%}} /* four views: two rows of two, every label on one line */
+@media (max-width:600px){.seg.cmpView{display:grid;grid-template-columns:1fr 1fr;width:100%}.seg.cmpView button{padding:4px 6px;white-space:normal}} /* four views: two rows of two, every label on one line */
 .boardWrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:20px;align-items:start}
 .loose{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px}
 /* room for the Move to line, so choosing a code does not move the codes under it */
@@ -367,12 +367,12 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .reportQuote blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);font-size:var(--t-body);line-height:1.5;white-space:pre-line}
 .reportQuote p{margin:0}.reportQuote .why{font-style:italic}
 .reportQuote .quoteWho{justify-self:start;margin:0;text-align:left}
-/* Version 1.3: the buttons of the quote in use only. Their row keeps its height, so nothing moves;
-   they stay reachable with Tab, and a screen without a pointer shows them all. A list to
-   choose from shows those of its first quote until another is in use. */
+/* Version 1.3: buttons for the quote in use only. The other quotes show the same words without the
+   button's frame and colour, so the way to take a quote out can be found (round 25), nothing
+   moves, and Tab reaches them. A screen without a pointer shows them all as buttons. */
 @media (hover:hover){
-  .reportQuote:not(:hover,:focus-within) > .nav{opacity:0}
-  .toChoose:not(:hover,:focus-within) > .reportQuote:first-child > .nav{opacity:1}
+  .reportQuote:not(:hover,:focus-within) > .nav .btn{background:none;border-color:transparent;color:var(--soft)}
+  .reportQuote:not(:hover,:focus-within) > .nav .btn svg{color:inherit}
 }
 .draftText{min-height:320px;padding:10px 12px;line-height:1.5;width:100%;box-sizing:border-box;font-family:inherit}
 /* Epic D and B3: other exports, each checked before it is saved. */
