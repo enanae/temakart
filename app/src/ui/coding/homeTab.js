@@ -19,6 +19,7 @@ import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
 import { goingThroughAgain } from '../../core/revision.js';
+import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
 import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
@@ -93,7 +94,7 @@ export function continueTarget(ws) {
   if (planned >= 0) return { at: planned, planned: true };
   // In the middle of a revision the work is on the coding step, not on the
   // step where the criterion was reworded (round 25).
-  const again = goingThroughAgain(ws.project) ? steps.findIndex((s) => s.tool === 'readCode') : -1;
+  const again = goingThroughAgain(ws.project)?.label === REVISION ? steps.findIndex((s) => s.tool === 'readCode') : -1;
   if (again >= 0) return { at: again, planned: false };
   return { at: ws.workStep ?? ws.routeNav.current, planned: false };
 }

@@ -14,6 +14,7 @@ import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import { sessionCounts } from '../src/ui/lastSessionWords.js';
 import { continueTarget } from '../src/ui/coding/homeTab.js';
 import { goThroughAgain } from '../src/core/revision.js';
+import { CHANGE } from '../src/core/changes.js';
 import { writingSideHtml } from '../src/ui/reportWriting.js';
 import { reportFacts } from '../src/ui/reportState.js';
 
@@ -169,4 +170,12 @@ test('in the middle of a revision, Continue goes to the answers to go through ag
 
 test('the project card says category where the method does', () => {
   assert.equal(sessionCounts({ answersCoded: 0, codesMade: ['a', 'b'] }, ['category', 'categories']), 'made 2 new categories');
+});
+
+test('a first sample coded again is not a revision: Continue stays where the work was', () => {
+  const ws = open('quant', 'emergent', 'Preliminary coding');
+  codeOn(ws, ['a1', 'a2']);
+  ws.workStep = ws.routeNav.current;
+  ws.project.changes.madeOther(CHANGE.TRIAL, 'first sample', ['a1', 'a2'], Date.now());
+  assert.equal(continueTarget(ws).at, ws.workStep);
 });
