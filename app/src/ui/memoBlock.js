@@ -42,21 +42,23 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
 export function memoInViewHtml(about, memos, draft, { heading, prompt }) {
   const key = esc(memoKey(about));
   return `<form class="memos memoInView" data-memo-in-view="${key}">
-    <div class="memoHead"><label for="memoOn-${key}"><b>${esc(heading)}</b></label><button class="btn small make" type="submit" data-focus="memoSave-${key}">Save memo</button></div>
+    <div class="memoHead"><label for="memoOn-${key}"><b>${esc(heading)}</b></label><button class="btn small make" type="submit" data-focus="memoSave-${key}"${draft?.trim() ? '' : ' disabled'}>Save memo</button></div>
     <textarea class="field" id="memoOn-${key}" data-memo-draft="${key}" data-focus="memo-${key}" rows="4" placeholder="${esc(prompt)}">${esc(draft)}</textarea>
     <p class="formError" role="alert"></p>
     ${memoList(memos)}
   </form>`;
 }
 
-// handlers: { keep(key, text), save(key, text) -> error or null }. What is
+// handlers: { keep(key, text), save(key, text) -> error or null }. Save memo
+// waits until there is something to save. What is
 // written is also saved when the person goes on to another part of the
 // screen, such as the next step.
 export function wireMemosInView(root, handlers) {
   for (const form of $$('[data-memo-in-view]', root)) {
     const area = $('textarea', form);
     const save = () => handlers.save(area.dataset.memoDraft, area.value);
-    area.oninput = () => handlers.keep(area.dataset.memoDraft, area.value);
+    const button = $('[type="submit"]', form);
+    area.oninput = () => { button.disabled = !area.value.trim(); handlers.keep(area.dataset.memoDraft, area.value); };
     area.onblur = (event) => { if (area.value.trim() && event.relatedTarget && !root.contains(event.relatedTarget)) save(); };
     form.onsubmit = (event) => {
       event.preventDefault();
