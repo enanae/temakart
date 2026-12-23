@@ -1,7 +1,7 @@
 // The part of the working screen that belongs to the project, in
 // both screens: the Method panel, memos, and the project history as a
 // plain list. How the computer helps is changed on the method screen.
-import { holdBehind, releaseBehind } from './modalSheet.js';
+import { holdBehind, releaseBehind, WIDE } from './modalSheet.js';
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 import { renderMemosStep } from './memosStep.js';
@@ -120,7 +120,17 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   const showOutputs = () => {
     outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
     const body = $('.sheetOutputs', outputsBox);
-    const draw = () => { outputs?.(body, draw); sheetBar(outputsBox); };
+    // The analysis table opens the sheet wide (plan 6, week 2: in 440 px it
+    // was cards, two quotes to a window), and holds the work it covers.
+    const draw = () => {
+      outputs?.(body, draw);
+      sheetBar(outputsBox);
+      const wide = Boolean($('.wideTable', body));
+      if (wide === outputsBox.classList.contains(WIDE)) return;
+      outputsBox.classList.toggle(WIDE, wide);
+      if (wide) holdBehind(outputsBox, () => close({ focus: true })); else releaseBehind();
+    };
+    outputsBox.classList.remove(WIDE);
     draw();
   };
 

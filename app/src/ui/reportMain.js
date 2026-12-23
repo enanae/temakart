@@ -1,55 +1,15 @@
-// Epic D0: the products that are not groups of codes with quotes. The
-// framework method ends in its framework matrix, one sheet per theme
-// (Gale et al. 2013); summative content analysis in word counts
-// and lines in context (Hsieh and Shannon 2005). Text the person wrote
+// Epic D0: a product that is not groups of codes with quotes: summative
+// content analysis ends in word counts and lines in context (Hsieh and
+// Shannon 2005). The framework method's matrix is in matrixView.js. Text the person wrote
 // shows with its placeholders.
 import { wordHeadOf } from './lexicon.js';
 import { esc } from './dom.js';
 import { plural } from './plural.js';
-import { chartedWords } from './chartedWords.js';
-import { matrixTables, CELL } from '../core/frameworkMatrix.js';
 import { studiedWordTables } from '../core/studiedWords.js';
 import { termCheckSentence } from '../core/termCheck.js';
 
 // The paragraphs as they show, for counting words.
 export const shownUnits = (ws) => ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id, answerId: u.answerId }));
-
-export function matrixHtml(ws, context) {
-  const own = (text) => ws.project.deid.shown(text, null);
-  const tables = matrixTables(ws.project, context, own);
-  if (!tables.length) {
-    const charting = ws.routeNav.nameOf(['frameworkMatrix'], 'the charting step');
-    return `<section class="reportCat"><h4>Framework matrix</h4><p class="small">No codes yet. The matrix fills in as you chart summaries in ${esc(charting)}.</p></section>`;
-  }
-  const at = Math.min(ws.reportSheet ?? 0, tables.length - 1);
-  const table = tables[at];
-  const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" data-arrows aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
-  const head = ['<span class="srOnly">Student</span>', ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
-  // Six-week plan week 3: at real size, “(no summary yet)” filled hundreds
-  // of cells with the same words; a pale dash marks the cell (data-ink), and
-  // the words stay for screen readers and in the spreadsheet.
-  // Week 3: the student's own words and a summary copied from the answer
-  // show as they are, in the pale "not charted" look, and do not count.
-  const cell = (c, state) => {
-    if (state === 'own' || state === 'copied') return `<td class="notCharted"><span class="srOnly">not charted: </span>${esc(c)}${state === 'copied' ? ' <span class="small">(copied from the answer)</span>' : ''}</td>`;
-    if (c === CELL.NOT_CHARTED) return '<td class="notCharted"><span aria-hidden="true">–</span><span class="srOnly">no summary yet</span></td>';
-    if (c.startsWith(CELL.NOT_CHARTED)) return `<td class="notCharted"><span aria-hidden="true">– </span><span class="srOnly">no summary yet</span>${esc(c.slice(CELL.NOT_CHARTED.length).replace(/^ · /, ''))}</td>`;
-    return `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`;
-  };
-  // A student's group beside every row could point to one person in a small
-  // group (plan 5, week 5); Compare groups shows groups, and the file asks
-  // about small ones. The rows are the person's data (students and their
-  // summaries), not words the app asks them to read (data-own, screenLoad).
-  const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.cells.map((c, k) => cell(c, r.states[k])).join('')}</tr>`).join('');
-  const charted = table.rows.reduce((n, r) => n + r.states.filter((s) => s === 'charted').length, 0);
-  const cells = table.rows.reduce((n, r) => n + r.states.filter(Boolean).length, 0);
-  return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>
-    <p data-help="Framework matrix">One sheet per theme, one row per student read for coding, one column per code. An empty cell: the student’s answers have no such code. A dash: they have it, but no summary is written yet. Pale text: the student’s own words or a summary copied from the answer, not charted yet.</p>
-    <p class="small">${chartedWords(table, charted, cells)} on this sheet.</p>
-    ${sheets}
-    <div class="satTable matrixTable" tabindex="0" role="region" aria-label="${esc(table.name)}, framework matrix"><table><caption class="small">${esc(table.name)}. One row for each student read for coding: ${plural(table.rows.length, 'row')}</caption>
-    <thead><tr>${head}</tr></thead><tbody data-own>${rows}</tbody></table></div></section>`;
-}
 
 // quotesHtml(quotes, where): the quotes, as the Report step shows them.
 export function wordsHtml(ws, context, quotesHtml) {

@@ -38,7 +38,7 @@ function framework() {
 
 test('the framework method ends in its matrix, summative content analysis in its words', () => {
   const p = framework();
-  assert.equal(productName(p), 'Framework matrix with summaries, and quotes');
+  assert.equal(productName(p), 'Framework matrix and quotes');
   assert.equal(mainOf(p), MAIN.MATRIX);
   const s = new Project();
   s.chooseMethod({ id: 'sum', kind: 'hsiehShannon', called: 'codes', help: 'words', label: 'Summative content analysis' });

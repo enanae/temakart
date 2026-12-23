@@ -14,14 +14,10 @@
 .chartCells{display:grid;gap:6px;align-content:start}
 .chartRow h4{margin:0;font-size:var(--t-body)}
 .chartAnswer .quote{margin:0 0 6px;white-space:pre-wrap}
-.chartAnswer.folded{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .chartField{width:100%;min-height:42px;font:inherit;padding-block:8px;field-sizing:content} /* grows with what is written, where the browser can */
 @media (min-width:900px){.chartRead{position:sticky;top:0;align-self:start;max-height:42vh;overflow:auto}} /* the answer stays while its fields go by */
 /* Epic D0: the matrix and the studied words in the Report step */
 .reportPart{margin:16px 0 0;font-size:var(--t-body)}
-.matrixReport .sheetSwitch{flex-wrap:wrap}
-.matrixTable td,.matrixTable td:nth-child(2){min-width:140px;text-align:left;white-space:normal}
-.matrixTable td.notCharted{color:var(--soft)}
 .reportCat h5{margin:6px 0 0;font-size:var(--t-body)}
 .kwicStudy{margin:0}
 .kwic td.kwicAct{white-space:nowrap;text-align:right}

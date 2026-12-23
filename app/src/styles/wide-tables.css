@@ -1,0 +1,76 @@
+/* Plan 6, week 2: a table that needs the width (the framework matrix, the analysis table)
+   scrolls inside its own frame, like a spreadsheet: headings at the top, the first column at
+   the left, and sideways only whole columns, so no heading is ever cut (ui/wideTable.js). */
+.wideTable{--who:104px;container-type:inline-size;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior-x:contain;position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.wideTable table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:var(--t-sub)}
+.wideTable :is(th,td){text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line);overflow-wrap:break-word;hyphens:auto}
+.wideTable thead th{position:sticky;top:0;z-index:2;background:var(--panel);vertical-align:bottom}
+
+/* A cell that opens what stands behind it: the whole cell is the button. */
+.wideTable td:has(> .behindCell){padding:0}
+.behindCell{display:block;position:relative;box-sizing:border-box;width:100%;height:100%;min-height:28px;margin:0;padding:5px 22px 5px 8px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.behindCell::after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;rotate:45deg}
+.behindCell:hover{background:var(--panel)}
+.behindCell[aria-expanded="true"]{background:var(--panel);box-shadow:inset 0 3px 0 var(--dblue)}
+.behindCell[aria-expanded="true"]::after{rotate:225deg;top:12px}
+.behindCell:focus-visible{outline-offset:-3px}
+.wideTable .behindRow td{padding:0;background:var(--panel)}
+.behindBox{position:sticky;left:0;box-sizing:border-box;width:100cqw;padding:8px 16px 10px;border-left:4px solid var(--dblue)}
+.behindBox p{margin:0 0 4px;max-width:var(--w-text)}
+.behindBox .quote{white-space:normal;overflow-wrap:anywhere}
+
+/* The matrix: as many whole code columns as the frame has room for. */
+.matrixTable{scroll-snap-type:x mandatory;scroll-padding-left:var(--who)}
+.matrixTable table{--fit:2;--col:calc((100cqw - var(--who)) / min(var(--fit),var(--columns)));width:calc(var(--who) + var(--columns) * var(--col))}
+@container (min-width:560px){.matrixTable table{--fit:3}}
+@container (min-width:760px){.matrixTable table{--fit:4}}
+@container (min-width:900px){.matrixTable table{--fit:5}}
+@container (min-width:1120px){.matrixTable table{--fit:6}}
+@container (min-width:1320px){.matrixTable table{--fit:7}}
+.matrixTable thead th{width:var(--col);box-sizing:border-box}
+.matrixTable tbody tr:not(.behindRow) > td{scroll-snap-align:start} /* not the headings: a sticky cell is no snap point in Chromium */
+.matrixTable thead th:first-child{width:var(--who);left:0;z-index:3}
+.matrixTable tbody th{position:sticky;left:0;z-index:1;background:var(--paper);white-space:nowrap}
+.matrixTable .notCharted{color:var(--soft)}
+.matrixReport{display:grid;gap:6px}
+.matrixReport > p{margin:0}
+.matrixLine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:34px}
+.matrixLine p{margin:0}
+.columnsInView{margin:0;align-items:center}
+.columnsInView[hidden]{display:none}
+.columnsInView [aria-disabled="true"]{opacity:.45;cursor:default}
+.reportStep > .matrixReport{border-top:0;padding-top:0;margin-bottom:20px}
+.reportStep > .matrixReport .matrixTable{max-height:max(340px,calc(100vh - 300px))} /* in the Report the text under it shows too */
+.matrixHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.matrixHead h4{margin:0}
+.matrixHead .matrixPick{align-items:center}
+.matrixHead .matrixPick .field{flex:0 1 auto;min-width:0;max-width:min(100%,420px)}
+
+/* The analysis table: the words get the room, one line per code beside them. */
+.reportTable{display:grid;gap:8px;margin:10px 0 0}
+.reportTable > p,.tableTop p{margin:0}
+.tableTop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:36px} /* the table keeps its place when the buttons come */
+.reportTable > .btn{justify-self:start}
+.exampleTick{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:24px;cursor:pointer}
+.behindCell .unitWords{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:861px){
+  .panelStack > .projectHistory.wideSheet:not([hidden]){width:min(1240px,calc(100vw - 80px));box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  .analysisTable{max-height:calc(100vh - 262px)}
+  .analysisTable .tick{width:44px;box-sizing:border-box;padding:2px 4px}
+  .analysisTable thead th:nth-child(2){width:96px;box-sizing:border-box}
+  .analysisTable thead th:nth-child(3){width:46%;box-sizing:border-box}
+  .analysisTable .example td{background:var(--panel)}
+  .analysisTable .rowWho{font-weight:600;white-space:nowrap}
+}
+/* Under a side sheet's width each unit is a card: its words, then its codes. */
+@media (max-width:860px){
+  .analysisTable :is(table,tbody,tr,td){display:block}
+  .analysisTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .analysisTable tbody{position:relative;padding:8px 8px 8px 40px;border-bottom:1px solid var(--line)}
+  .analysisTable td{border:0;padding:2px 0}
+  .analysisTable .tick{position:absolute;left:4px;top:6px}
+  .analysisTable td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:var(--t-foot)}
+  .analysisTable .rowWho{font-weight:600}
+  .analysisTable .behindRow td{margin-left:-40px}
+  .analysisTable .behindCell{padding-left:0}
+}

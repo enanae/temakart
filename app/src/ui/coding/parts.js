@@ -14,15 +14,15 @@ import { shownHtml } from '../shownText.js';
 // answer's text from where the last one ended (as nearHtml does).
 // open: the code (or codes) whose words are marked strongest (the open
 // small card, or the codes a list is about). sentences: wrap sentences for
-// choosing; off where an answer is only shown. only: mark only that code's
-// parts. near: { start, end }, a sentence to underline (the sentence of a
+// choosing; off where an answer is only shown. only: mark only the parts
+// with that code, or one of those codes. near: { start, end }, a sentence to underline (the sentence of a
 // similar answer closest to the answer being coded).
 export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choosing = true, only = null, near = null } = {}) {
   const { text } = answer;
   const sentences = choosing ? sentenceRanges(text) : [];
   const has = (s, code) => s.codes.some((c) => sameName(c, code));
   const strong = [open ?? []].flat();
-  const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => !only || has(s, only));
+  const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => !only || [only].flat().some((code) => has(s, code)));
   // Design round 7, C: on the coding step each part gets its number right
   // after its words, the same number as its row under the answer.
   const numbered = choosing ? partsOf(answer, segments) : [];
@@ -70,7 +70,8 @@ const partNumber = (n) => `<sup class="partNo" data-part="${n}" aria-label="part
 // hold a code wherever the answer appears. open: the code or codes the
 // list is about, marked strongest. Nothing to choose here, so sentences
 // are not wrapped.
-export const markedHtml = (ws, answer, open = null) => shownHtml(ws.project, answer, partsDecorator(ws, answer, { open, sentences: false }));
+// only: just the parts with these codes are marked (charting, plan 6 week 2).
+export const markedHtml = (ws, answer, open = null, only = null) => shownHtml(ws.project, answer, partsDecorator(ws, answer, { open, only, sentences: false }));
 
 // Compare coders (design round 7): one answer with both coders' coded
 // segments, yours with the highlighter mark, your partner's underlined.

@@ -18,7 +18,8 @@ import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, m
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
 import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml } from './reportWriting.js';
-import { matrixHtml, wordsHtml } from './reportMain.js';
+import { wordsHtml } from './reportMain.js';
+import { matrixHtml, wireMatrix } from './matrixView.js';
 import { extrasHtml } from './reportProducts.js';
 import { frequencyTablesHtml } from './frequencyTables.js';
 import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
@@ -115,7 +116,7 @@ function productHtml(ws, context) {
   }
   if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  if (main === MAIN.MATRIX) return `${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
   return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
 // Design round 55, part 2: the kind's own result, written with the same
@@ -261,11 +262,16 @@ function placesHtml(text) {
   return `<p class="sampleLine small" id="draftPlaces" role="status">${n ? `<span>${n} ${n === 1 ? 'part' : 'parts'} in [brackets] for you to write.</span> <button class="btn small" id="draftFind" data-focus="draftFind">Find next</button>` : '<span>No parts in [brackets] left to write.</span>'}</p>`;
 }
 
+// Plan 6, week 2: the framework matrix stands over the text and its side
+// panel, in the step's whole width.
+const matrixFirst = (ws) => mainOf(ws.project) === MAIN.MATRIX;
+
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
   const context = contextOf(ws);
   body.innerHTML = withUncheckedCovered(ws, () => `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
+    ${matrixFirst(ws) ? matrixHtml(ws, context) : ''}
     ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
     : condensing(ws) ? `<div class="report2">
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
@@ -277,6 +283,7 @@ export function renderReportStep(body, ws) {
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
 </div>`);
   wireReport(body, ws);
+  wireMatrix(body, ws, context, (make) => withUncheckedCovered(ws, make));
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
 }
 
@@ -374,9 +381,6 @@ function wireReport(body, ws) {
   for (const b of body.querySelectorAll('[data-by-group]')) b.onclick = () => { ws.reportByGroup = b.dataset.byGroup === '1'; ws.focusNext(`byGroup-${b.dataset.byGroup}`); ws.render(); };
   const allCodes = $('#reportAllCodes', body);
   if (allCodes) allCodes.onclick = () => { ws.reportAllCodes = !ws.reportAllCodes; ws.focusNext('reportAllCodes'); ws.render(); };
-  for (const button of $$('[data-sheet]', body)) {
-    button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
-  }
   for (const button of $$('[data-choose-quotes]', body)) {
     button.onclick = () => {
       ws.reportChoosing = ws.reportChoosing === button.dataset.chooseQuotes ? null : button.dataset.chooseQuotes;

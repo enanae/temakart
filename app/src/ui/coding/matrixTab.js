@@ -8,9 +8,10 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
-import { matrixHtml } from '../reportMain.js';
+import { quoteText } from '../../core/quotes.js';
+import { matrixHtml, wireMatrix, sheetPickerHtml, sheetOptionText, wireSheetPicker } from '../matrixView.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
-import { matrixSheetsOf, studentsWithCode, chartedIn, cellState, isCharted, ownWordsOf, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
+import { matrixSheetsOf, studentsWithCode, chartedIn, cellState, isCharted, ownWordsOf, codedWordsOf, sheetKey, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
 import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
 import { recodedCells } from '../../core/lookAgain.js';
@@ -34,8 +35,6 @@ const shownName = (ws, column) => (isQuestionColumn(column) ? ws.corpus?.questio
 // and the teachers this form (5 to 4 on fit); the grid failed for 3 of 19
 // on 5 Dec, so this form was built. A field is one cell: student and code.
 const fieldKey = (personId, code) => `sum-${personId}-${code}`.replace(/[^\p{L}\p{N}-]+/gu, '_');
-
-const sheetKey = (sheet) => (sheet.byQuestion ? 'questions' : sheet.theme ? `theme:${sheet.theme.id}` : 'loose');
 
 // Plan 5, week 2: the students of a theme in boxes of ten, one box open.
 const partKey = (sheet) => `chart:${sheetKey(sheet)}`;
@@ -127,22 +126,9 @@ function sheetOf(ws, sheets) {
   if (chosen) return chosen;
   return sheets.find((s) => { const c = chartedIn(ws.project, ws.answers, s.codes); return c.charted < c.of; }) ?? sheets[0];
 }
-const sheetName = (s) => (s.byQuestion ? 'Questions' : s.theme ? s.theme.name : 'Codes in no theme yet');
+const sheetName = (s) => (s.byQuestion ? 'By question' : s.theme ? s.theme.name : 'Codes in no theme yet');
 
-const optionText = (sheet, charted, of) => `${esc(sheetName(sheet))} (${charted} of ${of} charted)`;
-
-function pickerHtml(ws, sheets, sheet) {
-  const option = (s) => {
-    const { charted, of } = chartedIn(ws.project, ws.answers, s.codes);
-    return `<option value="${esc(sheetKey(s))}"${s === sheet ? ' selected' : ''}>${optionText(s, charted, of)}</option>`;
-  };
-  const at = sheets.indexOf(sheet);
-  return `<div class="matrixPick">
-    <label class="small" for="matrixSheet">Theme to chart</label>
-    <select class="field" id="matrixSheet" data-focus="matrixSheet">${sheets.map(option).join('')}</select>
-    <button class="btn small" id="matrixNextSheet" data-focus="matrixNextSheet"${at < sheets.length - 1 ? '' : ' disabled'}>Next theme</button>
-  </div>`;
-}
+const choiceOf = (ws, sheet) => ({ key: sheetKey(sheet), name: sheetName(sheet), ...chartedIn(ws.project, ws.answers, sheet.codes) });
 
 // The codes' definitions, under Help: the field labels name the codes.
 function definitionsHtml(ws, sheet) {
@@ -162,15 +148,40 @@ function cellNote(state) {
   return '';
 }
 
-// A student's answer opens folded once a cell of theirs in another theme
-// is charted: they have been read before. The answers are the data being
-// charted, as in the analysis table (data-own, screenLoad).
-function rowHtml(ws, sheet, row, recoded) {
-  const elsewhere = ws.project.matrix.all().some((c) => String(c.personId) === String(row.personId) && !sheet.codes.some((code) => code.toLowerCase() === String(c.code).toLowerCase()));
-  const open = !row.answers.length || !elsewhere || ws.matrixOpen?.has(row.personId);
+// Plan 6, week 2 (16 of 18 simulated users, 6 of 7 experts): the box being
+// written in lights the words it summarises. With every coded part marked
+// alike, 10 of 18 took other boxes' words for theirs. A code on the whole
+// answer lights all of it. codes: the student's codes in this theme, whose
+// words are marked pale; label: the box in use, or null for none.
+function litHtml(ws, answer, codes, label = null) {
+  const lit = label === null ? [] : codedWordsOf(ws.project, [answer], label);
+  if (lit.some((p) => p.from === 0 && p.to === answer.text.length)) return `<mark class="coded on">${markedHtml(ws, answer, null, label)}</mark>`;
+  return markedHtml(ws, answer, label, codes);
+}
+
+function lightWords(ws, row, label) {
+  const read = $('.chartRead', row);
+  const codes = $$('.chartField', row).map((field) => field.dataset.code);
+  for (const line of $$('[data-answer]', read)) {
+    const answer = ws.answers.find((a) => String(a.id) === line.dataset.answer);
+    line.innerHTML = litHtml(ws, answer, codes, label);
+  }
+  const lit = $('mark.on', read);
+  if (!lit) return;
+  // A long answer scrolls in its own box to the lit words; the page stays.
+  const [box, words] = [read.getBoundingClientRect(), lit.getBoundingClientRect()];
+  if (words.top < box.top || words.bottom > box.bottom) read.scrollTop += words.top - box.top;
+}
+
+// The same words for someone who hears the box instead of seeing the light.
+const spokenWords = (ws, answers, code) => `Coded words: ${codedWordsOf(ws.project, answers, code).map((part) => quoteText(ws.project.deid, part, answers.find((a) => a.id === part.answerId).text)).join(' … ')}`;
+
+// The answers are the data being charted, as in the analysis table
+// (data-own, screenLoad).
+function rowHtml(ws, row, recoded) {
   const name = ws.personName(row.personId);
   const groups = row.answers.length ? ws.groupsLine(row.answers[0]) : '';
-  const texts = row.answers.map((a) => `<p class="quote">${markedHtml(ws, a, row.codes[0] ?? null)}</p>`).join('');
+  const texts = row.answers.map((a) => `<p class="quote" data-answer="${esc(a.id)}">${litHtml(ws, a, [...row.codes, ...row.gone])}</p>`).join('');
   const cells = rowCells(ws, row).map(({ code, answers }) => {
     const key = fieldKey(row.personId, code);
     const state = cellState(ws.project, { personId: row.personId, answers }, code);
@@ -178,12 +189,11 @@ function rowHtml(ws, sheet, row, recoded) {
       ? `<p class="small chartAgain">${answers.length ? 'Coded differently since this was charted.' : 'No answer of theirs has this code now.'} <button class="btn small decide" data-stands="${esc(row.personId)}" data-code="${esc(code)}" data-focus="stands-${esc(key)}">Summary stands</button></p>` : '';
     const own = state === 'own' ? ` placeholder="${esc(ownWordsOf(answers))}"` : '';
     return `<div class="chartCell">${again}<label class="small" for="${key}">${esc(shownName(ws, code))}<span class="srOnly">, ${esc(name)}</span></label>
-      <textarea class="field chartField" id="${key}" data-person="${esc(row.personId)}" data-code="${esc(code)}" data-focus="${key}" rows="1" aria-describedby="chartHelp"${own}>${esc(ws.project.matrix.summary(row.personId, code))}</textarea>${cellNote(state)}</div>`;
+      <textarea class="field chartField" id="${key}" data-person="${esc(row.personId)}" data-code="${esc(code)}" data-focus="${key}" rows="1" aria-describedby="chartHelp words-${key}"${own}>${esc(ws.project.matrix.summary(row.personId, code))}</textarea><span class="srOnly" data-own id="words-${key}">${esc(spokenWords(ws, answers, code))}</span>${cellNote(state)}</div>`;
   }).join('');
   return `<li class="chartRow" id="row-${esc(row.personId)}">
     <h4>${esc(name)}${groups ? `<span class="small">${esc(groups)}</span>` : ''}</h4>
-    <div class="chartRead"><div class="chartAnswer${open ? '' : ' folded'}" data-own>${texts}</div>
-    ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(row.personId)}" data-focus="unfold-${esc(row.personId)}">Show the whole answer</button>`}</div>
+    <div class="chartRead"><div class="chartAnswer" data-own>${texts}</div></div>
     <div class="chartCells">${cells}</div>
   </li>`;
 }
@@ -217,33 +227,15 @@ function interpretationHtml(ws) {
     ${quotes ? `<p class="small">${plural(quotes, 'quote')} placed in it; they show in the report.</p>` : ''}</section>`;
 }
 
-// Lane D (round 73, stillness): the whole matrix scrolls inside its frame;
-// a redraw of the same sheet (similar answers arriving, Undo, a memo) keeps
-// the place it was scrolled to, both ways.
-let matrixPlace = { key: null, top: 0, left: 0 };
-function keepMatrixPlace(body, key) {
-  const old = $('.matrixWhole .matrixTable', body);
-  if (old && matrixPlace.key === key) matrixPlace = { key, top: old.scrollTop, left: old.scrollLeft };
-  return () => {
-    const table = $('.matrixWhole .matrixTable', body);
-    if (!table) return;
-    if (matrixPlace.key === key) { table.scrollTop = matrixPlace.top; table.scrollLeft = matrixPlace.left; } else matrixPlace = { key, top: 0, left: 0 };
-    table.addEventListener('scroll', () => { matrixPlace = { key, top: table.scrollTop, left: table.scrollLeft }; }, { passive: true });
-  };
-}
-
 function renderWhole(body, ws) {
   const { answers, numbers } = answersOf(ws);
-  const restore = keepMatrixPlace(body, `${location.hash}|${ws.routeNav?.step?.tool ?? ''}|${ws.reportSheet ?? 0}`);
-  body.innerHTML = `<div class="matrixStep matrixWhole">${interpretationOf(ws) && ws.routeNav?.step?.tool === 'interpretMatrix' ? interpretationHtml(ws) : ''}${matrixHtml(ws, { answers, numbers, groupNames: groupNamesOf(ws) })}</div>`;
-  restore();
+  const context = { answers, numbers, groupNames: groupNamesOf(ws) };
   const it = interpretationOf(ws);
+  body.innerHTML = `<div class="matrixStep matrixWhole">${it && ws.routeNav?.step?.tool === 'interpretMatrix' ? interpretationHtml(ws) : ''}${matrixHtml(ws, context)}</div>`;
+  wireMatrix(body, ws, context);
   for (const area of $$('[data-interpret]', body)) {
     area.oninput = () => { setText(it.holder, Number(area.dataset.interpret), area.value); ws.save(); };
     area.onchange = () => { ws.project.noteAnalysis(it.holder); ws.save(); };
-  }
-  for (const button of $$('[data-sheet]', body)) {
-    button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
   }
 }
 
@@ -263,11 +255,11 @@ export function renderMatrixTab(body, ws) {
   const view = partViewOf(ws, sheet, all, recoded);
   const { from, to } = partProgress(view.states, view.at);
   body.innerHTML = `<div class="matrixStep">
-    <div class="matrixTop">${pickerHtml(ws, sheets, sheet)}</div>
+    <div class="matrixTop">${sheetPickerHtml(sheets.map((one) => choiceOf(ws, one)), sheets.indexOf(sheet), 'Theme to chart')}</div>
     ${partStripHtml(view, { beside: soFarHtml(ws, sheet) })}
     ${definitionsHtml(ws, sheet)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
-    <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, sheet, r, recoded)).join('')}</ol>
+    <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, r, recoded)).join('')}</ol>
     ${partFootHtml(view)}
   </div>`;
   wire(body, ws, sheet, all, view);
@@ -299,22 +291,7 @@ function wire(body, ws, sheet, all, view) {
     ws.focusNext(firstField(all[at * PART_SIZE]));
     ws.render();
   });
-  $('#matrixSheet', body).onchange = (event) => { ws.matrixSheet = event.target.value; ws.focusNext('matrixSheet'); ws.render(); };
-  $('#matrixNextSheet', body).onclick = () => {
-    const sheets = matrixSheetsOf(ws.project, ws.answers);
-    const at = sheets.findIndex((s) => sheetKey(s) === key);
-    ws.matrixSheet = sheetKey(sheets[at + 1] ?? sheet);
-    ws.focusNext('matrixNextSheet');
-    ws.render();
-  };
-  for (const button of $$('[data-unfold]', body)) {
-    button.onclick = () => {
-      (ws.matrixOpen ??= new Set()).add(button.dataset.unfold);
-      const row = all.find((r) => String(r.personId) === button.dataset.unfold);
-      ws.focusNext(fieldKey(button.dataset.unfold, row?.codes[0] ?? ''));
-      ws.render();
-    };
-  }
+  wireSheetPicker(body, ws);
   // A long answer scrolls beside its fields; the keyboard can reach it.
   for (const read of $$('.chartRead', body)) if (read.scrollHeight > read.clientHeight) read.tabIndex = 0;
   const fields = $$('.chartField', body);
@@ -331,12 +308,13 @@ function wire(body, ws, sheet, all, view) {
     const note = cell?.querySelector('.cellNote');
     note?.remove();
     cell?.insertAdjacentHTML('beforeend', cellNote(cellState(ws.project, { personId: person, answers }, code)));
-    const { charted, of } = chartedIn(ws.project, ws.answers, sheet.codes);
-    $('#matrixSheet option:checked', body).innerHTML = optionText(sheet, charted, of);
+    $('#matrixSheet option:checked', body).innerHTML = sheetOptionText(choiceOf(ws, sheet));
     refreshParts(body, partViewOf(ws, sheet, all));
   };
   fields.forEach((field, i) => {
     field.onchange = () => keep(field);
+    field.onfocus = () => lightWords(ws, field.closest('.chartRow'), field.dataset.code);
+    field.onblur = () => lightWords(ws, field.closest('.chartRow'), null);
     field.onkeydown = (event) => {
       if (event.key !== 'Enter') return;
       event.preventDefault();

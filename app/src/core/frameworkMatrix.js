@@ -129,6 +129,9 @@ export function matrixSheetsOf(project, answers = null) {
   ];
 }
 
+// Which sheet: the same name for it in charting, interpreting and the report.
+export const sheetKey = ({ theme, byQuestion = false }) => (byQuestion ? 'questions' : theme ? `theme:${theme.id}` : 'loose');
+
 // True when a cell under a question column holds a summary.
 export const chartedByQuestion = (project) => project.matrix.all().some((cell) => isQuestionColumn(cell.code));
 
@@ -143,6 +146,19 @@ export function studentsWithCode(project, answers, code) {
     byStudent.get(answer.personId).push(answer);
   }
   return [...byStudent].map(([personId, list]) => ({ personId, answers: list }));
+}
+
+// The words behind a student's cell, in the order they were said: the parts
+// that carry the code, or the whole answer where the code is on all of it
+// (or the column is a question). answers: the student's answers in the
+// column. [{ answerId, personId, from, to }].
+export function codedWordsOf(project, answers, label) {
+  return answers.flatMap(({ id, personId, text }) => {
+    const whole = { answerId: id, personId, from: 0, to: text.length };
+    if (isQuestionColumn(label) || project.codes.wholeCodesOf(id).some((c) => sameName(c, label))) return [whole];
+    return project.codes.segmentsOf(id).filter((s) => s.codes.some((c) => sameName(c, label)))
+      .map(({ from, to }) => ({ ...whole, from, to })).sort((a, b) => a.from - b.from);
+  });
 }
 
 // Below this many words, a student's coded answers are already as short
@@ -203,17 +219,22 @@ export function chartedIn(project, answers, codes) {
 export const CELL = Object.freeze({ NOT_INDEXED: '', NOT_CHARTED: '(no summary yet)' });
 const quoted = (text) => `“${text}”`;
 
+// A student's answers in a column.
+export const answersIn = (project, answers, personId, label) => answers.filter((a) => a.personId === personId && inColumn(project, a, label));
+
 // The matrix as sheets, for the Report step and the spreadsheet: one per
 // theme, every read student as a row (expert review F8: a student with
 // nothing on a theme keeps an empty row, which the method reads). context:
 // { answers, numbers, groupNames }. shown(text): the person's text with
-// its placeholders. Returns [{ name, theme, codes, rows: [{ personId,
-// student, groups, cells: [text] }] }].
+// its placeholders. Returns [{ key, name, theme, labels, codes, rows: [{
+// personId, student, groups, states, texts, cells: [text] }] }]. A text is
+// what the cell itself says; a cell adds the quote chosen for it, as the
+// file writes it.
 export function matrixTables(project, { answers, numbers, groupNames, leaveOut = new Set() }, shown = (text) => text) {
   // shown(text, where): where says what the text is, for the check.
   const people = new Map();
   for (const answer of answers) if (!people.has(answer.personId)) people.set(answer.personId, answer);
-  const theirs = (personId, code) => answers.filter((a) => a.personId === personId && inColumn(project, a, code));
+  const theirs = (personId, code) => answersIn(project, answers, personId, code);
   const has = (personId, code) => theirs(personId, code).length > 0;
   const read = studentsReadForCoding(project, answers);
   // F9: the quotes chosen from a student's answers with the code.
@@ -227,21 +248,25 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   // F7: the question sheet shows once a question cell is charted.
   const sheets = matrixSheetsOf(project, chartedByQuestion(project) ? answers : null);
   return sheets.map(({ theme, codes, byQuestion = false }) => {
-    const rows = [...people.values()].filter((p) => read.has(p.personId)).map((p) => ({
-      personId: p.personId,
-      student: `Student ${numbers.get(p.personId)}`,
-      groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
-      states: codes.map((code) => (has(p.personId, code) ? cellState(project, { personId: p.personId, answers: theirs(p.personId, code) }, code) : '')),
-      cells: codes.map((code) => {
-        if (!has(p.personId, code)) return CELL.NOT_INDEXED;
-        const text = project.matrix.summary(p.personId, code);
-        if (text) return `${shown(text, 'summary in the framework matrix')}${quoteOf(p.personId, code)}`;
-        const own = ownWordsOf(theirs(p.personId, code));
-        return own ? quoted(shown(own, 'answer in the framework matrix')) : `${CELL.NOT_CHARTED}${quoteOf(p.personId, code)}`;
-      }),
-    }));
+    const rows = [...people.values()].filter((p) => read.has(p.personId)).map((p) => {
+      const { personId } = p;
+      const states = codes.map((code) => (has(personId, code) ? cellState(project, { personId, answers: theirs(personId, code) }, code) : ''));
+      const texts = codes.map((code, k) => {
+        if (!states[k]) return CELL.NOT_INDEXED;
+        if (states[k] === 'none') return CELL.NOT_CHARTED;
+        return states[k] === 'own' ? quoted(shown(ownWordsOf(theirs(personId, code)), 'answer in the framework matrix')) : shown(project.matrix.summary(personId, code), 'summary in the framework matrix');
+      });
+      return {
+        personId,
+        student: `Student ${numbers.get(personId)}`,
+        groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
+        states,
+        texts,
+        cells: codes.map((code, k) => `${texts[k]}${states[k] && states[k] !== 'own' ? quoteOf(personId, code) : ''}`),
+      };
+    });
     const name = byQuestion ? 'By question' : theme ? shown(theme.name, 'category name') : 'Codes in no theme yet';
-    return { name, theme, byQuestion, codes: codes.map((code) => (byQuestion ? columnName(code) : shown(code, 'code name'))), rows };
+    return { key: sheetKey({ theme, byQuestion }), name, theme, byQuestion, labels: codes, codes: codes.map((code) => (byQuestion ? columnName(code) : shown(code, 'code name'))), rows };
   });
 }
 
