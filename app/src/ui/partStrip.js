@@ -74,7 +74,7 @@ function leftWords(view) {
 
 // Users asked who chose ten and whether one box may be enough for today
 // (plan 5 week 2, second walk). No method sets a part, so the app says so.
-const PACE = 'Ten in a box is the app’s choice, not the method’s. Stop after any box and continue later.';
+const PACE = 'Ten at a time is the app’s choice, not the method’s. Stop after any ten and continue later.';
 
 // beside: what takes the place of the counts where nothing is counted.
 export function partFootHtml(view, { beside = '' } = {}) {
