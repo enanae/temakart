@@ -392,7 +392,7 @@ export function methodDraft(project, facts) {
 
   const replaced = facts.wordsReplaced ?? Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
-  if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report, each marked with the student's id in the file.`, [29], ['report']);
+  if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report; the project keeps which student each quote is from.`, [29], ['report']);
 
   const trail = project.history.entries;
   if (trail.length) {

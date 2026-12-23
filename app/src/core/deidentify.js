@@ -46,6 +46,9 @@ export const REASONS = Object.freeze({
 // What a saved file says about its placeholders, and what no rule looks
 // for (plan 5, week 6: the wording must not promise more than is checked).
 export const NOT_LOOKED_FOR = 'details that together point to one student, or dialect';
+// Where a quote is chosen (plan 6, week 1; University of Oslo on
+// transcribing: dialect may identify). The app never says it found any.
+export const QUOTE_REMINDER = 'Dialect and unusual details can show who said this.';
 export const PLACEHOLDER_NOTE = `Words replaced in De-identify, and words found there but not checked yet, are shown as placeholders such as [person 1]. temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}.`;
 
 // The versions of the lists, for the audit trail (B4).

@@ -111,9 +111,11 @@ export function analysisTableHtml(ws, context) {
     <p class="small">The analysis-table file under Exports holds every row, and the other judgements too (themes an answer fits, framework cells).</p>`;
 }
 
-// Tab-separated, so it pastes into a Word or Excel table.
+// Tab-separated, so it pastes into a Word or Excel table. The rows are for
+// readers of an appendix, so the student's number stays in the project
+// (plan 6, week 1).
 function examplesText(project, rows, examples) {
-  const columns = columnsOf(project, rows);
+  const columns = columnsOf(project, rows).filter(({ head }) => head !== 'Student');
   const line = (cells) => cells.map((c) => String(c ?? '').replace(/\s+/g, ' ')).join('\t');
   return [line(columns.map(({ head }) => head)), ...examples.rows.map((row) => line(columns.map(({ cell }) => cell(row)))), '', `${examples.rows.length} example rows of ${examples.of} in the analysis table.`].join('\n');
 }
@@ -137,7 +139,7 @@ export function wireAnalysisTable(box, ws, context, after) {
   $('#tableCopy', box)?.addEventListener('click', async () => {
     const rows = withUncheckedCovered(ws, () => screenRows(ws, context));
     const text = examplesText(ws.project, rows, examplesOf(rows, examplesChosen(ws)));
-    try { await navigator.clipboard.writeText(text); ws.say('Copied the example rows, with the number of rows in the table. Paste them into a table in your text.'); }
+    try { await navigator.clipboard.writeText(text); ws.say('Copied the example rows, with the number of rows in the table and without student numbers. Paste them into a table in your text.'); }
     catch { ws.say('The browser did not allow copying here.'); }
   });
 }

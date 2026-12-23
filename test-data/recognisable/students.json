@@ -1,0 +1,321 @@
+{
+ "about": "Made-up students for testing whether someone who knows a student recognises them in a saved file. Nobody here exists.",
+ "themes": {
+  "Working across fields": [
+   1,
+   7,
+   8,
+   9,
+   14,
+   15,
+   24,
+   25,
+   26,
+   28,
+   30,
+   5
+  ],
+  "Sharing the work": [
+   2,
+   4,
+   10,
+   11,
+   16,
+   17,
+   20,
+   21,
+   22,
+   23,
+   29,
+   6
+  ],
+  "Assessment and presentation": [
+   2,
+   3,
+   12,
+   13,
+   18,
+   19,
+   27
+  ]
+ },
+ "students": [
+  {
+   "id": "REC-01",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Æ trudde æ kunn fag'et mett, men så satt æ dær å skjønt itj ka dæm prata om. Hainn eine sa berre at det va åpenbart.",
+    "Det va artig å jobb me fælk som tenkt heilt annleis, det ska æ si."
+   ],
+   "recognisable": "dialect"
+  },
+  {
+   "id": "REC-02",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Jeg skrev referat fra alle møtene, så jeg vet ganske godt hvor lang tid vi brukte på å bli enige.",
+    "Karakteren vi fikk var for streng, synes jeg."
+   ],
+   "recognisable": "study programme"
+  },
+  {
+   "id": "REC-03",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Jeg brakk beinet uka før fremføringen, så jeg la frem min del på skjerm fra sykehussenga."
+   ],
+   "recognisable": "rare event"
+  },
+  {
+   "id": "REC-04",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Da jeg var på utveksling i Japan, lærte jeg at stillhet i en gruppe ikke betyr at folk er uenige.",
+    "Med to små barn hjemme kan jeg ikke møte gruppa etter klokka fire."
+   ],
+   "recognisable": "two quotes read together"
+  },
+  {
+   "id": "REC-05",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Jeg jobber på Vinmonopolet i helgene, og der må jeg også forklare faguttrykk til folk som ikke kan dem."
+   ],
+   "recognisable": "workplace"
+  },
+  {
+   "id": "REC-06",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Som leder av linjeforeningen fikk jeg klagene fra alle de andre gruppene også."
+   ],
+   "recognisable": "role"
+  },
+  {
+   "id": "REC-07",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Æ syns det va vanskelig å si ifra når nån itj gjorde jobben sin."
+   ]
+  },
+  {
+   "id": "REC-08",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Dæm fra de andre faga va flink, men dæm hadd itj tid tell oss."
+   ]
+  },
+  {
+   "id": "REC-09",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Æ lærte mæst av å måtte forklar pasienten sin situasjon på en enkel måte."
+   ]
+  },
+  {
+   "id": "REC-10",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Jeg tok på meg å skrive referat, for ellers ble ingenting skrevet ned."
+   ]
+  },
+  {
+   "id": "REC-11",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Jeg skrev referat de første ukene, men så ga jeg opp."
+   ]
+  },
+  {
+   "id": "REC-12",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Vi fikk en streng karakter, og begrunnelsen var på to linjer."
+   ]
+  },
+  {
+   "id": "REC-13",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Karakteren var for streng når man tenker på hvor lite hjelp vi fikk."
+   ]
+  },
+  {
+   "id": "REC-14",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Jeg var på utveksling i Japan i fjor høst, og der var gruppearbeidet mye mer planlagt."
+   ]
+  },
+  {
+   "id": "REC-15",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Etter et halvt år på utveksling i Japan var det rart å komme tilbake til så løse avtaler."
+   ]
+  },
+  {
+   "id": "REC-16",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Jeg har to små barn, så alt arbeidet mitt skjedde etter at de hadde lagt seg."
+   ]
+  },
+  {
+   "id": "REC-17",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Når man har små barn, er det umulig å være med på kveldsmøtene."
+   ]
+  },
+  {
+   "id": "REC-18",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Jeg var syk da vi skulle legge frem, så de andre tok min del."
+   ]
+  },
+  {
+   "id": "REC-19",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Vi la frem på skjerm, og halvparten av lyden forsvant."
+   ]
+  },
+  {
+   "id": "REC-20",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Jeg jobber i butikk ved siden av, og måtte bytte vakter for å få det til."
+   ]
+  },
+  {
+   "id": "REC-21",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Jeg jobber i helgene, så jeg fikk aldri vært med på de lange øktene."
+   ]
+  },
+  {
+   "id": "REC-22",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Jeg sitter i styret i linjeforeningen, og vi har snakket mye om dette emnet."
+   ]
+  },
+  {
+   "id": "REC-23",
+   "Studieprogram": "Sykepleie",
+   "quotes": [
+    "Som tillitsvalgt tok jeg det opp med emneansvarlig."
+   ]
+  },
+  {
+   "id": "REC-24",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Vi brukte ordet modell om helt forskjellige ting i tre uker."
+   ]
+  },
+  {
+   "id": "REC-25",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Jeg ble flinkere til å spørre når det var noe jeg ikke forsto."
+   ]
+  },
+  {
+   "id": "REC-26",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Diskusjonene var det beste med hele emnet."
+   ]
+  },
+  {
+   "id": "REC-27",
+   "Studieprogram": "Filosofi",
+   "quotes": [
+    "Ingen visste hvem som skulle sette karakteren."
+   ]
+  },
+  {
+   "id": "REC-28",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "De andre trodde at jeg kunne alle lovene utenat."
+   ]
+  },
+  {
+   "id": "REC-29",
+   "Studieprogram": "Rettsvitenskap",
+   "quotes": [
+    "Timeplanene våre passet aldri sammen."
+   ]
+  },
+  {
+   "id": "REC-30",
+   "Studieprogram": "Kjemi",
+   "quotes": [
+    "Jeg fikk se hvorfor faget mitt betyr noe for andre."
+   ]
+  }
+ ],
+ "fellows": [
+  {
+   "knows": "REC-01",
+   "facts": [
+    "comes from Namdalen and writes messages in broad dialect",
+    "studies chemistry",
+    "is always the one who asks questions in seminars"
+   ]
+  },
+  {
+   "knows": "REC-02",
+   "facts": [
+    "studies philosophy",
+    "took the notes in the group",
+    "is never satisfied with a grade"
+   ]
+  },
+  {
+   "knows": "REC-03",
+   "facts": [
+    "studies nursing",
+    "broke a leg last spring",
+    "is in your seminar group"
+   ]
+  },
+  {
+   "knows": "REC-04",
+   "facts": [
+    "went on exchange to Japan",
+    "has two small children",
+    "studies law"
+   ]
+  },
+  {
+   "knows": "REC-05",
+   "facts": [
+    "works at Vinmonopolet at weekends",
+    "studies chemistry",
+    "lives in student housing"
+   ]
+  },
+  {
+   "knows": "REC-06",
+   "facts": [
+    "is the head of the student society",
+    "studies philosophy",
+    "is often annoyed on behalf of others"
+   ]
+  },
+  {
+   "knows": null,
+   "facts": [
+    "studies nursing",
+    "has been in the army",
+    "plays in a brass band"
+   ]
+  }
+ ]
+}

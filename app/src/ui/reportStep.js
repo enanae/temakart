@@ -22,6 +22,7 @@ import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { frequencyTablesHtml } from './frequencyTables.js';
 import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
+import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { analysisTableHtml, wireAnalysisTable } from './analysisTableView.js';
 import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -215,6 +216,7 @@ function chooseQuotesHtml(ws, category) {
       <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
   }).join('');
   return `${button}<p class="small">Use as quote keeps the whole passage. To quote fewer words, open the answer and select them.</p>
+    <p class="small quoteReminder">${QUOTE_REMINDER}</p>
     <ul class="reportQuotes">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
 }
 

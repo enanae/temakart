@@ -7,7 +7,7 @@
 // the concordance and asks for the word. Code in vivo names a code with
 // the selected words and applies it to them (in vivo coding), in every
 // step where answers are coded by reading them.
-import { keyOf, projectTexts } from '../core/deidentify.js';
+import { keyOf, projectTexts, QUOTE_REMINDER } from '../core/deidentify.js';
 import { wordRows } from './shownText.js';
 import { inVivoName } from '../core/inVivo.js';
 import { openUses } from './concordancePanel.js';
@@ -355,6 +355,7 @@ export function wireSelectionBar(ws) {
   noting.className = 'quoteNote';
   noting.hidden = true;
   noting.innerHTML = `<p class="small" id="quoteSaid" role="status"></p>
+    <p class="small quoteReminder">${QUOTE_REMINDER}</p>
     <label class="small" for="quoteWhy">Why this quote? (optional)</label>
     <input class="field" id="quoteWhy" autocomplete="off">
     <div class="nav"><button class="btn small go" type="submit">Save note</button><button class="btn small" type="button" id="quoteDone">Close</button></div>`;

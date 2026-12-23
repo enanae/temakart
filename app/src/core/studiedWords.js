@@ -9,6 +9,7 @@ import { keywordInContext } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { quotesNote, withoutWho } from './forReaders.js';
 import { termCheckOf, joinedFormsOf } from './termCheck.js';
 
 export const wordKey = (word) => word.trim().toLocaleLowerCase('nb');
@@ -146,25 +147,32 @@ export function quoteOfLine(deid, units, shown, unitId, at, end) {
 
 // The spreadsheet: one sheet of counts, one of lines. context as for
 // studiedWordTables, plus numbers. Returns { sheets, texts }.
-export function studiedWordsWorkbook(project, tables, { numbers, answersById, groupNames, leaveOut = new Set() }) {
+export function studiedWordsWorkbook(project, tables, { numbers, answersById, groupNames, leaveOut = new Set(), leaveOutWho = false }) {
+  // Counts per group go too: a word one student of a group used, beside
+  // its one line, would say which group the line is from.
+  const groupsOf = (t) => (leaveOutWho ? [] : t.groups);
+  const plain = leaveOutWho ? withoutWho([...answersById.values()]) : (text) => text;
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
-  const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: frequency`, `${g.label}: students (of ${g.of})`, `${g.label}: % of students`, `${g.label}: frequency per 1,000 words`]).flat() ?? [];
+  const groupHeads = groupsOf(tables[0] ?? { groups: [] }).map((g) => [`${g.label}: frequency`, `${g.label}: students (of ${g.of})`, `${g.label}: % of students`, `${g.label}: frequency per 1,000 words`]).flat();
   const counts = [['Word', 'Search term name', 'Words and forms you added', 'Forms joined by the dictionary', 'Frequency', 'Students', '% of students', 'Frequency per 1,000 words', ...groupHeads, 'Codes on the uses (students)', 'Uses not coded yet', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
     ...tables.map((t) => [add(t.word, 'studied word'), add(project.deid.shown(t.name ?? t.word, null), 'search term name'), t.forms.map((f) => add(f, 'form added')).join(', '), (t.joined ?? []).map((f) => add(f.form, 'form joined')).join(', '), t.uses, t.students, t.share ?? '', t.per1000 ?? '',
-      ...t.groups.flatMap((g) => [g.uses, g.students, g.share ?? '', g.per1000 ?? '']),
+      ...groupsOf(t).flatMap((g) => [g.uses, g.students, g.share ?? '', g.per1000 ?? '']),
       t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; '), t.uncoded ?? '',
       t.check ? `${t.check.hits.fits} of ${t.check.hits.of}` : '', t.check ? `${t.check.others.fits} of ${t.check.others.of}` : ''])];
-  const lines = [['Word', 'Concordance line', 'Student', 'Id in the file', ...groupNames, 'Why this concordance line'],
+  const lines = [['Word', 'Concordance line', ...(leaveOutWho ? [] : ['Student', 'Id in the file', ...groupNames]), 'Why this concordance line'],
     ...tables.flatMap((t) => t.lines.map((q) => {
       const answer = answersById.get(q.answerId);
-      return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), `Student ${numbers.get(answer.personId)}`, answer.personId,
-        ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : String(answer.background?.[n] || '(none)'))), add(project.deid.shown(q.note, null), 'note on a quote')];
+      const who = [`Student ${numbers.get(answer.personId)}`, answer.personId,
+        ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : String(answer.background?.[n] || '(none)')))];
+      return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), ...(leaveOutWho ? [] : who), add(plain(project.deid.shown(q.note, null)), 'note on a quote')];
     }))];
-  return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
+  const [, first] = lines;
+  const sample = first && !leaveOutWho ? { text: first[1], who: first.slice(2, -1).join(', '), without: '' } : null;
+  return { texts, sample, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
-    ['Word counts', 'Frequency and students for each search term, in all answers and in each group, by the counting rules: the word, its other forms when all forms of a word count together (lemmatisation), and the words and forms added in the concordance (a * matches any letters). Students are also shown as a share of the students in the group, and frequency per 1,000 words the group wrote, since answers differ in length. Words hidden by de-identification are not counted. The words searched for are as they were typed, also if one is a name.'],
+    ['Word counts', `Frequency and students for each search term, in all answers${leaveOutWho ? '' : ' and in each group'}, by the counting rules: the word, its other forms when all forms of a word count together (lemmatisation), and the words and forms added in the concordance (a * matches any letters). Students are also shown as a share of the students${leaveOutWho ? '' : ' in the group'}, and frequency per 1,000 words${leaveOutWho ? '' : ' the group wrote'}, since answers differ in length. Words hidden by de-identification are not counted. The words searched for are as they were typed, also if one is a name.`],
     ['Codes', 'The codes on the sentence that holds each use, and codes on the whole answer: what the uses were read to mean (latent content, Hsieh and Shannon 2005). Uses not coded yet are counted apart.'],
-    ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
+    ['Concordance lines', `The quotes chosen that hold a use of the word. ${quotesNote(groupNames, leaveOutWho)}${leaveOutWho ? ' The counts for each group are left out too.' : ''}`],
   ] }] };
 }
