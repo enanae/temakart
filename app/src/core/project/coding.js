@@ -5,6 +5,7 @@ import { rulesFor } from '../kindRules.js';
 import { otherValues } from '../variables.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
 import { sameName } from '../names.js';
+import { isReadForCoding } from '../readForCoding.js';
 import { wordKey } from '../studiedWords.js';
 import { CHANGE, DECISION, openChanges, changeName } from '../changes.js';
 import { CORPUS } from '../corpusTools.js';
@@ -34,6 +35,18 @@ export class ProjectCoding {
     else this.plan = null;
   }
 
+  // An answer opened while coding.
+  openForCoding(answerId) {
+    this.noteLaterCoding(answerId);
+    this.readAnswers.add(answerId);
+  }
+
+  // Called before an answer is opened or coded: the later coding step counts
+  // only the answers it reaches first (core/codingPasses.js).
+  noteLaterCoding(answerId) {
+    if (this.onLaterCoding() && !isReadForCoding(this, answerId)) this.laterAnswers.add(answerId);
+  }
+
   // Gives an answer a code and remembers when, and whether it was applied
   // from a computer suggestion. Returns the code as stored, or null when
   // the answer already had it.
@@ -42,6 +55,7 @@ export class ProjectCoding {
   // that is a value takes the other value off the answer: one value per
   // variable or dimension.
   codeAnswer(answerId, name, at = Date.now(), { suggested = false } = {}) {
+    this.noteLaterCoding(answerId);
     const replaced = otherValues(this, answerId, this.findCode(name) ?? name);
     const isNew = !this.findCode(name);
     const code = this.codes.add(answerId, this.findCode(name) ?? name);
@@ -135,6 +149,7 @@ export class ProjectCoding {
   // the saturation curve and rechecks count the answer once. Returns
   // { code, segment }, code null when that stretch already had it.
   codeSegment(answerId, from, to, name, at = Date.now()) {
+    this.noteLaterCoding(answerId);
     const hadIt = this.codes.hasCode(answerId, this.findCode(name) ?? name);
     const isNew = !this.findCode(name);
     const result = this.codes.addToSegment(answerId, from, to, this.findCode(name) ?? name);

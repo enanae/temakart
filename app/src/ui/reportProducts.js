@@ -65,7 +65,7 @@ function memosHtml(ws) {
 }
 
 // Students with each category (or code, where the method counts codes),
-// out of the students read for coding in each group: the same table and strips as
+// out of the students with an answer opened for coding in each group: the same table and strips as
 // Compare groups (design round 14).
 function countsHtml(ws, context) {
   const { project } = ws;
@@ -115,11 +115,11 @@ function countsHtml(ws, context) {
       return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th><td>${count} of ${all}${stripHtml({ count, read: all, size: people.length }, studentWidth(people.length), thing.colour)}</td></tr>`;
     }).join('');
     return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students with each ${word}</h4>${switchHtml}
-    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students with each ${word}"><table><caption class="small">Students with the ${word}, out of the ${plural(all, 'student')} read for coding</caption>
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students with each ${word}"><table><caption class="small">Students with the ${word}, out of the ${plural(all, 'student')} with an answer opened for coding</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th><th scope="col">All students</th></tr></thead><tbody>${allRows}</tbody></table></div>${more}</section>`;
   }
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>${switchHtml}
-    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read for coding in each group</caption>
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students with an answer opened for coding in each group</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${more}${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
@@ -156,10 +156,10 @@ function noCodeHtml(ws, context) {
   const { project } = ws;
   const left = context.answers.filter((a) => project.readAnswers.has(a.id) && !project.codes.codesOf(a.id).length);
   const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-    <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+    <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
     <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}">Open the answer</button></div></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
-    <p class="small">${plural(left.length, 'answer')} read for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
+    <p class="small">${plural(left.length, 'answer')} opened for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
@@ -167,7 +167,7 @@ function noCodeHtml(ws, context) {
 function evidenceQuotesHtml(context, answers, key) {
   if (!answers.length) return '';
   return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}">Open the answer</button></div></li>`).join('')}</ul>`;
 }
 
@@ -181,7 +181,7 @@ function surprisesHtml(ws, context) {
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
       ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(theory.name)}</h5>
@@ -233,10 +233,10 @@ function patternsHtml(ws, context) {
     const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
     const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
     const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(p.name)}</h5>
-      <p class="small">${plural(answers.length, 'answer')}, ${read} read for coding. ${check}</p>
+      <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}</p>
       ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;

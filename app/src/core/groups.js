@@ -1,6 +1,6 @@
 // Comparing groups honestly: every count is students, out of the students
 // read so far in the group, because a student nobody has read yet is not a
-// student who said nothing. Groups with few students read for coding are marked,
+// student who said nothing. Groups with few students with an answer opened for coding are marked,
 // because a count there says little on its own. Pure functions over
 // students and their groups.
 
@@ -71,7 +71,7 @@ export function countByGroup(groups, inCategory, seen) {
 // read out of 200 looked finished). Returns '' when no group is small.
 export function smallGroupsWarning(groups, seen) {
   const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
-  if (reads.every((n) => n < SMALL_GROUP)) return `Every group has under ${SMALL_GROUP} students read for coding, so each count says little on its own.`;
-  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) return `Groups with under ${SMALL_GROUP} students read for coding are marked; a count there says little on its own.`;
+  if (reads.every((n) => n < SMALL_GROUP)) return `Every group has under ${SMALL_GROUP} students with an answer opened for coding, so each count says little on its own.`;
+  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) return `Groups with under ${SMALL_GROUP} students with an answer opened for coding are marked; a count there says little on its own.`;
   return '';
 }

@@ -50,7 +50,7 @@ export class WorkspaceCategories {
   }
 
   // Design round 59: every count says its base, "139 of 150 students". Plan
-  // 5, week 1: the base is the students read for coding, as in Compare
+  // 5, week 1: the base is the students with an answer opened for coding, as in Compare
   // groups and the report (core/readForCoding.js).
   ofStudents(count) { return studentsOutOf(count, this.studentsRead().size); }
 

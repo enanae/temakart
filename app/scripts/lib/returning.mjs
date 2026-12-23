@@ -28,6 +28,7 @@ import { routeOf } from '../../src/core/route.js';
 import { rulesOf } from '../../src/core/kindRules.js';
 import { condense, wholeUnit } from '../../src/core/meaningUnits.js';
 import { setSample, recodeSample } from '../../src/core/codingSample.js';
+import { isLaterCoding } from '../../src/core/codingPasses.js';
 import { codesFor } from './madeUpCodes.mjs';
 
 export const RETURNING = Object.freeze({ PLAUSIBLE: 'plausible', SKIPS: 'skips' });
@@ -170,6 +171,9 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   project.codingTimes = project.codingTimes.constructor.fromJSON(times);
   project.readAnswers = new Set(read);
   project.judgedAnswers = new Set(read); // opened and left behind, coded or not
+  // Where the method codes twice (framework: Coding, then Indexing), the
+  // framework was written after two of the three coding sessions.
+  if (isLaterCoding(steps, codingAt)) project.laterAnswers = new Set(read.slice(Math.ceil((stop * 2) / 3)));
   project.currentAnswer = read[read.length - 1] ?? null;
 
   // The steps before coding, in order, or skipped.
@@ -238,7 +242,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
       ? 'Read everything twice before coding. First impression: language between fields comes up far more than I expected.'
       : `Went straight to coding to get started. Not done yet: ${skipped.join(', ')}. Must do De-identify before anything leaves my computer.`),
     memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`),
-    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Read ${stop} of ${order.length.toLocaleString('en-GB')} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
+    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Went through ${stop} of ${order.length.toLocaleString('en-GB')} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
   ], next: 4 });
 
   // What a person who goes in order writes before coding, where the method
@@ -263,7 +267,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   project.visitedSteps = new Set(steps.slice(0, reached + 1).map((s) => s.label));
   // Both are places in the route, as numbers. A name here was read as no
   // step at all, so the return opened on step 1 (plan 5, week 6).
-  if (codingAt >= 0) { project.step = codingAt; project.workStep = codingAt; }
+  if (codingAt >= 0) { project.step = codingAt; project.workStep = codingAt; project.leftAtStop = `${order.length - stop} answers left`; }
 
   // The audit trail: the method chosen, then the work, in time order.
   const json = project.toJSON();

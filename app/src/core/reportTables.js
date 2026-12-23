@@ -74,7 +74,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
     const withIt = (thing, ids) => readIn(ids).filter((id) => answersOf(id).some(thing.has)).length;
     const everyone = people.map((p) => p.personId);
     sheets.push({ name: 'By group', rows: [
-      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students, ${readIn(g.students).length} read for coding)`), `All students (${everyone.length}, ${readIn(everyone).length} read for coding)`],
+      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students, ${readIn(g.students).length} with an answer opened for coding)`), `All students (${everyone.length}, ${readIn(everyone).length} with an answer opened for coding)`],
       ...things.map((t) => [t.name, t.kind, ...groups.map((g) => withIt(t, g.students)), withIt(t, everyone)]),
     ] });
   }
@@ -94,7 +94,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   sheets.push({ name: 'About', rows: [
     ['About', ''],
     ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
-    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read for coding in the group, as in the app. Each column name shows the group size and how many students in it were read for coding.'],
+    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students in the group with an answer opened for coding, as in the app. Each column name shows the group size and how many students in it have an answer opened for coding.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', PLACEHOLDER_NOTE],
   ] });

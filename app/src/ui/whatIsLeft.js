@@ -1,0 +1,57 @@
+// Plan 6, week 3: what a step still has left, in a few words with their unit
+// ("299 answers left", "15 codes in no theme", "Not compared yet"). The list
+// of steps, the Overview and the project card all ask here, so a step is
+// never finished in one place and left in another (Nielsen's heuristic 1,
+// visibility of system status). In the design walk a number without its unit
+// was misread by 15 of 18 simulated users, so the unit always stands.
+import { plural } from './plural.js';
+import { unmetOnStep } from '../core/methodChecks.js';
+import { codesEveryAnswer } from '../core/readForCoding.js';
+import { codebookCounts } from '../core/overview.js';
+import { groupWords } from '../core/methodWords.js';
+import { stepProgress, isFull, codingStepCount, familiarisationProgress, countOfStep, unitOf } from './stepProgress.js';
+import { meaningUnitCounts } from './coding/meaningUnitsView.js';
+
+const orNone = (n, words) => (n > 0 ? words(n) : '');
+
+function codingLeft(ws, step) {
+  if (ws.project.codingPattern !== null) return ''; // reading a pattern has no total (design round 31)
+  const { decided, of } = codingStepCount(ws, step);
+  const answers = orNone(of - decided, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);
+  const { units, condensed } = meaningUnitCounts(ws);
+  return [answers, units && !condensed ? 'none condensed' : ''].filter(Boolean).join(', ');
+}
+
+// Grounded theory leaves codes out of its categories on purpose.
+function groupingLeft(ws) {
+  const { categories, loose } = codebookCounts(ws.project);
+  if (!categories || ws.project.method?.id === 'gt') return '';
+  return orNone(loose, (n) => `${plural(n, 'code')} in no ${groupWords(ws.project.method).one}`);
+}
+
+const LEFT = {
+  deidentify: (ws) => orNone(ws.wordsLeft, (n) => `${plural(n, 'word')} to check`),
+  familiarisation: (ws) => { const { done, of, unit } = familiarisationProgress(ws); return orNone(of - done, (n) => `${plural(n, unit)} to read`); },
+  preliminaryCoding: codingLeft,
+  readCode: codingLeft,
+  codeCards: (ws) => orNone(codebookCounts(ws.project).undefinedCodes, (n) => `${plural(n, 'code')} to define`),
+  categories: groupingLeft,
+  // Charmaz sets no number of answers a focused code must reach, so this is
+  // said as it is, not as work that must be done (grounded theory teacher).
+  focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `no focused code on ${plural(n, 'coded answer')}`) : ''; },
+};
+
+// A step counted by its source: "1,063 cells to chart".
+const TO_DO = { newCodesCurve: 'not saturated', defineCategories: 'to write about', condensation: 'to condense', frameworkMatrix: 'to chart' };
+function countLeft(ws, step) {
+  const count = TO_DO[step.tool] && countOfStep(ws, step);
+  return count ? orNone(count.of - count.done, (n) => `${n.toLocaleString('en-GB')} ${unitOf({ ...count, of: n })} ${TO_DO[step.tool]}`) : '';
+}
+
+// '' when nothing is left, or when the step has no end to reach.
+export function whatIsLeft(ws, step) {
+  try {
+    if (isFull(stepProgress(ws, step))) return '';
+    return LEFT[step.tool]?.(ws, step) || unmetOnStep(ws.project, step.tool) || countLeft(ws, step);
+  } catch { return ''; } // counts not ready yet
+}

@@ -15,14 +15,18 @@ import { enoughRule } from '../core/enough.js';
 import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
+import { codingStepProgress, laterCodingRule, PART } from '../core/codingPasses.js';
+import { unmetOnStep } from '../core/methodChecks.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
-// that has none; worked is true once work was saved on that step (or, for
+// that has none; open is true while something the method asks for on the step
+// is missing, so the step is not finished though its count is. worked is true once work was saved on that step (or, for
 // projects saved before 7 Dec, once the project holds that step's work).
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
-  if (share !== null) return { share };
-  return { worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
+  const open = Boolean(unmetOnStep(ws.project, step.tool));
+  if (share !== null) return { share, ...(open && { open }) };
+  return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
 }
 
 // Steps whose job is to look (a table, a chart, a list of words): Next
@@ -31,7 +35,7 @@ const VIEWS = new Set(['compare', 'newCodesCurve', 'wordCounts', 'concordance', 
 export const isView = (tool) => VIEWS.has(tool);
 
 // Full ring: the step's own end is met.
-export const isFull = (progress) => progress.share !== undefined && progress.share >= 1;
+export const isFull = (progress) => progress.share !== undefined && progress.share >= 1 && !progress.open;
 // Started: any count above zero, or work saved on a step with no count.
 export const isStarted = (progress) => (progress.share ?? 0) > 0 || Boolean(progress.worked);
 
@@ -51,7 +55,7 @@ function shareOf(ws, step) {
     case 'preliminaryCoding': {
       const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
-      const { decided, coded, of: answers } = codingCount(ws);
+      const { decided, coded, of: answers } = codingStepCount(ws, step);
       return of(coded ? decided : 0, answers); // opening answers alone does not start coding
     }
     case 'codeCards': {
@@ -68,7 +72,7 @@ function shareOf(ws, step) {
       return run ? of(run.read.length, shownGroups(run).length) : null;
     }
     default: {
-      const count = SOURCE_COUNTS[step.tool]?.(ws);
+      const count = countOfStep(ws, step);
       return count ? of(count.done, count.of) : null;
     }
   }
@@ -79,12 +83,22 @@ function shareOf(ws, step) {
 // count only where the method does not keep them apart.
 export function codingCount(ws) {
   const { project } = ws;
-  const own = keepsImportedApart(project.method) ? (id) => project.ownCodesOf(id).length > 0 : undefined;
-  return codingProgress(project, sampleOf(ws) ?? ws.answers ?? [], own);
+  return codingProgress(project, sampleOf(ws) ?? ws.answers ?? [], ownCodes(project));
 }
 
-// "read for coding", or "coded" where every answer gets a code.
-export const codingVerb = (method) => (codesEveryAnswer(method) ? 'coded' : 'read for coding');
+const ownCodes = (project) => (keepsImportedApart(project.method) ? (id) => project.ownCodesOf(id).length > 0 : undefined);
+
+// The same for one coding step: a method that codes twice (framework: Coding,
+// then Indexing) counts each step's own answers (core/codingPasses.js).
+export function codingStepCount(ws, step) {
+  if (sampleOf(ws)) return { ...codingCount(ws), part: null };
+  return codingStepProgress(ws.project, ws.answers ?? [], ws.routeNav?.steps ?? [], step, ownCodes(ws.project));
+}
+
+// "opened for coding", or "coded" where every answer gets a code. "Read" is
+// what Familiarisation does (plan 6, week 3): temakart knows that an answer
+// was opened while coding, not that it was read.
+export const codingVerb = (method) => (codesEveryAnswer(method) ? 'coded' : 'opened for coding');
 
 // Plan 4, week 2: steps whose source names a point of "enough" but that
 // had no count (core/enough.js). Each gives { done, of, unit, verb } in
@@ -121,6 +135,9 @@ const SOURCE_COUNTS = {
   },
 };
 
+// The count a step's source counts in, or null for a step without one.
+export const countOfStep = (ws, step) => SOURCE_COUNTS[step.tool]?.(ws) ?? null;
+
 // Backlog 1.8 (design round "Done enough to move on", 9 Dec): the step's
 // own count in numbers, for the ruler beside Next, and where the method
 // puts "enough": { done, of, unit, end } or null for steps without one.
@@ -139,12 +156,12 @@ export function stepCount(ws, step) {
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
   if (project.codingPattern !== null) return null; // reading a pattern has no total (design round 31)
   const inSample = sampleOf(ws);
-  const { done, coded, of } = codingCount(ws);
+  const { done, coded, of, part } = codingStepCount(ws, step);
   if (!of) return null;
   // Mayring 2014: categories and criterion are revised after part of the
   // material; here the first sample is that part (A5, decide-now).
   const revise = inSample && project.method?.kind === 'mayringInductive';
-  return { done, coded, of, unit: 'answer', verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : 'all coded' };
+  return { done, coded, of, ...(part ? { unit: 'answer on this step', units: 'answers on this step' } : { unit: 'answer' }), verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : part ? `${part} coded` : 'all coded' };
 }
 
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
@@ -169,6 +186,8 @@ export function stepRule(method, count) {
     // (immersion), so "once" misstated them.
     return who ? `${who}: read all the answers, more than once if you can, before you code` : 'read every answer before you code';
   }
+  if (count.end === `${PART.REMAINING} coded`) return laterCodingRule(method);
+  if (count.end === `${PART.FIRST} coded`) return 'the remaining answers come in a later step';
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
   return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code the whole dataset; an answer may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
@@ -237,6 +256,7 @@ export function ringSvg(progress, number) {
 // What a screen reader hears after the step's name.
 export function progressWords(progress) {
   if (isFull(progress)) return 'finished';
+  if (progress.open && progress.share >= 1) return 'partly done';
   if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;
   if (progress.worked) return 'started';
   return 'not started';

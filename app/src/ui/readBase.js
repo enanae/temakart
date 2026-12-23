@@ -8,7 +8,7 @@ const number = (n) => n.toLocaleString('en-GB');
 // "67 of 150 students". With nobody read yet there is nothing to be out of.
 export const studentsOutOf = (count, base) => (base ? `${number(count)} of ${plural(base, 'student')}` : plural(count, 'student'));
 
-// "150 of 200 students read for coding (at least one answer)": said once on a
+// "150 of 200 students with at least one answer opened for coding": said once on a
 // screen that counts students, while the count's base is not the whole file.
 // '' once it is. One answer is enough to be in the base (answers come in
 // random order, so asking for all of a student's would leave nearly nobody
@@ -16,7 +16,7 @@ export const studentsOutOf = (count, base) => (base ? `${number(count)} of ${plu
 export function readBaseWords(project, answers) {
   const all = new Set(answers.map((a) => a.personId)).size;
   const read = studentsReadForCoding(project, answers).size;
-  return read < all ? `${number(read)} of ${plural(all, 'student')} read for coding (at least one answer)` : '';
+  return read < all ? `${number(read)} of ${plural(all, 'student')} with at least one answer opened for coding` : '';
 }
 
 export function readBaseHtml(ws) {

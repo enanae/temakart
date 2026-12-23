@@ -51,7 +51,6 @@ Agreement between coders	field: intercoder agreement (Krippendorff 2019)
 All	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 All codes	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 All memos	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
-All students (…, … read for coding)	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 All … you coded differently are	guide (Second coder; Send it to your partner, they import it)
 Alpha	field: Krippendorff 2019, alpha
 Also put in the … that … an answer	plain: counts and short list texts beside an item
@@ -395,7 +394,6 @@ Krippendorff’s alpha	guide (kept list; Krippendorff 2019)
 LDA (latent Dirichlet allocation)	field: Blei, Ng and Jordan 2003
 Last codebook change, at answer	field: Guest et al. 2020, run of answers without codebook change
 Last new code, at answer	field: Guest et al. 2020, run of answers without new codes
-Last session ….…	plain: project overview and coming back (design round 3)
 Laying out the map on this computer…	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
 Laying out the map on this computer…%	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
 Leave it out again	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
@@ -920,7 +918,7 @@ part …	guide (coded segment; plain words for a selection)
 … download…. …	plain: start screen and error messages, say what happened
 … on a map	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 … · … · closest other answer is only …	plain: counts and short list texts beside an item
-…. Open an unread answer	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+…. Open an answer not opened yet	plain: Overview, a piece of the data strip opens an answer not opened for coding yet (plan 6 week 3)
 …: names and definitions	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 …: when each last changed	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 ← Another file	plain: the table check, where the person confirms how the file is laid out (design round 25)
@@ -1174,7 +1172,7 @@ Place in the text	plain: puts a chosen quote into the analysis where you were wr
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
 Coded answers…	field: coded segments (CAQDAS); as the side panel of coding steps
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong et al. 2007); software: Word
-Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
+Quotes not in the analysis text:	plain: export heading for quotes chosen but not placed in the analysis (design round 53; “the text” was read as the answer, plan 6 week 3)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
 Systematic text condensation	field: Malterud 2012, Systematic text condensation (design round 52); round 16 cause F, one name for the method
@@ -1787,3 +1785,12 @@ Questions	plain: the study's questions as columns of the framework matrix (desig
 … before these	plain: screen reader name of the arrow to the codes left of those in view (plan 6, week 2)
 … after these	plain: screen reader name of the arrow to the codes right of those in view (plan 6, week 2)
 Show … more of the … left	software: Show more, with how many are left (Apple HIG lists; plan 6, week 2)
+Last time	plain: Overview, coming back: what the last session did (plan 6 week 3 design walk, 12 of 18)
+Still to do	plain: Overview, coming back: what is left on the step (“Left” was read as a direction; plan 6 week 3)
+Next step	software: wizards and Asana (“next steps”); the step after the one you stopped on
+No selection criterion	field: Mayring 2014 (selection criterion); what the step still lacks
+Not revised yet	field: Mayring 2014 (revision of the categories after part of the material)
+Not compared yet	field: Krippendorff 2019, Mayring 2014 (two codings are compared for agreement)
+No theme yet	field: Graneheim and Lundman 2004 (a theme links the categories)
+Last time, …: …	plain: project card: what the last session did, in counts (plan 6 week 3)
+Last opened …	software: macOS Finder “Date Last Opened”, Word and Google Docs lists of recent files

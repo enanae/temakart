@@ -11,7 +11,6 @@ import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
-import { plural } from './plural.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
 import { stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
@@ -19,7 +18,7 @@ import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
-import { meaningUnitCounts } from './coding/meaningUnitsView.js';
+import { whatIsLeft } from './whatIsLeft.js';
 
 export { WIDE }; // where other screens read it
 
@@ -58,11 +57,10 @@ export function markRail(container, ws) {
   markCountLine(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
-  placeNotStarted(container); // after the bracket, which makes its rows narrower
+  placeLeftWords(container); // after the bracket, which makes its rows narrower
   markNext(container, ws);
   placeProjectButtons(container);
-  fitRailThings(container);
-  fitLeftLines(container);
+  fitLeftWords(container);
   refitOnResize(container);
 }
 
@@ -72,51 +70,41 @@ const refitted = new WeakSet();
 function refitOnResize(container) {
   if (refitted.has(container)) return;
   refitted.add(container);
-  window.addEventListener('resize', () => fitLeftLines(container));
+  window.addEventListener('resize', () => fitLeftWords(container));
 }
 
-// On a long route the counts under rows left partly done could push the
-// list past the window (ta/reliability, 10 steps, at 1366 x 768). Then
-// they give way, first one first; the ring's arc still shows how far.
-const FRAME_WORDS = 106; // a margin under the route check's 120, which counts a little more (the frame around the list)
-function fitLeftLines(container) {
+// Where the list with its words is taller than the window, the rows stand
+// closer together; then the words of the first steps give way, first one
+// first. The ring still shows how far a step is, and a screen reader still
+// hears the words. The person's own list under the open step gives way before
+// both (fitRailThings).
+function fitLeftWords(container) {
   const route = $('.route', container);
   if (!route?.offsetParent) return;
-  // Too tall for the window, or more words than the frame may hold (the
-  // route check's frame limit, 120 words in the first view with the top
-  // bar; laptopSurvey ta/codebook reached 130 with the counts).
-  // The person's own names (the things under the current step, data-own)
-  // are left out, as the route check leaves them out (week 3: a Report
-  // listing its themes hid "Not started" though the list fitted).
-  const count = (text) => text.split(/\s+/).filter(Boolean).length;
-  const words = (el) => (el ? count(el.innerText ?? '') - $$('[data-own]', el).reduce((n, own) => n + count(own.innerText ?? ''), 0) : 0);
   const tooTall = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight;
-  // The words are counted on arrival at a step only: a code more on the open
-  // step must not take a line away above it (stillness).
+  // Once closer, or without its words, a row stays so until the next step, so
+  // the list keeps still while the person works.
   const arrival = leftOn.get(container);
-  const gaveWay = arrival.gaveWay;
-  const overflows = () => tooTall() || (!gaveWay && words(document.querySelector('header.top')) + words(route) > FRAME_WORDS);
-  route.classList.remove('tightRail');
-  const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
-  const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
-  for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
-  arrival.gaveWay = new Set([...(gaveWay ?? []), ...lines.filter((line) => line.hidden).map(stepOf)]);
-  // Then the words "Not started", only where it pushes a long step name onto a
-  // second line past a short window (ta/codebook at 1280 x 650); the heavier
-  // ring stays, and a screen reader still hears the word. Round 23: in a
-  // report's list the few words were traded away for the frame's count.
-  const notStarted = $$('.notStartedWord', container);
-  for (const word of notStarted) word.classList.remove('srOnly');
-  for (const word of notStarted) {
+  const words = $$('.leftWords', container);
+  const stepOf = (word) => word.closest('.routeStep').dataset.step;
+  route.classList.toggle('tightRail', Boolean(arrival.tight));
+  for (const word of words) word.classList.toggle('srOnly', arrival.gaveWay.has(stepOf(word)));
+  fitRailThings(container);
+  if (tooTall() || ownListCut(route)) { arrival.tight = true; route.classList.add('tightRail'); fitRailThings(container); }
+  for (const word of words) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
+    arrival.gaveWay.add(stepOf(word));
+    fitRailThings(container);
   }
-  // Last, the rows stand closer together (ta/codebook, 10 steps and a key
-  // line, was 19 px past a 768 px window; full route check, 22 Dec). Once
-  // closer they stay so until the next step, so the list keeps still.
-  arrival.tight = arrival.tight || tooTall();
-  route.classList.toggle('tightRail', arrival.tight);
-  fitRailThings(container);
+}
+
+// The person's own list under the open step (the report's themes) shows less
+// than about three of its rows.
+const OWN_ROWS = 100;
+function ownListCut(route) {
+  const list = $('.railThings', route);
+  return Boolean(list) && list.clientHeight < Math.min(OWN_ROWS, list.scrollHeight);
 }
 
 // Round 79: while the way (kind) waits until step 2, the list shows only
@@ -320,7 +308,7 @@ function markStepRule(container, ws, step, input = -1) {
   const full = share >= 1;
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
-  const unit = ` ${unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
+  const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
   const withCode = saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
   const sample = ofSample ? 'First sample: ' : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
@@ -431,72 +419,57 @@ export function markRailThings(container, ws) {
 //
 // Two states, so recursive methods are not told off for going back and
 // forth (Braun and Clarke 2021; Charmaz 2014): a step with nothing done is
-// said as "Not started" with a heavier ring; a step with some work keeps its
-// count in view, in the list's own grey.
+// said as "Not started" with a heavier ring; a step with some work says what
+// it has left (ui/whatIsLeft.js), in the list's own grey. Until plan 6, week 3
+// a partly done step had two counts under it, which the list had no room for
+// on the later steps, so it said nothing there.
 // Round 23 (4 of 6 panel readers): "Go on, come back later" and then
 // "Skipped" read as a telling-off. De-identify says what is left instead, in
-// the Overview's words, so both places say the same. Plan 5, week 1: the
-// others say "Not started", as the Overview and the report do.
-const notStartedWords = (ws, step) => (step.tool === 'deidentify' && ws.wordsLeft ? `${ws.wordsLeft} to check` : NOT_STARTED);
-const leftOn = new WeakMap(); // container -> { current, steps, left, untouched }
+// the Overview's words, so both places say the same.
+// While the first sample is open, two coding steps count the same answers, so
+// only the open one says what is left (its own line, under the title).
+const sameWork = (ws, a, b) => Boolean(sampleOf(ws)) && a.sameAs?.label === b.label;
+const notStartedWords = (ws, step) => (step.tool === 'deidentify' && whatIsLeft(ws, step)) || NOT_STARTED;
+const leftOn = new WeakMap(); // container -> { current, steps, left, untouched, gaveWay, tight }
 const NOT_STARTED_MEANS = 'No work here yet, and you have gone on to a later step';
+const NOT_STARTED_HTML = (words) => `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${words}</span>`;
+const LEFT_HTML = (words) => `<span class="leftWords"><span class="srOnly">, </span>${esc(words)}</span>`;
+
 function markLeft(container, ws) {
   const { steps, current } = ws.routeNav;
   const wide = matchMedia(WIDE).matches;
-  // Worked out on arrival at a step, not on every press, so a row's line
-  // never appears under the pointer while coding (stillness, round 72). The
+  // Worked out on arrival at a step, not on every press, so a row's words
+  // never appear under the pointer while coding (stillness, round 72). The
   // first answer opened while coding counts as read in Familiarisation too.
   const was = leftOn.get(container);
   const now = was && was.current === current && was.steps === steps ? was
-    : { current, steps, left: new Set(wide ? passedSteps(ws) : []), untouched: new Set(wide ? passedWithNothingDone(ws) : []) };
+    : { current, steps, left: new Set(wide ? passedSteps(ws) : []), untouched: new Set(wide ? passedWithNothingDone(ws) : []), gaveWay: new Set(), tight: false };
   const { left, untouched } = now;
   leftOn.set(container, now);
   for (const button of $$('.routeStep', container)) {
     const i = Number(button.dataset.step);
-    const untouchedHere = untouched.has(i); // design walk: from option B, said in words
     button.classList.toggle('left', left.has(i));
-    button.classList.toggle('notStarted', untouchedHere);
+    button.classList.toggle('notStarted', untouched.has(i));
     $('.leftWords', button)?.remove();
-    // "Not started" sits on the step's own row, after its name, so the list
-    // grows no taller (a 10-step route ran past a laptop window).
-    // Week 3 (handoff 2): what counts as started is work, not visits; the
-    // pointer shows it on the word (knowledge in the world, not in Help).
+    // The words sit on the step's own row, after its name, so the list grows
+    // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
-    if (untouchedHere) button.insertAdjacentHTML('beforeend', `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${notStartedWords(ws, steps[i])}</span>`);
-    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
-    const measure = button.parentElement.querySelector('.stepMeasure');
-    if (!measure || i === current) continue;
-    if (!left.has(i)) continue;
-    if (untouchedHere) continue; // its count is on the step itself
-    let text = '';
-    try { text = leftLine(ws, steps[i]); } catch { /* counts not ready yet */ }
-    measure.innerHTML = `<span>${esc(text)}</span>`;
-    measure.hidden = !text;
+    const words = untouched.has(i) ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : '';
+    if (!words) continue;
+    button.insertAdjacentHTML('beforeend', untouched.has(i) ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
+    $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well
   }
 }
 
-// Beside a long step name the words would squeeze it into three lines or
-// more (Mayring's "Category definition and level of abstraction"); then they
-// go under it.
-function placeNotStarted(container) {
-  for (const word of $$('.notStartedWord', container)) {
+// Beside a long step name the words would squeeze it into more lines than it
+// has alone; then they go under it.
+function placeLeftWords(container) {
+  for (const word of $$('.leftWords', container)) {
     const button = word.closest('.routeStep');
-    button.classList.toggle('wordBelow', linesOf($('.railName', button)) > 2);
+    const name = $('.railName', button);
+    const beside = linesOf(name);
+    button.classList.add('wordBelow');
+    if (beside <= linesOf(name)) button.classList.remove('wordBelow');
   }
 }
 const linesOf = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
-
-// What a row left partly done says: its own count, where it has one.
-function leftLine(ws, step) {
-  const count = stepCount(ws, step);
-  // Numbers and unit only: the step's name says what was done (frame word
-  // limit, laptopSurvey ta/codebook: 130 words in the first view).
-  // Coding says what is left: "896 of 1,195 answers" beside a report that
-  // says "649 of 1,195 answers coded" would be two numbers for one thing.
-  if (count?.coded !== undefined) {
-    const { units, condensed } = meaningUnitCounts(ws);
-    return `${plural(count.of - count.done, 'answer')} left${units && !condensed ? ', none condensed' : ''}`;
-  }
-  if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
-  return stepStatus(ws, step).split(', ')[0];
-}

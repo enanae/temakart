@@ -38,7 +38,7 @@ import { themeReviewsFrom } from './themeReviews.js';
 export { HELP, HELP_NAMES, ROUTES_VERSION } from './project/shared.js';
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, firstAnalysis = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -145,6 +145,11 @@ export class Project {
     // Design round 64: answers the person moved on from, the residue's
     // "judged" (opened is not judged). Saves from before count every read answer.
     this.judgedAnswers = new Set(judgedAnswers ?? readAnswers);
+    // Plan 6, week 3: answers first opened or coded on a method's later coding
+    // step, such as Indexing (core/codingPasses.js).
+    this.laterAnswers = new Set(laterAnswers);
+    this.onLaterCoding = () => false; // set by the workspace, never saved
+    this.leftAtStop = leftAtStop; // what the last step with work still had left, for the project card
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
   }
@@ -296,6 +301,8 @@ export class Project {
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       judgedAnswers: [...this.judgedAnswers],
+      laterAnswers: [...this.laterAnswers],
+      leftAtStop: this.leftAtStop,
       currentAnswer: this.currentAnswer,
       readingWays: this.readingWays.toJSON(),
       codingQuestion: this.codingQuestion,

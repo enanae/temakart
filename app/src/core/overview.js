@@ -30,7 +30,8 @@ function codesStillMade(inSession) {
 }
 
 // The last working session, from the audit trail and the coding times:
-// { start, end, minutes, answersCoded, codesMade: [names], lastSteps: [text] },
+// { start, end, minutes, answersCoded, codesMade: [names], lastCodes: [names as
+// the coding times keep them, newest first], lastSteps: [text] },
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
 export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
@@ -48,8 +49,16 @@ export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
   const inSession = [...entries].filter((e) => e.at >= start).sort((a, b) => a.at - b.at);
   const answersCoded = codedAt.filter((at) => at >= start && at <= end).length;
   const codesMade = codesStillMade(inSession);
+  const lastCodes = lastCodesUsed(codingTimes, start);
   const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
-  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastSteps };
+  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastCodes, lastSteps };
+}
+
+// The codes used last, each once. The coding times are kept per answer.
+const LAST_CODES = 3;
+function lastCodesUsed(codingTimes, since) {
+  const uses = Object.values(codingTimes).flatMap((byCode) => Object.entries(byCode)).filter(([, at]) => at >= since);
+  return [...new Set(uses.sort((a, b) => b[1] - a[1]).map(([code]) => code))].slice(0, LAST_CODES);
 }
 
 export const wordCount = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) ?? []).length;

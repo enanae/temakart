@@ -314,9 +314,9 @@ export function matrixWorkbook(project, context) {
   ] }));
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['Framework matrix', 'One sheet per theme, one row per student read for coding, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
+    ['Framework matrix', 'One sheet per theme, one row per student with an answer opened for coding, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
     ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
-    ['Empty cell', 'None of the student’s answers has the code (not indexed), or they are not read for coding yet.'],
+    ['Empty cell', 'None of the student’s answers has the code (not indexed), or they are not opened for coding yet.'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
     ...(letters ? [['Letters', 'Each student has a letter, the same on every sheet and in no order. Student numbers, ids and background information are left out; the researcher’s project keeps them.']] : []),

@@ -53,17 +53,26 @@ const noMemoOnCategories = (project) => {
 
 // Reflexive thematic analysis: how many themes are held against the whole
 // dataset, once that is begun (before, the step itself is not started).
-function unreviewedThemes(project) {
+function themeReviewCount(project) {
   const themes = decidesOnThemes(project.method) ? project.categories.top : [];
   const reviewed = themes.filter((theme) => reviewOf(project, theme).choice).length;
-  return reviewed && reviewed < themes.length ? `${reviewed} of ${themes.length} themes reviewed against the whole dataset` : '';
+  return { reviewed, left: reviewed ? themes.length - reviewed : 0, of: themes.length };
+}
+
+function unreviewedThemes(project) {
+  const { reviewed, left, of } = themeReviewCount(project);
+  return left ? `${reviewed} of ${of} themes reviewed against the whole dataset` : '';
 }
 
 // The changes decided on when the themes were reviewed; they are made where
 // themes are made, so until then the report shows the themes as they were.
-function unchangedThemes(project) {
+function themesToChange(project) {
   const themes = decidesOnThemes(project.method) ? project.categories.top : [];
-  const marked = themes.map((theme) => ({ theme, choice: reviewOf(project, theme).choice })).filter(({ choice }) => choice && choice !== THEME_REVIEW.KEEP);
+  return themes.map((theme) => ({ theme, choice: reviewOf(project, theme).choice })).filter(({ choice }) => choice && choice !== THEME_REVIEW.KEEP);
+}
+
+function unchangedThemes(project) {
+  const marked = themesToChange(project);
   return marked.length ? `still in the report as before: ${marked.map(({ theme, choice }) => `“${theme.name}” (marked ${THEME_REVIEW_NAMES[choice]})`).join(', ')}` : '';
 }
 
@@ -72,7 +81,7 @@ function unchangedThemes(project) {
 function unreadAnswers(project, answers) {
   if (codesEveryAnswer(project.method)) return '';
   const left = answers.filter(({ id }) => !isReadForCoding(project, id)).length;
-  return left ? `${left.toLocaleString('en-GB')} answer${left === 1 ? '' : 's'} not read for coding` : '';
+  return left ? `${left.toLocaleString('en-GB')} answer${left === 1 ? '' : 's'} not opened for coding` : '';
 }
 
 const noLatentTheme = (project) => isKind(project, 'qca', 'graneheim') && project.categories.top.length > 0 && !project.findings.themes.length;
@@ -122,6 +131,34 @@ const ON_LEAVING = [
     go: 'Go on without a memo',
   },
 ];
+
+const counted = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+const countedOr = (n, words) => (n ? words(n) : '');
+
+// Plan 6, week 3: the same things in the few words the list of steps has room
+// for, each on the one step where it is done. A step with one of these left
+// is not finished, whatever its own count says (ui/stepProgress.js).
+const LEFT_ON_STEP = {
+  codeCards: [(project) => noCriterion(project) && 'No selection criterion', (project) => unrevised(project) && 'Not revised yet'],
+  intercoder: [(project) => untested(project) && project.coders.recode && 'Not compared yet'],
+  categories: [
+    (project) => noLatentTheme(project) && 'No theme yet',
+    (project) => countedOr(categoriesWithoutMemo(project).length, (n) => `${counted(n, 'category', 'categories')} without a memo`),
+  ],
+  reviewThemes: [
+    (project) => countedOr(themeReviewCount(project).left, (n) => `${counted(n, 'theme')} to review`),
+    (project) => countedOr(themesToChange(project).length, (n) => `${counted(n, 'theme')} to change`),
+  ],
+};
+
+// The first of them for a step's tool, or ''.
+export function unmetOnStep(project, tool) {
+  for (const says of LEFT_ON_STEP[tool] ?? []) {
+    const words = says(project);
+    if (words) return words;
+  }
+  return '';
+}
 
 export function unmetOnLeaving(project, tool) {
   const check = ON_LEAVING.find(({ tools, unmet }) => tools.includes(tool) && unmet(project));

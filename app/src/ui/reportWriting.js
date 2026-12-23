@@ -153,7 +153,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     ? `<div class="diff condensate readOnly"><b>${esc(words.condensate)}</b><p>${esc(category.condensate)}</p></div>`
     : words.condensate && !prompt ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
   return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
-    ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in the text yet</p>
+    ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in your analysis text</p>
       <ul class="reportQuotes">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
     ${narrow ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}`;
 }
@@ -365,7 +365,7 @@ export function wireWriting(body, ws, known, openAnswer) {
       const quote = project.quotes.byId(button.dataset.unplace);
       project.unplaceQuoteFrom(category, quote.id, who(quote.answerId));
       ws.focusNext(`place-${category.id}-${quote.id}`);
-      ws.say(`The quote is out of the text of “${category.name}”, under it with the quotes not in the text yet.`);
+      ws.say(`The quote is out of the text of “${category.name}”, under it with the quotes not in your analysis text.`);
       ws.changed();
     };
   }
