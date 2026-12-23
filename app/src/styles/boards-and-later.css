@@ -157,7 +157,7 @@
 .freqTable td{text-align:right}
 .freqTable thead th{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 /* Plan 5, week 6: a long table keeps its column names under the report's header while it scrolls */
-@media (min-width:1024px){.reportProduct .freqTable thead th{position:sticky;top:76px;z-index:1;background:var(--paper)}}
+@media (min-width:1024px){.reportProduct .freqTable thead th{position:sticky;top:75px;z-index:1;background:var(--paper)}}
 .freqTable thead th+th{text-align:right}
 .freqTable tfoot tr:first-child>*{border-top:1px solid var(--ink)}
 .quotesOptional{margin-top:14px}.quotesOptional>summary{display:inline-flex;width:auto}

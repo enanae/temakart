@@ -59,7 +59,8 @@ const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
 // Words that say someone was the only one ("den eneste fra mitt studium"):
 // with a study programme or a background beside it, one person is left
 // (Saunders, Kitzinger and Kitzinger 2015, jigsaw identification; plan 5,
-// week 6). "Det eneste" is about a thing and is not looked for.
+// week 6). "Det eneste" is about a thing and is not looked for,
+// and in the person's own words it names a code, not a person.
 const ONLY_ONE = ['den eneste', 'den einaste', 'the only one', 'the only student'];
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
@@ -151,7 +152,7 @@ export function findWords(texts, own = []) {
     // A phrase the person added over the same words is the one to decide on.
     const added = own.flatMap((phrase) => phraseIn(text, phrase).map(({ word, start }) => ({ from: start, to: start + word.length })));
     const covered = (from, length) => added.some((a) => from < a.to && from + length > a.from);
-    for (const phrase of ONLY_ONE) for (const { word, start } of phraseIn(text, phrase)) if (!covered(start, word.length)) note(keyOf(phrase), word, ['only'], i, start);
+    if (texts[i].personId !== null) for (const phrase of ONLY_ONE) for (const { word, start } of phraseIn(text, phrase)) if (!covered(start, word.length)) note(keyOf(phrase), word, ['only'], i, start);
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
   const inSentence = new Map([...rows].map(([key, row]) => [key, row.uses]));
