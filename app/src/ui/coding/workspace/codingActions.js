@@ -1,6 +1,7 @@
 // Coding the answer in view: add, apply and remove codes, code parts, peek at and open a code, suggestions.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { QUOTE_REMINDER } from '../../../core/deidentify.js';
 import { otherValues, variableOf } from '../../../core/variables.js';
 import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
@@ -119,7 +120,7 @@ export class WorkspaceCoding {
     this.project.chooseQuote({ answerId: answer.id, personId: answer.personId, from: segment.from, to: segment.to }, { who: this.quoteWho(answer.id), words });
     this.focusNext(`quote-${segmentId}`);
     this.changed();
-    this.say(`Kept as a quote for the report (${this.project.quotes.size} so far).`);
+    this.say(`Kept as a quote for the report (${this.project.quotes.size} so far). ${QUOTE_REMINDER}`);
   }
 
   // Returns whether the text changed (and the screen was drawn again).

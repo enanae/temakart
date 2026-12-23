@@ -6,16 +6,18 @@ import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { quotesByCategory } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { quotesNote, withoutWho } from './forReaders.js';
 import { analysisOf, analysisTexts, hasAnalysis } from './analysis.js';
 
 // context: { answersById, numbers (personId -> blind number), groupNames,
-// leaveOut: Set of group keys left out }. Returns one row per quote under
+// leaveOut: Set of group keys left out, leaveOutWho: whether the file says
+// nothing about who said what (forReaders.js) }. Returns one row per quote under
 // each category it belongs to: { heading, codes, about, quote, student,
 // personId, groups: [[name, value]], why, answerId, answer }.
-export function quoteRows(project, { answersById, numbers, groupNames, leaveOut = new Set() }) {
+export function quoteRows(project, { answersById, numbers, groupNames, leaveOut = new Set(), leaveOutWho = false }) {
   const called = project.method?.called ?? 'themes';
   const { deid } = project;
-  const own = (text) => (text ? deid.shown(text, null) : '');
+  const own = ownWords(project, answersById, leaveOutWho);
   const rowsOf = (quotes, heading, codes, about, categoryId = null) => quotes.flatMap((quote) => {
     const answer = answersById.get(quote.answerId);
     if (!answer) return [];
@@ -41,6 +43,13 @@ export function quoteRows(project, { answersById, numbers, groupNames, leaveOut 
   ];
 }
 
+// The person's own words as a file holds them: with placeholders, and
+// without the students' numbers and ids when those are left out.
+function ownWords(project, answersById, leaveOutWho) {
+  const plain = leaveOutWho ? withoutWho([...answersById.values()]) : (text) => text;
+  return (text) => (text ? plain(project.deid.shown(text, null)) : '');
+}
+
 // The texts a quotes file holds, for the check before export (B3).
 export function quoteFileTexts(rows) {
   const texts = [];
@@ -56,10 +65,14 @@ export function quoteFileTexts(rows) {
   return texts;
 }
 
-const cite = (row) => [row.student, row.personId, ...row.groups.map(([name, value]) => `${name}: ${value}`)].join(', ');
+export const cite = (row) => [row.student, row.personId, ...row.groups.map(([name, value]) => `${name}: ${value}`)].join(', ');
+const quoteLine = (row, leaveOutWho) => (leaveOutWho ? `“${row.quote}”` : `“${row.quote}” (${cite(row)})`);
+
+// The first quote of a file, as the check before saving shows it.
+export const sampleQuote = ([row]) => (row ? { text: `“${row.quote}”`, who: cite(row), without: '' } : null);
 
 // Plain text with a heading per category, for pasting into a chapter.
-export function quotesText(rows, { title, groupNames }) {
+export function quotesText(rows, { title, groupNames, leaveOutWho = false }) {
   const lines = [title, ''];
   let heading = null;
   for (const row of rows) {
@@ -70,16 +83,17 @@ export function quotesText(rows, { title, groupNames }) {
       if (row.codes.length) lines.push(`Codes: ${row.codes.join(', ')}`);
       lines.push('');
     }
-    lines.push(`“${row.quote}” (${cite(row)})`);
+    lines.push(quoteLine(row, leaveOutWho));
     if (row.why) lines.push(`Why this quote: ${row.why}`);
     lines.push('');
   }
-  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. ${PLACEHOLDER_NOTE}`);
+  lines.push('', `${quotesNote(groupNames, leaveOutWho)} ${PLACEHOLDER_NOTE}`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 
 // The same rows as one spreadsheet sheet.
-export function quotesSheet(rows, groupNames) {
+export function quotesSheet(rows, groupNames, leaveOutWho = false) {
+  if (leaveOutWho) return [['Category or theme', 'Quote', 'Why this quote'], ...rows.map((row) => [row.heading, row.quote, row.why])];
   return [
     ['Category or theme', 'Quote', 'Student', 'Id in the file', ...groupNames, 'Why this quote', 'Answer id'],
     ...rows.map((row) => [row.heading, row.quote, row.student, row.personId, ...row.groups.map(([, value]) => value), row.why, row.answerId]),
@@ -91,10 +105,10 @@ export function quotesSheet(rows, groupNames) {
 // analysis with the quotes in place, each cited; then the quotes chosen
 // for it and not placed in the text yet. Written as it shows in the
 // project, with placeholders in.
-export function findingsText(project, rows, { title, groupNames }) {
-  const own = (text) => (text ? project.deid.shown(text, null) : '');
+export function findingsText(project, rows, { title, groupNames, answersById = new Map(), leaveOutWho = false }) {
+  const own = ownWords(project, answersById, leaveOutWho);
   const lines = [title, ''];
-  const quoteLine = (row) => [`“${row.quote}” (${cite(row)})`, ...(row.why ? [`Why this quote: ${row.why}`] : [])];
+  const linesOf = (row) => [quoteLine(row, leaveOutWho), ...(row.why ? [`Why this quote: ${row.why}`] : [])];
   const called = project.method?.called ?? 'themes';
   const section = (heading, about, codes, category, list) => {
     lines.push('', heading.toUpperCase());
@@ -106,11 +120,11 @@ export function findingsText(project, rows, { title, groupNames }) {
     for (const block of category ? analysisOf(category) : []) {
       if (block.quote === undefined) { if (block.text.trim()) lines.push(own(block.text.trim()), ''); continue; }
       const row = list.find((r) => r.quoteId === block.quote);
-      if (row) { placed.add(row.quoteId); lines.push(...quoteLine(row), ''); }
+      if (row) { placed.add(row.quoteId); lines.push(...linesOf(row), ''); }
     }
     const rest = project.findings?.byId(category?.id) ? [] : list.filter((r) => !placed.has(r.quoteId));
     if (placed.size && rest.length) lines.push('Quotes not in the text yet:', '');
-    for (const row of rest) lines.push(...quoteLine(row), '');
+    for (const row of rest) lines.push(...linesOf(row), '');
   };
   // Design round 55: the kind's own result first (storyline, surprises,
   // interpretation, meanings), where something is written.
@@ -122,7 +136,7 @@ export function findingsText(project, rows, { title, groupNames }) {
   }
   const loose = rows.filter((r) => !r.categoryId);
   if (loose.length) section(`Not under any of the ${called} yet`, '', [], null, loose);
-  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. ${PLACEHOLDER_NOTE}`);
+  lines.push('', `${quotesNote(groupNames, leaveOutWho)} ${PLACEHOLDER_NOTE}`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 

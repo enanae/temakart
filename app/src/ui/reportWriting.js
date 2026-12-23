@@ -7,6 +7,7 @@
 // (what "Choose quotes" listed under each theme before) and the memos on
 // the theme and its codes (Charmaz 2014: memos become the draft). A quote
 // chosen and not placed yet waits under the text until it is.
+import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { hlName, hlStyle } from './highlight.js';
@@ -258,8 +259,9 @@ export function writingSideHtml(ws, known) {
     const shown = all ? passages : passages.slice(0, SHOWN);
     // The answers are the person's data (data-own, screenLoad), as in Reviewing themes and Charting.
     const elsewhere = coded.length - passages.length;
-    const chosen = elsewhere ? `<p class="small">${elsewhere} of them ${elsewhere === 1 ? 'is a quote' : 'are quotes'} in the report already.</p>` : '';
-    list = shown.length ? `${chosen}<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
+    const chosen = elsewhere ? `${elsewhere} of them ${elsewhere === 1 ? 'is a quote' : 'are quotes'} in the report already.` : '';
+    const notes = [chosen, condensing(ws) ? '' : QUOTE_REMINDER].filter(Boolean).join(' ');
+    list = shown.length ? `${notes ? `<p class="small quoteReminder">${notes}</p>` : ''}<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
       const answer = byId.get(p.answerId);
       const pieces = quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p);
       const words = piecesText(pieces).trim().split(/\s+/);

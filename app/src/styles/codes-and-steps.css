@@ -448,3 +448,9 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .selectionRule{display:grid;gap:4px;max-width:var(--w-text);margin-bottom:16px}
 .selectionRule .field{width:100%}
 .unusualCount{margin:0 0 8px}
+/* Plan 6, week 1: the choice to leave out who said what, with a quote from
+   the file under it. The line under the quote keeps its height, so nothing
+   moves when the tick changes it. */
+.leaveOutWho{display:grid;gap:6px}
+.fileSample{margin:0;display:grid;gap:4px;border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.fileSample blockquote{margin:0;line-height:1.5}.fileSample .cite{min-height:1.5em}

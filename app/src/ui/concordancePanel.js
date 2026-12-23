@@ -10,6 +10,7 @@
 // answer being read does not move. Both say how many uses are the word as
 // written and how many are its other forms (design round 63), each form a
 // button that counts it on its own.
+import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { pressedWithModifier } from './keys.js';
 import { $, $$, esc } from './dom.js';
 import { markedTextHtml } from './shownText.js';
@@ -394,7 +395,7 @@ function keepLine(key) {
   ws.project.chooseQuote(place, { who, words: place.words });
   st.kept.add(key);
   ws.save?.();
-  ws.say?.(`Kept as a quote for the report (${ws.project.quotes.size} so far).`);
+  ws.say?.(`Kept as a quote for the report (${ws.project.quotes.size} so far). ${QUOTE_REMINDER}`);
   draw(`line-${key}`);
 }
 

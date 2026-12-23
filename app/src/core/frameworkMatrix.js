@@ -8,6 +8,7 @@ import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { lettersFor, withoutWho } from './forReaders.js';
 import { studentsReadForCoding } from './readForCoding.js';
 import { quoteText } from './quotes.js';
 
@@ -257,32 +258,46 @@ export function sheetNames(names) {
   });
 }
 
+// The first row with words in it, as the check before saving shows it.
+function sampleRow(tables) {
+  const row = tables.flatMap((t) => t.rows).find((r) => r.cells.some(Boolean));
+  if (!row) return null;
+  return { text: row.cells.find(Boolean), who: [row.student, row.personId, ...row.groups].join(', '), without: 'A letter for this student, such as “Student A”' };
+}
+
 // The spreadsheet: one sheet per theme, as Gale et al. lay it
 // out, and an About sheet. Returns { sheets, texts } (texts for the check
 // before export).
 export function matrixWorkbook(project, context) {
+  const { leaveOutWho = false } = context;
+  const plain = leaveOutWho ? withoutWho(context.answers) : (text) => text;
   const texts = [];
   const shown = (text, where) => {
-    const out = project.deid.shown(text, null);
+    const out = plain(project.deid.shown(text, null));
     texts.push({ text: out, where });
     return out;
   };
   const tables = matrixTables(project, context, shown);
   const names = sheetNames(tables.map((t) => t.name));
-  const sheets = tables.map((t, i) => ({ name: names[i], rows: [
+  const letters = leaveOutWho ? lettersFor(tables.flatMap((t) => t.rows.map((r) => r.personId)), context.random) : null;
+  const sheets = tables.map((t, i) => ({ name: names[i], rows: letters ? [
+    ['Student', ...t.codes],
+    ...[...letters].flatMap(([personId, letter]) => t.rows.filter((r) => r.personId === personId).map((r) => [letter, ...r.cells])),
+  ] : [
     ['Student', 'Id in the file', ...context.groupNames, ...t.codes],
     ...t.rows.map((r) => [r.student, r.personId, ...r.groups, ...r.cells]),
   ] }));
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
+    ['Framework matrix', 'One sheet per theme, one row per student read for coding, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
     ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
-    ['Empty cell', 'The student’s answers have no such code (not indexed).'],
+    ['Empty cell', 'None of the student’s answers has the code (not indexed), or they are not read for coding yet.'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
+    ...(letters ? [['Letters', 'Each student has a letter, the same on every sheet and in no order. Student numbers, ids and background information are left out; the researcher’s project keeps them.']] : []),
     ['De-identification', PLACEHOLDER_NOTE],
   ] });
   // The answers of the students named beside a group, for the check.
   const named = new Set(tables.flatMap((t) => t.rows.map((r) => r.personId)));
-  return { sheets, texts, quoted: context.answers.filter((a) => named.has(a.personId)) };
+  return { sheets, texts, quoted: context.answers.filter((a) => named.has(a.personId)), sample: sampleRow(tables) };
 }

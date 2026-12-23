@@ -9,6 +9,7 @@ import { studentsReadForCoding } from './readForCoding.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
+import { withoutWho } from './forReaders.js';
 import { inMethodWords, startsFromCodebook } from './methods.js';
 import { measureColumns, spssSyntax, usesVariables } from './variables.js';
 import { analysisRows, csvCells, HEAD } from './analysisTable.js';
@@ -102,9 +103,10 @@ export function countSheets(project, { answers, numbers, groupNames }) {
 
 // D3: the codebook, for an appendix. The example answer is shown with its
 // placeholders. answersById: Map of answers.
-export function codebookSheets(project, { answersById, shownAnswer }) {
+export function codebookSheets(project, { answersById, shownAnswer, leaveOutWho = false }) {
   const { texts, add } = collector();
-  const own = (text, where) => add(project.deid.shown(text ?? '', null), where);
+  const plain = leaveOutWho ? withoutWho([...answersById.values()]) : (text) => text;
+  const own = (text, where) => add(plain(project.deid.shown(text ?? '', null)), where);
   const codes = project.codeNames();
   // Design round 48: a quantitative codebook is a coding form: variables,
   // their value numbers, and the unit of analysis.
@@ -120,13 +122,13 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     // measurement (Neuendorf 2017, ch. 5).
     const level = category ? (project.categories.isOrdinal(category) ? 'Ordinal' : 'Nominal') : 'Present or absent';
     return [category ? own(category.name, 'category name') : '', own(code, 'code name'), ...(quant ? [category ? project.categories.numberOf(category, code) : '', level] : []), own(card.definition, 'code definition'),
-      own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? '', ...(origin ? [card.fromCodebook ? 'Codebook' : 'Answers'] : [])];
+      own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', ...(leaveOutWho ? [] : [card.example ?? '']), ...(origin ? [card.fromCodebook ? 'Codebook' : 'Answers'] : [])];
   };
   // In quantitative content analysis a variable's values are in number order.
   const inCategory = (c) => (quant ? c.codes.map((v) => codes.find((code) => sameName(code, v))).filter(Boolean) : codes.filter((code) => project.categories.categoryOf(code) === c));
   const ordered = [...project.categories.ordered().flatMap(inCategory),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
-  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id', ...(origin ? ['Came from'] : [])], ...ordered.map(rowOf)] }];
+  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', ...(leaveOutWho ? [] : ['Example answer id']), ...(origin ? ['Came from'] : [])], ...ordered.map(rowOf)] }];
   if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A value keeps its number when other values are removed, so numbers can have gaps. A code in no variable is present (1) or absent (0).'], ['Level of measurement', 'Nominal: the values have no order. Ordinal: the values are in order, lowest number lowest (Stevens 1946).']] });
   const book = project.categories;
   // Design round 44: grounded theory categories have a definition and
@@ -141,7 +143,9 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   // a thesis can show how the analysis changed (thematic map 1, 2, 3).
   const saved = project.rounds.flatMap((r) => r.saved.categories.map((c) => [r.n, isoDay(r.at), own(r.note ?? '', 'round note'), own(c.name, 'category name'), own(c.difference ?? '', 'what sets a category apart'), c.codes.map((code) => own(code, 'code name')).join('; ')]));
   if (saved.length) sheets.push({ name: 'Saved versions', rows: [['Version', 'Date', 'Note', 'Category', 'Description', 'Codes'], ...saved] });
-  return { sheets: inOwnWords(sheets, project.method), texts };
+  const shown = ordered.map((code) => project.codeCards.of(code).example).find((id) => id && answersById.has(id));
+  const sample = shown ? { text: shownAnswer(answersById.get(shown)), who: `Example answer id: ${shown}`, without: '' } : null;
+  return { sheets: inOwnWords(sheets, project.method), texts, sample };
 }
 
 // D5: the audit trail as a readable document, by day and by kind, with
@@ -157,9 +161,10 @@ const KINDS = [
   [null, 'Coding and categories'],
 ];
 
-export function trailText(project, { title }) {
+export function trailText(project, { title, answers = [], leaveOutWho = false }) {
   const { texts, add } = collector();
-  const own = (text, where) => add(project.deid.shown(text, null), where);
+  const plain = leaveOutWho ? withoutWho(answers) : (text) => text;
+  const own = (text, where) => add(plain(project.deid.shown(text, null)), where);
   const entries = [
     ...project.history.entries.map((e) => ({ ...e, kind: KINDS.some(([k]) => k === e.about) ? e.about : null })),
     ...project.memos.memos.map((m) => ({ at: m.at, kind: 'memo', text: m.text, memo: true })),
@@ -184,6 +189,7 @@ export function trailText(project, { title }) {
       }
     }
   }
+  if (leaveOutWho) lines.push('', 'Student numbers and ids are left out of this file. The researcher’s project keeps them.');
   return { text: `${lines.join('\r\n')}\r\n`, texts };
 }
 

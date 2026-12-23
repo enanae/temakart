@@ -10,7 +10,7 @@ import { withUncheckedCovered, wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
 import { wordsLeft, smallGroups, quotedOften } from '../core/exportCheck.js';
-import { quoteRows, quoteFileTexts, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
+import { quoteRows, quoteFileTexts, sampleQuote, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
@@ -23,6 +23,7 @@ import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
 import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { inMethodWords } from '../core/methods.js';
 import { choicePickHtml, bindChoicePick } from './choicePick.js';
+import { leaveOutWhoHtml, namedIn, LEAVES_OUT } from './leaveOutWho.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -34,50 +35,60 @@ const origin = (context) => `temakart ${context.draftFacts?.version ?? ''}`.trim
 const encode = (text) => new TextEncoder().encode(`\uFEFF${text}`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+// The report shows the memos too; this file does not.
+const titleOfFindings = (project) => productName(project).replace(/,? (?:and|beside) the memos by date$/, '');
+
 // Each export: make(ws, context) returns { files: [{ name, bytes, type }],
 // texts (what the check reads), quoted (answers named beside a group),
-// held (a few words for the audit trail) }. context: from the Report step.
+// held (a few words for the audit trail), sample (a quote as the file
+// names it) }. leaves: a file for readers, which can leave out who said
+// what (LEAVES_OUT); the others are for further work and need the number.
+// context: from the Report step.
 const EXPORTS = [
   // Epic D0: the method's own product as a file, first where there is one.
   {
     id: 'matrix',
+    leaves: 'matrix',
     label: 'Framework matrix',
     short: 'Spreadsheet: a sheet per theme, students by codes.',
     about: 'A spreadsheet with one sheet per theme: students as rows, codes as columns, your summary in each cell (Gale et al. 2013).',
     shown: (ws) => mainOf(ws.project) === MAIN.MATRIX,
     make(ws, context) {
-      const { sheets, texts, quoted } = matrixWorkbook(ws.project, context);
+      const { sheets, texts, quoted, sample } = matrixWorkbook(ws.project, context);
       const cells = ws.project.matrix.all().length;
-      return { files: [{ name: datedName('framework-matrix'), bytes: writeSheets(sheets) }], texts, quoted, held: plural(cells, 'summary', 'summaries') };
+      return { files: [{ name: datedName('framework-matrix'), bytes: writeSheets(sheets) }], texts, quoted, sample, held: plural(cells, 'summary', 'summaries') };
     },
   },
   {
     id: 'words',
+    leaves: 'lines',
     label: 'Word counts and concordance lines',
     short: 'Spreadsheet of your search terms and chosen lines.',
     about: 'A spreadsheet of your search terms: frequency and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose. The words you searched for go as you typed them, also if one is a name.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
       const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });
-      const { sheets, texts } = studiedWordsWorkbook(ws.project, tables, context);
+      const { sheets, texts, sample } = studiedWordsWorkbook(ws.project, tables, context);
       const quoted = tables.flatMap((t) => t.lines.map((q) => context.answersById.get(q.answerId)));
-      return { files: [{ name: datedName('word-counts'), bytes: writeSheets(sheets) }], texts, quoted, held: plural(tables.length, 'word') };
+      return { files: [{ name: datedName('word-counts'), bytes: writeSheets(sheets) }], texts, quoted, sample, held: plural(tables.length, 'word') };
     },
   },
   {
     id: 'quotesText',
+    leaves: 'quotes',
     label: 'Findings as text',
     format: 'Text for Word (.txt)',
     short: 'Each category with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
-    about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group. Opens in Word.',
+    about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group unless you leave them out. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      const text = findingsText(ws.project, rows, { title: productName(ws.project), groupNames: context.groupNames });
-      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, held: plural(rows.length, 'quote') };
+      const text = findingsText(ws.project, rows, { ...context, title: titleOfFindings(ws.project) });
+      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, sample: sampleQuote(rows), held: plural(rows.length, 'quote') };
     },
   },
   {
     id: 'quotesSheet',
+    leaves: 'quotes',
     inside: 'quotesText',
     label: 'Quotes as a spreadsheet',
     format: 'Quotes for Excel (.xlsx)',
@@ -85,7 +96,7 @@ const EXPORTS = [
     about: 'One row per quote, for sorting and filtering in Excel.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      return { files: [{ name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames) }]) }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), quotes: rows, held: plural(rows.length, 'quote') };
+      return { files: [{ name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames, context.leaveOutWho) }]) }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), quotes: rows, sample: sampleQuote(rows), held: plural(rows.length, 'quote') };
     },
   },
   {
@@ -101,13 +112,14 @@ const EXPORTS = [
   },
   {
     id: 'codebook',
+    leaves: 'codebook',
     label: 'Codebook',
     short: 'Definitions, rules and examples, for an appendix.',
     about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
     format: 'Excel (.xlsx)',
     make(ws, context) {
-      const { sheets, texts } = codebookSheets(ws.project, context);
-      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codeNames().length, 'code') };
+      const { sheets, texts, sample } = codebookSheets(ws.project, context);
+      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], sample, held: plural(ws.project.codeNames().length, 'code') };
     },
   },
   // The REFI-QDA codebook: the same codebook, in the exchange format
@@ -139,11 +151,12 @@ const EXPORTS = [
   },
   {
     id: 'trail',
+    leaves: 'trail',
     label: 'Audit trail',
     short: 'Every decision and memo, by day, and each relation between categories. Opens in Word.',
     about: 'Every decision and memo, by day and by kind, as text that opens in Word. For a supervisor or examiner.',
-    make(ws) {
-      const { text, texts } = trailText(ws.project, { title: `Audit trail: ${productName(ws.project).toLowerCase()}` });
+    make(ws, context) {
+      const { text, texts } = trailText(ws.project, { ...context, title: `Audit trail: ${productName(ws.project).toLowerCase()}` });
       return { files: [{ name: textName('audit-trail'), bytes: encode(text), type: TEXT_TYPE }], texts, quoted: [], held: plural(ws.project.history.size, 'entry', 'entries') };
     },
   },
@@ -205,16 +218,25 @@ const formatsFor = (ws, context, id) => EXPORTS.filter((e) => (e.id === id || e.
 
 const groupsLeftOut = (ws) => new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
 
+// Whether this file leaves out who said what: ticked in the open check.
+const leavesOutWho = (ws, entry) => Boolean(entry.leaves && ws.reportLeaveOutWho);
+
+const settled = (ws, entry, context) => ({ ...context, leaveOut: groupsLeftOut(ws), leaveOutWho: leavesOutWho(ws, entry) });
+
 // The file to save: a word nobody has checked shows as a placeholder.
-const fileOf = (ws, entry, context) => withUncheckedCovered(ws, () => entry.make(ws, { ...context, leaveOut: groupsLeftOut(ws) }));
+const fileOf = (ws, entry, context) => withUncheckedCovered(ws, () => entry.make(ws, settled(ws, entry, context)));
+
+// What a file for readers says about a student, or null.
+const sampleOf = (ws, entry, context) => (entry.leaves ? withUncheckedCovered(ws, () => namedIn(entry.make(ws, { ...settled(ws, entry, context), leaveOutWho: false }), context.answers)) : null);
 
 // What the check finds in one export, as it stands now: the words are
 // looked for in the text as it is before unchecked words are covered.
 function checkOf(ws, entry, context) {
-  const made = entry.make(ws, { ...context, leaveOut: groupsLeftOut(ws) });
+  const made = entry.make(ws, settled(ws, entry, context));
   const words = wordsLeft(wordRows(ws), ws.project.deid, made.texts);
   const decided = ws.project.report.smallGroups;
-  const groups = smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
+  // With the groups left out of the whole file there is no group to ask about.
+  const groups = leavesOutWho(ws, entry) ? [] : smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
   return { words, groups, often: quotedOften(made.quotes ?? []) };
 }
 
@@ -273,6 +295,7 @@ const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer'
 function checkHtml(ws, formats, context) {
   const entry = chosenOf(ws, formats);
   const { words, groups, often } = checkOf(ws, entry, context);
+  const sample = sampleOf(ws, entry, context);
   const wordItems = words.map(({ row, where, context: c, uses }) => {
     const key = esc(row.key);
     return `<li class="checkItem"><p><b>${esc(row.word)}</b> <span class="small">${esc(row.reasons.map((r) => REASONS[r]).join('; '))} · found ${uses} ${uses === 1 ? 'time' : 'times'} in this file</span></p>
@@ -289,10 +312,11 @@ function checkHtml(ws, formats, context) {
     <h4 id="checkTitle" tabindex="-1" data-focus="checkTitle">Check before saving: ${esc(formats[0].label.toLowerCase())}</h4>
     ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
+    ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample, groupNames: context.groupNames, on: leavesOutWho(ws, entry), answers: context.answers }) : ''}
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
       <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Every word that temakart found in this file has been checked.</p>'}
     <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
-    ${oftenHtml(often)}
+    ${oftenHtml(often, leavesOutWho(ws, entry))}
     <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
@@ -300,10 +324,10 @@ function checkHtml(ws, formats, context) {
 // Design walk of plan 5, week 6 (11 of 19 chose it): each student quoted
 // more than once opens to their quotes, to read together (external
 // cognition: the comparison is laid out, not remembered).
-function oftenHtml(often) {
+function oftenHtml(often, leftOut) {
   if (!often.length) return '';
   return `<section class="quotedOften" aria-labelledby="quotedOften"><h5 id="quotedOften">Students quoted more than once</h5>
-    <p class="small">Read each student’s quotes together: small details can point to one person.</p>
+    <p class="small">Read each student’s quotes together: small details can point to one person.${leftOut ? ' These numbers are shown here only, not in the file.' : ''}</p>
     <div class="oftenList">${often.map(({ student, quotes }) => `<details><summary>${esc(student)} · ${quotes.length} quotes</summary><ul data-own>${quotes.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}</div></section>`;
 }
 
@@ -319,7 +343,8 @@ function save(ws, entry, context, after = () => {}) {
   const made = fileOf(ws, entry, context);
   made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
   const name = made.files.map((f) => f.name).join(' and ');
-  ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}) to this computer`,
+  const without = leavesOutWho(ws, entry) ? `, without ${LEAVES_OUT[entry.leaves].what(context.groupNames)}` : '';
+  ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}${without}) to this computer`,
     { about: 'export', flag: savedUnchecked(words.length, groups.length) });
   ws.reportCheck = null;
   ws.reportSaved = name;
@@ -340,14 +365,16 @@ export function wireExports(body, ws, context, after = () => {}) {
       const entry = exportById(button.dataset.export);
       const formats = formatsFor(ws, context, entry.id);
       ws.reportFormat = null;
+      ws.reportLeaveOutWho = false; // each file has its own readers
       const { words, groups } = checkOf(ws, formats[0], context);
       ws.reportSaved = null;
-      // With one format and nothing to check, Save saves; with several,
-      // the check opens to offer them.
-      if (!words.length && !groups.length && formats.length === 1) { save(ws, entry, context, after); return; }
+      // With one format, nothing to check and nobody named, Save saves;
+      // otherwise the check opens.
+      const named = sampleOf(ws, formats[0], context);
+      if (!words.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
       const left = words.length + groups.length;
-      redraw('checkTitle', left ? `${left} things to look at before saving.` : 'Choose the format to save.');
+      redraw('checkTitle', left ? `${left} things to look at before saving.` : formats.length > 1 ? 'Choose the format to save.' : 'Check before saving.');
     };
   }
   const rowOf = (key) => wordRows(ws).find((r) => r.key === key);
@@ -366,6 +393,8 @@ export function wireExports(body, ws, context, after = () => {}) {
   }
   bindChoicePick(body, 'export-format', (id, focus) => { ws.reportFormat = id; redraw(focus); });
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context, after);
+  const who = $('#leaveOutWho', body);
+  if (who) who.onchange = () => { ws.reportLeaveOutWho = who.checked; redraw('leaveOutWho'); };
   const vectors = $('#withVectors', body);
   if (vectors) vectors.onchange = () => { ws.reportVectors = vectors.checked; };
   const close = $('[data-check-close]', body);
