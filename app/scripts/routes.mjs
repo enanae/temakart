@@ -185,6 +185,9 @@ const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}(\\s*, adde
 function onScreen(page, name, role = 'button') {
   return page.getByRole(role, { name, exact: typeof name === 'string' }).filter({ visible: true }).first();
 }
+// Mayring's codes are categories (version 1.3).
+const CLOSE_ANSWERS = /^Find answers close to this (code|category)$/;
+
 async function press(page, run, name, role = 'button') {
   const target = onScreen(page, name, role);
   // A menu can take a moment to open.
@@ -455,7 +458,7 @@ async function choosePartIfAsked(page, seen) {
 
 async function codeSome(page, device, run, waitForMeaning, shoot = async () => {}) {
   const seen = run.seen;
-  const field = onScreen(page, /^Code for /, 'combobox');
+  const field = onScreen(page, /^(Code|Category) for /, 'combobox');
   run.coded = true;
   const screen = await page.locator('#stepName').first().innerText().catch(() => 'coding');
   // Plan 4, week 1: codes that fit the answer on screen (lib/madeUpCodes.mjs),
@@ -494,8 +497,8 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
       // than 50 ms to draw one, so wait up to a second for it.
       // Seen once is enough: read again, it can fall in the one frame after the
       // similar answers arrive and the screen is redrawn.
-      const filled = await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).then(() => true, () => false);
-      const main = filled ? 'Apply code' : await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
+      const filled = await page.waitForFunction(() => /^Apply (code|category)/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).then(() => true, () => false);
+      const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
       if (!filled) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
       else seen.add('typing a code fills Apply code');
     }
@@ -582,13 +585,15 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
       await sleep(300);
     }
   }
-  const chip = page.getByRole('group', { name: 'Codes for this answer' }).getByRole('button').filter({ visible: true }).first();
+  const chip = page.getByRole('group', { name: /^(Codes|Categories) for this answer/ }).getByRole('button').filter({ visible: true }).first();
   if (await chip.count()) {
     await chip.click();
     await sleep(300);
-    if (await onScreen(page, 'Find answers close to this code').count()) {
+    // Greyed while the similar answers are being found, which a slow computer takes long over.
+    const close = onScreen(page, CLOSE_ANSWERS);
+    if (await close.count() && await close.isEnabled()) {
       seen.add('Find answers close to this code');
-      await press(page, run, 'Find answers close to this code');
+      await press(page, run, CLOSE_ANSWERS);
       await sleep(800);
     }
   }
