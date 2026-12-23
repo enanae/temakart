@@ -103,7 +103,7 @@ function onlySampleBox(ws) {
 // "N of 108 read": three numbers in two units. The sentence names no
 // number; the sample's count beside Code the sample is the one, in "read".
 function fileHolds(ws, kept) {
-  return ws.testProject.words`The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer. Your codebook, judgements and memos go with it, and a memo can quote an answer. The answers themselves do not go with it.`;
+  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have read (not its text), your codes and a check that your files match. Your codebook, judgements and memos go with it, and a memo can quote an answer.`;
 }
 
 function savePart(ws) {
