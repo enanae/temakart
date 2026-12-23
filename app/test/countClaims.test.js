@@ -15,6 +15,7 @@ test('a thing is found in each of the app’s own wordings', () => {
 test('a method that codes twice says each coding step’s own count, which is not the project’s', () => {
   assert.deepEqual(values('298 of 597 answers on this step opened for coding, 219 coded'), {});
   assert.deepEqual(values('298 of 597 answers opened for coding in step 5'), {});
+  assert.deepEqual(values('25 of 546 answers coded in step 6'), {});
 });
 
 test('a limit is not a count of the project', () => {
