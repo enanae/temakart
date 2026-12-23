@@ -26,7 +26,7 @@ const ADDED_IN = {
 
 const WHY = {
   deidentify: 'to replace names and other identifying words before you quote them',
-  compare: 'to show whether groups of students differ',
+  compare: 'to compare what groups of students said',
   intercoder: 'to check your coding with a second coder',
   noCodeFits: 'to find gaps in your codebook',
   negativeCases: 'to look for answers that do not fit your codes',

@@ -129,6 +129,18 @@ test('a word nearly always at the start of a sentence is an ordinary word', () =
   assert.equal(findWords(texts).some((r) => r.key === 'ja'), false);
 });
 
+test('the detail that says which one goes with "the only one", so it does not stay readable', () => {
+  const found = (text) => findWords([{ text, personId: 's1', where: 'answer' }]).filter((r) => r.reasons.includes('only')).map((r) => r.key);
+  assert.deepEqual(found('Som den eneste samiske studenten ble jeg spurt.'), ['den eneste samiske']);
+  assert.deepEqual(found('I was the only Sami student in my year.'), ['the only sami student']);
+  assert.deepEqual(found('Eg var den einaste frå mitt studium.'), ['den einaste']);
+  assert.deepEqual(found('It was the only reason.'), []);
+  const deid = new Deidentification();
+  const answer = { text: 'Jeg var den eneste. Som den eneste samiske studenten ble jeg spurt.', personId: 's1', where: 'answer' };
+  for (const row of findWords([answer])) if (row.reasons.includes('only')) deid.replace(row, [answer]);
+  assert.doesNotMatch(deid.shown(answer.text, 's1'), /eneste|samiske/);
+});
+
 test('words that say someone was the only one are found; "det eneste", about a thing, is not', () => {
   const texts = [{ text: 'Jeg var den eneste fra mitt studium. Det var det eneste tidspunktet.', personId: 's1', where: 'answer' }];
   assert.deepEqual(findWords(texts).map((r) => [r.key, r.reasons, r.uses]), [['den eneste', ['only'], 1]]);

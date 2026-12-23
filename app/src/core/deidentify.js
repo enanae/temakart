@@ -60,8 +60,15 @@ const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
 // with a study programme or a background beside it, one person is left
 // (Saunders, Kitzinger and Kitzinger 2015, jigsaw identification; plan 5,
 // week 6). "Det eneste" is about a thing and is not looked for,
-// and in the person's own words it names a code, not a person.
-const ONLY_ONE = ['den eneste', 'den einaste', 'the only one', 'the only student'];
+// and in the person's own words it names a code, not a person. The word
+// that says which one goes with it ("den eneste samiske"), or that detail
+// would stay readable beside the placeholder. A name keeps its own row.
+const FEW_WORDS = 'fra|frå|som|i|på|med|av|til|og|eller|er|var|from|in|who|that|with|of|to|and|or|is|was';
+const ONLY_ONE = [
+  new RegExp(`(?<!\\p{L})[Dd]en (?:eneste|einaste)(?: (?!(?:${FEW_WORDS})(?!\\p{L}))\\p{Ll}[\\p{L}-]*)?(?!\\p{L})`, 'gu'),
+  /(?<!\p{L})[Tt]he only (?:[\p{L}-]+ )?(?:one|student|person|woman|man|girl|boy)(?!\p{L})/gu,
+];
+const onlyOneIn = (text) => ONLY_ONE.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => ({ word: m[0], start: m.index })));
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
 const SENTENCE_END = /[.!?:;\n«"“(]\s*$/;
@@ -152,7 +159,7 @@ export function findWords(texts, own = []) {
     // A phrase the person added over the same words is the one to decide on.
     const added = own.flatMap((phrase) => phraseIn(text, phrase).map(({ word, start }) => ({ from: start, to: start + word.length })));
     const covered = (from, length) => added.some((a) => from < a.to && from + length > a.from);
-    if (texts[i].personId !== null) for (const phrase of ONLY_ONE) for (const { word, start } of phraseIn(text, phrase)) if (!covered(start, word.length)) note(keyOf(phrase), word, ['only'], i, start);
+    if (texts[i].personId !== null) for (const { word, start } of onlyOneIn(text)) if (!covered(start, word.length)) note(keyOf(word), word, ['only'], i, start);
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
   const inSentence = new Map([...rows].map(([key, row]) => [key, row.uses]));
