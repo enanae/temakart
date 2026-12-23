@@ -62,8 +62,8 @@ export function questionScope(ws) {
   // in the list of steps, one door; the phone has no list, so it stays here.
   const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
-  const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
-  const finalOption = final ? option(`p:${FINAL_TEST}`, `the final test’s sample · ${final.done} of ${final.size} read`, pattern === FINAL_TEST) : '';
+  const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} opened for coding`, pattern === RELIABILITY) : '';
+  const finalOption = final ? option(`p:${FINAL_TEST}`, `the final test’s sample · ${final.done} of ${final.size} opened for coding`, pattern === FINAL_TEST) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';

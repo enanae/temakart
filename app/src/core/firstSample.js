@@ -56,7 +56,7 @@ export function sampleRuleOf(method) {
 
 // What a source says about which students come first, where it says so.
 const SAMPLE_CHOICE = {
-  'ta/codebook': 'Brooks and others (2015) start from accounts that are as varied as possible.',
+  'ta/codebook': 'Brooks et al. (2015) start from accounts that are as varied as possible.',
 };
 export const sampleChoiceOf = (method) => SAMPLE_CHOICE[`${method?.id}/${method?.kind}`] ?? '';
 

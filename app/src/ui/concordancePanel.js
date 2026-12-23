@@ -100,7 +100,7 @@ function codingFormHtml(ws, st) {
 }
 
 function resultsHtml(ws, st, found) {
-  if (!found.uses) return `<p class="small" role="status">No uses of “${esc(st.word)}”. Words hidden by de-identification are never found.</p>`;
+  if (!found.uses) return `<p class="small" role="status">No uses of “${esc(st.word)}”. Words replaced in De-identify are never found.</p>`;
   const shownFound = st.only ? writtenOnly(found, st.word, ws.project.formsOf(st.word)) : found;
   const lines = sortLines(shownFound.lines, st.order).slice(0, st.shown);
   const quoting = forReport(ws) && st.quoting;

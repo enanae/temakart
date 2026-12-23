@@ -291,7 +291,7 @@ const SAT_KINDS = [
   [glyph('<circle cx="22" cy="14" r="9" class="hdBox"/><path d="M22 5V1M31 14h4M22 23v4M13 14H9" class="hdTick"/>'), 'Theoretical saturation (grounded theory)', 'categories stop gaining properties: Last new property', 'Glaser and Strauss 1967'],
 ];
 const CAPTION = `<span class="srOnly">The chart is evidence for an argument, not a verdict.</span><ul class="satKinds">${SAT_KINDS.map(([pic, name, what, source]) => `<li>${pic}<span><b>${name}</b>: ${what}. <span class="small">${source}</span></span></li>`).join('')}</ul>
-  <span class="small">Reflexive thematic analysis argues from information power instead (Malterud and others 2016; Braun and Clarke 2021).</span>`;
+  <span class="small">Reflexive thematic analysis argues from information power instead (Malterud et al. 2016; Braun and Clarke 2021).</span>`;
 
 // Press or Enter chooses a bar (again closes it); arrow keys, Home and End
 // move between bars.

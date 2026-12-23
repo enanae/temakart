@@ -65,7 +65,7 @@ function samplePart(ws) {
   const progress = sampleProgress(ws.testProject);
   const recoding = ws.testProject.coders.recode;
   const done = progress && progress.done >= progress.size;
-  const count = progress ? `<span class="small" id="sampleCount">${progress.done} of ${progress.size} ${recoding ? 'read again' : 'read'}</span>` : '';
+  const count = progress ? `<span class="small" id="sampleCount">${progress.done} of ${progress.size} opened for coding${recoding ? ' again' : ''}</span>` : '';
   const noCodes = ws.testProject.codes.names().length === 0;
   return `${noCodes ? NO_CODES_YET : ''}<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
@@ -79,7 +79,7 @@ function samplePart(ws) {
 // The final test's sample is drawn already: only the way to it.
 function codeSampleLine(ws) {
   const { done, size } = sampleProgress(ws.testProject);
-  return `<div class="nav"><button class="btn small ${done < size ? 'go ' : ''}" id="codeSample" data-focus="codeSample">Code the sample</button><span class="small" id="sampleCount">${done} of ${size} read</span></div>`;
+  return `<div class="nav"><button class="btn small ${done < size ? 'go ' : ''}" id="codeSample" data-focus="codeSample">Code the sample</button><span class="small" id="sampleCount">${done} of ${size} opened for coding</span></div>`;
 }
 
 // Design round 60 (F8): while there is a reliability sample, the coding
@@ -100,10 +100,10 @@ function onlySampleBox(ws) {
 // sample narrows the file is said under Help.
 // Round 19 walk, detail 5 (plan 2, C2): a count here ("2 answers you have
 // looked at") sat beside the step list's "1 of 119" coded and the sample's
-// "N of 108 read": three numbers in two units. The sentence names no
-// number; the sample's count beside Code the sample is the one, in "read".
+// "N of 108 opened for coding": three numbers in two units. The sentence names no
+// number; the sample's count beside Code the sample is the one, in "opened for coding".
 function fileHolds(ws, kept) {
-  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have read (not its text), your codes and a check that your files match. Your codebook, judgements and memos go with it, and a memo can quote an answer.`;
+  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have opened for coding (not its text), your codes and a check that your files match. Your codebook, judgements and memos go with it, and a memo can quote an answer.`;
 }
 
 function savePart(ws) {
@@ -116,7 +116,7 @@ function savePart(ws) {
     ${samplePart(ws)}
     <p class="small">${fileHolds(ws, kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. Your codebook, your judgements and all your memos go with it, and a memo can quote an answer. Names show as placeholders, also the ones not checked yet; search terms go as you typed them. The answers themselves never go in it. Once you start the sample, it holds codes only for the sample’s answers.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have opened for coding, the answer id, your codes and a check that you both have the same answer. Your codebook, your judgements and all your memos go with it, and a memo can quote an answer. Names show as placeholders, also the ones not checked yet; search terms go as you typed them. The answers themselves never go in it. Once you start the sample, it holds codes only for the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.testProject.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
@@ -305,7 +305,7 @@ function walker(ws, rows) {
 function recodeLine(ws) {
   const progress = sampleProgress(ws.testProject);
   if (ws.testProject.coders.recode) {
-    return `<p>You are coding the sample again: ${progress.done} of ${progress.size} read. Your first coding is kept.</p>
+    return `<p>You are coding the sample again: ${progress.done} of ${progress.size} opened for coding. Your first coding is kept.</p>
       <div class="nav"><button class="btn small go" id="compareFirst" data-focus="compareFirst"${progress.done ? '' : ' disabled'}>Compare with my first coding</button>
       <button class="btn small" id="undoRecode" data-focus="undoRecode">Restore my first coding</button></div>`;
   }
@@ -391,7 +391,7 @@ function comparePart(ws) {
   const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The ${ws.testProject.codeNoun[1]} compare as usual; say so in your methods section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
     <p>${summary}</p>${ws.isFinalTest && self(ws) ? '<p class="small">This shows that you coded the same way over time, not that another coder would agree (Krippendorff 2019). Your first coding stays the one your results are counted from, unless you settle a difference below.</p>' : ''}
-    ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each ${ws.testProject.codeNoun[0]} sits, so ${ws.testProject.codeNoun[1]} on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}
+    ${hasPartsKept(partner) ? '' : `<p class="notice">This file was imported before the app kept where each ${ws.testProject.codeNoun[0]} sits, so ${ws.testProject.codeNoun[1]} on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>`}
     ${modelNote}
     ${scoresAfter(ws)}
     ${rows.length ? walker(ws, rows) : ''}

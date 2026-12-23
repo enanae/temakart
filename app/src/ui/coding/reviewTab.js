@@ -121,7 +121,7 @@ export function renderReviewTab(body, ws) {
   body.innerHTML = `<div class="focusedStep reviewStep">
     ${headHtml(ws, g)}${ws.project.countsShown() ? readBaseHtml(ws) : ''}
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer opened for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
-    <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit (takes the codes of this ${g.one} off the answer), ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
+    <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit (removes the codes of this ${g.one} from the answer), ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list" data-arrows>${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
     ${wholeReading(project.method) ? `${wholeThemeHtml(ws, memoTheme)}<h3 class="themeAnswersHead">Its answers</h3>${panelHtml(ws, memoTheme)}` : `${panelHtml(ws, memoTheme)}${memoHtml(ws, memoTheme)}`}
   </div>`;
