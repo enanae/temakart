@@ -261,7 +261,8 @@ export function ringSvg(progress, number) {
   if (isFull(progress)) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
-    const shown = Math.max(0.08, progress.share) * c;
+    const most = progress.open ? 0.9 : 1; // something is missing: the arc never closes
+    const shown = Math.min(most, Math.max(0.08, progress.share)) * c;
     return `<svg class="ring part" viewBox="0 0 24 24" aria-hidden="true">${base}<circle class="arc" cx="12" cy="12" r="${r}" stroke-dasharray="${shown.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)" />${label}</svg>`;
   }
   return `<svg class="ring${progress.worked ? ' worked' : ''}" viewBox="0 0 24 24" aria-hidden="true">${base}${label}</svg>`;

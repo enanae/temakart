@@ -7,6 +7,7 @@
 // (what "Choose quotes" listed under each theme before) and the memos on
 // the theme and its codes (Charmaz 2014: memos become the draft). A quote
 // chosen and not placed yet waits under the text until it is.
+import { quoteSourceHtml } from './quoteSource.js';
 import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
@@ -154,7 +155,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     : words.condensate && !prompt ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
   return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
     ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in your analysis text</p>
-      <ul class="reportQuotes">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
+      <ul class="reportQuotes toChoose">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
     ${narrow ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}`;
 }
 
@@ -275,7 +276,7 @@ export function writingSideHtml(ws, known) {
         : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
       return `<li class="reportQuote">${body}${checkWordsHtml(ws, coveredIn(pieces), `side-${esc(p.key)}`)}
-        <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
+        ${quoteSourceHtml(who, `data-open-answer="${esc(p.answerId)}"`)}</li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small show" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {

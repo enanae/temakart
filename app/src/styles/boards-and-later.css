@@ -18,8 +18,8 @@
 .catTiles + .boardWrap .cats{grid-template-columns:1fr}
 .catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
 .catTile .catTileName{justify-self:start;font-weight:600;text-align:left}
-.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:var(--shown);border-color:var(--ink)}
-.catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1px solid var(--ink)} /* light blue among five highlighters is easy to miss, so the open tile has an edge too */
+.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper));border-color:var(--ink)}
+.catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18)} /* an open theme keeps its own colour */
 .catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
 .newTile .newTheme > .field{flex:1 1 auto}
@@ -48,7 +48,7 @@
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
-  .work:not(.atHome) .railThing[aria-current="true"]{background:var(--shown)}
+  .work:not(.atHome) .railThing[aria-current="true"]{border-color:var(--ink)} /* the step is light blue; the thing open in it has an edge, so the two never read as two selections (round 24) */
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
 }
 
@@ -366,7 +366,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:var(--r);border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
 .formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
-.formValue.on{background:var(--picked);font-weight:600}
+.formValue.on{background:var(--shown);font-weight:600}
 .formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media (pointer:coarse){.formValue{min-height:44px}}
 .formSummary{display:flex;flex-wrap:wrap;gap:6px}
@@ -439,14 +439,15 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .stepRule .srBar > span{display:block;height:100%;background:var(--dblue)}
   .stepRule .srBar:has(.srCoded) > span:first-child{background:var(--lblue)} /* read for coding; the part with a code is darker */
   .stepRule .srBar > .srCoded{position:absolute;inset:0 auto 0 0}
-  .stepRule.full .srBar > span:not(.srCoded){background:var(--green)}
-  .stepRule .srTick{color:var(--green);font-weight:700}
+  .stepRule.full .srBar > span:not(.srCoded){background:var(--done)}
+  .stepRule .srTick{color:var(--done);font-weight:700}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
   #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */
   /* List and Map stand on that line's row, at its left (plan 5, week 3). */
   .work:has([data-mapview]) .workInfo{margin-top:-12px}
-  .stepMoves:has(.stepRule){position:relative}
-  .stepMoves .stepRule{position:absolute;right:0;top:calc(100% + 3px)}
+  .stepHead:has(.stepRule){position:relative}
+  .stepMoves .stepRule{position:absolute;left:0;top:44px} /* version 1.3: starts under the title on every step, not wherever its length put it */
+  .work:has([data-mapview],[data-machineview]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{left:auto;right:0;text-align:right}
   .work:has(.stepRule) #progress{display:none} /* backlog 1.9: one count per step; the line carries it */
 }
 .carryCard .nav:has(.plainRemove){display:flex;align-items:center}

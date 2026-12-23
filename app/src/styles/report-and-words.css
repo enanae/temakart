@@ -127,7 +127,6 @@
 .focusedStep h3{margin:0}
 .focusList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .focusRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
-.focusRow.chosen:not(.shown){background:var(--picked)}
 .focusRow .focusName{flex:1 1 220px}
 .focusRow .toggle{flex:none}
 .focusRow .focusName{line-height:1.25}
@@ -253,7 +252,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 
 /* Round 6 (T6): one filled main button per screen. Where the work has its
    own main move (Next answer in coding), Next step is drawn in outline. */
-#nextStep[data-not-ready],.btn.go.second:not(.main){background:var(--paper);color:var(--ink);border-color:var(--ink)}
 #nextStep::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move; round 77: the step move's arrow is after its words */
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */

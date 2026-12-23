@@ -139,7 +139,7 @@ function firstSampleHtml(project) {
   const source = sample?.source ?? sampleSourceOf(project.method);
   const body = `<div class="seg ruleSeg" role="group" aria-label="Where coding starts" data-arrows>
     ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source && ownTag(project))}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source) && ownTag(project))}</div>`;
-  const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students. temakart drew them at random, as a place to start. That is temakart’s choice, not a rule of the method.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''} ${esc(sampleChoiceOf(project.method))}</p>`
+  const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students. temakart drew them at random, so your first codes do not come only from the students at the top of the file. That is temakart’s choice, not a rule of the method.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''} ${esc(sampleChoiceOf(project.method))}</p>`
     : source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : '';
   return ruleRow('Where coding starts', body, note);
 }

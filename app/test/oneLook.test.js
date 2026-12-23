@@ -26,11 +26,11 @@ test('a chip gets its shape from chips.css, and an area file only gives it a col
   assert.deepEqual(shaped.map((r) => r.selector).filter((s) => !s.startsWith(':is(') && !s.startsWith('button:is(')), []);
 });
 
-test('open or shown is one wash and chosen is one wash', () => {
+test('open or selected is one wash; only a theme keeps its own colour', () => {
   const selected = rules.filter(({ selector }) => /(\.on|\.shown|\.sel|\.chosen|\[aria-(pressed|selected)="true"\]|\[aria-current[^\]]*\])$/.test(selector));
   assert.ok(selected.length > 10, 'found the selected rules');
-  const own = selected.filter(({ body }) => /background:color-mix|inset \d+px 0 0/.test(body)).map((r) => r.selector);
-  assert.deepEqual(own, [], 'use --shown (open or shown) or --picked (chosen)');
+  const own = selected.filter(({ body }) => /background:color-mix\((?!in srgb,var\(--hl)|inset \d+px 0 0/.test(body)).map((r) => r.selector);
+  assert.deepEqual(own, [], 'use --shown (open or selected)');
 });
 
 test('greys and blues come from the tokens, not from a colour of their own', () => {

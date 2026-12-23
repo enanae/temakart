@@ -82,11 +82,11 @@ test('a deleted theme comes back in its place, and its colour is free meanwhile'
   assert.deepEqual(book.themes.map((t) => t.name), ['A', 'B', 'C']);
 });
 
-test('themes seven to twelve are striped, so no two of the first twelve look the same', () => {
+test('themes eleven to twenty are striped, so no two of the first twenty look the same', () => {
   const book = new ThemeBook();
-  for (let k = 0; k < 12; k++) book.create(`T${k}`);
+  for (let k = 0; k < 20; k++) book.create(`T${k}`);
   const looks = new Set(book.themes.map((t) => `${t.colour}/${t.striped}`));
-  assert.equal(looks.size, 12);
-  assert.equal(book.themes[6].colour, '--hl1');
-  assert.equal(book.themes[6].striped, true);
+  assert.equal(looks.size, 20);
+  assert.equal(book.themes[10].colour, '--hl1');
+  assert.equal(book.themes[10].striped, true);
 });

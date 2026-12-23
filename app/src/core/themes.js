@@ -3,10 +3,10 @@
 // Answers are referred to by unit id, so a saved theme book never holds
 // interview text.
 
-export const HIGHLIGHTERS = ['--hl1', '--hl2', '--hl3', '--hl4', '--hl5', '--hl6'];
+export const HIGHLIGHTERS = Array.from({ length: 10 }, (_, k) => `--hl${k + 1}`);
 const PROPOSALS_SHOWN = 5;
 
-// Six highlighters, each plain first and then striped, so up to twelve
+// Ten highlighters, each plain first and then striped, so up to twenty
 // themes never look the same. After that the looks repeat.
 const LOOKS = [false, true].flatMap((striped) => HIGHLIGHTERS.map((colour) => ({ colour, striped })));
 

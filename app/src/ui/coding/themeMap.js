@@ -13,6 +13,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { hlName } from '../highlight.js';
+import { nameLines, nameTextHtml } from './nameLines.js';
 import { groupWords } from '../../core/methods.js';
 import { placeDots, areaShapes, inside } from '../../map/mapCanvas.js';
 import { answerMapRequest } from '../../map/wholeMap.js';
@@ -23,6 +24,8 @@ const H = 520;
 const PAD = 24;
 const AREA_ALPHA = 0.26;
 const CHOSEN_ALPHA = 0.62;
+const NAME_LETTERS = 26; // on one line of a name
+const NAME_LINE = 18;
 
 // The answers of each category, as indexes into ws.answers.
 function categoryIndexes(ws, category) {
@@ -59,8 +62,10 @@ function ringPlaces(categories) {
 function nameBoxes(categories, centres) {
   const placed = [];
   return categories.map((c, k) => {
-    const w = Math.min(240, 24 + c.name.length * 8.4);
-    const box = { x: centres[k].x - w / 2, y: centres[k].y - 13, w, h: 26 };
+    const lines = nameLines(c.name, NAME_LETTERS);
+    const w = 24 + Math.max(...lines.map((line) => line.length)) * 8.4;
+    const h = 8 + lines.length * NAME_LINE;
+    const box = { x: centres[k].x - w / 2, y: centres[k].y - h / 2, w, h, lines };
     const hits = (b) => placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
     for (let tries = 0; tries < 16 && hits(box); tries++) box.y += tries % 2 ? 28 * (tries + 1) : -28 * (tries + 1);
     box.y = Math.max(2, Math.min(H - box.h - 2, box.y));
@@ -96,7 +101,7 @@ function svgHtml(ws, dots) {
     const on = chosen.includes(c.id);
     return `<g class="tmName${on ? ' on' : ''}" role="button" tabindex="0" data-pick="${c.id}" data-focus="mapPick-${c.id}" aria-pressed="${on}" aria-label="${esc(c.name)}, ${plural(ws.categoryStudents(c).size, 'student')}">
       <rect x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h}" rx="6" style="fill:var(${c.colour})"/>
-      <text x="${(b.x + b.w / 2).toFixed(1)}" y="${(b.y + 18).toFixed(1)}">${esc(c.name.length > 26 ? `${c.name.slice(0, 25)}…` : c.name)}</text></g>`;
+      ${nameTextHtml(b.lines, b.x + b.w / 2, b.y + b.h / 2, NAME_LINE)}</g>`;
   }).join('');
   return `<svg class="tmSvg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Your ${g.many} on a map. Press two to write what separates them.">
     <g aria-hidden="true">${areas}<g class="tmDots">${points}</g><g class="tmLines">${lines}</g></g>${names}</svg>`;

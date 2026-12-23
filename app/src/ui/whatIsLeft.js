@@ -42,8 +42,8 @@ const LEFT = {
   codeCards: (ws) => orNone(codebookCounts(ws.project).toDefine, (n) => `${plural(n, ...ws.project.codeNoun)} to define`),
   categories: groupingLeft,
   // Charmaz sets no number of answers a focused code must reach, so this is
-  // said as it is, not as work that must be done (grounded theory teacher).
-  focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `no focused code on ${plural(n, 'coded answer')}`) : ''; },
+  // said as it is, not as something missing (grounded theory teacher).
+  focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `${plural(n, 'answer')} with initial codes only`) : ''; },
 };
 
 // A step counted by its source: "1,063 cells to chart".

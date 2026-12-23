@@ -1809,3 +1809,5 @@ Its central organising concept: an idea the answers share, not only a topic	fiel
 Definition (optional)	field: Mayring 2019 (FQS 20(3), Art. 16, para. 19): definitions belong to deductive category application
 Making sense of the data	field: Elo and Kyngäs 2008 (preparation phase: making sense of the data and whole)
 Reading for a sense of the whole	field: Graneheim and Lundman 2004 (the text read through several times to obtain a sense of the whole)
+Optional	software: GOV.UK Design System and Microsoft form guidelines mark what need not be done “optional”; temakart’s own Compare groups step, passed without work (version 1.3)
+Student … · … in your data file	plain: whose words a quote is, and where to find them in the person’s own file; the press opens the answer (version 1.3)

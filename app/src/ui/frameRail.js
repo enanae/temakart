@@ -12,7 +12,7 @@ import { markBracket } from './railBracket.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
-import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
+import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
 import { stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
@@ -456,7 +456,7 @@ function markLeft(container, ws) {
     // The words sit on the step's own row, after its name, so the list grows
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
-    const words = untouched.has(i) ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : '';
+    const words = untouched.has(i) ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i < current && isOptional(steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untouched.has(i) ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well

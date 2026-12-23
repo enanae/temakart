@@ -6,6 +6,7 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
+import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
 import { plural } from './plural.js';
@@ -156,8 +157,7 @@ function noCodeHtml(ws, context) {
   const { project } = ws;
   const left = context.answers.filter((a) => project.readAnswers.has(a.id) && !project.codes.codesOf(a.id).length);
   const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-    <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
-    <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+    ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}"`)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
     <p class="small">${plural(left.length, 'answer')} opened for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
@@ -167,8 +167,7 @@ function noCodeHtml(ws, context) {
 function evidenceQuotesHtml(context, answers, key) {
   if (!answers.length) return '';
   return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
-      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}">Open the answer</button></div></li>`).join('')}</ul>`;
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}"`)}</li>`).join('')}</ul>`;
 }
 
 // Abductive analysis: each theory brought, what it predicts, and the
@@ -181,9 +180,8 @@ function surprisesHtml(ws, context) {
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
-      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}
-      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}"`)}
+      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}</li>`).join('');
     return `<h5>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}
       <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}${fitting(theory) ? `; ${plural(fitting(theory), 'answer')} marked as fitting it` : ''}</p>
@@ -233,8 +231,7 @@ function patternsHtml(ws, context) {
     const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
     const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
     const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
-      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in your data file</p>
-      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}"`)}</li>`).join('');
     return `<h5>${esc(p.name)}</h5>
       <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}</p>
       ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;

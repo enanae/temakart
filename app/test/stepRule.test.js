@@ -21,7 +21,9 @@ test('each kind of end has its rule, named after its source only where the sourc
 });
 
 test('a filled Next is filled on a coding screen too (it was drawn white at every step end)', () => {
-  assert.match(allCss(), /\.btn\.go\.second:not\(\.main\)\{background:var\(--paper\)/);
+  const css = allCss();
+  assert.ok(css.indexOf('.btn.main{') > css.indexOf('.btn:is(.go,.show,.decide){'), 'the main look comes last');
+  assert.doesNotMatch(css, /#nextStep[^{]*\{background/);
 });
 
 test('Code the remaining answers is a row of the step list, not a framed button', () => {

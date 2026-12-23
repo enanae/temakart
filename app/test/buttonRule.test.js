@@ -1,7 +1,7 @@
-// Design round 37 (7 Dec): one rule for how buttons look. Colour says what a
-// button does; a full fill means "your next move" (one per view, chosen by
-// ui/mainMove.js); open and selected are a light-blue wash; the ink ring is
-// keyboard focus only; codes on an answer are flat grey tags.
+// Version 1.3: one role, one look. The table of roles stands in
+// styles/foundation.css; these tests hold every screen to it. Main is dark
+// blue (yellow when you add something of your own), other buttons are white
+// with a coloured icon, open is light blue, green is only what is finished.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,11 +11,27 @@ import { allCss } from './lib/css.js';
 const css = allCss();
 const rule = (selector) => css.split('\n').find((line) => line.startsWith(selector)) ?? '';
 
-test('coloured buttons wear a wash of their colour unless they are the main move', () => {
-  assert.match(rule('.btn:is(.go,.make,.show,.decide){'), /color-mix\(in srgb,var\(--c\) var\(--wash\),var\(--paper\)\)/);
-  assert.match(rule('.btn.main.go{'), /background:var\(--dblue\)/);
-  assert.match(rule('.btn.main:is(.make,.decide){'), /background:var\(--c\)/);
-  for (const kind of ['go', 'make', 'show', 'decide']) assert.doesNotMatch(css, new RegExp(`\\.btn\\.${kind}\\{background:var\\(--`), `.btn.${kind} is filled for every button again`);
+test('main is filled, other buttons are white, and only adding wears a wash', () => {
+  assert.match(rule('.btn:is(.go,.show,.decide){'), /background:var\(--paper\);border-color:var\(--ink\)/);
+  assert.match(rule('.btn.make{background'), /color-mix\(in srgb,var\(--c\) \d+%,var\(--paper\)\)/);
+  assert.match(rule('.btn.main{'), /background:var\(--dblue\)/);
+  assert.match(rule('.btn.main.make{'), /background:var\(--yellow\)/);
+  const fills = css.split('\n').filter((line) => /^\s*[^{]*\.btn\.(go|show|decide)(?!\.on)[^{]*\{[^}]*background:(?!none|var\(--paper\)|var\(--panel\))/.test(line) && !/::before|::after/.test(line));
+  assert.deepEqual(fills, [], 'a kind of button has a fill of its own again');
+});
+
+test('green says finished and nothing else: no button, choice or open thing wears it', () => {
+  const green = css.split('\n').filter((line) => /\.(btn|on|chosen|shown|kind|mth|code)\b[^{]*\{[^}]*var\(--(green|done)\)/.test(line));
+  assert.deepEqual(green, []);
+  assert.doesNotMatch(css, /--picked/);
+});
+
+test('an open theme keeps its own colour', () => {
+  assert.match(rule('.catTile .catTileName[aria-pressed="true"]'), /var\(--hl/);
+});
+
+test('coding the sample is the main move only while it is not finished', () => {
+  assert.ok(MAIN_MOVES.includes('#codeSample.go'));
 });
 
 test('the ink ring means focus only: open and selected never draw one', () => {

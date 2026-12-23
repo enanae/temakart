@@ -1,6 +1,7 @@
 // Design round 27: the overlap of A and B, and the relations as a diagram.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { nameLines } from '../src/ui/coding/nameLines.js';
 import { overlapHtml, relationsMapHtml } from '../src/ui/coding/relateDrawings.js';
 
 test('the overlap shows the three counts and the three parts as one choice', () => {
@@ -23,4 +24,11 @@ test('an arrow runs from A to B, the way the sentence reads, with its words on i
 
 test('nothing is drawn before there is a relation or a core category', () => {
   assert.equal(relationsMapHtml([{ key: 'a', label: 'Time' }], [], null), '');
+});
+
+test('a long name breaks between words onto two lines before anything is cut', () => {
+  assert.deepEqual(nameLines('Real problems', 19), ['Real problems']);
+  assert.deepEqual(nameLines('Language between fields', 19), ['Language between', 'fields']);
+  const [, second] = nameLines('Interdisciplinarity as something the students make themselves', 19);
+  assert.match(second, /…$/, 'only a name longer than two lines is cut');
 });

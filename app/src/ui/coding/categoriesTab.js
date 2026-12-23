@@ -366,7 +366,9 @@ function toolTitle(ws, view) {
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
   if (view === 'beside') return `<h2 class="toolHead">Your ${g.many} beside your partner’s</h2>`;
   const key = ws.project.countsShown() ? '<span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>' : '';
-  return `<h2 class="toolHead">${ws.project.words`Your codes and ${g.many}`}</h2><div class="countsLine">${key}${countsSwitchHtml(ws)}</div>`;
+  // Both words stand in the step's name, so they are explained under it (round 24, user 17).
+  const heading = hasLatentThemes(ws) ? 'Manifest: what the text says. Latent: what it means underneath.' : ws.project.words`Your codes and ${g.many}`;
+  return `<h2 class="toolHead">${heading}</h2><div class="countsLine">${key}${countsSwitchHtml(ws)}</div>`;
 }
 
 export function renderCategoriesTab(body, ws) {

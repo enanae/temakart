@@ -6,6 +6,10 @@ import { leftBehind } from '../core/enough.js';
 import { stepProgress, stepCount, isFull, isStarted, isView } from './stepProgress.js';
 
 export const NOT_STARTED = 'Not started';
+// Comparing groups is temakart's own step and has nothing to finish, so a
+// person who has gone past it is told that it is no gap in the method.
+export const OPTIONAL = 'Optional';
+export const isOptional = (step) => step?.tool === 'compare' && Boolean(step.added);
 
 // Plan 5, week 4: saturation is looked at, and judged category by category;
 // "0 of 4 saturated" is a step not started, as elsewhere.

@@ -48,6 +48,14 @@ function switcher(ws, extra = '', groupsOn = true) {
 const readIn = (g, seen) => g.students.filter((id) => seen.has(id)).length;
 const allFew = (groups, seen) => groups.every((g) => readIn(g, seen) < SMALL_GROUP);
 
+// What to know before a count is read, above the table (version 1.3: below
+// it, a table of ten categories pushed the caution out of the window).
+const cautions = (groups, seen) => [
+  smallGroupsWarning(groups, seen),
+  // A tick-box set is compared box by box (multiple response set).
+  overlapping(groups) ? 'A student who ticked more than one box is counted in each of those groups.' : '',
+].filter(Boolean);
+
 // The rows of the table: the categories, or each code as a row of its own
 // (quantitative content analysis counts codes per group).
 const CODE_ROW = 'code:';
@@ -116,17 +124,12 @@ function sizesNote(ws, groups, seen) {
   const sizes = groups.map((g) => g.students.length);
   const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
   const parts = [];
-  const warn = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
   parts.push(ws.project.words('Each count is out of the students in that group with at least one answer opened for coding. Answers only read before coding do not count, as reading them says nothing about whether a code is missing.'));
-  const small = smallGroupsWarning(groups, seen);
-  if (small) warn.push(small);
-  // A tick-box set is compared box by box (multiple response set).
-  if (overlapping(groups)) warn.push('A student who ticked more than one box is counted in each of those groups.');
   if (reads.some((n) => n === 0)) parts.push('“Not opened for coding yet” means you have opened no answer in that group while coding.');
   parts.push(`Pale cells: nobody with an answer opened for coding in that group ${ws.project.words(rowWord(ws) === 'code' ? 'has that code' : 'is in that category')}.`);
-  // Design round 23: the key and any warning stay; the rest is under Help.
-  return `${stripKeyHtml()}${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
+  // Design round 23: the key stays; the rest is under Help.
+  return `${stripKeyHtml()}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }
 
 function answerLine(ws, i) {
@@ -234,7 +237,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? ws.project.codeNoun[1] : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? ws.project.codeNoun[1] : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)${cautions(groups, seen).map((line) => `<br>${line}`).join('')}</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">
