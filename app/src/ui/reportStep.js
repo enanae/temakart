@@ -382,7 +382,7 @@ function wireReport(body, ws) {
       const quote = project.quotes.byId(button.dataset.out);
       project.removeQuote(quote.id, who(quote));
       ws.focusNext('productTitle');
-      ws.say('The quote is out of the report. You can choose it again from the answer.');
+      ws.say('Removed the quote from the report. You can choose it again from the answer.');
       ws.changed();
     };
   }

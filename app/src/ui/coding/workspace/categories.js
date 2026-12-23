@@ -99,7 +99,7 @@ export class WorkspaceCategories {
     if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
     this.cueCodes(codes, { toId });
     for (const code of codes) this.project.categories.move(code, toId);
-    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `loose ${this.project.codeNoun[1]}`;
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `the ${this.project.codeNoun[1]} in no ${groupWords(this.project.method).one} yet`;
     this.project.history.add(this.project.words`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
     this.picked = [];
     this.focusNext('categoryField');
@@ -232,7 +232,7 @@ export class WorkspaceCategories {
     this.cueCodes([code], { travel, toId });
     this.focusAfterLeaving(code, toId, `code-${code}`);
     this.project.categories.move(code, toId, fromId);
-    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `loose ${this.project.codeNoun[1]}`;
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : `the ${this.project.codeNoun[1]} in no ${groupWords(this.project.method).one} yet`;
     this.project.history.add(this.project.words`Moved the code “${code}” to ${to}`);
     this.changed();
     this.say(`Moved “${code}” to ${to}.`);

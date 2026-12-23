@@ -98,6 +98,16 @@ const NEVER = [
   [/\bcode the rest\b(?! of)/i, 'say "code the remaining answers" (guide)'],
   [/\bin saved files\b/i, 'say "in the files you save from it" (privacy text must be exactly true)'],
   [/^Skipped$/, 'say "Not started" (guide)'],
+  // Daily phrasing check, 23 Dec: the same causes in new shapes. "And
+  // others" for et al.; a longer "takes the codes of this … off"; words
+  // are replaced in De-identify, not hidden; coding a sample is counted in
+  // answers opened for coding, as everywhere else.
+  [/\band others,? \(?\d{4}/i, 'say "et al." (one citation form)'],
+  [/\btakes? the \S+(?:\s+\S+){1,6}?\s+off\b/i, 'say "Remove" (guide: Taking a code off an answer)'],
+  [/\bhidden by de-identification\b/i, 'say "replaced in De-identify" (guide: Replace with a placeholder)'],
+  [/\bis out of the (report|text)\b/i, 'say "Removed … from" (guide: Taking any item out)'],
+  [/\bloose codes?\b/i, 'say "codes in no category yet" / "codes outside the variables" (guide)'],
+  [/… of … read in the … sample|sample (·|again:) … of … read\b/, 'say "opened for coding" (guide: How far coding is)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.
@@ -110,6 +120,11 @@ test('the label finder reads labels out of templates, with values as …', () =>
   assert.equal(bareLabel('Undo'), 'Undo');
   assert.equal(bareLabel('btn small'), null);
   assert.equal(bareLabel('A whole sentence. Then another.'), null);
+});
+
+// 23 Dec: a sentence in plain quotes showed its ${…} to the person, code and all.
+test('no sentence shows the code of a value instead of the value', () => {
+  assert.deepEqual(appText(SRC).filter(({ text }) => text.includes('${')), []);
 });
 
 test('every label in the app is in labels.txt, with a source', () => {

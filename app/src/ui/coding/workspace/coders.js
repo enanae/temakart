@@ -224,7 +224,7 @@ export class WorkspaceCoders {
     const i = here ? this.current : this.nextInMixedOrder(null);
     if (i !== null) this.go(i, { way: WAYS.MIXED });
     window.scrollTo(0, 0);
-    this.say(`${words[0].toUpperCase()}${words.slice(1)}: ${progress.done} of ${progress.size} read.`);
+    this.say(`${words[0].toUpperCase()}${words.slice(1)}: ${progress.done} of ${progress.size} opened for coding.`);
   }
 
   recodeTheSample() {

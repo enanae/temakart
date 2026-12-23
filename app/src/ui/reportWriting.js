@@ -366,7 +366,7 @@ export function wireWriting(body, ws, known, openAnswer) {
       const quote = project.quotes.byId(button.dataset.unplace);
       project.unplaceQuoteFrom(category, quote.id, who(quote.answerId));
       ws.focusNext(`place-${category.id}-${quote.id}`);
-      ws.say(`The quote is out of the text of “${category.name}”, under it with the quotes not in your analysis text.`);
+      ws.say(`Removed the quote from the analysis of “${category.name}”. It is now with the quotes not in your analysis text.`);
       ws.changed();
     };
   }

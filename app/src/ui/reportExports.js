@@ -369,7 +369,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       const { checkOut: id } = button.dataset;
       const { answerId } = project.quotes.byId(id);
       project.removeQuote(id, ws.quoteWho?.(answerId) ?? `answer ${answerId}`);
-      redraw('checkQuotes', 'The quote is out of the report and this file. You can choose it again from the answer.');
+      redraw('checkQuotes', 'Removed the quote from the report and from this file. You can choose it again from the answer.');
     };
   }
   watchShown(body, ws.reportShown ?? new Set());
