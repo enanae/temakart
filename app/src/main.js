@@ -88,6 +88,9 @@ function showStart(reopen = null, newOf = null) {
   renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id), reopen, newOf });
 }
 
+// Lets the page answer clicks before the next piece of work.
+const aTurn = () => new Promise((resolve) => { setTimeout(resolve, 1); });
+
 // A table made for people (a cross-tab) is unfolded on its own screen; any
 // other file goes to "Check the columns". resume: the saved work to carry
 // on with, from the start page's card; it opens at its step when the file
@@ -96,6 +99,7 @@ function showStart(reopen = null, newOf = null) {
 async function showFile(buffer, fileName, resume = null, refiCodes = null) {
   fileChosen = true;
   const sheets = readSheets(buffer);
+  await aTurn(); // reading and drawing are two short waits, not one long one (plan 5, week 6)
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
   const layouts = sheets.map(findCrossTab).filter(Boolean);

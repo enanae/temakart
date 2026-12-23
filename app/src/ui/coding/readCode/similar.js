@@ -80,7 +80,7 @@ export function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
     return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>${hiddenHelpHtml(ws)}</div>`;
   }
-  if (!ws.similarReady()) return readyLineHtml(ws, '', { waiting: true, first: waitsForSample(ws) }) + rememberOfferHtml(ws.corpus.keepChoice);
+  if (!ws.similarReady()) return readyLineHtml(ws, 'You can code meanwhile.', { waiting: true, first: waitsForSample(ws) }) + rememberOfferHtml(ws.corpus.keepChoice);
   const near = codeNeighbours(ws);
   if (near) return nearCodeBox(ws, near);
   // Design round 50: "Why these?" explains them in place (whyThese.js);

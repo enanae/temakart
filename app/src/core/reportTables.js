@@ -3,6 +3,7 @@
 // for the check before export (B3): { sheets | text, texts: [{ text,
 // where }] }. Everything the person wrote passes through De-identify's
 // placeholders too. Pure functions; the screen saves the result.
+import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { sameName } from './names.js';
 import { studentsReadForCoding } from './readForCoding.js';
 import { groupStudents } from './groups.js';
@@ -94,7 +95,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
     ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
     ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read for coding in the group, as in the app. Each column name shows the group size and how many students in it were read for coding.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
-    ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
+    ['De-identification', PLACEHOLDER_NOTE],
   ] });
   return { sheets: inOwnWords(sheets, project.method), texts };
 }
@@ -242,7 +243,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     '',
     'Columns: answer_id and id_in_file are from the data file; student is the student’s number in this project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
-    'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
+    'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for the words replaced in De-identify and for words found there but not checked yet.',
     'codes: every code of the answer, on the whole answer or on part of it. Every code is also in the analysis-table file, one row per judgement: a code on a whole answer or on part of one (with start and end as character places in the answer), a theme an answer fits, a student’s account placed in a category, a framework cell.',
     ...(measured ? ['v_ columns: one per variable, its value number (empty: no value); c_ columns: one per code in no variable, 1 present, 0 absent. The labels are in the .sps file beside it, for SPSS; R reads the CSV as it is (read.csv). One answer is one unit of analysis.'] : []),
     // Design round 51: ordinal columns, and how R reads them in order.

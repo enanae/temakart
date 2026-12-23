@@ -56,10 +56,10 @@
 .routeStep.later{color:var(--soft)}
 .routeStep[aria-current="step"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
 .routeStep[aria-current="step"] .n{border-color:#fff}
-.preStep{max-width:760px}
+.preStep{max-width:var(--w-text)}
 /* Guidelines assessment (8 Dec, data-ink; space before boxes): the step itself has no frame;
    each list of words to check is the one box. */
-.deidStep{max-width:900px;display:grid;gap:12px;align-content:start}
+.deidStep{display:grid;gap:12px;align-content:start}
 .deidProgress{margin:0}
 .deidAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .deidAdd label{flex:1 1 100%}
@@ -118,7 +118,7 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
-.keyWords{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:900px}.keyWords h2{margin:0}
+.keyWords{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.keyWords h2{margin:0}
 .keyMin .field{width:5em;display:inline-block;margin:0 4px}
 .keyTable{border-collapse:collapse;font-size:var(--t-sub)}
 .keyTable caption{text-align:left;font-size:var(--t-sub);padding-bottom:6px}
@@ -126,7 +126,6 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
 .keyTable th[scope=row],.keyTable thead th:first-child{text-align:left}
 .countTable th small{display:block;font-weight:400;color:var(--soft)}
 .countWords h3{margin:8px 0 0}
-.keyWords.countWords{max-width:none}
 .wordPicks{display:flex;flex-wrap:wrap;gap:8px}
 .wordPicks small{font-weight:400;margin-left:4px}
 .wordSearch #lookWord{max-width:320px}
@@ -214,7 +213,7 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .why{font-size:var(--t-sub);color:var(--soft);margin:0}
 .meaningWait{min-height:280px;border:1.5px dashed var(--line);border-radius:var(--r);padding:16px}
 .meaningWait .meaningStatus{margin:0}
-.remember{margin:20px 0 16px;align-items:flex-start;max-width:720px}
+.remember{margin:20px 0 16px;align-items:flex-start;max-width:var(--w-text)}
 .remember input{margin-top:2px;flex:none}
 .remember .small{display:block;margin-top:4px}
 /* Backlog 1.3: the work is always kept, said with a mark above the file box. */

@@ -282,7 +282,7 @@ export function writingSideHtml(ws, known) {
   return `<div class="sideHead"><h2>${hlName(category)}</h2></div>
     <div class="seg" role="group" data-arrows aria-label="Show">
       <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers${left}</button>
-      <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">Memos ${memos.length}</button>
+      <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">Memos on it ${memos.length}</button>
     </div>
     <div class="sidePanel">${list}</div>`;
 }

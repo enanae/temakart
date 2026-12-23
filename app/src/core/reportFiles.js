@@ -2,6 +2,7 @@
 // opens in Word and as a spreadsheet. Everything is written as it shows in
 // the project, with placeholders in, including the person's own words
 // (code and category names, notes). Made in the browser; nothing is sent.
+import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { quotesByCategory } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
@@ -73,7 +74,7 @@ export function quotesText(rows, { title, groupNames }) {
     if (row.why) lines.push(`Why this quote: ${row.why}`);
     lines.push('');
   }
-  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
+  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. ${PLACEHOLDER_NOTE}`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 
@@ -121,7 +122,7 @@ export function findingsText(project, rows, { title, groupNames }) {
   }
   const loose = rows.filter((r) => !r.categoryId);
   if (loose.length) section(`Not under any of the ${called} yet`, '', [], null, loose);
-  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
+  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. ${PLACEHOLDER_NOTE}`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 

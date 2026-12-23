@@ -42,10 +42,15 @@ export const REASONS = Object.freeze({
   own: 'added by you',
 });
 
+// What a saved file says about its placeholders, and what no rule looks
+// for (plan 5, week 6: the wording must not promise more than is checked).
+export const NOT_LOOKED_FOR = 'details that together point to one student, or dialect';
+export const PLACEHOLDER_NOTE = `Words replaced in De-identify, and words found there but not checked yet, are shown as placeholders such as [person 1]. temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}.`;
+
 // The versions of the lists, for the audit trail (B4).
 export const LIST_VERSION = '2026-12-04';
 
-const lower = (word) => word.toLocaleLowerCase('nb');
+const lower = (word) => word.toLowerCase(); // the same as in Norwegian, and much faster than asking for its locale at every word
 const NAME_SET = new Set(FIRST_NAMES.map(lower));
 const PLACE_SET = new Set(PLACES.map(lower));
 const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
@@ -84,8 +89,13 @@ export function wordsIn(text) {
 
 // Every word in one text with the reasons a rule finds, [] for most.
 function everyWordIn(text) {
+  // Only what stands between two words can end a sentence, so only that is
+  // looked at (plan 5, week 6: reading everything before each word again
+  // took a third of the wait when a method opens on a slow laptop).
+  let lastEnd = 0;
   return [...text.matchAll(WORD)].map((match) => {
-    const atStart = match.index === 0 || SENTENCE_END.test(text.slice(0, match.index));
+    const atStart = match.index === 0 || SENTENCE_END.test(text.slice(lastEnd, match.index));
+    lastEnd = match.index + match[0].length;
     return { word: match[0], start: match.index, reasons: reasonsFor(match[0], atStart) };
   });
 }

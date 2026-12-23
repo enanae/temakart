@@ -31,7 +31,7 @@ function whereWords(ws) {
     const where = placeWords(answer, [ws.chosen]);
     return /^sentence \d+$/.test(where) ? `${where} of ${count}` : where;
   }
-  return count > 1 ? 'Click a sentence to choose it' : SELECT_WORDS;
+  return count > 1 ? 'Click a sentence, or press ↓' : SELECT_WORDS;
 }
 
 // Chooses a part of the open answer, or the whole answer (null), and shows

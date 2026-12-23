@@ -8,8 +8,8 @@ import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
 import { withUncheckedCovered, wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
-import { projectTexts, REASONS } from '../core/deidentify.js';
-import { wordsLeft, smallGroups } from '../core/exportCheck.js';
+import { projectTexts, REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
+import { wordsLeft, smallGroups, quotedOften } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
@@ -73,7 +73,7 @@ const EXPORTS = [
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
       const text = findingsText(ws.project, rows, { title: productName(ws.project), groupNames: context.groupNames });
-      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
+      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, held: plural(rows.length, 'quote') };
     },
   },
   {
@@ -85,14 +85,14 @@ const EXPORTS = [
     about: 'One row per quote, for sorting and filtering in Excel.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      return { files: [{ name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames) }]) }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
+      return { files: [{ name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames) }]) }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), quotes: rows, held: plural(rows.length, 'quote') };
     },
   },
   {
     id: 'counts',
     label: 'Counts per group, student and answer',
     format: 'Counts for Excel (.xlsx)',
-    short: 'Counts for Excel, one sheet per table; or one row per answer, for SPSS or R.',
+    short: 'Counts for Excel, one sheet per table; or one row per answer, for SPSS or R, with a file that names the settings and the embedding model.',
     about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
     make(ws, context) {
       const { sheets, texts } = countSheets(ws.project, context);
@@ -140,7 +140,7 @@ const EXPORTS = [
   {
     id: 'trail',
     label: 'Audit trail',
-    short: 'Every decision and memo, by day. Opens in Word.',
+    short: 'Every decision and memo, by day, and each relation between categories. Opens in Word.',
     about: 'Every decision and memo, by day and by kind, as text that opens in Word. For a supervisor or examiner.',
     make(ws) {
       const { text, texts } = trailText(ws.project, { title: `Audit trail: ${productName(ws.project).toLowerCase()}` });
@@ -215,7 +215,7 @@ function checkOf(ws, entry, context) {
   const words = wordsLeft(wordRows(ws), ws.project.deid, made.texts);
   const decided = ws.project.report.smallGroups;
   const groups = smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
-  return { words, groups };
+  return { words, groups, often: quotedOften(made.quotes ?? []) };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
@@ -247,7 +247,7 @@ export function exportsHtml(ws, context) {
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
-    <p class="small">${deidLeftHtml(ws)}Each file is checked for words that may identify a student, made in this browser and saved to this computer only; none of it is sent anywhere.</p>
+    <p class="small">${deidLeftHtml(ws)}Before a file is saved, temakart looks in it for names, places and other words that may identify a student. The file is made in this browser and saved to this computer only; none of it is sent anywhere.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }
 
@@ -272,7 +272,7 @@ const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer'
 // (select, then act).
 function checkHtml(ws, formats, context) {
   const entry = chosenOf(ws, formats);
-  const { words, groups } = checkOf(ws, entry, context);
+  const { words, groups, often } = checkOf(ws, entry, context);
   const wordItems = words.map(({ row, where, context: c, uses }) => {
     const key = esc(row.key);
     return `<li class="checkItem"><p><b>${esc(row.word)}</b> <span class="small">${esc(row.reasons.map((r) => REASONS[r]).join('; '))} · found ${uses} ${uses === 1 ? 'time' : 'times'} in this file</span></p>
@@ -290,10 +290,21 @@ function checkHtml(ws, formats, context) {
     ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Nothing left to check in this file.</p>'}
-    <p class="small">The file is saved only to this computer.</p>
+      <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Every word that temakart found in this file has been checked.</p>'}
+    <p class="small">temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.</p>
+    ${oftenHtml(often)}
     <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
+}
+
+// Design walk of plan 5, week 6 (11 of 19 chose it): each student quoted
+// more than once opens to their quotes, to read together (external
+// cognition: the comparison is laid out, not remembered).
+function oftenHtml(often) {
+  if (!often.length) return '';
+  return `<section class="quotedOften" aria-labelledby="quotedOften"><h5 id="quotedOften">Students quoted more than once</h5>
+    <p class="small">Read each student’s quotes together: small details can point to one person.</p>
+    <div class="oftenList">${often.map(({ student, quotes }) => `<details><summary>${esc(student)} · ${quotes.length} quotes</summary><ul data-own>${quotes.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></details>`).join('')}</div></section>`;
 }
 
 // What the audit trail says about a file saved before everything in its

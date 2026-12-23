@@ -12,6 +12,8 @@
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
 --hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
 --hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--r-s:6px;--round:999px;--routeH:58px;
+/* Version 1.2: two widths for what stands in a step. Text and forms stop at --w-text, where a line is still easy to read; lists, tables and boards take the whole step. */
+--w-text:760px;
 /* Version 1.1: two corners (--r a box or control, --r-s a thing inside one; --round only for what is a circle),
    one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for open or shown and one for chosen. */
 --fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--picked:color-mix(in srgb,var(--green) 45%,var(--paper));
@@ -133,7 +135,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .list small,.card small{display:block;color:var(--soft);font-weight:600;font-size:var(--t-foot);margin-top:4px}
 
 /* start */
-.start{max-width:720px}
+.start{max-width:var(--w-text)}
 .drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
 .drop.over,.drop:hover{border-color:var(--ink);background:var(--panel)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
@@ -323,7 +325,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .columns .dataShape{border:0;padding:0;margin:16px 0 0}
 .columns .shapeBands{gap:1px}
 .shapeBar{display:block;height:10px;border-radius:var(--r-s);background:var(--lblue);min-width:2px}
-.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
+.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:var(--w-text)}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid var(--edge);border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .startNav{margin-top:20px;align-items:center}

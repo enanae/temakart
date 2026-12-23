@@ -48,3 +48,10 @@ test('a button that opens a theme wears that theme’s highlighter', () => {
     assert.match(button, /themeName/, file);
   }
 });
+
+// Plan 5, week 6: boxes in a step stopped at eleven different widths.
+test('what stands in a step has two widths: text and forms, or the whole step', () => {
+  const wide = rules.flatMap(({ selector, body }) => [...body.matchAll(/(?:^|;)max-width:(\d+)px/g)].filter((m) => Number(m[1]) >= 640).map((m) => `${selector}: ${m[1]}`));
+  assert.deepEqual(wide.filter((w) => !/Dialog|relateColumn/.test(w)), [], 'use var(--w-text), or no max-width');
+  assert.match(css, /--w-text:760px/);
+});

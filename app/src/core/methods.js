@@ -14,7 +14,7 @@
 // methods do not show it. unused: no method's route opens it; it stays for
 // projects that switched it on, and is otherwise not offered.
 export const TOOLS = Object.freeze([
-  { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
+  { id: 'deidentify', note: 'Find names and other words that could identify a student. Always step 1.', name: 'De-identify', built: true },
   { id: 'preconceptions', note: 'Write what you expect before reading, as a reflexive note.', name: 'Your preconceptions', built: true },
   { id: 'familiarisation', note: 'Read the data before coding, one student or one question at a time, and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },

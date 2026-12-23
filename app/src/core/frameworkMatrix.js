@@ -4,6 +4,7 @@
 // writes while charting. Codes are grouped by theme (category): the
 // method keeps one sheet per theme. A cell is kept by student and code
 // name, never with interview text: the summary is the person's own words.
+import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
@@ -279,7 +280,7 @@ export function matrixWorkbook(project, context) {
     ['Empty cell', 'The student’s answers have no such code (not indexed).'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
-    ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
+    ['De-identification', PLACEHOLDER_NOTE],
   ] });
   // The answers of the students named beside a group, for the check.
   const named = new Set(tables.flatMap((t) => t.rows.map((r) => r.personId)));
