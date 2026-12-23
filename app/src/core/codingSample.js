@@ -2,7 +2,6 @@
 // (intracoder agreement). Split from coders.js on code-health day (plan 2,
 // Lane B); coders.js re-exports everything here.
 import { condensedOf, partUnit } from './meaningUnits.js';
-import { isReadForCoding } from './readForCoding.js';
 import { sameName } from './names.js';
 import { mixedOrder } from './answers.js';
 import { bringInPartner, scoresLine, without } from './coders.js';
@@ -94,12 +93,16 @@ export function suggestedAfterTest(project) {
   return Object.values(project.suggested.byAnswer).reduce((n, codes) => n + Object.values(codes).filter((v) => v.at > after).length, 0);
 }
 
+// Whether the coder has judged a sample answer. Opened and left without a code
+// is a judgement too: where the other coding has a value, the two disagree.
+const isJudged = (project, id) => project.readAnswers.has(id) || project.codes.codesOf(id).length > 0;
+
 // How far the sample is coded: { done, size }. An answer counts once it is
 // read or coded.
 export function sampleProgress(project) {
   const sample = project.coders.sample;
   if (!sample) return null;
-  const done = sample.ids.filter((id) => isReadForCoding(project, id)).length;
+  const done = sample.ids.filter((id) => isJudged(project, id)).length;
   return { done, size: sample.ids.length };
 }
 
@@ -160,16 +163,17 @@ export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()
   const whole = {};
   const segments = {};
   for (const [id, kept] of Object.entries(recode.answers)) {
-    if (!isReadForCoding(project, id)) continue;
+    if (!isJudged(project, id)) continue;
     coding[id] = [];
     for (const code of [...kept.whole, ...kept.parts.map((p) => p.code)]) if (!coding[id].some((c) => sameName(c, code))) coding[id].push(code);
     whole[id] = [...kept.whole];
     segments[id] = kept.parts.map(({ from, to, code }) => ({ from, to, code }));
   }
   const day = new Date(recode.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-  project.coders.recode = null;
   const result = bringInPartner(project, { coder: `Your first coding (${day})`, model: '', fingerprint: '', coding, whole, segments, book: null }, '', at, lengthOf, { self: true });
   if (keepFirst) for (const [id, kept] of Object.entries(recode.answers)) { clearAnswer(project, id); putBack(project, id, kept); }
+  // Last: until here the codes set aside still count as the project's.
+  project.coders.recode = null;
   return result;
 }
 

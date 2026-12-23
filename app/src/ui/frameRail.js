@@ -150,7 +150,7 @@ function markNext(container, ws) {
   if (!next || !step) return;
   let progress = { worked: false };
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
-  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked && !progress.open); // laptop first (Ane, 7 Dec): phones keep their look
+  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;

@@ -1827,3 +1827,6 @@ Pilot test	field: Lombard, Snyder-Duch and Bracken 2002, pilot test
 Open its table	plain: what pressing a variable’s name does on the map by group (plan 7)
 Map of … by …. Arrow keys read out one square at a time.	plain: screen reader name for the map of variables by group (plan 7)
 Arrow	software: the arrow keys, by their names in the browser (W3C UI Events)
+Reliability	field: stability is one kind of reliability (Krippendorff 2019)
+After the main coding	field: final reliability test, after the pilot (Lombard, Snyder-Duch and Bracken 2002)
+With … of the … answers coded	plain: how much of the main coding was done when the test was made

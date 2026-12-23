@@ -5,13 +5,34 @@
 // training, and where the codebook is. Plan 7: both tests, the pilot test
 // before the main coding and the final test on it.
 import { shareWords } from './share.js';
-import { scoresLine, barFirst, suggestedAfterTest, disagreements } from './coders.js';
+import { agreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements } from './coders.js';
 import { atFinalTest } from './finalTest.js';
 import { count } from './methodDraft.js';
 
 const ofTheFile = (n, facts) => (facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(n, facts.answers)})` : '');
 
 // project, facts and say as in methodDraft.js.
+// Alpha rests on the answers that have a value at all. With under this many,
+// one answer coded otherwise can take it from 1 to 0.
+const FEWEST_WITH_VALUE = 5;
+
+// The names of the variables with too few answers with a value, in either
+// coding, for their alpha to be reliable.
+export function rareVariables(project) {
+  const { partner } = project.coders;
+  if (!partner) return [];
+  const inBoth = Object.keys(partner.coding).filter((id) => partner.mine[id]);
+  const withValue = (values) => inBoth.filter((id) => [...partner.mine[id], ...partner.coding[id]].some((code) => values.includes(code))).length;
+  const valuesOf = new Map(project.categories.ordered().map(({ name, codes }) => [name, codes]));
+  return variableAgreementOf(project).filter(({ name }) => withValue(valuesOf.get(name)) < FEWEST_WITH_VALUE).map(({ name }) => name);
+}
+
+// The same as a sentence, or ''.
+export function rareWords(project) {
+  const names = rareVariables(project);
+  return names.length ? `Alpha is not reliable with under ${FEWEST_WITH_VALUE} answers with a value: ${names.join(', ')}.` : '';
+}
+
 export function quantReliability(project, facts, say) {
   const { sample, partner } = project.coders;
   const final = atFinalTest(project);
@@ -48,9 +69,14 @@ function indexUsed(project, say) {
 
 function scoresOf(project, test, say, steps) {
   const scores = scoresLine(project);
-  if (scores) say(`${test}: ${scores}. ${settledWords(project)}`, [], steps, [6]);
+  if (scores) say([`${test}: ${scores}.`, rareWords(project), notCompared(project), settledWords(project)].filter(Boolean).join(' '), [], steps, [6]);
   const after = suggestedAfterTest(project);
   if (after) say(`After ${test[0].toLowerCase()}${test.slice(1)}, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them.`, [], steps, []);
+}
+
+function notCompared(project) {
+  const left = (project.coders.sample?.ids.length ?? 0) - agreementOf(project).answers;
+  return left > 0 ? `${count(left, 'answer')} of the sample ${left === 1 ? 'was' : 'were'} not coded a second time and ${left === 1 ? 'is' : 'are'} left out.` : '';
 }
 
 function settledWords(project) {
@@ -70,7 +96,9 @@ function finalTest(project, facts, say) {
     return;
   }
   const drawn = `, drawn at random${sample.of ? ` from the ${sample.of.toLocaleString('en-GB')} answers coded in the main coding` : ' from the main coding'}`;
-  say(`After the main coding I tested agreement on the final coding (Lombard, Snyder-Duch and Bracken 2002), on a sample of ${count(sample.ids.length, 'answer')}${ofTheFile(sample.ids.length, facts)}${drawn}. None of them was in the pilot test or among the answers the codebook was drafted on.`, [], steps, [1, 2]);
+  const coded = project.codes.byAnswer.size;
+  const when = coded < facts.answers ? `With ${coded.toLocaleString('en-GB')} of the ${facts.answers.toLocaleString('en-GB')} answers coded` : 'After the main coding';
+  say(`${when}, I tested agreement on the final coding (Lombard, Snyder-Duch and Bracken 2002), on a sample of ${count(sample.ids.length, 'answer')}${ofTheFile(sample.ids.length, facts)}${drawn}. None of them was in the pilot test or among the answers the codebook was drafted on.`, [], steps, [1, 2]);
   if (!partner) {
     say('[The sample for the final test is drawn, but the two codings are not compared yet: report the agreement once they are.]', [], steps, []);
     return;

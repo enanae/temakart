@@ -289,7 +289,8 @@ export function methodDraft(project, facts) {
   const again = againOf(/^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/) - againAccounts - againSummaries
     + (project.changes?.made ?? []).reduce((n, c) => n + Object.values(c.decided).filter((d) => d === 'coded').length, 0);
   const leftLists = Object.values(project.changes?.left ?? {});
-  const stillOpen = project.openChanges?.().reduce((n, c) => n + c.ids.length, 0) ?? 0;
+  // An answer on two lists is one answer to look at.
+  const stillOpen = new Set(project.openChanges?.().flatMap((c) => c.ids)).size;
   // Story B1: accounts placed, and framework summaries charted, before a change.
   const accountsOpen = stalePlacements(project).reduce((n, x) => n + x.students.length, 0);
   const cellsOpen = recodedCells(project).length;

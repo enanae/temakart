@@ -4,11 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
 import { mixedOrder } from '../src/core/answers.js';
-import { setSample, recodeSample, compareWithFirstCoding, scoresLine, variableAgreementOf } from '../src/core/coders.js';
+import { agreementOf, setSample, recodeSample, compareWithFirstCoding, scoresLine, variableAgreementOf } from '../src/core/coders.js';
 import { atFinalTest, drawFinalSample, finalPool, finalSampleSize, receiveFinalSample, testFinalAgain } from '../src/core/finalTest.js';
 import { unmetOnLeaving, unmetOnStep, unmetInReport } from '../src/core/methodChecks.js';
 import { codebookFileSheets, aboutOf } from '../src/core/codebookFile.js';
 import { methodDraft } from '../src/core/methodDraft.js';
+import { rareWords } from '../src/core/reliabilityDraft.js';
 
 const IDS = Array.from({ length: 600 }, (_, i) => `R${i + 2}`);
 const ANSWERS = IDS.map((id) => ({ id }));
@@ -125,4 +126,49 @@ test('the draft reports both tests; a bracket is left only where the final test 
   assert.match(draft, /The final test: Intracoder agreement on 60 answers/);
   assert.match(draft, /not that another coder would agree/);
   assert.doesNotMatch(draft, /\[[^\]]*final (test|coding)/);
+});
+
+test('a value whose only answers are being recoded stays in the codebook, and is not a new code', () => {
+  const project = coded();
+  const only = IDS[599];
+  project.codeAnswer(only, 'Rare');
+  project.categories.move('Rare', project.categories.categories[0].id);
+  const listed = project.changes.made.length;
+  setSample(project, [only, ...IDS.slice(0, 49)], 50);
+  recodeSample(project);
+  assert.equal(project.findCode('rare'), 'Rare');
+  project.codeAnswer(only, 'Rare');
+  project.readAnswers.add(only);
+  compareWithFirstCoding(project, null, Date.now(), { keepFirst: true });
+  assert.deepEqual([...project.codes.wholeCodesOf(only)], ['Rare']);
+  assert.equal(project.changes.made.length, listed, 'nothing is listed to look at again');
+});
+
+test('an answer read again and left without a value is a judgement, and counts against agreement', () => {
+  const project = coded();
+  setSample(project, IDS, 50);
+  recodeSample(project);
+  const [empty, ...rest] = project.coders.sample.ids;
+  const first = project.coders.recode.answers;
+  rest.forEach((id) => { project.codeAnswer(id, first[id].whole[0]); project.readAnswers.add(id); });
+  project.readAnswers.add(empty);
+  compareWithFirstCoding(project);
+  assert.equal(agreementOf(project).answers, 50);
+  assert.ok(variableAgreementOf(project)[0].alpha < 1);
+});
+
+test('a variable hardly used in the sample is named, as its alpha is not reliable', () => {
+  const project = coded();
+  const rare = project.categories.create('Humour');
+  for (const id of [IDS[0], ...IDS.slice(-9)]) project.codeAnswer(id, 'Joke');
+  project.categories.move('Joke', rare.id);
+  setSample(project, IDS, 50);
+  codeAgain(project);
+  assert.match(rareWords(project), /under 5 answers with a value: Humour\.$/);
+});
+
+test('the draft says so when the coding was not finished', () => {
+  const project = coded(IDS.slice(0, 300));
+  drawFinalSample(project, finalPool(project, IDS), 60);
+  assert.match(draftOf(project), /With 300 of the 600 answers coded, I tested/);
 });

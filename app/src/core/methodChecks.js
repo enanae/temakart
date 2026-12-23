@@ -195,7 +195,10 @@ export function unmetOnLeaving(project, tool) {
 // The same, as facts for the report. answers: all of them in the file.
 export function unmetInReport(project, answers) {
   const bare = categoriesWithoutMemo(project);
-  const small = smallSample(project, answers.length);
+  // Once the final test is compared, its levels are the ones reported, and the
+  // pilot test may be small.
+  const finalCompared = finalDrawn(project) && !finalUntested(project);
+  const small = finalCompared ? null : smallSample(project, answers.length);
   return [
     unreadAnswers(project, answers),
     needsCriterion(project) && 'no selection criterion written',

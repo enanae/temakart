@@ -112,7 +112,7 @@ export function alphaTwiceSvg(rows, { joined, pilot, final }) {
   const zones = `<rect x="${x(0.667)}" y="${top}" width="${x(0.8) - x(0.667)}" height="${bottom - top}" class="hdTentative"/><rect x="${x(0.8)}" y="${top}" width="${x(1) - x(0.8)}" height="${bottom - top}" class="hdReliable"/>${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}`;
   const drawn = rows.map((row, i) => {
     const y = top + ROW / 2 + i * ROW;
-    const last = known(row.final) ? row.final : row.pilot;
+    const last = final ? row.final : row.pilot; // the test to report
     const line = joined && known(row.pilot) && known(row.final) ? `<path d="M${x(row.pilot).toFixed(1)} ${y}H${x(row.final).toFixed(1)}" class="hdChange"/>` : '';
     const dot = (v, cls) => (known(v) ? `<circle cx="${x(v).toFixed(1)}" cy="${y}" r="5.5" class="${cls}"/>` : '');
     return `${text(L - 10, y + 4, short(row.name, 28), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/>${line}${dot(row.pilot, 'hdMe')}${dot(row.final, 'hdFinal')}${text(R + 8, y + 4, known(last) ? last.toFixed(2) : '–', 'start', 'hdText')}`;

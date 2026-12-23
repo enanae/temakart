@@ -5,10 +5,11 @@
 // own was the first choice of 11 of 18 simulated users and two of three
 // experts, against a part of the pilot step, the end of the coding step and a
 // line in the report.
-import { $ } from '../dom.js';
+import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { agreementOf, lowestFirst, variableAgreementOf } from '../../core/coders.js';
 import { atFinalTest, finalSampleSize } from '../../core/finalTest.js';
+import { rareWords } from '../../core/reliabilityDraft.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { sampleStripSvg, alphaTwiceSvg } from './helpDrawings.js';
 
@@ -16,8 +17,10 @@ const number = (n) => n.toLocaleString('en-GB');
 
 const SAMPLE_HELP = `<p data-help="The final test’s sample">The sample is drawn at random from the answers coded in the main coding, so it holds early and late ones. Answers of the pilot test, and of the first sample the codebook was drafted on, are left out: the codebook was fitted to them. <span class="small">Lombard, Snyder-Duch and Bracken 2002: at least 50 answers or 10 % of all, and the levels of this test are the ones to report. Lacy and Riffe 1996: the least for a file of this size.</span></p>`;
 
+const uncoded = (ws) => ws.answers.filter(({ id }) => !ws.project.codes.codesOf(id).length).length;
+
 function uncodedLine(ws) {
-  const left = ws.answers.filter(({ id }) => !ws.project.codes.codesOf(id).length).length;
+  const left = uncoded(ws);
   return left ? `<p class="small few">${plural(left, 'answer')} ${left === 1 ? 'is' : 'are'} not coded yet and cannot be drawn. Code them first, so that the test covers the whole coding.</p>` : '';
 }
 
@@ -38,7 +41,7 @@ export function drawPart(ws) {
       <input class="field sampleSize" type="number" min="1" max="${pool}" id="finalSize" data-focus="finalSize" value="${size}">
       <span class="small">of the ${number(pool)} answers coded in the main coding.${noneFromPilot(ws)}</span></div>
     ${sampleStripSvg(size, ws.answers.length, reliabilitySampleSize(ws.answers.length))}${SAMPLE_HELP}
-    <div class="nav"><button class="btn small go" id="drawSample" data-focus="drawSample">Draw the sample</button></div></li>`;
+    <div class="nav"><button class="btn small${uncoded(ws) ? '' : ' go'}" id="drawSample" data-focus="drawSample">Draw the sample</button></div></li>`;
 }
 
 export const againstNewAnswers = `<li class="coderPart"><h3>Test again</h3>
@@ -65,9 +68,10 @@ export function bothTestsHtml(ws) {
   const { partner: after } = final.coders;
   // A coder against themselves and two coders are not the same measure.
   const joined = Boolean(before && after) && Boolean(before.self) === Boolean(after.self);
+  const rare = rareWords(after ? final : ws.project);
   return `<section class="bothTests"><h3 class="unitHead">Krippendorff’s alpha${before && after ? ', pilot test and final test' : before ? ' in the pilot test' : ''}</h3>
     ${alphaTwiceSvg(rows, { joined, pilot: before ? legendOf(ws.project) : '', final: after ? legendOf(final) : '' })}
-    ${after ? `<p class="small">Report the final test’s levels; the pilot test’s go beside them (Lombard, Snyder-Duch and Bracken 2002).</p>` : ''}</section>`;
+    ${after ? `<p class="small">Report the final test’s levels; the pilot test’s go beside them (Lombard, Snyder-Duch and Bracken 2002).</p>` : ''}${rare ? `<p class="small">${esc(rare)}</p>` : ''}</section>`;
 }
 
 export function wireFinalTest(body, ws) {

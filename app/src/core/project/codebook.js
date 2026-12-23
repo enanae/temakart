@@ -73,10 +73,20 @@ export class ProjectCodebook {
       .filter((ids) => ids.length > 1);
   }
 
-  // Every code: those on answers, then those only in a brought-in codebook.
+  // Every code: those on answers, then those only in a brought-in codebook,
+  // then those whose only answers are being recoded.
   codeNames() {
     const names = this.codes.names();
-    return [...names, ...this.codeCards.listed().filter((k) => !names.some((n) => sameName(n, k)))];
+    const add = (more) => { for (const name of more) if (!names.some((n) => sameName(n, name))) names.push(name); };
+    add(this.codeCards.listed());
+    add(this.codesBeingRecoded());
+    return names;
+  }
+
+  // The codes of the first coding, set aside while its answers are recoded.
+  codesBeingRecoded() {
+    const kept = [this.coders, this.finalCoders].flatMap(({ recode }) => Object.values(recode?.answers ?? {}));
+    return [...new Set(kept.flatMap(({ whole, parts }) => [...whole, ...parts.map((part) => part.code)]))];
   }
 
   // The code as spelled in the project, or null.

@@ -6,6 +6,7 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
+import { rareWords } from '../core/reliabilityDraft.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
@@ -141,8 +142,9 @@ function variableAgreementHtml(project, test) {
   const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
   const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}</td></tr>`).join('');
   if (!rows) return '';
+  const rare = rareWords(project);
   return `<table class="freqTable"><caption>${test ? `${test}: ` : ''}${project.coders.partner.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
-      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare ? `<p class="small">${esc(rare)}</p>` : ''}`;
 }
 
 function codeAgreementHtml(ws) {
@@ -159,8 +161,12 @@ function agreementHtml(ws, context) {
   const second = final.coders.partner ? variableAgreementHtml(final, 'Final test') : '';
   let first = '';
   if (ws.project.coders.partner) first = `${variableAgreementHtml(ws.project, testsFinalCoding(ws.project.method) ? 'Pilot test' : '') || codeAgreementHtml(ws)}${segmentSentence(ws, context)}`;
+  // Recoding one's own answers shows stability, not agreement between coders
+  // (Krippendorff 2019), so the heading claims no second coder.
+  const compared = [ws.project.coders.partner, final.coders.partner].filter(Boolean);
+  const alone = compared.length > 0 && compared.every((partner) => partner.self);
   const body = `${second}${first}` || '<p class="small">Shows here once a second coder’s file is imported.</p>';
-  return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
+  return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">${alone ? 'Reliability' : 'Agreement between coders'}</h4>${body}</section>`;
 }
 
 function noCodeHtml(ws, context) {

@@ -72,8 +72,13 @@ function squareHtml(n, total, at) {
   return n ? `<i style="--s:${Math.round(28 + (72 * n) / total)}%"${place}></i>` : `<i${place}></i>`;
 }
 
+// Each code's name stands over its column while there are few enough to read;
+// with more, pointing at a square names it.
+const MOST_NAMED = 20;
+const codeNamesHtml = (codes) => (codes.length > MOST_NAMED ? '' : `<div class="gmCodes">${codes.map(({ label }) => `<span title="${esc(label)}">${esc(label)}</span>`).join('')}</div>`);
+
 function headHtml(variable, groups) {
-  if (variable.together) return `<div class="gmHead"><b>${esc(variable.name)}</b><p class="small">Of all the coded answers</p></div>`;
+  if (variable.together) return `<div class="gmHead"><b>${esc(variable.name)}</b><p class="small">Of all the coded answers</p>${codeNamesHtml(variable.rows)}</div>`;
   const gap = variable.yesNo ? null : widestGap(variable.rows, variable.totals);
   const said = ({ group, n, total }) => `${esc(groups[group].label)} ${percent(n, total)}`;
   return `<div class="gmHead"><button class="gmName" data-open-measure="${esc(variable.id)}" data-focus="measure-${esc(variable.id)}" title="Open its table">${esc(variable.name)}${variable.planned ? ` <span class="thingH">${variable.planned}</span>` : ''}</button>
@@ -92,7 +97,7 @@ function bandHtml(band, groups, names) {
   return `<div class="gmBand" style="grid-template-columns:${names}px ${columns}"><span class="gmCorner small">Answers with a value</span>${heads}${rows}</div>`;
 }
 
-const KEY = `<span class="gmKey small"><i></i>none<i style="--s:46%"></i>25 %<i style="--s:64%"></i>50 %<i style="--s:100%"></i>100 % of the group’s answers<i class="tooFew has"></i>under ${FEW} answers</span>`;
+const KEY = `<span class="gmKey small"><i></i>none<i style="--s:46%"></i>25 %<i style="--s:64%"></i>50 %<i style="--s:100%"></i>100 % of the answers<i class="tooFew has"></i>under ${FEW} answers</span>`;
 const POINT = 'Point at a square to see its group and answers.';
 
 // The width left for squares, beside the groups' names.
