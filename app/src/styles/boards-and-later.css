@@ -478,7 +478,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .codePairs li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
 .codePairs .pairInto{flex:none;color:var(--soft)}
 .codePairs .pairKeep{min-width:0;flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.criterionLine+.criterionLine{margin-top:-4px}
 .criterionLine b{color:var(--ink);font-weight:600}
 .pendingRows{display:grid;gap:10px;margin:12px 0}
 .pendingRows > span{display:block;height:44px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}

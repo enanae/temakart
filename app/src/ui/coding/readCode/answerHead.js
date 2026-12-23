@@ -25,8 +25,10 @@ function metaLine(ws, question = '') {
 // Backlog 1.10 (round 17 cause 3; design round "Done enough to move on",
 // F): Mayring codes each answer against the selection criterion, so in
 // his inductive kind the criterion stays in sight while coding, one line.
+// The level of abstraction decides how the category is worded, so it
+// stands under it (plan 5, week 6, asked for by the teacher of the method).
 function criterionLine(ws) {
   if (ws.project.method?.kind !== 'mayringInductive') return '';
-  const text = ws.project.selection?.criterion?.trim();
-  return `<p class="small criterionLine"><b>Selection criterion:</b> ${text ? esc(text) : '<span class="soft">not written yet</span>'}</p>`;
+  const text = ws.project.selection?.criterion?.trim(), level = ws.project.selection?.abstraction?.trim();
+  return `<p class="small criterionLine"><b>Selection criterion:</b> ${text ? esc(text) : '<span class="soft">not written yet</span>'}</p>${level ? `<p class="small criterionLine"><b>Level of abstraction:</b> ${esc(level)}</p>` : ''}`;
 }

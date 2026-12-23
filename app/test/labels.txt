@@ -1189,6 +1189,7 @@ Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sort
 Code groups and subgroups	field: Malterud 2012 (code groups divided into subgroups, step 3)
 Synthesising	field: Malterud 2012 (step 4: synthesising)
 Add a code, close to the student’s words	field: Tjora 2021 (empirical close codes)
+Add a code, at your level of abstraction	field: level of abstraction, inductive category formation (Mayring 2014)
 Reliability sample leaves out students	plain: the students of the first sample, left out of the reliability sample (design round 53)
 “…” differs by …	field: research hypothesis of a difference between groups (Riffe, Lacy, Watson and Fico 2019, ch. 3)
 Hypotheses	field: Riffe, Lacy, Watson and Fico 2019, ch. 3; Neuendorf 2017, ch. 4

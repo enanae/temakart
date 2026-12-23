@@ -37,6 +37,7 @@ test('the step’s line under its title says how far and the method’s rule, an
 test('Mayring’s criterion is in sight while coding', async () => {
   const { $ } = await codingScreen({ method: { id: 'qca', kind: 'mayringInductive' }, answers: madeUp(), step: 'Inductive category formation' });
   assert.match($('.criterionLine').textContent, /^Selection criterion:/);
+  assert.equal($('.criterionLine + .criterionLine'), null, 'no empty line when no level of abstraction is written');
 });
 
 test('computer help that waits shows pale rows of the list to come', async () => {
