@@ -42,14 +42,14 @@ export class CoderWork {
     // set (and logged) before the scores are seen; optional.
     this.bar = bar && Number.isFinite(bar.alpha) && Number.isFinite(bar.at) ? { alpha: bar.alpha, at: bar.at } : null;
     // Design round 56: the samples of earlier rounds of the loop, kept aside
-    // so a new round's sample draws other answers: [{ round, ids, at }].
-    this.earlier = Array.isArray(earlier) ? earlier.filter((e) => e && Array.isArray(e.ids)).map((e) => ({ round: e.round, at: e.at, ids: e.ids.filter((x) => typeof x === 'string') })) : [];
+    // so a new round's sample draws other answers: [{ round, ids, at, scores }].
+    this.earlier = Array.isArray(earlier) ? earlier.filter((e) => e && Array.isArray(e.ids)).map((e) => ({ round: e.round, at: e.at, ids: e.ids.filter((x) => typeof x === 'string'), ...(e.scores ? { scores: String(e.scores) } : {}) })) : [];
     // Design round 54 (expert review Q4): the codebook as it stood when the
     // last agreement test came in, { at, book } (bookOf), or null.
     this.tested = tested && tested.book ? tested : null;
     // Design round 43: the reliability sample, { size, ids } or null: the
     // first `size` answers of the coding step's fixed random order.
-    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}) } : null;
+    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}), ...(Number.isInteger(sample.of) ? { of: sample.of } : {}), ...(sample.received ? { received: true } : {}) } : null;
     // Design round 43: recoding the sample yourself (intracoder agreement,
     // Mayring 2014): { at, answers: { answerId: { whole, parts } } }, the
     // first coding of the sample, kept while the sample is coded again.

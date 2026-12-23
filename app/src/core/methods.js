@@ -62,6 +62,8 @@ export const TOOLS = Object.freeze([
   // codebook tested for agreement (expert panel, 8 Dec 2026).
   { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where its confidence is high enough, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
   { id: 'intercoder', note: 'A second coder codes the same answers, or a share of them, alone; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Second coder', built: true },
+  // Plan 7: only where agreement is what the method reports (core/finalTest.js).
+  { id: 'finalReliability', note: 'After the main coding, a random sample of the coded answers is coded again by the second coder, or by you, to test that agreement held to the end.', name: 'Final reliability', built: true, phase: true, methodOnly: true, onlyFor: ['quant'] },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
   // Design round 53: Malterud's systematic text condensation, step 3: a
@@ -125,7 +127,7 @@ const PROFILES = {
   // (one switch on in the Method panel for those who want them).
   phenAccounts: { on: ['preconceptions', 'outcomeSpace', 'groupsHidden', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
-  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: { wholeMap: WHY.mapQuant } },
+  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'finalReliability', 'hypotheses', 'report', 'auditTrail'], off: { wholeMap: WHY.mapQuant } },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'intercoder', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
@@ -285,11 +287,11 @@ export const METHODS = Object.freeze([
       // colleagues 2019, ch. 3). Emergent coding finds its variables in the
       // sample first, so its hypotheses still follow the codebook.
       { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', codingWords: FIXED_CODEBOOK, note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
-        steps: [['Hypotheses', 'hypotheses'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        steps: [['Hypotheses', 'hypotheses'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']],
         stepsBefore19: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
         stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
       { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', codingWords: FIXED_CODEBOOK, note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
-        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {

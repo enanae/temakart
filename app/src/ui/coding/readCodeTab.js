@@ -22,6 +22,7 @@ import { UNNAMED } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
+import { FINAL_TEST, atLatestTest } from '../../core/finalTest.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
@@ -166,7 +167,7 @@ function afterTest(ws) {
 
 function changedBookLine(ws) {
   if (!afterTest(ws)) return '';
-  const c = bookChangesSinceTest(ws.project);
+  const c = bookChangesSinceTest(atLatestTest(ws.project));
   if (!c || !c.total) return '';
   const parts = [c.added && plural(c.added, 'code') + ' added', c.removed && plural(c.removed, 'code') + ' removed', c.moved && plural(c.moved, 'code') + ' moved to another variable', c.defined && `${plural(c.defined, 'definition')} or ${c.defined === 1 ? 'rule' : 'rules'} changed`].filter(Boolean);
   return `<div class="changedBook" role="status"><p class="small"><b>Codebook changed since the agreement test:</b> ${parts.join(', ')}.</p>
@@ -394,7 +395,7 @@ function wire(body, ws) {
         return;
       }
       if (scope.value.startsWith('p:')) {
-        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : scope.value.startsWith(`p:${SURPRISE_SCOPE}`) ? `the answers surprising for ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${FINAL_TEST}` ? 'the final test’s sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : scope.value.startsWith(`p:${SURPRISE_SCOPE}`) ? `the answers surprising for ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
       }
       const value = scope.value.slice(2);
@@ -524,7 +525,9 @@ function wire(body, ws) {
   }
   showNearSentences(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
-  $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab('coders'));
+  // Plan 7: once coding is under way, the next test is the one on the final
+  // coding, where the method has it.
+  $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab(ws.stepIndexWithTab('finalTest') >= 0 ? 'finalTest' : 'coders'));
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
   for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto, { inList: true });

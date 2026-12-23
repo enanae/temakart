@@ -15,7 +15,7 @@ test('quantitative: the question says what adding a code means, and leaves both 
   const { $, ws } = await codingScreen({ method: { id: 'quant', kind: 'krippendorff' }, answers: madeUp(), step: 'Code all answers' });
   type($('#codeField'), 'gruppechat');
   submit($('#newCode'));
-  assert.match($('#codeError').textContent, /“gruppechat” is not in the codebook\..*changes the codebook.*test reliability/);
+  assert.match($('#codeError').textContent, /“gruppechat” is not in the codebook\..*changes the codebook.*test agreement with it in “Final reliability”/);
   press($('#codeFromBook'));
   assert.equal($('#codeError').textContent, '');
   assert.equal(ws.project.findCode('gruppechat'), null);

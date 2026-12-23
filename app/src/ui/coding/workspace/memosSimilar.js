@@ -97,9 +97,7 @@ export class WorkspaceMemosSimilar {
     const id = this.answers[this.current]?.id;
     // Part 7: answers held back for a spot check are coded blind too.
     if (this.project.openSpotCheck()?.spot.ids.includes(id)) return true;
-    const { sample, partner } = this.project.coders;
-    if (!sample || partner) return false;
-    return sample.ids.includes(id);
+    return [this.project.coders, this.project.finalCoders].some(({ sample, partner }) => Boolean(sample) && !partner && sample.ids.includes(id));
   }
 
   // Design round 55, part 7: once every answer held back for the spot check

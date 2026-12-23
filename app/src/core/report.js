@@ -29,7 +29,7 @@ const WITHOUT_AGREEMENT = Object.freeze({
   taReliability: 'Themes with counts and quotes; agreement between coders not measured',
   quant: 'Frequency tables; agreement between coders not measured',
 });
-const hasSecondCoder = (project) => Boolean(project.coders?.partner && !project.coders.partner.self);
+const hasSecondCoder = (project) => [project.coders, project.finalCoders].some((test) => Boolean(test?.partner && !test.partner.self));
 
 // What the product is built from first. groups (the default): each
 // category or theme with its quotes. matrix: the framework matrix, one

@@ -12,9 +12,9 @@ test('quantitative content analysis has an a priori kind with Hypotheses first a
   const quant = methodById('quant');
   assert.deepEqual(quant.kinds.map((k) => k.name), ['A priori coding', 'Emergent coding']);
   const apriori = presetFor('quant', 'krippendorff').steps.map(([, tool]) => tool);
-  assert.deepEqual(apriori, ['hypotheses', 'codeCards', 'intercoder', 'readCode', 'compare', 'report']); // round 20 cause 3: Neuendorf 2017
+  assert.deepEqual(apriori, ['hypotheses', 'codeCards', 'intercoder', 'readCode', 'finalReliability', 'compare', 'report']); // round 20 cause 3: Neuendorf 2017
   const emergent = presetFor('quant', 'emergent');
-  assert.deepEqual(emergent.steps.map(([, tool]) => tool), ['preliminaryCoding', 'codeCards', 'intercoder', 'hypotheses', 'readCode', 'compare', 'report']);
+  assert.deepEqual(emergent.steps.map(([, tool]) => tool), ['preliminaryCoding', 'codeCards', 'intercoder', 'hypotheses', 'readCode', 'finalReliability', 'compare', 'report']);
   // The loop drafts on the sample, then revises with the coders.
   assert.equal(emergent.loop.from, 0);
   assert.equal(emergent.loop.to, 2);

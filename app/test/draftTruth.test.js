@@ -87,7 +87,9 @@ test('week 5: the draft says what was not done, in brackets, instead of implying
   q.codes.add('a1', 'Teamwork');
   assert.match(draft(q), /One coder did all the coding\. \[No intercoder reliability test was run/);
   q.history.add('Added “Workload” to the codebook while coding all answers, after the reliability test');
-  assert.match(draft(q), /1 code was added to the codebook while coding all answers, after the reliability test/);
+  assert.match(draft(q), /1 code was added to the codebook while coding all answers, after the pilot test/);
+  q.finalCoders.tested = { at: Date.now() + 1, book: {} };
+  assert.doesNotMatch(draft(q), /was added to the codebook/, 'the final test covered it');
   const m = project('qca', 'mayringInductive');
   m.codes.add('a1', 'Teamwork');
   assert.match(draft(m), /\[No selection criterion was written before forming categories/);

@@ -78,6 +78,17 @@ function random(seed) {
   };
 }
 
+// The list in a random order, the same for the same seed (Fisher and Yates).
+export function shuffled(list, seed) {
+  const next = random(seed);
+  const order = [...list];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 // How many students a first sample takes from n, or 0 when the file is too
 // small for a sample to leave anything to code afterwards.
 export function sampleSize(n, share = SHARE) {
@@ -91,13 +102,7 @@ export function drawSample(personIds, seed, share = SHARE) {
   const all = [...new Set(personIds)];
   const size = sampleSize(all.length, share);
   if (!size) return null;
-  const next = random(seed);
-  const shuffled = [...all];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(next() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  const chosen = new Set(shuffled.slice(0, size));
+  const chosen = new Set(shuffled(all, seed).slice(0, size));
   return { students: all.filter((id) => chosen.has(id)), seed, of: all.length };
 }
 

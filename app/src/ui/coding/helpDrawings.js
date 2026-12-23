@@ -100,6 +100,31 @@ export function alphaRowsSvg(rows) {
   return svg(W, H, `Krippendorff’s alpha per code, on one scale: ${said}. Shaded from 0.667 (tentative) and 0.800 (reliable), Krippendorff 2004.`, bands + body + ticks, 'hdAlpha hdAlphaRows');
 }
 
+// Plan 7: alpha per variable in the pilot test (open dot) and the final test
+// (filled dot), on the same scale, so a variable that was applied less alike
+// after the main coding shows as a line to the left. joined: draw that line,
+// only where both tests measure the same thing. pilot, final: each test in
+// words, or '' when it was not made. rows: [{ name, pilot, final }].
+export function alphaTwiceSvg(rows, { joined, pilot, final }) {
+  const W = 620, L = 200, R = W - 50, ROW = 24, top = 24, bottom = top + rows.length * ROW, H = bottom + 44;
+  const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
+  const known = (v) => v !== null && Number.isFinite(v);
+  const zones = `<rect x="${x(0.667)}" y="${top}" width="${x(0.8) - x(0.667)}" height="${bottom - top}" class="hdTentative"/><rect x="${x(0.8)}" y="${top}" width="${x(1) - x(0.8)}" height="${bottom - top}" class="hdReliable"/>${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}`;
+  const drawn = rows.map((row, i) => {
+    const y = top + ROW / 2 + i * ROW;
+    const last = known(row.final) ? row.final : row.pilot;
+    const line = joined && known(row.pilot) && known(row.final) ? `<path d="M${x(row.pilot).toFixed(1)} ${y}H${x(row.final).toFixed(1)}" class="hdChange"/>` : '';
+    const dot = (v, cls) => (known(v) ? `<circle cx="${x(v).toFixed(1)}" cy="${y}" r="5.5" class="${cls}"/>` : '');
+    return `${text(L - 10, y + 4, short(row.name, 28), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/>${line}${dot(row.pilot, 'hdMe')}${dot(row.final, 'hdFinal')}${text(R + 8, y + 4, known(last) ? last.toFixed(2) : '–', 'start', 'hdText')}`;
+  }).join('');
+  const ticks = [0, 0.5, 0.667, 0.8, 1].map((v) => text(x(v), bottom + 15, String(v), 'middle')).join('');
+  const half = L + (R - L) / 2;
+  const legend = `${pilot ? `<circle cx="16" cy="${bottom + 34}" r="5" class="hdMe"/>${text(28, bottom + 38, `Pilot test: ${pilot}`, 'start', 'hdText')}` : ''}${final ? `<circle cx="${half - 64}" cy="${bottom + 34}" r="5" class="hdFinal"/>${text(half - 52, bottom + 38, `Final test: ${final}`, 'start', 'hdText')}` : ''}`;
+  const value = (v) => (known(v) ? v.toFixed(3) : 'cannot be computed');
+  const said = rows.map((row) => `${row.name}: ${[pilot && `pilot test ${value(row.pilot)}`, final && `final test ${value(row.final)}`].filter(Boolean).join(', ')}`).join('; ');
+  return svg(W, H, `Krippendorff’s alpha per variable. ${said}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.`, zones + drawn + ticks + legend, 'hdAlpha hdAlphaTwice');
+}
+
 // Lane A, A6 part 2 (direction A, small multiples, Tufte): the same made-up
 // dots clustered two ways. k-means colours every dot; HDBSCAN leaves the
 // loose ones as open rings (no cluster). A fixed picture, not the data.
@@ -130,9 +155,9 @@ export function rerunSvg() {
 const IN_OUT = {
   readCode: ['answers', 'codes'], preliminaryCoding: ['answers', 'codes'], focusedCoding: ['codes', 'codes'],
   categories: ['codes', 'categories'], defineCategories: ['codes', 'categories'],
-  intercoder: ['codes', 'agreement'],
+  intercoder: ['codes', 'agreement'], finalReliability: ['codes', 'agreement'],
 };
-const short = (name) => (name.length > 18 ? `${name.slice(0, 17)}…` : name);
+const short = (name, most = 18) => (name.length > most ? `${name.slice(0, most - 1)}…` : name);
 
 function answersGlyph(x, n) {
   const card = (dx, dy) => `<rect x="${x + dx}" y="${8 + dy}" width="70" height="34" rx="5" class="hdBox"/><path d="M${x + dx + 8} ${20 + dy}h52M${x + dx + 8} ${30 + dy}h36" class="hdAxis"/>`;

@@ -42,6 +42,8 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  // Plan 7: the same test on the final coding, with its own record.
+  finalReliability: { screen: SCREENS.CODING, tab: 'finalTest' },
   // Design round 53: quantitative content analysis, before coding all answers.
   hypotheses: { screen: SCREENS.CODING, tab: 'hypotheses' },
   frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix', view: 'chart' }, // epic D0
@@ -324,6 +326,9 @@ const VARIANT_PURPOSES = {
   'quant/krippendorff|Codebook with definitions': 'Write the codebook from theory: variables with values that exclude each other, each with a definition. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
   'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
+  // Plan 7: Lombard, Snyder-Duch and Bracken 2002.
+  'quant/emergent|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
+  'quant/krippendorff|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
   'fw/gale|Indexing': 'Apply the working framework to all the answers. The first students’ answers are indexed already; opening this step goes on with the rest (Gale et al. 2013).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
   // Design round 52: Malterud (2012), systematic text condensation.

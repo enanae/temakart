@@ -9,6 +9,7 @@ import { SURPRISE_SCOPE } from '../../../core/theories.js';
 import { changeName, REVISION } from '../../../core/changes.js';
 import { codesEveryAnswer } from '../../../core/readForCoding.js';
 import { RELIABILITY } from '../../../core/coders.js';
+import { FINAL_TEST } from '../../../core/finalTest.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
 export class WorkspaceReading {
@@ -80,9 +81,9 @@ export class WorkspaceReading {
       const known = this.project.theories.surprisesFor(theory.id).filter((id) => this.indexById.has(id));
       return { pattern: null, surprise: theory, ids: known, set: new Set(known) };
     }
-    if (scope === RELIABILITY) {
+    if (scope === RELIABILITY || scope === FINAL_TEST) {
       // Design round 43: the reliability sample, in the random order.
-      const sample = this.project.coders.sample;
+      const { sample } = scope === FINAL_TEST ? this.project.finalCoders : this.project.coders;
       if (!sample) return null;
       const known = sample.ids.filter((id) => this.indexById.has(id));
       return { pattern: null, sample, reliability: true, ids: known, set: new Set(known) };

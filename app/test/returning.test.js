@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildReturning, textsOf, RETURNING } from '../scripts/lib/returning.mjs';
+import { Project } from '../src/core/project.js';
+import { REVISION_STATE, revisionState } from '../src/core/revision.js';
+import { buildReturning, textsOf, studentsOf, RETURNING } from '../scripts/lib/returning.mjs';
 import { codesFor, MADE_UP_CODES } from '../scripts/lib/madeUpCodes.mjs';
 
 const FILE = new URL('../../test-data/studentintervjuer_tverrfaglighet.xlsx', import.meta.url).pathname;
@@ -83,5 +85,21 @@ test('where an answer gets one value of each variable, the returning project kee
   for (const [id, list] of Object.entries(state.codes)) {
     const variables = list.map((code) => themeOf.get(code)).filter(Boolean);
     assert.equal(new Set(variables).size, variables.length, `${id}: ${list.join(', ')}`);
+  }
+});
+
+test('the first sample the method drew is kept, finished before the remaining answers were coded', () => {
+  const students = studentsOf(FILE, ids);
+  const people = [...new Set(Object.values(students))];
+  assert.equal(people.length, 200);
+  const drawn = people.filter((_, i) => i % 10 === 3);
+  for (const [id, kind] of [['fw', 'gale'], ['qca', 'mayringInductive'], ['gt', 'constructivist'], ['quant', 'emergent']]) {
+    const saved = { method: { id, kind }, firstSample: { students: drawn, seed: 1, of: 200, source: '', done: false } };
+    const project = Project.fromJSON(buildReturning({ ids, texts, students, saved, now: NOW }));
+    assert.equal(project.firstSample.done, true, id);
+    assert.ok(ids.filter((answer) => drawn.includes(students[answer])).every((answer) => project.readAnswers.has(answer)), `${id}: every answer of the sample is read`);
+    if (id === 'qca') assert.equal(revisionState(project), REVISION_STATE.REVISED);
+    if (id === 'fw') assert.ok([...project.laterAnswers].every((answer) => !drawn.includes(students[answer])));
+    if (id === 'quant') assert.ok(project.coders.sample.ids.every((answer) => !drawn.includes(students[answer])), 'agreement is not tested on answers the codebook was drafted on');
   }
 });

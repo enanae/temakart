@@ -9,6 +9,7 @@ import { subjectsOf } from './memos.js';
 import { decidesOnThemes, reviewOf, THEME_REVIEW, THEME_REVIEW_NAMES } from './themeReviews.js';
 import { REVISION_STATE, revisionState } from './revision.js';
 import { codesEveryAnswer, isReadForCoding } from './readForCoding.js';
+import { FINAL_TEST, testsFinalCoding } from './finalTest.js';
 
 const MOST_NAMED = 4; // more categories than this are counted, not named
 const listed = (names) => names.map((name) => `“${name}”`).join(', ');
@@ -25,6 +26,10 @@ function unrevised(project) {
 
 // Two codings that are not compared have no agreement to report.
 const untested = (project) => agreementRule(project.method).use === AGREEMENT.ON && !project.coders.partner;
+
+// Plan 7: the test on the final coding, where the method has one.
+const finalUntested = (project) => testsFinalCoding(project.method) && !project.finalCoders.partner;
+const finalDrawn = ({ finalCoders }) => Boolean(finalCoders.sample);
 
 // The reliability sample against the least size for the file (Lacy and Riffe
 // 1996), or null when it is large enough or not drawn. total: the answers it
@@ -123,6 +128,20 @@ const ON_LEAVING = [
     go: 'Go on without it',
   },
   {
+    tools: [FINAL_TEST],
+    unmet: (project) => finalUntested(project) && finalDrawn(project),
+    words: 'The final test’s sample is not compared yet.',
+    says: 'What is left is coding the sample a second time and comparing the two codings, on this step.',
+    go: 'Go on without comparing',
+  },
+  {
+    tools: [FINAL_TEST],
+    unmet: finalUntested,
+    words: 'Agreement on the final coding is not tested yet.',
+    says: 'Lombard, Snyder-Duch and Bracken 2002: after the pilot test, agreement is tested on a sample of the full coding, and those levels are the ones to report.',
+    go: 'Go on without it',
+  },
+  {
     tools: ['categories'],
     unmet: noLatentTheme,
     words: 'You have categories, but no theme yet.',
@@ -147,6 +166,7 @@ const countedOr = (n, words) => (n ? words(n) : '');
 const LEFT_ON_STEP = {
   codeCards: [(project) => needsCriterion(project) && 'No selection criterion', (project) => unrevised(project) && 'Not revised yet'],
   intercoder: [(project) => untested(project) && project.coders.recode && 'Not compared yet'],
+  [FINAL_TEST]: [(project) => finalUntested(project) && finalDrawn(project) && 'Not compared yet'],
   categories: [
     (project) => noLatentTheme(project) && 'No theme yet',
     (project) => countedOr(categoriesWithoutMemo(project).length, (n) => `${counted(n, 'category', 'categories')} without a memo`),
@@ -183,6 +203,7 @@ export function unmetInReport(project, answers) {
     unreviewedThemes(project),
     unchangedThemes(project),
     small && `reliability sample of ${small.size} answers, under the least of ${small.least} for this file`,
+    finalUntested(project) && finalDrawn(project) && 'sample for the final reliability test not compared yet',
     bare.length > 0 && (bare.length === project.categories.categories.length ? 'no category has a memo' : bare.length > MOST_NAMED ? `${bare.length} categories without a memo` : `without a memo: ${listed(bare)}`),
   ].filter(Boolean);
 }

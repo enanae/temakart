@@ -78,7 +78,7 @@ const OLD_CALLED = 'Groups of codes are called';
 // key after the interview file; any data file is meant. Only read, never
 // shown, so it is built from parts the label gate does not read as text.
 const OLD_FINGERPRINT = ['Interview', 'file', 'fingerprint'].join(' ');
-const KEY = Object.freeze({ format: 'Format', fingerprint: 'Data file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students', earlier: 'Reliability sample leaves out answers' });
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Data file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students', earlier: 'Reliability sample leaves out answers', final: 'Final test sample' });
 
 const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
 const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -152,6 +152,9 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     // Design round 56: earlier rounds' samples (answer ids only), so the
     // partner's next sample leaves out the same answers.
     ...(project.coders?.earlier?.length ? [[KEY.earlier, [...new Set(project.coders.earlier.flatMap((e) => e.ids))].join(', ')]] : []),
+    // Plan 7: the final test's sample is drawn from the answers one coder has
+    // coded, so the partner cannot work it out: the answer ids are named.
+    ...(project.finalCoders?.sample ? [[KEY.final, project.finalCoders.sample.ids.join(', ')]] : []),
     ['Made', isoDay(at)],
     [KEY.format, FORMAT],
   ];
@@ -231,8 +234,10 @@ export { ABOUT_SHEET, KEY as ABOUT_KEYS, methodLabel, isoDay };
 export function aboutOf(sheets) {
   const pairs = aboutPairs(sheets);
   if (pairs?.get(KEY.format) !== FORMAT) return null;
+  const listIn = (key) => String(pairs.get(key) ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   const sample = Number.parseInt(String(pairs.get(KEY.sample) ?? ''), 10);
   return { fingerprint: pairs.get(KEY.fingerprint) ?? pairs.get(OLD_FINGERPRINT) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? pairs.get(OLD_CALLED) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null,
-    sampleSkip: String(pairs.get(KEY.skip) ?? '').split(',').map((x) => x.trim()).filter(Boolean),
-    sampleEarlier: String(pairs.get(KEY.earlier) ?? '').split(',').map((x) => x.trim()).filter(Boolean) };
+    sampleSkip: listIn(KEY.skip),
+    sampleEarlier: listIn(KEY.earlier),
+    finalSample: listIn(KEY.final) };
 }

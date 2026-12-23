@@ -11,6 +11,7 @@ import { isReadForCoding } from '../../core/readForCoding.js';
 import { measures, appliesTo, crossTab, crossMeasures, testLine } from '../../core/variables.js';
 import { holm, wilson } from '../../core/hypotheses.js';
 import { groupStudents } from '../../core/groups.js';
+import { FEW, groupMapHtml, mapRoom, wireGroupMap, withCodesTogether } from './groupMap.js';
 
 export const ALL = 'all';
 // Guidelines 9 Dec, cause E: the step opens on every variable at once.
@@ -178,45 +179,15 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
 // table a hypothesis planned, opened from here.
 const backHtml = () => '<button class="btn small varBack" data-variable-overview data-focus="overview">‹ All variables</button>';
 
-// Design round, 9 Dec (double diamond, C + D + F, 15 of 19): one tile per
-// variable, small multiples (Tufte 1983). Rows are the variable's values,
-// columns the groups, darker for a larger share of the group's answers read
-// (Bertin 1967: value for quantity); hatched where a group has no answer
-// read. No numbers and no tests on the tiles: they show where to look, and
-// the table they open has the counts, intervals and the planned test.
-function tileCell(n, total) {
-  if (!total) return '<i class="none"></i>';
-  const share = n / total;
-  return share ? `<i style="--s:${Math.round(18 + 82 * share)}%"></i>` : '<i></i>';
-}
-
-function tileHtml(ws, m, groups, isRead, question) {
-  const tab = crossTab(ws.project, m, { answers: ws.answers, groups, isRead, question });
-  const rows = m.yesNo ? tab.rows.slice(0, 1) : tab.rows;
-  const cells = rows.map((r) => r.counts.map((n, k) => tileCell(n, tab.totals[k])).join('')).join('');
-  const planned = hypothesesOn(ws, m).map((h) => `H${h.number}`).join(' ');
-  const widest = widestGap(rows, tab.totals);
-  const values = `${m.yesNo ? 'code' : plural(rows.length, 'value')}${widest && !m.yesNo ? `; groups differ most on ${esc(widest)}` : ''}`;
-  return `<li><button class="varTile" data-open-measure="${esc(m.id)}" data-focus="measure-${esc(m.id)}">
-    <span class="varTileName">${esc(m.name)}${planned ? ` <span class="thingH">${planned}</span>` : ''}</span>
-    <span class="varTileGrid" style="grid-template-columns:repeat(${groups.length},1fr)" aria-hidden="true">${cells}</span>
-    <span class="small">${values}</span><span class="srOnly">, open its table</span></button></li>`;
-}
-
-// Round 17 walk (quantitative): "10 values" under every tile gave nothing
-// to read. The value whose share differs most between groups says where
-// to look first, still without numbers; groups under 5 answers read are
-// left out, as their shares say little (Cochran 1954).
-const FEW = 5;
-export function widestGap(rows, totals) {
-  let best = null;
-  for (const row of rows) {
-    const shares = row.counts.map((n, k) => (totals[k] >= FEW ? n / totals[k] : null)).filter((x) => x !== null);
-    if (shares.length < 2) continue;
-    const gap = Math.max(...shares) - Math.min(...shares);
-    if (gap > 0 && (!best || gap > best.gap)) best = { gap, label: row.label };
-  }
-  return best?.label ?? null;
+// The variables with their counts, as the map draws them (groupMap.js); a
+// yes-or-no code has one column, the answers with it.
+function mapVariables(ws, groups, list) {
+  const question = questionOf(ws);
+  const isRead = (id) => isReadForCoding(ws.project, id);
+  return list.map((m) => {
+    const { rows, totals } = crossTab(ws.project, m, { answers: ws.answers, groups, isRead, question });
+    return { id: m.id, name: m.name, yesNo: m.yesNo, planned: hypothesesOn(ws, m).map((h) => `H${h.number}`).join(' '), rows: m.yesNo ? rows.slice(0, 1) : rows, totals };
+  });
 }
 
 const hypothesesOn = (ws, m) => (ws.project.hypotheses?.hypotheses ?? []).filter((h) => h.measure === m.id);
@@ -226,10 +197,10 @@ const hypothesesOn = (ws, m) => (ws.project.hypotheses?.hypotheses ?? []).filter
 function fewHtml(ws, groups, list, isRead, question, questions) {
   if (!list.length) return '';
   const totals = crossTab(ws.project, list[0], { answers: ws.answers, groups, isRead, question }).totals;
-  const few = totals.filter((n) => n < 5).length;
+  const few = totals.filter((n) => n < FEW).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 coded answers: too few to trust. Choose a grouping with fewer groups.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 coded answers. Choose a grouping with fewer groups.${allQuestions}</p>`;
 }
 
 // With no hypothesis written first, every test here is exploratory (Tukey
@@ -241,13 +212,18 @@ function overviewHtml(ws, groups, list) {
   const question = questionOf(ws);
   const isRead = (id) => isReadForCoding(ws.project, id);
   const askQuestion = questionPickHtml(ws, questions, question);
-  const tiles = list.map((m) => tileHtml(ws, m, groups, isRead, question)).join('');
-  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share, hatched no coded answers. Press a variable for its table${ws.project.hypotheses.size ? ' and test' : ''}.${noHypothesisWords(ws.project.hypotheses)}</span></div></div>
-    ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
+  const width = mapWidth(ws);
+  const variables = withCodesTogether(mapVariables(ws, groups, list), mapRoom(width));
+  ws.groupMap = { variables, groups };
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Press a variable for its table${ws.project.hypotheses.size ? ' and test' : ''}.${noHypothesisWords(ws.project.hypotheses)}</span></div>${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}</div>
     ${fewHtml(ws, groups, list, isRead, question, questions)}
-    <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>
-    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no coded answers.</p>`;
+    ${groupMapHtml(variables, groups, width)}
+    <p data-help="All variables by group">Every variable and code by group, on the same rows: a row is a group, a column is a value. So you see where groups differ before you open one (Tufte 1983). The number beside the squares is how many of the group’s coded answers have a value of the variable; a square is the share of those with that value, darker for a larger share. A group with under 5 gets dots and no shade, as a share of so few says little (Cochran 1954). The 95 % intervals and the test your hypotheses planned are in each variable’s table.</p>`;
 }
+
+// The room for the map, measured on the step as it stands.
+const USUAL_WIDTH = 940;
+const mapWidth = (ws) => ws.container?.querySelector?.('#tabBody')?.clientWidth || USUAL_WIDTH;
 
 // The variables are the step's things in the step list (8 Dec: the step
 // list lists the step's things), a planned hypothesis marked.
@@ -296,7 +272,9 @@ export function variablesView(ws, groups) {
 }
 
 export function wireVariables(body, ws) {
-  for (const b of $$('[data-open-measure]', body)) b.onclick = () => { ws.variableShown = b.dataset.openMeasure; ws.focusNext('overview'); ws.render(); };
+  const openTable = (id) => { ws.variableShown = id; ws.focusNext('overview'); ws.render(); };
+  for (const b of $$('[data-open-measure]', body)) b.onclick = () => openTable(b.dataset.openMeasure);
+  if (ws.groupMap) wireGroupMap(body, ws.groupMap.variables, ws.groupMap.groups, openTable);
   for (const b of $$('[data-variable-overview]', body)) b.onclick = () => { const from = ws.variableShown; ws.variableShown = OVERVIEW; ws.compareAgainst = null; ws.focusNext(`measure-${from}`); ws.render(); };
   bindChoicePick(body, 'measure', (value, focus) => { ws.variableShown = value; ws.focusNext(focus); ws.render(); });
   for (const b of $$('[data-against]', body)) b.onclick = () => { ws.compareAgainst = againstOf(ws) ? null : firstOther(ws); ws.focusNext(b.dataset.focus); ws.render(); };

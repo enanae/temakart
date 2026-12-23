@@ -57,6 +57,8 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 21 (plan 7): quantitative content analysis tests
+//   agreement again after the main coding, on a step of its own.
 // - Routes version 20 (plan 6, week 4): Mayring's inductive route has the
 //   main categories before the second coder's check (Mayring 2014); the
 //   check came right after the coding until then.
@@ -162,6 +164,8 @@ const ROUTES_BEFORE_VERSION_19 = {
     return now.includes('hypotheses') && at >= 0 ? [...rest.slice(0, at), 'hypotheses', ...rest.slice(at)] : null;
   },
 };
+// Version 21: no Final reliability step.
+const ROUTES_BEFORE_VERSION_21 = { 'quant/krippendorff': without('finalReliability'), 'quant/emergent': without('finalReliability') };
 // Version 20: the second coder's check right after the coding.
 const ROUTES_BEFORE_VERSION_20 = {
   'qca/mayringInductive': (now) => {
@@ -194,6 +198,9 @@ const OLD_DEFAULTS_16 = {
   'phen/marton': { compare: true },
   'phen/akerlind': { compare: true },
   'abd/timmermans': { relate: false },
+  // Version 21 came later; older routes are worked out without it here too.
+  'quant/krippendorff': { finalReliability: false },
+  'quant/emergent': { finalReliability: false },
 };
 // The project as the routes before version 16 saw it.
 const before16 = (project, key) => Object.assign(Object.create(project), { method: { ...project.method, tools: { ...OLD_DEFAULTS_16[key] } } });
@@ -241,7 +248,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 20, the newest: Mayring's main categories before the check.
+  // Version 21, the newest: the final reliability test.
+  const before21 = ROUTES_BEFORE_VERSION_21[key]?.(later);
+  if (before21) {
+    if (!(routesVersion >= 21)) worked.unshift(before21);
+    later = before21;
+  }
+  // Version 20: Mayring's main categories before the check.
   const before20 = ROUTES_BEFORE_VERSION_20[key]?.(later);
   if (before20) {
     if (!(routesVersion >= 20)) worked.unshift(before20);

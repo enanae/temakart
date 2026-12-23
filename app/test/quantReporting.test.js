@@ -37,7 +37,7 @@ test('Q9: the reliability test follows Lombard’s elements, and the checklist s
   project.coders.partner = { name: 'B', coding: mine, mine };
   const sentences = methodDraft(project, facts);
   const text = sentences.map((s) => s.text).join(' ');
-  assert.match(text, /The reliability sample was 50 answers of the 600 answers \(8%\), drawn at random from the whole file/);
+  assert.match(text, /The reliability sample for the pilot test, before the main coding, was 50 answers of the 600 answers \(8%\), drawn at random from the whole file/);
   assert.match(text, /Two coders coded the sample independently .* I coded the answers; the second coder coded the reliability sample only/);
   assert.match(text, /Krippendorff’s alpha, which corrects for agreement by chance/);
   assert.match(text, /by variable, lowest alpha first/);

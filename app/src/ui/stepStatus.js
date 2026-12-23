@@ -7,6 +7,7 @@ import { groupWords } from '../core/methods.js';
 import { definesEachCode } from '../core/kindRules.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
+import { FINAL_TEST } from '../core/finalTest.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
 import { sampleOf, familiarisationProgress, codingStepCount, codingVerb } from './stepProgress.js';
 
@@ -32,7 +33,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     const scope = ws.patternScope?.();
     if (scope) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
-      if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} read in the reliability sample`;
+      if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} read in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
       if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} read in theoretical sampling for “${scope.sample.name}”`;
       return `${num(read)} read in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
     }

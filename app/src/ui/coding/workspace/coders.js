@@ -5,16 +5,21 @@ import { plural } from '../../plural.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { RELIABILITY, addTheirs } from '../../../core/coders.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, usedInEarlierRounds, setBar } from '../../../core/coders.js';
+import { FINAL_TEST, atFinalTest, drawFinalSample, finalPool, testFinalAgain } from '../../../core/finalTest.js';
 import { readSheets } from '../../../file/workbook.js';
 import { writeSheets } from '../../../file/workbook.js';
 import { inOwnWords } from '../../../core/partnerFile.js';
 import { sheetsForPartner } from '../../shownText.js';
 import { saveFile, datedName } from '../../saveFile.js';
 
+const FINAL_TAB = 'finalTest';
+
 export class WorkspaceCoders {
   // Plan 2 B3: with a second coder, or on my own (recode the sample).
   setCodingAlone(on) {
-    this.project.coders.alone = on;
+    this.testProject.coders.alone = on;
+    // The final test starts with whoever made the pilot test.
+    if (!this.isFinalTest && !this.project.finalCoders.sample) this.project.finalCoders.alone = on;
     this.focusNext(on ? 'codingAlone' : 'codingPartner');
     // A choice of how to check, not work on the step: Continue still goes
     // to where the last work was.
@@ -24,14 +29,15 @@ export class WorkspaceCoders {
 
   setCoderName(name) {
     this.project.coders.me = name.trim();
+    this.project.finalCoders.me = name.trim();
     this.save();
   }
 
   async saveCodingFile() {
     const fingerprints = await this.fingerprints();
-    const sample = this.project.coders.sample;
+    const sample = this.testProject.coders.sample;
     const only = sample && (this.coderOnlySample ?? true) ? new Set(sample.ids) : null;
-    const sheets = await sheetsForPartner(this, () => codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me, only }), fingerprints.secret);
+    const sheets = await sheetsForPartner(this, () => codingFileSheets(this.testProject, { fingerprints, coder: this.project.coders.me, only }), fingerprints.secret);
     const answers = sheets[0].rows.length > 1 ? new Set(sheets[0].rows.slice(1).map(([id]) => id)).size : 0;
     const name = datedName(`coding-${this.project.coders.me || 'mine'}`.replace(/[^\p{L}\p{N}-]+/gu, '-'));
     saveFile(name, writeSheets(sheets));
@@ -76,7 +82,8 @@ export class WorkspaceCoders {
   async bringInPartnerFile(fileName, buffer) {
     const file = await this.readCodingFileFrom(fileName, buffer);
     if (file) {
-      const { both, differ } = bringInPartner(this.project, file, fileName, Date.now(), this.answerLength);
+      const { both, differ } = bringInPartner(this.testProject, file, fileName, Date.now(), this.answerLength);
+      this.endSampleReading();
       this.coderAt = 0;
       this.coderReason = '';
       this.coderNew = false;
@@ -94,11 +101,11 @@ export class WorkspaceCoders {
     return i === undefined ? undefined : this.answer(i).text.length;
   };
 
-  shownDisagreements() { return disagreements(this.project, this.indexById, this.answerLength); }
+  shownDisagreements() { return disagreements(this.testProject, this.indexById, this.answerLength); }
 
   // Design round 7: the share of text two coded segments must share to match.
   setOverlapShown(overlap) {
-    setOverlap(this.project, overlap);
+    setOverlap(this.testProject, overlap);
     this.focusNext('overlapRule');
     this.changed();
   }
@@ -120,7 +127,7 @@ export class WorkspaceCoders {
 
   // Design round 60: the partner's codes on the answers only they coded.
   addTheirCodes() {
-    const n = addTheirs(this.project);
+    const n = addTheirs(this.testProject);
     this.focusNext('partnerFile');
     this.changed();
     this.say(n ? `Added their codes on ${plural(n, 'answer')}.` : 'No answers only they coded.');
@@ -134,12 +141,12 @@ export class WorkspaceCoders {
     const row = rows[at];
     const i = this.indexById.get(row.id);
     try {
-      settle(this.project, row, { choice, code, reason: this.coderReason ?? '', who: i === undefined ? row.id : `${this.studentName(i).toLowerCase()}'s answer` });
+      settle(this.testProject, row, { choice, code, reason: this.coderReason ?? '', who: i === undefined ? row.id : `${this.studentName(i).toLowerCase()}'s answer` });
     } catch (error) {
       return error.message;
     }
-    const next = rows.findIndex((r, k) => k > at && !this.project.coders.decisions[r.id]);
-    const left = rows.filter((r) => !this.project.coders.decisions[r.id]).length;
+    const next = rows.findIndex((r, k) => k > at && !this.testProject.coders.decisions[r.id]);
+    const left = rows.filter((r) => !this.testProject.coders.decisions[r.id]).length;
     if (next >= 0) this.coderAt = next;
     this.coderReason = '';
     this.coderNew = false;
@@ -181,7 +188,7 @@ export class WorkspaceCoders {
   // Design round 56: the smallest acceptable alpha, set before the scores.
   setBarAlpha(value) {
     try {
-      if (!setBar(this.project, value)) return;
+      if (!setBar(this.testProject, value)) return;
     } catch (error) {
       this.say(error.message);
       return;
@@ -192,8 +199,8 @@ export class WorkspaceCoders {
 
   setSampleSize(size) {
     try {
-      const skip = this.project.coders.sample?.skip ?? this.reliabilitySkip();
-      setSample(this.project, this.reliabilityPool(skip), size, { skip });
+      const skip = this.testProject.coders.sample?.skip ?? this.reliabilitySkip();
+      setSample(this.testProject, this.reliabilityPool(skip), size, { skip });
     } catch (error) {
       this.say(error.message);
       return error.message;
@@ -205,8 +212,10 @@ export class WorkspaceCoders {
 
   // Opens the coding step on the sample's next unread answer.
   codeTheSample() {
-    if (!this.project.coders.sample) this.setSampleSize(defaultSampleSize(this.answers.length));
-    this.project.readPattern(RELIABILITY, 'the reliability sample');
+    if (!this.testProject.coders.sample) this.setSampleSize(defaultSampleSize(this.answers.length));
+    const [scope, words] = this.isFinalTest ? [FINAL_TEST, 'the final test’s sample'] : [RELIABILITY, 'the reliability sample'];
+    const progress = sampleProgress(this.testProject);
+    this.project.readPattern(scope, words);
     this.save();
     this.openStepWithTab('code');
     // Stay on the answer showing when it is in the sample and not coded
@@ -215,25 +224,58 @@ export class WorkspaceCoders {
     const i = here ? this.current : this.nextInMixedOrder(null);
     if (i !== null) this.go(i, { way: WAYS.MIXED });
     window.scrollTo(0, 0);
-    const p = sampleProgress(this.project);
-    this.say(`Reliability sample: ${p.done} of ${p.size} read.`);
+    this.say(`${words[0].toUpperCase()}${words.slice(1)}: ${progress.done} of ${progress.size} read.`);
   }
 
   recodeTheSample() {
-    recodeSample(this.project);
+    recodeSample(this.testProject);
     this.coderAt = 0;
     this.codeTheSample();
   }
 
+  // ---- plan 7: the final test (core/finalTest.js) ----
+
+  // On the Final reliability step, everything here works on the final test's
+  // own record; on every other step, on the pilot test's.
+  get isFinalTest() { return this.tab === FINAL_TAB; }
+
+  get testProject() { return this.isFinalTest ? atFinalTest(this.project) : this.project; }
+
+  finalPool() {
+    const students = new Set(this.reliabilitySkip());
+    const draftedOn = new Set(this.answers.filter((a) => students.has(String(a.personId))).map((a) => a.id));
+    return finalPool(this.project, this.answers.map((a) => a.id), draftedOn);
+  }
+
+  drawTheFinalSample(size) {
+    try {
+      const { ids } = drawFinalSample(this.project, this.finalPool(), size);
+      this.say(`Drew ${plural(ids.length, 'answer')} at random.`);
+    } catch (error) {
+      this.say(error.message);
+      return;
+    }
+    this.focusNext(this.testProject.coders.alone ? 'recodeSample' : 'shareBook');
+    this.changed();
+  }
+
+  testTheFinalCodingAgain() {
+    testFinalAgain(this.project);
+    this.focusNext('drawSample');
+    this.changed();
+    this.say('The results so far are kept. Draw a new sample.');
+  }
+
   putFirstCodingBack() {
-    undoRecode(this.project);
+    undoRecode(this.testProject);
     this.focusNext('recodeSample');
     this.changed();
     this.say('Your first coding of the sample is back.');
   }
 
   compareWithFirst() {
-    const { both, differ } = compareWithFirstCoding(this.project, this.answerLength);
+    const { both, differ } = compareWithFirstCoding(this.testProject, this.answerLength, Date.now(), { keepFirst: this.isFinalTest });
+    this.endSampleReading();
     this.coderAt = 0;
     this.coderReason = '';
     this.coderNew = false;
@@ -241,6 +283,12 @@ export class WorkspaceCoders {
     this.say(`Compared: ${plural(both, 'answer')} coded both times, ${differ} coded differently.`);
     this.focusNext(differ ? 'settleMine' : 'scores');
     this.changed();
+  }
+
+  // Once the two codings are compared, the coding step goes on with every
+  // answer again, not the sample.
+  endSampleReading() {
+    if ([RELIABILITY, FINAL_TEST].includes(this.project.codingPattern)) this.project.codingPattern = null;
   }
 
   closeCodersReport() {

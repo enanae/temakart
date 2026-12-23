@@ -5,7 +5,7 @@ import { condensedOf, partUnit } from './meaningUnits.js';
 import { isReadForCoding } from './readForCoding.js';
 import { sameName } from './names.js';
 import { mixedOrder } from './answers.js';
-import { bringInPartner, without } from './coders.js';
+import { bringInPartner, scoresLine, without } from './coders.js';
 
 // The coding step's Read choice for the sample (project.codingPattern).
 export const RELIABILITY = 'reliability';
@@ -73,11 +73,11 @@ export const usedInEarlierRounds = (project) => new Set(project.coders.earlier.f
 // When the next round of the loop starts after the two codings were
 // compared: the sample is kept aside and the comparison closed, so the
 // next round's agreement is tested on answers the codebook was not just
-// revised on. The scores stay in the audit trail. Returns whether it did.
+// revised on. The scores are kept with it, for the methods section draft. Returns whether it did.
 export function keepSampleAside(project, round, at = Date.now()) {
   const { sample, partner } = project.coders;
   if (!sample || !partner || partner.self) return false;
-  project.coders.earlier = [...project.coders.earlier, { round, at, ids: [...sample.ids] }];
+  project.coders.earlier = [...project.coders.earlier, { round, at, ids: [...sample.ids], scores: scoresLine(project) }];
   project.coders.sample = null;
   project.coders.partner = null;
   project.coders.decisions = {};
@@ -151,8 +151,9 @@ export function undoRecode(project) {
 
 // Compares the second coding of the sample with the first, as with a
 // partner's file: the first coding is "theirs", now is "mine". Returns
-// { both, differ }.
-export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()) {
+// { both, differ }. keepFirst: the first coding stays the project's own (the
+// final test: what is tested is the coding the results are counted from).
+export function compareWithFirstCoding(project, lengthOf = null, at = Date.now(), { keepFirst = false } = {}) {
   const recode = project.coders.recode;
   if (!recode) throw new Error('Recode the sample first.');
   const coding = {};
@@ -168,6 +169,7 @@ export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()
   const day = new Date(recode.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   project.coders.recode = null;
   const result = bringInPartner(project, { coder: `Your first coding (${day})`, model: '', fingerprint: '', coding, whole, segments, book: null }, '', at, lengthOf, { self: true });
+  if (keepFirst) for (const [id, kept] of Object.entries(recode.answers)) { clearAnswer(project, id); putBack(project, id, kept); }
   return result;
 }
 
