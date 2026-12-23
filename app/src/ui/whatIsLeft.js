@@ -8,13 +8,18 @@ import { plural } from './plural.js';
 import { unmetOnStep } from '../core/methodChecks.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
 import { codebookCounts } from '../core/overview.js';
+import { goingThroughAgain } from '../core/revision.js';
 import { groupWords } from '../core/methodWords.js';
 import { stepProgress, isFull, codingStepCount, familiarisationProgress, countOfStep, unitOf } from './stepProgress.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 
 const orNone = (n, words) => (n > 0 ? words(n) : '');
 
+// Answers opened before a revision are coded again from the beginning; the
+// ones never opened come on top of them, once these are done.
 function codingLeft(ws, step) {
+  const again = goingThroughAgain(ws.project);
+  if (again) return `${plural(again.ids.length, 'answer')} to go through again`;
   if (ws.project.codingPattern !== null) return ''; // reading a pattern has no total (design round 31)
   const { decided, of } = codingStepCount(ws, step);
   const answers = orNone(of - decided, (n) => `${plural(n, 'answer')} ${codesEveryAnswer(ws.project.method) ? 'to code' : 'left'}`);

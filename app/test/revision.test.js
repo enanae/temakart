@@ -2,6 +2,7 @@
 // question before the next step opens it, the wording from before is kept,
 // and the answers opened so far are listed to go through again.
 import { stepProgress, isStarted, isFull } from '../src/ui/stepProgress.js';
+import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
@@ -58,7 +59,6 @@ test('finding nothing to change settles the revision too', () => {
 });
 
 test('“Revise now” before the next step opens the criterion, with the categories under it', async () => {
-
   const answers = madeUp();
   const { $, ws } = await codingScreen({ method: MAYRING, answers, step: 'Inductive category formation', setUp: (project) => { project.setSelection('criterion', 'statements about time'); answers.forEach((_, i) => project.codeAnswer(`a${i}`, 'time')); } });
   press($('#nextStep'));
@@ -85,4 +85,11 @@ test('a step whose answers are gone through again is begun, not “Not started�
   assert.equal(progress.share, 0);
   assert.equal(isStarted(progress), true);
   assert.equal(isFull(progress), false);
+});
+
+test('the coding step says how many answers are left to go through again, wherever the person stands', async () => {
+  const answers = madeUp();
+  const { ws } = await codingScreen({ method: MAYRING, answers, step: 'Main categories', setUp: (project) => { answers.forEach((_, i) => project.codeAnswer(`a${i}`, 'time')); goThroughAgain(project, ['a0', 'a1', 'a2']); } });
+  const step = ws.routeNav.steps.find(({ tool }) => tool === 'readCode');
+  assert.equal(whatIsLeft(ws, step), '3 answers to go through again');
 });

@@ -60,6 +60,10 @@ export function goThroughAgain(project, ids) {
   return change && project.openChanges().find(({ id }) => id === change.id);
 }
 
+// The answers being gone through again after a revision or a recoded first
+// sample, as an open change, or null.
+export const goingThroughAgain = (project) => project.openChanges?.().find(({ what, required }) => what === CHANGE.TRIAL && required) ?? null;
+
 export function leaveUnchanged(project) {
   project.revisedAt = Date.now();
   project.history.add('Looked at the selection criterion, the level of abstraction and the categories after a first part of the answers, and left them as they were', METHOD);
