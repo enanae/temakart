@@ -247,7 +247,7 @@ export function exportsHtml(ws, context) {
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
-    <p class="small">${deidLeftHtml(ws)}Before a file is saved, temakart looks in it for names, places and other words that may identify a student. The file is made in this browser and saved to this computer only; none of it is sent anywhere.</p>
+    <p class="small">${deidLeftHtml(ws)}Before a file is saved, temakart looks in it for names, places, institutions, course codes and a few other words that can identify a student. The file is made in this browser and saved to this computer only; none of it is sent anywhere.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }
 
