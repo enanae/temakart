@@ -5,7 +5,7 @@
 //
 // The result is pseudonymised, never anonymised: the original file and the
 // browser's copy keep the real words. The rules can miss things, such as
-// "the only Sámi student in my class", which is why the person can add
+// "my mother is the mayor of the town", which is why the person can add
 // their own words.
 import { analysisTexts } from './analysis.js';
 
@@ -38,7 +38,7 @@ export const REASONS = Object.freeze({
   place: 'on the list of places',
   institution: 'on the list of universities and colleges',
   course: 'looks like a course code',
-  only: 'may say that someone was the only one, which can point to them',
+  only: 'can point to one person',
   capital: 'a capital letter in the middle of a sentence',
   own: 'added by you',
 });

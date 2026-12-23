@@ -844,7 +844,7 @@ Frequency here	guide (Frequency)
 Similarity	field: cosine similarity (Manning, Raghavan and Schütze 2008)
 Similarity to …, from … to 1	field: cosine similarity (Manning, Raghavan and Schütze 2008); screen reader name of the ruler
 Apply code	guide (Applying a code; ATLAS.ti Apply codes)
-… · …, found … times	guide (Frequency, not Uses; plain count of how often the word is found)
+… · …, found …	guide (Frequency, not Uses; plain count of how often the word is found)
 Remove … from this memo	guide (Remove)
 Why (optional, kept in the audit trail)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
 Recode the sample yourself, after a few days	field: intracoder agreement, Mayring 2014; some days between the codings, Schreier 2012 (plan 2 B3)
