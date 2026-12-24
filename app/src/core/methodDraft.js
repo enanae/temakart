@@ -181,7 +181,7 @@ export function methodDraft(project, facts) {
     if (method.id === 'gt' && kind.id !== 'computational') {
       // Said of theoretical sampling only once its step holds work.
       const sampled = routeOf(project).some((step) => step.tool === 'newCodesCurve' && !facts.notDone?.includes(step.label));
-      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}${kind.id === 'tjora' ? '. [Say whether the concepts would hold beyond this material, and why (Tjora 2021).]' : '; the theory is grounded in this material only.'}`, [10], ['newCodesCurve']);
+      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}${kind.id === 'tjora' ? '. [Say whether the concepts would hold beyond this material, and why.]' : '; the theory is grounded in this material only.'}`, [10], ['newCodesCurve']);
     }
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);

@@ -13,14 +13,14 @@ const THEIR_DATA = Object.freeze({
   'gt/computational': ['large digitised text corpora, such as decades of organisational documents', 'Nelson 2020'],
   'gt/constructivist': ['intensive interviews, fieldnotes, and elicited or existing texts', 'Charmaz 2014'],
   'gt/straussian': ['interviews and field observations, with documents alongside', 'Strauss and Corbin 1990'],
-  'gt/tjora': ['in-depth interviews, focus groups and observation fieldnotes', 'Tjora 2021'],
+  'gt/tjora': ['interviews, observation fieldnotes and documents', 'Tjora 2021'],
   'phen/akerlind': ['semi-structured interview transcripts, each read as a whole account', 'Åkerlind 2005, 2012'],
   'phen/marton': ['individual interviews, also written responses and group interviews', 'Marton 1986; Marton and Booth 1997'],
   'dca/hsiehShannon': ['interviews, focus groups, open survey questions, observations, print media', 'Hsieh and Shannon 2005'],
   'dca/mayringDeductive': ['interview transcripts, documents and open questionnaire answers', 'Mayring 2014'],
   'qca/eloKyngas': ['interviews, observations and documents', 'Elo and Kyngäs 2008'],
   'qca/graneheim': ['interview transcripts, narratives, observation notes', 'Graneheim and Lundman 2004'],
-  'qca/malterud': ['interviews, focus groups, observation notes and texts', 'Malterud 2012'],
+  'qca/malterud': ['interviews, observational studies and written texts', 'Malterud 2012'],
   'qca/mayringInductive': ['interview transcripts, documents, questionnaire answers', 'Mayring 2014'],
   'sum/hsiehShannon': ['articles, web pages and other texts', 'Hsieh and Shannon 2005'],
   'quant/emergent': ['media content, transcripts and open-ended survey responses', 'Neuendorf 2017'],
@@ -28,7 +28,7 @@ const THEIR_DATA = Object.freeze({
   'hyb/fereday': ['interviews, focus groups and organisational documents', 'Fereday and Muir-Cochrane 2006'],
   'ta/codebook': ['mostly interviews, also focus groups and diaries', 'King 2012'],
   'ta/reflexive': ['interviews, focus groups and qualitative surveys with written answers', 'Braun et al. 2021'],
-  'ta/reliability': ['interviews, observations, documents and other recorded material', 'Boyatzis 1998'],
+  'ta/reliability': ['qualitative information, coded as a bridge to quantitative research', 'Boyatzis 1998'],
 });
 
 // The line for one procedure, or '' when it has none (own tools).

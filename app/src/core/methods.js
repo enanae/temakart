@@ -199,7 +199,7 @@ export const METHODS = Object.freeze([
       { id: 'codebook', name: 'Codebook (template analysis)', cite: 'King 2012', profile: 'taCodebook', labels: { relate: 'Integrative themes and links' }, help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
         steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'categories'], ['Coding and revising the template', 'readCode'], ['Themes and report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
-      { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest et al. 2012).',
+      { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined, then two coders check agreement (Boyatzis 1998; Guest et al. 2012).',
         // Routes version 23 (plan 8): themes are settled before the test and the
         // coding, so agreement is also shown per theme.
         // Routes version 16 (method review F3): codebooks are also drafted
@@ -428,7 +428,7 @@ const free = (source) => ({ type: LOOP.FREE, source });
 const defined = (from, to, rule, end, evidence, source, note = '') => ({ type: LOOP.DEFINED, from, to, rule, end, evidence, source, note });
 const SATURATION = 'Theoretical sampling here means choosing which answers to read next, since the file is fixed.';
 const LOOPS = {
-  'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction continues as far as is reasonable and possible; any step can be reopened.'),
+  'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction continues as far as is reasonable and possible.'),
   'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
   'qca/malterud': free('Malterud (2012): in synthesising, go back to the whole data to check that the descriptions still hold (recontextualisation).'),
   'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
@@ -438,7 +438,7 @@ const LOOPS = {
   'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
-  'gt/tjora': defined(0, 2, 'Test each stage against the one below: codes against the answers, code groups against the codes, concepts against the code groups.', 'Every code is in a code group and each group has a concept', EVIDENCE.CHANGES, 'Tjora (2021)'),
+  'gt/tjora': defined(0, 2, 'Test each stage against the one below: codes against the answers, code groups against the codes, concepts against the code groups.', 'Each stage is tested against the one below', EVIDENCE.CHANGES, 'Tjora (2021)'),
   'phen/marton': defined(3, 5, 'Draft the categories and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
   // Åkerlind works on the categories and the structure between them (the
   // outcome space) together, so the outcome space is inside the loop, as it
@@ -455,7 +455,7 @@ const LOOPS = {
   // Design round 58: search terms are found before and during the analysis
   // (Hsieh and Shannon 2005), so going back to add one is expected (S11).
   'sum/hsiehShannon': free('Hsieh and Shannon (2005): search terms are found before and during the analysis; go back and add a term when you find one.'),
-  'abd/timmermans': free('Timmermans and Tavory (2012): move freely between surprising observations and theories.'),
+  'abd/timmermans': free('Timmermans and Tavory (2012): move between surprising observations and theories.'),
 };
 const NO_LOOP = Object.freeze({ type: LOOP.NONE });
 

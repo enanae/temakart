@@ -1897,3 +1897,4 @@ The material was a fixed set of answers…	plain: opening words of a sentence in
 Why	plain: the reason for a decision
 Why, although the computer could not find it	plain: the reason for a decision against the test (Nelson 2020)
 Why, although the test was not run	plain: the reason for a decision without the test (Nelson 2020)
+Each stage is tested against the one below	plain: when Tjora’s loop ends; stages tested backwards, Tjora 2021 (plan 9, part 1)

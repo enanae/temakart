@@ -93,12 +93,12 @@ const AGREEMENT_OF = {
   'dca/mayringDeductive': [AGREEMENT.ON],
   'hyb/fereday': [AGREEMENT.OFFERED, 'Fereday and Muir-Cochrane (2006) compared two codings without a score; the scores are temakart’s addition.'],
   'ta/reflexive': [AGREEMENT.OFF, 'Braun and Clarke (2021): agreement scores do not fit reflexive work. A second person’s reading is for discussion, to question and deepen the themes.'],
-  'ta/codebook': [AGREEMENT.OFF, 'King and Brooks (2017) advise against intercoder statistics in template analysis: compare codings to agree the template, and record how it changed.'],
+  'ta/codebook': [AGREEMENT.OFF, 'Brooks et al. (2015) agree on the template by discussing the coding in the team, and name no agreement score.'],
   'gt/constructivist': [AGREEMENT.OFF, 'Charmaz (2014): codes are interpretations. A second reader challenges them in discussion; an agreement score would claim what the method does not.'],
   'gt/classic': [AGREEMENT.OFF, 'Glaser (1978): others respond to the emerging theory; its quality is fit, workability and relevance, not agreement between coders.'],
   'phen/marton': [AGREEMENT.OFF, 'Sandberg (1997): agreement between judges does not show that categories are valid. A second reader checks that the categories communicate, and each difference is discussed.'],
   'phen/akerlind': [AGREEMENT.OFF, 'Åkerlind (2012): the categories are tested through dialogue and challenge, not an agreement coefficient.'],
-  'abd/timmermans': [AGREEMENT.OFF, 'Timmermans and Tavory (2012): a community of inquiry challenges an explanation; consensus between readers is not the aim.'],
+  'abd/timmermans': [AGREEMENT.OFF, 'Timmermans and Tavory (2022): other researchers challenge an explanation by offering another, not by a score.'],
 };
 export function agreementRule(method) {
   const [use, why = ''] = (method && AGREEMENT_OF[`${method.id}/${method.kind}`]) ?? [AGREEMENT.OFFERED];

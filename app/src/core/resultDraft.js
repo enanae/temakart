@@ -23,7 +23,7 @@ export function resultLines(project, say) {
   concepts(project, say);
   dimensionsOfVariation(project, say);
   checksAgainstData(project, say);
-  if (project.method?.kind === 'codebook' && project.rounds.length) say('[Say what you added, moved, redefined or removed in the template between the rounds, and why (King 2012).]', [], ['categories']);
+  if (project.method?.kind === 'codebook' && project.rounds.length) say('[Say what you added, moved, redefined or removed in the template between the rounds, and why.]', [], ['categories']);
 }
 
 const nameOf = (project, { kind, ref }) => (kind === 'category' ? project.categories.byId(ref)?.name ?? 'a category since removed' : ref);
