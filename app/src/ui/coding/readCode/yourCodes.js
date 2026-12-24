@@ -57,7 +57,10 @@ const PAIRS_SHOWN = 3;
 
 function pairsHtml(ws, counts) {
   const uses = new Map(counts.map((c) => [c.code, c.count]));
-  const pairs = lookAlikePairs(counts.map((c) => c.code));
+  // Two codes set in advance are two concepts of the theory, however alike
+  // their names (perspective making and perspective taking).
+  const setInAdvance = (code) => ws.project.codeCards.of(code).fromCodebook;
+  const pairs = lookAlikePairs(counts.map((c) => c.code)).filter((pair) => !pair.every(setInAdvance));
   if (!pairs.length) return '';
   // The person picks the name that stays: with even counts the first one
   // could be the misspelled one (Lane D, 9 Dec). The one more students

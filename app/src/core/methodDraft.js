@@ -5,9 +5,11 @@
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
 import { shareWords } from './share.js';
-import { quantReliability, settledWords } from './reliabilityDraft.js';
+import { count } from './counted.js';
+import { resultLines } from './resultDraft.js';
+import { quantReliability, settledWords, themeScoresWords } from './reliabilityDraft.js';
 import { placesAccounts } from './accounts.js';
-import { ownNameOf, propertySource, groupsInWords, accountsPlaced, groupsHiddenLine, hasStep } from './draftWords.js';
+import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, notOpenedLine, groupsHiddenLine, hasStep } from './draftWords.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
@@ -62,7 +64,6 @@ export const LOMBARD = Object.freeze({
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 // As newCodeQuestion.js writes it; “while coding” in projects before 1.3.
 const LATE_CODE = /^Added “.*” to the codebook (while coding all answers|after the coding of all answers had begun)/;
-export const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 // The tools of steps where answers are read and coded (design round 51).
 const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
 const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
@@ -93,11 +94,11 @@ const DRAFT_KIND = {
 // abduction is not deduction plus induction).
 // Glaser rejects abduction as well as deduction, and reviewers reject
 // "inductive" for him, so classic grounded theory names no term either.
-const NO_TERM = new Set(['reflexive', 'timmermans', 'computational', 'emergent', 'classic']);
+// Tjora names both directions: inductive steps, each tested deductively.
+const NO_TERM = new Set(['reflexive', 'tjora', 'timmermans', 'computational', 'emergent', 'classic']);
 // Method review (8 Dec, GT3): grounded theory's later stages are abductive
 // (Bryant 2017 calls the inductive label erroneous).
-// Tjora: "basically inductive", with a test back down at each step.
-const TERM_OF = { gt: 'inductive and abductive', 'gt/tjora': 'inductive' };
+const TERM_OF = { gt: 'inductive and abductive' };
 // Kinds whose first sample tries out a codebook that already exists,
 // rather than developing the codes on it.
 const TRIES_CODEBOOK = new Set(['dca', 'hyb']);
@@ -180,7 +181,7 @@ export function methodDraft(project, facts) {
     if (method.id === 'gt' && kind.id !== 'computational') {
       // Said of theoretical sampling only once its step holds work.
       const sampled = routeOf(project).some((step) => step.tool === 'newCodesCurve' && !facts.notDone?.includes(step.label));
-      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}; ${kind.id === 'tjora' ? 'the concepts are' : 'the theory is'} grounded in this material only.`, [10], ['newCodesCurve']);
+      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}${kind.id === 'tjora' ? '. [Say whether the concepts would hold beyond this material, and why (Tjora 2021).]' : '; the theory is grounded in this material only.'}`, [10], ['newCodesCurve']);
     }
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
@@ -201,7 +202,7 @@ export function methodDraft(project, facts) {
     const firstCode = project.history.entries.find((e) => /^(Applied|Made the)/.test(e.text))?.at ?? Infinity;
     const late = project.theories.theories.filter((t) => t.at && t.at > firstCode).length;
     const when = !late ? 'Before reading, I named' : late === names.length ? 'While reading, I named' : `Before and while reading (${names.length - late} before, ${late} during), I named`;
-    say(`${when} the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. I marked ${count(surprising, 'answer')} as surprising for one or more of them. [Say which surprises led to a new explanation, and what it was.]`, [9], ['preconceptions', ...READ]);
+    say(`${when} the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. I marked ${count(surprising, 'answer')} as surprising for one or more of them.${project.explanations.size ? '' : ' [Say which surprises led to a new explanation, and what it was.]'}`, [9], ['preconceptions', ...READ]);
   }
   // Design round 54 (Mayring, inductive): the criterion and level set
   // before categories were formed, in the person's words.
@@ -217,7 +218,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${afterSample(project, first, tries, facts)}`, [25], READ);
   const codes = project.codes.names().length;
   const terms = project.studiedWords?.length ?? 0;
   if (codes && quant) {
@@ -239,10 +240,11 @@ export function methodDraft(project, facts) {
     const parts = project.codes.segments.length;
     const where = parts ? project.words`Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each ${terms ? 'the sentence a search term stands in' : 'a stretch of words chosen by me'})` : project.words('Codes were applied to whole answers');
     const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
-    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, ...project.codeNoun)}, and an answer could have more than one.`, [25], READ);
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, ...project.codeNoun)}, and an answer could have more than one.${notOpenedLine(project, facts)}`, [25], READ);
   }
   // Elo and Kyngäs (2008), preparation: two choices only the researcher can say.
   if (kind?.id === 'eloKyngas') say('[Say what your unit of analysis was, and whether you analysed the manifest content only or the latent content too (Elo and Kyngäs 2008).]', [], READ);
+  if (kind?.id?.startsWith('mayring')) say('[Say what your coding unit, context unit and recording unit were (Mayring 2014).]', [], READ);
   const { focused } = project;
   if (focused?.chosen.length) {
     const grouped = Object.keys(focused.groupedUnder).length;
@@ -261,7 +263,7 @@ export function methodDraft(project, facts) {
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.
     const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
-    const which = !described ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
+    const which = !described || kind?.id === 'tjora' ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
     const placedLine = accountsPlaced(project, facts.students);
     // Categories with properties were described in the sentence above.
     if (!withProperties) say(placedLine || project.words`The codes were grouped into ${groupsInWords(project)}${which}.`, [25], GROUPING);
@@ -297,7 +299,7 @@ export function methodDraft(project, facts) {
   if (fromBook) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
     say(`${start}; ${fromData ? `${count(fromData, ...wereCodes)} added from the data while coding` : project.words('no codes were added from the data')}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
-  } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.`, [26], READ);
+  } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.${kind?.id === 'krippendorff' ? ' [A priori coding sets the codebook before the coding (Neuendorf 2017): say how the codes came about.]' : ''}`, [26], READ);
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what
   // the method assumes (method review cause 7).
@@ -341,9 +343,9 @@ export function methodDraft(project, facts) {
   const line = scored ? scoresLine(project) : '';
   const scores = line && rule.why ? `${line}. ${rule.why.replace(/\.$/, '')}` : line;
   if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
-  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
+  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${rule.why}`, [24], ['intercoder']);
-  else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
+  else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
   // Week 5 (quant teacher): codes added to a fixed codebook after the test.
   // A code the final test covered is no gap (plan 7).
@@ -385,6 +387,7 @@ export function methodDraft(project, facts) {
   if (discussed) say(`${count(discussed, 'memo records', 'memos record')} a discussion of the analysis with a colleague, such as a supervisor or co-author; the memos say what was discussed and what changed.`, [24], ['memos']);
   if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
   unitLines(project, facts, say);
+  resultLines(project, say);
   // Answers read and left without a code (Hsieh and Shannon 2005). Design
   // round 64: what is left is the residue as the strategy defines it, and
   // units judged not relevant are counted apart (unitLines).
@@ -410,12 +413,13 @@ export function methodDraft(project, facts) {
   }
   if (hyp?.exploratory.length) say(`${count(hyp.exploratory.length, 'further test was', 'further tests were')} exploratory: chosen after seeing the tables, not planned, and reported as exploratory.`, [], ['compare']);
   // Expert review A13, F4: where the kind reads with the groups in view.
-  const groupsIn = rulesOf(project.method).groupsIn;
-  if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding' : 'charting, as the framework method charts with each case’s attributes (Gale et al. 2013)'}.`, [], [...READ, 'frameworkMatrix']);
+  // Charting shows no groups since version 1.4 (plan 7).
+  const groupsInView = rulesOf(project.method).groupsIn.includes('code');
+  if (facts.groupNames.length && groupsInView) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while coding.`, [], READ);
   // The coding screen hides the groups unless the kind reads with them in
   // view (rulesOf groupsIn, as CodingWorkspace.groupsShownHere), so the
   // draft says what the screen did.
-  if (facts.groupNames.length && !groupsIn.includes('code')) say(groupsHiddenLine(project, facts.groupNames), [], [...READ, 'compare']);
+  if (facts.groupNames.length && !groupsInView) say(groupsHiddenLine(project, facts.groupNames), [], [...READ, 'compare']);
 
   const replaced = facts.wordsReplaced ?? Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
@@ -574,7 +578,8 @@ export function checklistOf(project, sentences) {
 // Backlog 6.9: the parts of a draft in [brackets], left for the person to
 // write. text: the draft as it stands. Returns [{ from, to }].
 export function placesToWrite(text) {
-  return [...String(text ?? '').matchAll(/\[[^\]\n]+\]/g)].map((m) => ({ from: m.index, to: m.index + m[0].length }));
+  // [person 1] is a placeholder from De-identify, not a part to write.
+  return [...String(text ?? '').matchAll(/\[[^\]\n]+\]/g)].filter((m) => !/^\[[a-z]+ \d+\]$/.test(m[0])).map((m) => ({ from: m.index, to: m.index + m[0].length }));
 }
 
 export function coreqCovered(sentences) {

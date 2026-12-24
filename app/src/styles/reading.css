@@ -113,7 +113,7 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
   .read2 .dockFoot .meaningUnits{margin:0}.read2 .dockFoot .unitRow{padding-inline:0}
   .read2:not(.listMode) .answer{gap:10px;padding-top:12px}.answerRead{padding-top:4px}
   .read2:not(.listMode) .answerRead .quote{line-height:1.5}
-  .read2:not(.listMode) .answerRead.withUnits{height:max(7em,calc(100vh - 524px))} /* plan 5 week 3: 95 of 100 answers whole at 1366 x 768 (was 100vh - 640px) */
+  .read2:not(.listMode) .answerRead:is(.withUnits,.withTheories){height:max(7em,calc(100vh - 524px))} /* plan 5 week 3: 95 of 100 answers whole at 1366 x 768 (was 100vh - 640px) */
   .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}

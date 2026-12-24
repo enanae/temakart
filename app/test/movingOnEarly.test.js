@@ -18,6 +18,7 @@ const ws = (steps, current, { coded = [], expectation = '' } = {}) => ({
   project: {
     method: { kind: 'reflexive' }, codingPattern: null, activeSample: null,
     expectation: { text: expectation }, theories: new Map(), workedSteps: new Set(),
+    codesToGroup: () => [],
     codes: { names: () => [], codesOf: (id) => (coded.includes(id) ? ['x'] : []), byAnswer: new Map(coded.map((id) => [id, ['x']])) },
     categories: { categories: [] }, memos: { memos: [] }, quotes: new Map(),
   },

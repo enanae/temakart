@@ -59,24 +59,25 @@ test('routes version 16: a project saved before keeps the step it was on', () =>
     ['qca', 'eloKyngas', 'categories', null, ['readCode', 'categories', 'compare', 'report']],
     ['phen', 'marton', 'categories of description', null, ['outcomeSpace', 'reviewThemes', 'report']],
     ['ta', 'reliability', 'themes', null, ['codeCards', 'intercoder', 'readCode', 'categories', 'report']],
-    ['abd', 'timmermans', 'categories', null, ['outliers', 'negativeCases', 'report']],
+    ['abd', 'timmermans', 'categories', null, [['outliers', 'explanations'], ['negativeCases', 'explanations'], 'report']],
     ['ta', 'reflexive', 'themes', null, ['reviewThemes', 'defineCategories', 'report']],
   ];
   for (const [id, kind, called, given, checks] of cases) {
     const fresh = project(id, kind, called);
     const old = given ?? routeOf(Object.assign(Object.create(fresh), { method: { ...fresh.method, tools: OLD[`${id}/${kind}`] ?? {} } }), { before16: true }).map((s) => s.tool);
-    for (const tool of checks) {
+    // Plan 8: the work of Outliers and Negative cases is in Possible explanations.
+    for (const [tool, now = tool] of checks.map((check) => [check].flat())) {
       const p = project(id, kind, called);
       p.step = old.indexOf(tool);
       assert.ok(p.step >= 0, `${id}/${kind} had ${tool}`);
       moveSavedStep(p, Date.now(), 15);
-      assert.equal(routeOf(p)[p.step].tool, tool, `${id}/${kind} ${tool}`);
+      assert.equal(routeOf(p)[p.step].tool, now, `${id}/${kind} ${tool}`);
     }
   }
   const now = project('dca', 'mayringDeductive', 'categories');
   now.step = 4;
-  moveSavedStep(now, Date.now(), 16);
-  assert.equal(now.step, 4, 'work saved with version 16 is not moved');
+  moveSavedStep(now, Date.now(), 23);
+  assert.equal(now.step, 4, 'work saved with the latest version is not moved');
 });
 
-const OLD = { 'qca/eloKyngas': { codeCards: true }, 'phen/marton': { compare: true }, 'abd/timmermans': { relate: false }, 'ta/reflexive': { relate: false }, 'ta/reliability': { growTheme: true } };
+const OLD = { 'qca/eloKyngas': { codeCards: true }, 'phen/marton': { compare: true }, 'abd/timmermans': { relate: false, explanations: false }, 'ta/reflexive': { relate: false }, 'ta/reliability': { growTheme: true } };

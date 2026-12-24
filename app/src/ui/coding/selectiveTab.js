@@ -38,6 +38,13 @@ export function renderSelectiveTab(body, ws) {
 const laterHtml = () => `<section class="box selectiveLater" aria-labelledby="relatedTitle"><h3 id="relatedTitle">2. Codes that relate to the core</h3></section>
     <section class="box selectiveLater" aria-labelledby="selectiveTitle"><h3 id="selectiveTitle">3. Code the remaining answers</h3></section>`;
 
+// Glaser's rule. Strauss and Corbin (1990) relate every category to the core
+// and fill in the ones that are thin.
+const CODES_ONLY_FOR_CORE = Object.freeze({
+  classic: 'From here you code only for it and what relates to it. ',
+  straussian: 'Relate all your categories to it, and fill in the ones that are thin. ',
+});
+
 function coreHtml(ws) {
   const { project } = ws;
   const { core } = project.relations;
@@ -47,7 +54,7 @@ function coreHtml(ws) {
   const codes = project.codes.names().map((c) => `<option value="${esc(valueOf({ kind: 'code', ref: c }))}"${core?.kind === 'code' && core.ref.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)} (${plural(students.get(c) ?? 0, 'student')})</option>`).join('');
   return `<h3 id="coreTitle">1. Choose the core category</h3>
     ${mainConcern(project.method) ? `<p class="small">${mainConcern(project.method)}</p>` : ''}
-    <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. ${esc(ws.routeNav?.nameOf?.(['relate'], 'Theoretical coding') ?? 'Theoretical coding')} shows the same core category.</p>
+    <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. ${CODES_ONLY_FOR_CORE[project.method.kind] ?? ''}${esc(ws.routeNav?.nameOf?.(['relate'], 'Theoretical coding') ?? 'Theoretical coding')} shows the same core category.</p>
     ${categories || codes ? `<label class="small"><span class="srOnly">Core category</span><select class="field" id="selectiveCore" data-focus="selectiveCore">
       <option value="">(none chosen yet)</option>
       ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}${codes ? `<optgroup label="Codes">${codes}</optgroup>` : ''}</select></label>`
@@ -127,13 +134,18 @@ function wire(body, ws) {
   const id = card.dataset.answer;
   const label = ws.studentName(ws.indexById.get(id));
   const codes = codesFor(project);
+  // Glaser and Holton (2004): open coding ends at the core category, so coding
+  // for the core is what the remaining answers are for.
+  const leaveSample = () => { if (project.activeSample) project.codeRemainingAnswers(); };
   const apply = (code) => {
+    leaveSample();
     project.codeAnswer(id, code);
     ws.focusNext('selectiveQuote');
     ws.changed();
     ws.say(`Coded the answer from ${label} “${code}”.`);
   };
   const off = () => {
+    leaveSample();
     project.notRelevantToCore(id, label);
     ws.focusNext('selectiveQuote');
     ws.changed();

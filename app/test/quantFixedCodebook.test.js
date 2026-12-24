@@ -10,7 +10,7 @@ const quant = METHODS.find((m) => m.id === 'quant');
 test('quantitative kinds name the agreement step by its measure', () => {
   for (const kind of quant.kinds) {
     const names = kind.steps.filter(([, tool]) => tool === 'intercoder').map(([name]) => name);
-    assert.deepEqual(names, ['Pilot reliability'], kind.id);
+    assert.deepEqual(names, ['Reliability before coding (pilot)'], kind.id);
   }
 });
 
@@ -25,6 +25,6 @@ test('the code field in quantitative coding offers only the codebook, and says w
 
 test('a step visited under its old name keeps its mark', () => {
   const p = Project.fromJSON({ visitedSteps: ['Two coders, a sample'], workedSteps: ['Two coders, a sample'] });
-  assert.ok(p.visitedSteps.has('Pilot reliability'));
-  assert.ok(p.workedSteps.has('Pilot reliability'));
+  assert.ok(p.visitedSteps.has('Reliability before coding (pilot)'));
+  assert.ok(p.workedSteps.has('Reliability before coding (pilot)'));
 });

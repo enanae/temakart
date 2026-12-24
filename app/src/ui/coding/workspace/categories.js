@@ -90,7 +90,7 @@ export class WorkspaceCategories {
   // The loose codes pressed together, as they still are: a code renamed,
   // merged or moved since drops out.
   pickedCodes() {
-    const names = new Set(this.project.codes.names());
+    const names = new Set(this.project.codesToGroup());
     this.picked = this.picked.filter((code) => names.has(code) && !this.project.categories.categoryOf(code));
     return this.picked;
   }

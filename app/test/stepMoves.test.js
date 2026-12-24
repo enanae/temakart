@@ -4,6 +4,7 @@
 // foot holds the move on (round 78) and Next step says where it goes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
 import { presetState, routeFor } from '../src/ui/methodScreen.js';
 import { roundDoor, factsBesideHeader } from '../src/ui/frameRail.js';
 import { setForward } from '../src/ui/routeBar.js';
@@ -39,15 +40,31 @@ test('no round once the first sample is done', () => {
   assert.equal(roundDoor(ws), -1);
 });
 
+const newButton = () => {
+  const { document } = parseHTML('<button></button>');
+  globalThis.document ??= document;
+  return document.querySelector('button');
+};
+
 test('the forward move reads its label; the arrow after it is not read out', () => {
-  const attrs = {};
-  const button = { dataset: {}, setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } };
+  const button = newButton();
   setForward(button, 'Round 2: Codebook from theory', { description: 'Your codes are kept' });
   assert.equal(button.innerHTML, 'Round 2: Codebook from theory<span aria-hidden="true"> →</span>');
-  assert.equal(attrs['aria-description'], 'Your codes are kept');
+  assert.equal(button.getAttribute('aria-description'), 'Your codes are kept');
   setForward(button, 'Next step: Report');
-  assert.equal(attrs['aria-description'], undefined);
+  assert.equal(button.hasAttribute('aria-description'), false);
   assert.equal(button.dataset.label, 'Next step: Report');
+  setForward(button, 'Draft and exports', { arrow: false });
+  assert.equal(button.textContent, 'Draft and exports');
+});
+
+test('a redraw during a tap keeps what the tap landed on', () => {
+  const button = newButton();
+  setForward(button, 'Next step: Coding');
+  const landedOn = [...button.childNodes];
+  setForward(button, 'Next step: Coding');
+  setForward(button, 'Next step: Report');
+  assert.deepEqual([...button.childNodes].map((node, i) => node === landedOn[i]), [true, true]);
 });
 
 test('the list of steps does not repeat the count under the step’s title', () => {

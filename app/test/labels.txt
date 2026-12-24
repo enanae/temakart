@@ -187,7 +187,6 @@ Codes you have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field:
 Codes, then categories, step by step more abstract	field: Elo and Kyngäs 2008 (open coding, creating categories, abstraction)
 Codes: …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Coding	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
-Coding agenda: definition, anchor example, coding rule	field: Mayring 2014, coding agenda
 Coding all questions again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Coding and categories	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Coding and revising the template	field: King 2012, revising the template
@@ -726,7 +725,6 @@ The categories are saturated	field: Glaser and Strauss 1967, theoretical saturat
 The categories are stable	field: Mayring 2014 and Elo and Kyngäs 2008, checking categories against the material
 The code manual works	field: Neuendorf 2017, codebook and coding form tested
 The coders agree	field: Krippendorff 2019, reliability as stop rule
-The coding agenda is revised	field: Mayring 2014, revision of the coding agenda
 The different ways people see something	field: Marton 1986, phenomenography in plain words
 The framework is stable	field: Gale et al. 2013, framework applied without new codes
 The method you picked	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
@@ -763,7 +761,6 @@ Times more often	plain: the keyness ratio said as a comparison (Gabrielatos 2018
 Timmermans and Tavory	field: Timmermans and Tavory 2012 (citation)
 Top words	field: topic models, top words per topic (Blei 2012)
 Topic model	guide (kept list)
-Trial coding and revision	field: Mayring 2014, trial run through the material
 Try it with 200 made-up student interviews	plain: start screen and error messages, say what happened
 Try it with a made-up survey table	plain: start screen and error messages, say what happened
 Two coders code a sample	field: O’Connor and Joffe 2020, double coding a subsample
@@ -1157,7 +1154,6 @@ Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
 Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 Central organising concept …	field: Braun and Clarke 2019, 2021 (central organising concept)
-What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
 Analysis	field: Braun and Clarke 2006 ("analytic narrative"); Elo and Kyngäs 2008 (description of the category); design round 53
 Analyses	plain: the step list's list of each theme's analysis (design round 53)
@@ -1374,8 +1370,6 @@ Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA
 Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
 Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
 Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
-The pattern’s typical words on every answer	field: word test after the blind check (Nelson 2020), no longer the only second test (backlog 2.4)
-Second test: can the computer find the pattern from your coding?	field: Nelson (2020) pattern confirmation by a supervised classifier on hand-coded answers; Carlsen and Ralund (2022) computer-assisted (backlog 2.4)
 Run the test	plain: runs the second test
 Testing on the answers you coded…	plain: busy line while the classifier is checked, as in machine-assisted coding
 Answers in the pattern	plain: column head, F3 second test
@@ -1601,7 +1595,6 @@ At least … answers coded with a value	plain: the old condition line without it
 (Cohen’s kappa …)	field: Cohen 1960, agreement of two coders on yes-or-no decisions (backlog 5.6, second coder on a pattern name)
 Pattern checks	plain: coding file sheet, each pattern's blind sample with the coder's decisions (backlog 5.6)
 Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
-“Coding comparison” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
@@ -1845,3 +1838,62 @@ Test the reliability of the codes	field: Fereday and Muir-Cochrane 2006, stage 2
 Pilot reliability	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002, pilot test (plan 8, part 2)
 The two codings agree	plain: when the loop of testing and revising the codebook ends; Boyatzis 1998 (plan 8, part 2)
 “…” … (on …)	plain: a code, its alpha and the answers it was used on, in the methods draft; O’Connor and Joffe 2020 (plan 8, part 2)
+Possible explanations	field: abduction forms new explanations of surprising evidence, Timmermans and Tavory 2012; Peirce (plan 8, part 3)
+Coding consistency	field: Zhang and Wildemuth 2009, step 6 “Assess Your Coding Consistency” (plan 8, part 3)
+Reliability after coding (final)	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002 (plan 8, part 3)
+Reliability before coding (pilot)	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002, pilot test (plan 8, part 3)
+Coding guideline	field: Mayring 2014, coding guideline
+Trial coding, then final coding	field: Mayring 2014, trial run, then the final working through the material (plan 8, part 3)
+The coding guideline is revised	field: Mayring 2014, revision of the coding guideline
+Wrote a possible explanation: …	field: Timmermans and Tavory 2012 (audit trail)
+Changed a possible explanation, from “…” to “…”	field: Timmermans and Tavory 2012 (audit trail)
+Removed the possible explanation “…”	plain: audit trail, plan 8 part 3
+“…” … the answer from …	plain: audit trail, plan 8 part 3 (an explanation would explain an answer)
+The answer from … the possible explanation “…”	plain: audit trail, plan 8 part 3 (fits, contradicts, does not decide)
+Dropped	field: hypotheses are kept or dropped when tested on more cases, Timmermans and Tavory 2012
+Reopened	plain: audit trail, a decision taken back
+Wrote why, for the possible explanation “…”	plain: audit trail, plan 8 part 3
+“…” alpha … on …	plain: a pattern, its alpha and the answers it was tested on, in the methods draft
+By theme	field: Boyatzis 1998, reliability of themes; plain heading beside “By whole answer”
+Cannot tell	field: CASP qualitative checklist, “Can’t tell” for an undecided judgement
+Add explanation	field: Timmermans and Tavory 2012
+What would explain the surprises?	field: Peirce’s abductive inference, Timmermans and Tavory 2012
+If … were so, it would be expected that …	field: Peirce’s form of abductive inference (“if A were true, C would be a matter of course”), Timmermans and Tavory 2012
+Possible explanation	field: Timmermans and Tavory 2012
+Explains …	field: Timmermans and Tavory 2012, an explanation accounts for a surprising finding
+Explains no surprising answer yet	field: Timmermans and Tavory 2012, an explanation accounts for a surprising finding
+Keep	software: standard control word (Keep, Drop on a decision)
+Drop	field: hypotheses are kept or dropped when tested on more cases, Timmermans and Tavory 2012
+Why …	plain: a field for the reason of a decision
+Surprising answers	field: Timmermans and Tavory 2012, surprising findings
+Test on other answers	field: Timmermans and Tavory 2012, testing an explanation on further cases
+Which answers	plain: screen reader name for a choice of two lists
+Explains this answer	field: Timmermans and Tavory 2012, an explanation accounts for a surprising finding
+Answers with the same codes	plain: a choice of answers to test on
+Any answers, in random order	plain: a choice of answers to test on
+Test on … left	plain: a choice of answers to test on, and how many are left
+The explanation and this answer	plain: screen reader name for the buttons Fits, Contradicts, Cannot tell
+Tested on	plain: heading over the answers an explanation was tested on
+1. Does the name fit?	plain: first of two checks in Pattern confirmation, the blind reading (design round 42)
+2. Can the computer find the pattern from your coding?	field: Nelson (2020) pattern confirmation by a supervised classifier on hand-coded answers; Carlsen and Ralund (2022) computer-assisted (backlog 2.4)
+“Coding consistency” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
+Confirmed	field: Nelson 2020, pattern confirmation
+Found by reading, not confirmed	field: Nelson 2020, guided deep reading and pattern confirmation
+Rejected	field: opposite of confirmed, Nelson 2020, pattern confirmation
+Your decision on this pattern	field: Nelson 2020, pattern confirmation
+Pattern confirmation, “…”: …	plain: audit trail, the decision on a pattern
+Pattern confirmation, “…”: wrote why	plain: audit trail, the reason for the decision on a pattern
+Change the codes	software: Code as noun (NVivo, ATLAS.ti, MAXQDA)
+What would explain it? (optional)	field: Peirce’s abductive inference, Timmermans and Tavory 2012
+Coding agenda: definition, anchor example, coding rule	field: Mayring 2014, coding agenda (name of the step until version 1.5, kept to read older projects)
+Trial coding and revision	field: Mayring 2014, trial run through the material (name of the step until version 1.5, kept to read older projects)
+Glaser 1978; the ranges, Strauss and Corbin 1990	field: properties, Glaser 1978; dimensions, Strauss and Corbin 1990 (plan 8, teacher 3)
+In axial coding,	field: axial coding, Strauss and Corbin 1990 (plan 8, teacher 3)
+Marton 1986	field: source, Marton 1986
+Fereday and Muir-Cochrane 2006, stage 6	field: source, Fereday and Muir-Cochrane 2006, stage 6
+What does it say beyond the name of the group?	field: concept development, Tjora 2021 (plan 8, teacher 3)
+Words typical of this pattern’s answers	field: typical words (keyness) of a cluster (plan 8, teacher 5)
+The material was a fixed set of answers…	plain: opening words of a sentence in the draft
+Why	plain: the reason for a decision
+Why, although the computer could not find it	plain: the reason for a decision against the test (Nelson 2020)
+Why, although the test was not run	plain: the reason for a decision without the test (Nelson 2020)

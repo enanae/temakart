@@ -27,6 +27,7 @@ import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
 import { readingProgress } from '../../core/familiarisation.js';
 import { byLine } from '../../core/memos.js';
+import { placesAccounts } from '../../core/accounts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -421,5 +422,5 @@ const summarisesQuestions = (method) => method?.id === 'hyb';
 function interviewMemoWords(method, survey = false) {
   return method?.id === 'hyb'
     ? ['Summary of this student', 'A memo, without codes.', 'Summarise what this student says, in your words.']
-    : [survey ? 'First ideas about this student' : 'First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.'];
+    : [survey ? 'First ideas about this student' : 'First ideas about this interview', 'A memo, without codes.', placesAccounts(method) ? 'Note what strikes you about this account as a whole.' : 'Note what strikes you; coding comes in a later step.'];
 }

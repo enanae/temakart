@@ -8,6 +8,7 @@ import { keepQuotes, wordCount, placeQuote, unplaceQuote } from '../analysis.js'
 import { sampleSourceOf, drawSample } from '../firstSample.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
 import { sameName } from '../names.js';
+import { startsFromCodebook } from '../methods.js';
 import { wordKey } from '../studiedWords.js';
 import { termLabel, termCheckOf } from '../termCheck.js';
 import { CHANGE } from '../changes.js';
@@ -75,6 +76,11 @@ export class ProjectCodebook {
 
   // Every code: those on answers, then those only in a brought-in codebook,
   // then those whose only answers are being recoded.
+  // The codes that can be put in a category: where the codebook comes first,
+  // also the ones no answer has yet, since the category system is made before
+  // the coding (Mayring 2014; round 27).
+  codesToGroup() { return this.method && startsFromCodebook(this.method) ? this.codeNames() : this.codes.names(); }
+
   codeNames() {
     const names = this.codes.names();
     const add = (more) => { for (const name of more) if (!names.some((n) => sameName(n, name))) names.push(name); };

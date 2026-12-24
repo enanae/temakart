@@ -33,6 +33,23 @@ export function variableAgreementOf(project) {
   return rows.map((row, i) => ({ ...row, yesNo: i >= variables.length }));
 }
 
+// Plan 8 part 3: agreement per theme, where the themes are settled before the
+// test (coding reliability; Boyatzis 1998). Any code of a theme, also in the
+// themes under it, counts as that theme, once per answer. Rows as in
+// agreementOf's codes, [] where the kind settles its themes later.
+export const themesBeforeTest = (method) => method?.id === 'ta' && method.kind === 'reliability';
+
+export function themeAgreementOf(project) {
+  const { partner } = project.coders;
+  const themes = project.categories.top.map((c) => ({ name: c.name, codes: project.categories.allCodes(c) })).filter(({ codes }) => codes.length);
+  if (!partner || !themesBeforeTest(project.method) || !themes.length) return [];
+  const inThemes = (coding) => Object.fromEntries(Object.entries(coding).map(([id, codes]) => [id, themes.filter((t) => t.codes.some((c) => codes.some((x) => sameName(x, c)))).map((t) => t.name)]));
+  return codeAgreement(inThemes(partner.mine), inThemes(partner.coding), themes.map((t) => t.name), sampleSet(project)).codes
+    .map((row) => (usedOn(row) < FEWEST_ON_THEME ? { ...row, alpha: null } : row));
+}
+// Under this many answers with a theme, one answer decides its alpha.
+const FEWEST_ON_THEME = 5;
+
 // Krippendorff (2004): under this alpha, not even tentative conclusions.
 export const TENTATIVE = 0.667;
 
@@ -65,7 +82,7 @@ export function testedWhen(project, total) {
   const then = Object.keys(partner.mine).length;
   const since = lookedAt(project).filter((id) => !(id in partner.mine)).length;
   // Nothing tests how the codes are grouped.
-  const groups = project.categories.top.length ? ` The test covers the ${project.codeNoun[1]}, not how they are grouped into ${groupWords(project.method).many}.` : '';
+  const groups = project.categories.top.length && !themesBeforeTest(project.method) ? ` The test covers the ${project.codeNoun[1]}, not how they are grouped into ${groupWords(project.method).many}.` : '';
   if (since) return `The two codings were compared when ${number(then)} of the ${number(total)} answers had been opened for coding. Agreement was not tested on the ${number(since)} opened since.${groups}`;
   return `The two codings were compared after the main coding, with ${number(then)} of the ${number(total)} answers opened for coding.${groups}`;
 }

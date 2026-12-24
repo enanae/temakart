@@ -79,7 +79,7 @@ export function bookReportHtml(ws) {
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
   if (r.otherFile) parts.push('It was made with a different data file, or another version of it. Check with your partner that you both have the same file before you code.');
   if (r.sample) parts.push(`Its reliability sample came with it: the first ${r.sample} answers in the coding order, the same answers your partner codes.`);
-  if (r.finalSample) parts.push(`The final test’s sample came with it: ${plural(r.finalSample, 'answer')} to code on the Final reliability step.`);
+  if (r.finalSample) parts.push(`The final test’s sample came with it: ${plural(r.finalSample, 'answer')} to code on the Reliability after coding (final) step.`);
   if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }

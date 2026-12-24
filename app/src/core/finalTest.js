@@ -52,7 +52,7 @@ export function drawFinalSample(project, pool, size, seed = Date.now() % 2147483
   if (!canRedraw(coders)) return coders.sample;
   const ids = shuffled(pool, seed).slice(0, wanted);
   coders.sample = { size: ids.length, ids, of: pool.length };
-  project.history.add(`Final reliability: drew ${ids.length} of the ${pool.length} answers coded in the main coding at random (seed ${seed})${project.coders.sample ? ', none from the pilot test' : ''}`);
+  project.history.add(`Reliability after coding (final): drew ${ids.length} of the ${pool.length} answers coded in the main coding at random (seed ${seed})${project.coders.sample ? ', none from the pilot test' : ''}`);
   return coders.sample;
 }
 
@@ -60,7 +60,7 @@ export function drawFinalSample(project, pool, size, seed = Date.now() % 2147483
 export function receiveFinalSample(project, ids) {
   if (!ids.length || !canRedraw(project.finalCoders)) return 0;
   project.finalCoders.sample = { size: ids.length, ids: [...ids], received: true };
-  project.history.add(`Final reliability: the codebook file named ${ids.length} answers to code for the final test`);
+  project.history.add(`Reliability after coding (final): the codebook file named ${ids.length} answers to code for the final test`);
   return ids.length;
 }
 
@@ -71,6 +71,6 @@ export function testFinalAgain(project, at = Date.now()) {
   if (!coders.sample || !coders.partner) return false;
   coders.earlier = [...coders.earlier, { round: project.round, at, ids: [...coders.sample.ids], scores: scoresLine(atFinalTest(project)) }];
   Object.assign(coders, { sample: null, partner: null, decisions: {}, recode: null });
-  project.history.add('Final reliability: kept this test’s results; the next sample is drawn from other answers');
+  project.history.add('Reliability after coding (final): kept this test’s results; the next sample is drawn from other answers');
   return true;
 }

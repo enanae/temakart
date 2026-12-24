@@ -48,7 +48,7 @@ test('each step opens its own kind’s tool', () => {
   assert.equal(stepOf(template, 'First template of codes').tool, 'categories');
   assert.ok(!routeOf(template).some((s) => s.label === 'Themes'), 'the template’s themes are made in the first template');
   assert.ok(stepOf(projectWith('sum', 'hsiehShannon'), 'Choose search terms'));
-  assert.ok(stepOf(projectWith('abd', 'timmermans'), 'Outliers'));
+  assert.ok(stepOf(projectWith('abd', 'timmermans'), 'Possible explanations'));
 });
 
 test('every changed step says its own job', () => {

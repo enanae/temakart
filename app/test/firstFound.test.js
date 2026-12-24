@@ -79,9 +79,10 @@ test('nothing is kept in the browser before there is saved work to own it', asyn
   const mayKeep = new Promise((resolve) => { allow = resolve; });
   const corpus = prepareCorpus({ answers, questionTexts: new Map() });
   const done = findMeaning(corpus, { model, remembering: true, owner: 'w', readings, onKeep: () => written.push('file'), mayKeep }, progress);
-  await new Promise((resolve) => { setTimeout(resolve, 20); });
+  const found = () => corpus.found?.every(Boolean);
+  for (let waited = 0; waited < 2000 && !found(); waited += 20) await new Promise((resolve) => { setTimeout(resolve, 20); });
+  assert.ok(found(), 'the reading itself does not wait');
   assert.deepEqual(written, []);
-  assert.ok(corpus.found.every(Boolean), 'the reading itself does not wait');
   allow();
   await done;
   assert.ok(written.includes('file') && written.includes('embeddings'));

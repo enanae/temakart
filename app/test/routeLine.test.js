@@ -50,7 +50,7 @@ test('tools the method leaves out sit under their own heading with the reason (r
   assert.doesNotMatch(open, /Saturation curve/);
   // Design round 60: a second coder is offered in every kind; reflexive TA
   // only leaves out its agreement scores (kindRules.js agreementRule).
-  assert.match(open, /Coding comparison/);
+  assert.match(open, /Coding consistency/);
 });
 
 test('the method page line has nothing to press', () => {
@@ -61,8 +61,8 @@ test('the method page line has nothing to press', () => {
 
 test('switchable stops and chips are buttons that say what pressing does', () => {
   const html = routeLineHtml(lineOf(withMethod('qca', 'mayringInductive', 'while')));
-  assert.match(html, /aria-label="Remove Coding comparison from your steps"/);
+  assert.match(html, /aria-label="Remove Coding consistency from your steps"/);
   assert.match(html, /aria-label="Remove Similar answers while reading from your steps"/);
   assert.doesNotMatch(html, /Take De-identify out/, 'De-identify is always step 1');
-  assert.match(trayHtml(lineOf(withMethod('qca', 'eloKyngas')).tray), /aria-label="Add Coding comparison to your steps"/);
+  assert.match(trayHtml(lineOf(withMethod('qca', 'eloKyngas')).tray), /aria-label="Add Coding consistency to your steps"/);
 });

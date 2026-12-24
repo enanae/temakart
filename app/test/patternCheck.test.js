@@ -26,7 +26,7 @@ test('the result counts fits inside and outside and says what it means', () => {
   const fit = patternFit(decided);
   assert.deepEqual(fit, { inside: { fits: 3, of: 10 }, outside: { fits: 1, of: 10 } });
   assert.match(patternFitReading(fit), /^Half or fewer .*rename it/);
-  assert.match(patternFitReading({ inside: { fits: 8, of: 10 }, outside: { fits: 1, of: 10 } }), /the name describes the cluster/);
+  assert.match(patternFitReading({ inside: { fits: 8, of: 10 }, outside: { fits: 1, of: 10 } }), /^More than half .* fewer than half from outside\.$/);
   assert.match(patternFitReading({ inside: { fits: 8, of: 10 }, outside: { fits: 6, of: 10 } }), /wider than the cluster/);
   assert.equal(patternFitReading({ inside: { fits: 0, of: 0 }, outside: { fits: 0, of: 0 } }), '');
 });

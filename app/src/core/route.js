@@ -42,6 +42,8 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  // Plan 8: explanations of the surprises, and the answers for and against.
+  explanations: { screen: SCREENS.CODING, tab: 'explanations' },
   // Plan 7: the same test on the final coding, with its own record.
   finalReliability: { screen: SCREENS.CODING, tab: 'finalTest' },
   // Design round 53: quantitative content analysis, before coding all answers.
@@ -292,7 +294,7 @@ const STEP_PURPOSES = {
   'Focused coding': 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers, starting from those, still comparing answer with answer and answer with code (constant comparison).',
   'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then name themes, the latent meaning that runs through the categories, with “Group under” (Graneheim and Lundman 2004).',
   'Category definition and level of abstraction': 'Write what counts as a category and how abstract the categories should be. After 10 to 50 % of the answers, come back here and revise it (Mayring 2014).',
-  'Summarising the data': 'Read the answers one student or one question at a time, and write a short summary of each in your own words, before you apply the codes (Fereday and Muir-Cochrane 2006).',
+  'Summarising the data': 'Read the answers one student or one question at a time, and write a short summary of each in your own words, before you apply the codes. Note possible themes too (Fereday and Muir-Cochrane 2006).',
 };
 
 // Design round 36 (round 12, cause 5): where one variant's step does
@@ -301,8 +303,12 @@ const STEP_PURPOSES = {
 // sources by a methods reviewer (7 Dec); words fit interviews and short
 // survey answers alike.
 const VARIANT_PURPOSES = {
-  'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under” (Elo and Kyngäs 2008).',
-  'qca/eloKyngas|Making sense of the data': 'Read the material through several times, one student or one question at a time, to make sense of the data and the whole (Elo and Kyngäs 2008).',
+  'gt/classic|Open coding': 'Code incident by incident, and ask of each: what is the main concern here, what category does this incident point to, and what is happening? Go on until you see a core category (Glaser and Holton 2004).',
+  'ta/codebook|Integrative themes and links': 'Compare two codes or themes and write how they relate. A theme that runs through several clusters is an integrative theme: add it at the top level of the template (King 2012).',
+  'abd/timmermans|Report': 'The surprises, the explanations you kept or dropped and the answers behind them, with your categories and quotes.',
+  'phen/akerlind|Each student’s answers whole': 'Read each student’s answers together, as one account, more than once, and note first ideas about ways of seeing (Åkerlind 2005).',
+  'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under”, as far as is reasonable; two levels can be enough (Elo and Kyngäs 2008).',
+  'qca/eloKyngas|Making sense of the data': 'Read the material through several times, one student or one question at a time, to make sense of the data and the whole. Decide on your unit of analysis, and whether you look at the manifest content only or the latent content too (Elo and Kyngäs 2008).',
   'qca/graneheim|Reading for a sense of the whole': 'Read all the answers through several times, one student or one question at a time, for a sense of the whole (Graneheim and Lundman 2004).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
   'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
@@ -311,16 +317,17 @@ const VARIANT_PURPOSES = {
   'hyb/fereday|Test the reliability of the codes': 'A second coder, or you after a few days, applies the codebook to a few answers; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
   'hyb/fereday|Code with the codebook': 'Code all answers with the tested codebook, adding data-driven codes where it falls short (Fereday and Muir-Cochrane 2006).',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
+  'ta/reliability|Themes': 'Say which codes belong to which theme before the test, so that agreement can also be shown per theme.',
   'ta/reliability|Code all answers': 'Code the remaining answers with the tested codebook.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
-  'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton and Booth 1997).',
-  'phen/akerlind|Categories of description': 'Read each student’s answers together, as one account, and place the account in a category of description. Revise the categories where accounts fit none (Åkerlind 2005).',
+  'phen/marton|Categories of description': 'Sort codes, and with them their answers, into categories of description: one for each way of seeing. Leave out a code that names only a topic (Marton and Booth 1997).',
+  'phen/akerlind|Categories of description': 'Read each student’s answers together, as one account, and place it where it fits best. Revise the categories where accounts fit none. When the categories are ordered, look again: does the account reach a more inclusive one? (Åkerlind 2005)',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
   'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
   'phen/akerlind|Test categories against the answers': 'Read each student’s answers together and place the account in your draft categories, at the most inclusive level it reaches. Revise the categories where accounts fit none (Åkerlind 2005).',
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
-  'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
-  'dca/mayringDeductive|Main categories': 'Optional: group the categories of the coding agenda under main categories.',
+  'dca/mayringDeductive|Trial coding, then final coding': 'Code part of the answers with the coding guideline, and revise its definitions, anchor examples and coding rules where they did not decide. Then code all the answers with the revised guideline, from the beginning (Mayring 2014).',
+  'dca/mayringDeductive|Main categories': 'Group the categories of the coding guideline under main categories, before you code: the category system comes from theory (Mayring 2014).',
   'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
   // Expert review Q11: the unit of analysis is fixed in advance (Neuendorf 2017, ch. 4).
   'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
@@ -328,33 +335,34 @@ const VARIANT_PURPOSES = {
   'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when agreement was tested; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when agreement was tested; a changed codebook needs a new agreement test (Krippendorff 2019).',
   // Plan 7: Lombard, Snyder-Duch and Bracken 2002.
-  'quant/emergent|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
-  'quant/krippendorff|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
+  'quant/emergent|Reliability after coding (final)': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
+  'quant/krippendorff|Reliability after coding (final)': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
   'fw/gale|Indexing': 'Apply the working framework to all the answers. The first students’ answers are indexed already; opening this step goes on with the rest (Gale et al. 2013).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
   // Design round 52: Malterud (2012), systematic text condensation.
-  'qca/malterud|Total impression': 'Read all the answers for an overall impression and note preliminary themes: from chaos to themes (Malterud 2012).',
-  'qca/malterud|Meaning units and code groups': 'Mark the meaning units that speak to your preliminary themes: click a sentence or select words, and code each one (Malterud 2012).',
+  'qca/malterud|Total impression': 'Read all the answers for an overall impression, and note a handful of preliminary themes for the whole material in a memo: from chaos to themes (Malterud 2012).',
+  'qca/malterud|Meaning units and code groups': 'Mark the meaning units that speak to your preliminary themes: click a sentence or select words, and code each one. Start with a few codes made from those themes, and adjust them as you go (Malterud 2012).',
   'qca/malterud|Code groups and subgroups': 'Put codes that belong together in a code group, then sort each code group into subgroups with “Group under” (Malterud 2012).',
   'qca/malterud|Synthesising': 'For each code group, write an analytic text from its condensates, with a quote that shows it, and check it against the whole data (Malterud 2012).',
   // Design round 52: Tjora (2021), stepwise-deductive induction.
-  'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory (Tjora 2021).',
-  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it (Tjora 2021).',
-  'gt/tjora|Concept development': 'Develop one or more concepts from your code groups: say what each concept is about, and check that it fits the codes (Tjora 2021). A concept may cover several groups.',
-  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report (Strauss and Corbin 1990). You can also code the remaining answers for the core.',
+  'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory. Test each code: could you have made it before you read the answers? Then it says what the answer is about, not what the student says (Tjora 2021).',
+  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Test each group: are its codes about the same thing, and does it matter for your question? Codes that do not can stay outside the groups (Tjora 2021).',
+  'gt/tjora|Concept development': 'Develop one or more concepts from your code groups. Test each concept: does it say more than the name of the group, and does it fit the codes below it? A concept may cover several groups, and not every group needs one (Tjora 2021).',
+  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report. Ask what changes over time, and under which conditions, and fill in the categories that are thin (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
   // Design round 54 (method review, 8 Dec 2026): each step says the job
   // its own kind gives it.
   'fw/gale|Working analytical framework': 'Group the codes from the first students’ answers into categories; this is the framework you will index the rest with, and you may still change it. Add an “Other” code to each category, so answers that do not fit are not lost (Gale et al. 2013).',
-  'ta/codebook|First template of codes': 'Group the codes from preliminary coding into a first template: themes, with codes under them (King 2012).',
+  'ta/codebook|First template of codes': 'Group the codes from preliminary coding into a first template: themes, with codes under them. You may also start with a few themes set in advance; treat them as tentative (King 2012).',
   'hyb/fereday|Connect codes and identify themes': 'Put codes that belong together, from the codebook and from the answers, under a theme and name it (Fereday and Muir-Cochrane 2006).',
   'hyb/fereday|Check against the data': 'Go back to the answers, theme by theme: does each coded answer fit its theme? Move or remove the ones that do not (Fereday and Muir-Cochrane 2006).',
-  'gt/computational|Pattern confirmation': 'Check each pattern: read a sample of answers blind and decide whether its name holds. Nelson (2020) confirms patterns with further computational techniques; the second test is one of these.',
+  'gt/computational|Pattern confirmation': 'Test each pattern on all the answers with a further computational technique (Nelson 2020), and say whether it is confirmed. First, read a sample blind to check that its name fits; that part is temakart’s own.',
   'abd/timmermans|Outliers': 'Read the answers least like the others. An unusual answer is not yet a surprise: which ones do the theories you bring not explain?',
   // Method review A10: in abductive analysis negative cases test the new
   // explanation, not a code (Timmermans and Tavory 2012).
+  'abd/timmermans|Possible explanations': 'Write what would explain the surprising answers, more than one explanation of the same surprise if you can. Then look among other answers for ones that contradict it. Go back to the coding, or on to the categories, as often as you need (Timmermans and Tavory 2012).',
   'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation (Timmermans and Tavory 2012).',
-  'sum/hsiehShannon|Choose search terms': 'Choose the search terms: words or phrases from your question, from the literature, or from the word frequencies (Hsieh and Shannon 2005).',
+  'sum/hsiehShannon|Choose search terms': 'Choose the search terms: words or phrases from your question or from the literature (Hsieh and Shannon 2005). The word frequencies show which words the answers use. Look for other words for the same thing too, such as euphemisms.',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
 

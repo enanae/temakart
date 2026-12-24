@@ -7,6 +7,7 @@ import { seedFor, PATTERN_HALF, patternSample, patternFit, patternFitReading } f
 import { heldOutPool, placedRight, SAMPLE_HALVES, fitInterval, partnerNameCheck } from '../../core/patterns.js';
 import { wordTest } from '../../core/clusterWords.js';
 import { patternTestHtml } from './patternTestView.js';
+import { patternDecisionHtml } from './patternDecisionView.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { wordHeadOf } from '../lexicon.js';
 import { FLAG_KINDS, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, side, decisionsHtml, PATTERN_DECISIONS, left } from './flagParts.js';
@@ -85,6 +86,10 @@ export function patternResultLine(pattern, fit) {
 // Where the pattern's half came from, in words.
 export const insideWords = (sample) => (sample.heldOut === null ? 'the pattern, the same answers the coder who named it checked' : sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
 
+// The first of the step's two checks. The reading is temakart's own; the
+// second, by computer, is what Nelson (2020) asks for.
+const NAME_HEAD = '<h3 class="small">1. Does the name fit?</h3>';
+
 // What stands over the blind sample; the decided answer's frame repeats it
 // as it was when the decision was pressed, so nothing above it moves.
 export function patternLead(ws, pattern, sample, decided) {
@@ -93,7 +98,7 @@ export function patternLead(ws, pattern, sample, decided) {
   const lead = pattern.from
     ? `The ${sample.length} answers ${esc(pattern.from)} checked for the pattern “${esc(pattern.name)}”, which ${esc(pattern.from)} named: ${inside} from the pattern, ${sample.length - inside} from outside it, mixed.`
     : `${sample.length} answers to the same question: ${inside} from ${from}, ${sample.length - inside} from outside it, mixed.`;
-  return `<p class="small">${lead} Whether an answer is in the cluster shows after you decide.</p>
+  return `${NAME_HEAD}<p class="small">${lead} Whether an answer is in the cluster shows after you decide.</p>
     ${sizeHtml(pattern, Boolean(decided || pattern.sample))}
     ${patternBarHtml(ws, pattern, sample, decided)}`;
 }
@@ -118,7 +123,7 @@ export function marginLine(fit) {
 export function partnerLine(ws, pattern) {
   const both = partnerNameCheck(ws.project, pattern);
   if (!both && !pattern.from) {
-    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Coding comparison” (add it in Method)';
+    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Coding consistency” (add it in Method)';
     return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they import it on theirs.</p>`;
   }
   if (!both) return '';
@@ -135,12 +140,13 @@ export function patternHtml(ws, pattern, sample) {
   if (!open.length) {
     const fit = patternFit(patternDecided(ws, pattern, sample));
     const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
-    return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
-      <p>${esc(patternFitReading(fit))}</p>
-      ${marginLine(fit)}
-      ${partnerLine(ws, pattern)}
-      ${patternTestHtml(ws, pattern)}
-      ${wordTestHtml(ws, pattern)}
+    return `<div class="patternChecks">
+      <section class="patternName">${NAME_HEAD}<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
+        <p>${esc(patternFitReading(fit))}</p>
+        ${marginLine(fit)}
+        ${partnerLine(ws, pattern)}</section>
+      <div class="patternByComputer">${patternTestHtml(ws, pattern)}${wordTestHtml(ws, pattern)}</div>
+      ${patternDecisionHtml(pattern)}</div>
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
   const [first] = open;
@@ -171,6 +177,6 @@ export function wordTestHtml(ws, pattern) {
   if (!rows.length) return '';
   const share = ({ uses, of }) => `${uses} of ${of}`;
   const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');
-  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">The pattern’s typical words on every answer</h3>
+  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">Words typical of this pattern’s answers</h3>
     <table class="small"><thead><tr><th scope="col">Word</th><th scope="col">Answers in the pattern</th><th scope="col">Answers outside</th></tr></thead><tbody>${body}</tbody></table></section>`;
 }

@@ -88,6 +88,12 @@ function groupUnderHtml(ws, category) {
     </select></label>`;
 }
 
+// The category's own codes that are still in the project.
+function codesIn(ws, category) {
+  const there = new Set(ws.project.codesToGroup().map((code) => code.toLocaleLowerCase()));
+  return category.codes.filter((code) => there.has(code.toLocaleLowerCase()));
+}
+
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
   return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
@@ -118,7 +124,7 @@ function looseBox(ws) {
   // grouped under a focused code travel with it.
   const { focused } = ws.project;
   const byFocus = ws.project.method?.id === 'gt' && focused?.chosen.length;
-  const names = ws.project.codes.names();
+  const names = ws.project.codesToGroup();
   const left = byFocus ? names.filter((code) => focused.isFocused(code)) : names;
   const loose = ws.project.categories.loose(left)
     .map((code) => [code, codeCount(ws, code)])
@@ -131,7 +137,7 @@ function looseBox(ws) {
     <h2>${ws.project.words`Codes in no ${g.one} yet`}</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. ${notShown ? ` ${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown; choose more focused codes in Focused coding.` : ''}` : ''}${loose.length ? (asksConcept(ws.project.method) ? ws.project.words` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || ws.project.words`Press codes, then Move here on a ${g.one}.`}</div>
-    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>'))}</div>
+    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>'))}</div>
   </div>`;
 }
 
@@ -177,7 +183,7 @@ function aspectsHtml(ws, category, otherPlaceholder) {
   // the answer is the group's concept (Tjora 2021). Same field.
   if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
     return `<label class="diff"><b>Concept</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is this code group about?">${esc(category.difference)}</textarea></label>`;
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What does it say beyond the name of the group?">${esc(category.difference)}</textarea></label>`;
   }
   // Method review RTA-01, H8: in reflexive and hybrid thematic analysis a
   // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),
@@ -204,7 +210,7 @@ function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
   const book = ws.project.categories;
   const students = ws.categoryStudents(category).size;
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  const codes = codesIn(ws, category);
   const level = levelOf(ws, category);
   const children = book.childrenOf(category);
   // Design round 50 (round 15: properties not found behind Details): where
@@ -249,7 +255,7 @@ const studentsNote = (ws, category) => (ws.project.countsShown() ? ` · ${ws.ofS
 // 1954); the category in focus shows its codes, definition and properties
 // beside the codes in no category (constant comparison, Charmaz 2014).
 function tileHtml(ws, category, n, open) {
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length).length;
+  const codes = codesIn(ws, category).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
     <span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>
@@ -272,7 +278,7 @@ function board(ws) {
 // Same name field and the same "What makes it different" text as the board.
 function defineRow(ws, category) {
   const g = groupWords(ws.project.method);
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  const codes = codesIn(ws, category);
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>

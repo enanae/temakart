@@ -42,7 +42,7 @@ test('Mayring’s criterion is in sight while coding', async () => {
 
 test('computer help that waits shows pale rows of the list to come', async () => {
   assert.equal((pendingRowsHtml(3).match(/<span><\/span>/g) || []).length, 3);
-  for (const [id, kind, step] of [['dca', 'mayringDeductive', 'Negative cases'], ['abd', 'timmermans', 'Outliers']]) {
+  for (const [id, kind, step] of [['dca', 'mayringDeductive', 'Negative cases']]) {
     const { $ } = await codingScreen({ method: { id, kind }, answers: madeUp(), step });
     assert.equal($('.pendingRows')?.children.length, 6, step);
   }

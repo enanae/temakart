@@ -19,7 +19,7 @@ export const SURPRISES_SHEET = 'Surprises';
 export const MEMOS_SHEET = 'Memos';
 const M = Object.freeze({ about: 'About', on: 'On', also: 'Also about', text: 'Memo', by: 'By', at: 'When', discussed: 'Discussed', reflexive: 'Reflexive journal' });
 const S = Object.freeze({ theory: 'Theory', answer: 'Answer id', why: 'Why it does not fit' });
-const PREFIXES = ['theory', 'relation', 'term', 'question'];
+const PREFIXES = ['theory', 'explanation', 'relation', 'term', 'question'];
 
 // A judgement's label as { kind, name }, by name rather than by id.
 export function labelByName(project, label) {
@@ -31,6 +31,7 @@ export function labelByName(project, label) {
   const id = rest.join(':');
   if (PREFIXES.includes(prefix) && rest.length) {
     if (prefix === 'theory') return { kind: 'theory', name: project.theories.byId(id)?.name ?? id };
+    if (prefix === 'explanation') return { kind: 'explanation', name: project.explanations.byId(id)?.text ?? id };
     if (prefix === 'relation') {
       const r = project.relations.relations.find((x) => x.id === id);
       const end = (t) => (t.kind === 'category' ? project.categories.byId(t.ref)?.name ?? t.ref : t.ref);

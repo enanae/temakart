@@ -60,8 +60,21 @@ function stepHeadHtml(steps, current) {
 // does not read (round 77: forward arrows after the label).
 const OUTPUTS = 'Draft and exports';
 
+// The words change in place. The step head is filled on every redraw, and
+// Safari drops a tap when what it landed on is replaced before the finger lifts.
+function writeWords(button, label, arrow) {
+  if (button.childNodes.length !== 2) {
+    const mark = document.createElement('span');
+    mark.setAttribute('aria-hidden', 'true');
+    button.replaceChildren(document.createTextNode(label), mark);
+  }
+  const [words, after] = button.childNodes;
+  if (words.data !== label) words.data = label;
+  if (after.textContent !== arrow) after.textContent = arrow;
+}
+
 export function setForward(button, label, { description = '', arrow = true } = {}) {
-  button.innerHTML = `${esc(label)}${arrow ? '<span aria-hidden="true"> →</span>' : ''}`;
+  writeWords(button, label, arrow ? ' →' : '');
   button.dataset.label = label;
   if (description) button.setAttribute('aria-description', description);
   else button.removeAttribute('aria-description');

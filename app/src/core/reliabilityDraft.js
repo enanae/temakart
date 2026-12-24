@@ -5,9 +5,9 @@
 // training, and where the codebook is. Plan 7: both tests, the pilot test
 // before the main coding and the final test on it.
 import { shareWords } from './share.js';
-import { agreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements, draftedWords } from './coders.js';
+import { agreementOf, themeAgreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements, draftedWords } from './coders.js';
 import { atFinalTest } from './finalTest.js';
-import { count } from './methodDraft.js';
+import { count } from './counted.js';
 
 const ofTheFile = (n, facts) => (facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(n, facts.answers)})` : '');
 
@@ -63,7 +63,7 @@ function pilotTest(project, facts, say) {
   earlierTests(earlier, 'pilot', say, steps);
   if (partner?.self) say('One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).', [24], steps, [3, 4]);
   else if (partner) say('Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.', [24], steps, [3, 4]);
-  else say('[The reliability sample is drawn but not yet coded a second time: report the agreement once it is.]', [], steps, []);
+  else say('[The reliability sample is drawn, but the two codings are not compared yet: report the agreement once they are.]', [], steps, []);
 }
 
 function earlierTests(earlier, name, say, steps) {
@@ -88,13 +88,22 @@ function notCompared(project) {
   return left > 0 ? `${count(left, 'answer')} of the sample ${left === 1 ? 'was' : 'were'} not coded a second time and ${left === 1 ? 'is' : 'are'} left out.` : '';
 }
 
+// Coding reliability settles its themes before the test, so the agreement on
+// the themes can be said too: every code of a theme counts as that theme.
+export function themeScoresWords(project) {
+  const rows = themeAgreementOf(project);
+  if (!rows.length) return '';
+  const said = ({ code, alpha }) => `“${code}” ${alpha === null ? 'too few to judge' : alpha.toFixed(2)}`;
+  return `Agreement per theme, where any of a theme’s codes counts as the theme, before the differences were discussed (Krippendorff’s alpha): ${rows.map(said).join(', ')}.`;
+}
+
 // What became of the answers coded differently, never more than the records show.
 export function settledWords(project) {
   const differ = disagreements(project).length;
   const settled = Object.keys(project.coders.decisions).length;
   if (!differ) return 'No answer was coded differently.';
   if (settled >= differ) return 'Each disagreement was then settled one at a time and written in the audit trail.';
-  return `${count(differ, 'answer was', 'answers were')} coded differently; ${settled ? `${settled} of them ${settled === 1 ? 'was' : 'were'} settled and written in the audit trail` : 'the differences were left as they are'}.`;
+  return `${count(differ, 'answer was', 'answers were')} coded differently; ${settled ? `${settled} of them ${settled === 1 ? 'was' : 'were'} settled and written in the audit trail` : 'the differences were left as they are'}. [Say which coding the results use where the two differ, and what you did about the codes with the lowest agreement.]`;
 }
 
 function finalTest(project, facts, say) {
@@ -102,7 +111,7 @@ function finalTest(project, facts, say) {
   const steps = ['finalReliability'];
   earlierTests(earlier, 'final', say, steps);
   if (!sample) {
-    say('[Agreement was not tested on the final coding. Lombard, Snyder-Duch and Bracken (2002) ask for that test after the pilot test, and for its levels in the report: test it in “Final reliability”, or say here why it was left out.]', [], steps, []);
+    say('[Agreement was not tested on the final coding. Lombard, Snyder-Duch and Bracken (2002) ask for that test after the pilot test, and for its levels in the report: test it in “Reliability after coding (final)”, or say here why it was left out.]', [], steps, []);
     return;
   }
   const drawn = `, drawn at random${sample.of ? ` from the ${sample.of.toLocaleString('en-GB')} answers coded in the main coding` : ' from the main coding'}`;
