@@ -14,7 +14,8 @@ import { topRows, topRowsButton } from './topRows.js';
 import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from './groupStrip.js';
-import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
+import { agreementRule, AGREEMENT } from '../core/kindRules.js';
+import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst, spreadWords, testedWhen } from '../core/coders.js';
 import { atFinalTest, testsFinalCoding } from '../core/finalTest.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
@@ -142,17 +143,24 @@ function segmentSentence(ws, context) {
 function variableAgreementHtml(project, test) {
   const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
   const rare = rareVariables(project);
-  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}${rare.includes(v.name) ? ' (too few)' : ''}</td></tr>`).join('');
+  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : v.yesNo ? ' <span class="small">(code outside the variables)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}${rare.includes(v.name) ? ' (too few)' : ''}</td></tr>`).join('');
   if (!rows) return '';
   return `<table class="freqTable"><caption>${test ? `${test}: ` : ''}${project.coders.partner.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
       <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare.length ? `<p class="small">${TOO_FEW}</p>` : ''}`;
 }
 
+const times = (n) => (n === 1 ? 'once' : `${n.toLocaleString('en-GB')} times`);
+
 function codeAgreementHtml(ws) {
   const a = agreementOf(ws.project);
   const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
-  const alpha = ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.`;
-  return `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>`;
+  const { project } = ws;
+  const spread = spreadWords(a.codes, project.codeNoun);
+  const alpha = agreementRule(project.method).use === AGREEMENT.OFF ? '' : ` Krippendorff’s alpha over all ${project.codeNoun[1]}: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}${spread ? `; ${spread}` : ''}.`;
+  const counts = project.coders.partner.self
+    ? `On the ${plural(a.answers, 'answer')} you coded twice, a code was applied both times ${times(totals.both)}, only the first time ${times(totals.theirs)} and only the second time ${times(totals.mine)}.`
+    : `On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${times(totals.both)}, by you alone ${times(totals.mine)} and by your partner alone ${times(totals.theirs)}.`;
+  return `<p>${esc(project.deid.shown(counts + alpha, null))}</p>${alpha ? `<p>${esc(testedWhen(project, ws.answers.length))}</p>` : ''}`;
 }
 
 function agreementHtml(ws, context) {
@@ -165,8 +173,8 @@ function agreementHtml(ws, context) {
   // Recoding one's own answers shows stability, not agreement between coders
   // (Krippendorff 2019), so the heading claims no second coder.
   const compared = [ws.project.coders.partner, final.coders.partner].filter(Boolean);
-  const alone = compared.length > 0 && compared.every((partner) => partner.self);
-  const body = `${second}${first}` || '<p class="small">Shows here once a second coder’s file is imported.</p>';
+  const alone = compared.every((partner) => partner.self);
+  const body = `${second}${first}` || '<p class="small">Shows here once two codings of the sample are compared.</p>';
   return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">${alone ? 'Reliability' : 'Agreement between coders'}</h4>${body}</section>`;
 }
 

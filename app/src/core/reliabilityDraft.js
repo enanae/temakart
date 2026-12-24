@@ -5,9 +5,8 @@
 // training, and where the codebook is. Plan 7: both tests, the pilot test
 // before the main coding and the final test on it.
 import { shareWords } from './share.js';
-import { agreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements } from './coders.js';
+import { agreementOf, variableAgreementOf, scoresLine, barFirst, suggestedAfterTest, disagreements, draftedWords } from './coders.js';
 import { atFinalTest } from './finalTest.js';
-import { valueVariables } from './variables.js';
 import { count } from './methodDraft.js';
 
 const ofTheFile = (n, facts) => (facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(n, facts.answers)})` : '');
@@ -20,12 +19,7 @@ const FEWEST_WITH_VALUE = 5;
 // The names of the variables with too few answers with a value, in either
 // coding, for their alpha to be reliable.
 export function rareVariables(project) {
-  const { partner } = project.coders;
-  if (!partner) return [];
-  const inBoth = Object.keys(partner.coding).filter((id) => partner.mine[id]);
-  const withValue = (values) => inBoth.filter((id) => [...partner.mine[id], ...partner.coding[id]].some((code) => values.includes(code))).length;
-  const valuesOf = new Map(project.categories.ordered().map(({ name, codes }) => [name, codes]));
-  return variableAgreementOf(project).filter(({ name }) => withValue(valuesOf.get(name)) < FEWEST_WITH_VALUE).map(({ name }) => name);
+  return variableAgreementOf(project).filter(({ withValue }) => withValue < FEWEST_WITH_VALUE).map(({ name }) => name);
 }
 
 // What "too few" stands for beside such a variable, in the chart and the report.
@@ -43,7 +37,7 @@ const MOST_NAMED = 5;
 function rareInDraft(project) {
   const names = rareVariables(project);
   if (names.length <= MOST_NAMED) return rareWords(project);
-  return `Alpha is not reliable for ${names.length} of the ${valueVariables(project).length} variables, which have under ${FEWEST_WITH_VALUE} answers with a value.`;
+  return `Alpha is not reliable for ${names.length} of the ${variableAgreementOf(project).length} variables and codes outside them, which have under ${FEWEST_WITH_VALUE} answers with a value.`;
 }
 
 export function quantReliability(project, facts, say) {
@@ -58,16 +52,18 @@ export function quantReliability(project, facts, say) {
 }
 
 function pilotTest(project, facts, say) {
-  const { partner, sample, earlier = [] } = project.coders;
+  const { partner, sample } = project.coders;
+  const earlier = (project.coders.earlier ?? []).filter(({ round }) => round !== null);
+  const drafted = draftedWords(project.coders);
   const steps = ['intercoder'];
   if (sample) {
     const apart = earlier.length ? `. It held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}` : '';
-    say(`The reliability sample for the pilot test, before the main coding, was ${count(sample.ids.length, 'answer')}${ofTheFile(sample.ids.length, facts)}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${apart}.`, [], steps, [1, 2]);
+    say(`The reliability sample for the pilot test, before the main coding, was ${count(sample.ids.length, 'answer')}${ofTheFile(sample.ids.length, facts)}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${apart}.${drafted ? ` ${drafted}` : ''}`, [], steps, [1, 2]);
   }
   earlierTests(earlier, 'pilot', say, steps);
   if (partner?.self) say('One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).', [24], steps, [3, 4]);
   else if (partner) say('Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.', [24], steps, [3, 4]);
-  else say('[The reliability sample is drawn but not yet coded by a second coder: report the agreement once it is.]', [], steps, []);
+  else say('[The reliability sample is drawn but not yet coded a second time: report the agreement once it is.]', [], steps, []);
 }
 
 function earlierTests(earlier, name, say, steps) {

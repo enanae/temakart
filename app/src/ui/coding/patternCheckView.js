@@ -118,7 +118,7 @@ export function marginLine(fit) {
 export function partnerLine(ws, pattern) {
   const both = partnerNameCheck(ws.project, pattern);
   if (!both && !pattern.from) {
-    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Second coder” (add it in Method)';
+    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Coding comparison” (add it in Method)';
     return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they import it on theirs.</p>`;
   }
   if (!both) return '';

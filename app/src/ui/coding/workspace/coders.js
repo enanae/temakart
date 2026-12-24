@@ -4,7 +4,7 @@
 import { plural } from '../../plural.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { RELIABILITY, addTheirs } from '../../../core/coders.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, usedInEarlierRounds, setBar } from '../../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, draftedFor, usedInEarlierRounds, setBar } from '../../../core/coders.js';
 import { FINAL_TEST, atFinalTest, drawFinalSample, finalPool, testFinalAgain } from '../../../core/finalTest.js';
 import { readSheets } from '../../../file/workbook.js';
 import { writeSheets } from '../../../file/workbook.js';
@@ -173,6 +173,21 @@ export class WorkspaceCoders {
     return this.answers.filter((a) => !skip.has(String(a.personId)) && !used.has(a.id)).map((a) => a.id);
   }
 
+  // The answers the codebook was drafted on, fixed when the sample is first
+  // drawn: from then on, opened answers include the sample's own.
+  draftedOn() {
+    const { sample } = this.project.coders;
+    if (sample) return sample.drafted ?? { ids: [], leftOut: false };
+    return draftedFor(this.project, this.routeNav.steps.map(({ tool }) => tool), this.reliabilityPool());
+  }
+
+  // What this project's own sample is drawn from.
+  samplePool() {
+    const { ids, leftOut } = this.draftedOn();
+    const out = new Set(leftOut ? ids : []);
+    return this.reliabilityPool(this.project.coders.sample?.skip).filter((id) => !out.has(id));
+  }
+
   // The partner's codebook file names answers used in earlier rounds'
   // samples: they are kept aside here too, and a sample that holds any of
   // them is drawn again.
@@ -200,7 +215,7 @@ export class WorkspaceCoders {
   setSampleSize(size) {
     try {
       const skip = this.testProject.coders.sample?.skip ?? this.reliabilitySkip();
-      setSample(this.testProject, this.reliabilityPool(skip), size, { skip });
+      setSample(this.testProject, this.samplePool(), size, { skip, drafted: this.draftedOn() });
     } catch (error) {
       this.say(error.message);
       return error.message;
@@ -212,7 +227,7 @@ export class WorkspaceCoders {
 
   // Opens the coding step on the sample's next unread answer.
   codeTheSample() {
-    if (!this.testProject.coders.sample) this.setSampleSize(defaultSampleSize(this.answers.length));
+    if (!this.testProject.coders.sample) this.setSampleSize(defaultSampleSize(this.samplePool().length));
     const [scope, words] = this.isFinalTest ? [FINAL_TEST, 'the final test’s sample'] : [RELIABILITY, 'the reliability sample'];
     const progress = sampleProgress(this.testProject);
     this.project.readPattern(scope, words);
@@ -243,7 +258,7 @@ export class WorkspaceCoders {
 
   finalPool() {
     const students = new Set(this.reliabilitySkip());
-    const draftedOn = new Set(this.answers.filter((a) => students.has(String(a.personId))).map((a) => a.id));
+    const draftedOn = new Set([...this.answers.filter((a) => students.has(String(a.personId))).map((a) => a.id), ...this.draftedOn().ids]);
     return finalPool(this.project, this.answers.map((a) => a.id), draftedOn);
   }
 

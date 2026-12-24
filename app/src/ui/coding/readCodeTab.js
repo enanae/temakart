@@ -22,6 +22,7 @@ import { UNNAMED } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
+import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
 import { FINAL_TEST, atLatestTest } from '../../core/finalTest.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
@@ -159,6 +160,8 @@ function sidePanel(ws) {
 // test, a codebook changed since the test says so beside the work, in
 // counts, with the way back to the test. Before the test, or on a step of
 // the loop that revises the codebook, changes are expected and nothing shows.
+// Nor where the method does not report agreement: Fereday and Muir-Cochrane
+// (2006) add codes from the data after their test, with no new one.
 function afterTest(ws) {
   const nav = ws.routeNav;
   const test = nav?.steps?.findIndex((s) => s.home?.tab === 'coders') ?? -1;
@@ -166,7 +169,7 @@ function afterTest(ws) {
 }
 
 function changedBookLine(ws) {
-  if (!afterTest(ws)) return '';
+  if (!afterTest(ws) || agreementRule(ws.project.method).use !== AGREEMENT.ON) return '';
   const c = bookChangesSinceTest(atLatestTest(ws.project));
   if (!c || !c.total) return '';
   const parts = [c.added && plural(c.added, 'code') + ' added', c.removed && plural(c.removed, 'code') + ' removed', c.moved && plural(c.moved, 'code') + ' moved to another variable', c.defined && `${plural(c.defined, 'definition')} or ${c.defined === 1 ? 'rule' : 'rules'} changed`].filter(Boolean);

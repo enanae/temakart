@@ -97,9 +97,10 @@
 .testLabel.planned{border-left:4px solid var(--green);padding-left:8px}
 .testLabel.exploratory{border-left:4px solid var(--orange);padding-left:8px}
 .testLabel.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.crossTab .ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:var(--r-s)}
-.crossTab .ci i{position:absolute;top:0;bottom:0;background:var(--lblue);border-radius:var(--r-s)}
-.crossTab .ci b{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--ink)}
+.gmKey .ci{margin:0 4px 0 0}
+.ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:var(--r-s)}
+.ci i,.gmKey .ci i[style]{position:absolute;top:0;bottom:0;height:auto;margin:0;background:var(--lblue);border-radius:var(--r-s)}
+.ci b{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--ink)}
 /* Design round 51, second pass: help drawn where the work is (helpDrawings.js). */
 .helpDrawing{display:block;max-width:100%;height:auto;margin:4px 0 8px;font:var(--t-foot) Figtree,system-ui,sans-serif;overflow:visible}
 .helpDrawing .hdSoft{fill:var(--soft)}.helpDrawing .hdText{fill:var(--ink)}.helpDrawing .hdInk{fill:var(--ink)}
@@ -353,7 +354,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .gmSquares i{width:11px;height:14px;cursor:pointer}
 .gmSquares i,.gmKey i{display:block;position:relative;background:var(--fill)}
 .gmSquares i[style],.gmKey i[style]{background:color-mix(in srgb,var(--dblue) var(--s),var(--fill))}
-.gmSquares i.tooFew,.gmKey i.tooFew{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--edge) 3px 4px)}
+.crossTab i.tooFew{display:inline-block;position:relative;width:12px;height:12px;vertical-align:-1px}
+.gmSquares i.tooFew,.gmKey i.tooFew,.crossTab i.tooFew{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--edge) 3px 4px)}
 .tooFew.has::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--ink)}
 .gmSquares i.on{outline:1px solid var(--ink);outline-offset:1px;z-index:1}
 @media(max-width:600px){.gmBand{grid-auto-rows:20px}.gmSquares,.gmSquares i{height:19px}}

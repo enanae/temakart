@@ -70,15 +70,18 @@ export function dataFlowSvg() {
 // the top of the step (round 19 walk); W: its width; noun: what the method
 // calls its codes, one and many.
 export function alphaScaleSvg(value, bar = null, variable = null, { named = false, W = 520, noun = CODE_NOUN } = {}) {
-  const H = 54, L = 10, R = W - 10;
+  const known = value !== null && value !== undefined;
+  const up = known ? 14 : 0; // room for the value over the names of the zones
+  const H = 54 + up, L = 10, R = W - 10;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const mark = (v) => `<path d="M${x(v).toFixed(1)} 22V32" class="hdTick"/>${text(x(v), 46, String(v), 'middle')}`;
-  const body = `<rect x="${x(0.667)}" y="22" width="${x(0.8) - x(0.667)}" height="10" class="hdTentative"/><rect x="${x(0.8)}" y="22" width="${x(1) - x(0.8)}" height="10" class="hdReliable"/>
+  const scale = `<rect x="${x(0.667)}" y="22" width="${x(0.8) - x(0.667)}" height="10" class="hdTentative"/><rect x="${x(0.8)}" y="22" width="${x(1) - x(0.8)}" height="10" class="hdReliable"/>
     <path d="M${L} 32H${R}" class="hdAxis"/>${[0, 0.5, 0.667, 0.8, 1].map(mark).join('')}
     ${named ? text(L, 16, 'Krippendorff’s alpha', 'start', 'hdText') : ''}${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
     ${bar ? `<path d="M${x(bar).toFixed(1)} 18V36" class="hdBar"/>` : ''}
-    ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText')}`}`;
-  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : `all ${noun[1]}`}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
+    ${known ? `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>` : ''}`;
+  const body = `<g transform="translate(0 ${up})">${scale}</g>${known ? text(x(value), 11, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText') : ''}`;
+  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : `all ${noun[1]}`}${known ? ` is ${value.toFixed(3)}` : ''}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
 }
 
 // Lane A, A6 part 2 ("Help that shows", direction D, ecological interface

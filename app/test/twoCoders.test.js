@@ -215,7 +215,7 @@ test('F4, design round 50: the loop line shows alpha as soon as the partner file
   const { bringInPartner } = await import('../src/core/coders.js');
   const project = new Project({ codes: { a: ['Time'], b: ['Money'] } });
   const loop = { evidence: 'agreement' };
-  assert.match(evidenceLines(project, loop, [])[0], /once your partner’s coding file is imported/);
+  assert.match(evidenceLines(project, loop, [])[0], /once the two codings of the sample are compared/);
   bringInPartner(project, { coder: '', coding: { a: ['Time'], b: ['Time'] }, book: null }, 'x.xlsx');
   assert.match(evidenceLines(project, loop, [])[0], /^Krippendorff’s alpha, all codes: -?\d\.\d{3}, from 2 answers coded by both\.$/);
 });

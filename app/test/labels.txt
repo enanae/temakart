@@ -1601,7 +1601,7 @@ At least … answers coded with a value	plain: the old condition line without it
 (Cohen’s kappa …)	field: Cohen 1960, agreement of two coders on yes-or-no decisions (backlog 5.6, second coder on a pattern name)
 Pattern checks	plain: coding file sheet, each pattern's blind sample with the coder's decisions (backlog 5.6)
 Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
-“Second coder” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
+“Coding comparison” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
@@ -1840,3 +1840,8 @@ Theory around the core category	field: Glaser with Holton 2004 (core category an
 Two coders coded … independently.…	field: intercoder reliability, independent coding (Neuendorf 2017); a sentence of the methods draft (plan 8, part 1)
 Strauss and Corbin 1998	field: citation for the saturation line (Basics of Qualitative Research, second edition)
 (threshold: … of … hits)	field: precision of a search term checked on a sample, threshold set in advance (Grimmer and Stewart 2013); the words of the methods draft (plan 8, part 1)
+Coding comparison	field: NVivo “Coding Comparison” query, two codings of the same data; true for two coders and for one who codes twice (plan 8, part 2)
+Test the reliability of the codes	field: Fereday and Muir-Cochrane 2006, stage 2 “Testing the reliability of the code”; Boyatzis 1998, reliability (plan 8, part 2)
+Pilot reliability	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002, pilot test (plan 8, part 2)
+The two codings agree	plain: when the loop of testing and revising the codebook ends; Boyatzis 1998 (plan 8, part 2)
+“…” … (on …)	plain: a code, its alpha and the answers it was used on, in the methods draft; O’Connor and Joffe 2020 (plan 8, part 2)

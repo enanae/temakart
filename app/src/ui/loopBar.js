@@ -45,9 +45,9 @@ function curveLine(project) {
 // Epic F4: alpha on the two independent codings (always shown since design round 50).
 function agreementLine(project) {
   const agreement = agreementOf(project);
-  if (!agreement) return 'Agreement shows here once your partner’s coding file is imported, on the Second coder step.';
+  if (!agreement) return 'Agreement shows here once the two codings of the sample are compared.';
   const alpha = agreement.overall === null ? 'cannot be computed yet' : agreement.overall.toFixed(3);
-  return project.words`Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
+  return project.words`Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded ${project.coders.partner.self ? 'twice' : 'by both'}.`;
 }
 
 // The evidence for the stopping rule, as plain sentences.

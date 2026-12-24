@@ -82,7 +82,8 @@ export const KIND_RULES = Object.freeze({
 // Design round 60 (working with others, 12 method experts): a second coder
 // is offered in every kind; whether the two codings are scored is the
 // kind's rule. 'on': agreement scores are shown (the method reports them);
-// 'offered': one press away; 'off': never shown, with the method's reason.
+// 'offered': one press away, with what the source does instead where it says;
+// 'off': never shown, with the method's reason.
 export const AGREEMENT = Object.freeze({ ON: 'on', OFFERED: 'offered', OFF: 'off' });
 const AGREEMENT_OF = {
   'ta/reliability': [AGREEMENT.ON],
@@ -90,6 +91,7 @@ const AGREEMENT_OF = {
   'quant/emergent': [AGREEMENT.ON],
   'qca/mayringInductive': [AGREEMENT.ON],
   'dca/mayringDeductive': [AGREEMENT.ON],
+  'hyb/fereday': [AGREEMENT.OFFERED, 'Fereday and Muir-Cochrane (2006) compared two codings without a score; the scores are temakart’s addition.'],
   'ta/reflexive': [AGREEMENT.OFF, 'Braun and Clarke (2021): agreement scores do not fit reflexive work. A second person’s reading is for discussion, to question and deepen the themes.'],
   'ta/codebook': [AGREEMENT.OFF, 'King and Brooks (2017) advise against intercoder statistics in template analysis: compare codings to agree the template, and record how it changed.'],
   'gt/constructivist': [AGREEMENT.OFF, 'Charmaz (2014): codes are interpretations. A second reader challenges them in discussion; an agreement score would claim what the method does not.'],

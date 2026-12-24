@@ -15,7 +15,7 @@ import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
 import { WAYS } from './readingWays.js';
-import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
+import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork, testedWhen, draftedWords } from './coders.js';
 import { themeReviewSentence } from './themeReviews.js';
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
@@ -336,11 +336,13 @@ export function methodDraft(project, facts) {
   const sample = project.coders.sample;
   const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
   // Design round 60: no agreement scores where the method's rule leaves them out.
-  const scored = agreementRule(project.method).use !== AGREEMENT.OFF;
-  const scores = scored ? scoresLine(project) : '';
+  const rule = agreementRule(project.method);
+  const scored = rule.use !== AGREEMENT.OFF;
+  const line = scored ? scoresLine(project) : '';
+  const scores = line && rule.why ? `${line}. ${rule.why.replace(/\.$/, '')}` : line;
   if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
   else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
-  else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
+  else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${rule.why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
   // Week 5 (quant teacher): codes added to a fixed codebook after the test.
@@ -351,10 +353,10 @@ export function methodDraft(project, facts) {
   // Design round 56: the draft says the procedure that was tested, from
   // what was kept: the bar and when it was set, whether the sample held
   // answers already used, and the codings the test did not include.
-  if (partner && !partner.self && !quant) {
+  if (partner && !quant) {
     const bar = project.coders.bar;
-    const earlier = project.coders.earlier ?? [];
-    const parts = [];
+    const earlier = (project.coders.earlier ?? []).filter(({ round }) => round !== null);
+    const parts = [draftedWords(project.coders), scored && testedWhen(project, facts.answers)].filter(Boolean).map((sentence) => sentence.replace(/\.$/, ''));
     if (bar) parts.push(`I set the smallest acceptable Krippendorff’s alpha at ${bar.alpha.toFixed(2)} ${barFirst(project) ? 'before' : 'after'} the scores were seen (Krippendorff 2019)`);
     if (earlier.length && sample) parts.push(`The sample held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}`);
     const after = suggestedAfterTest(project);

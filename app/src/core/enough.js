@@ -58,7 +58,7 @@ const RULES = {
     'dca/mayringDeductive': 'Mayring 2014: a definition, an anchor example and a coding rule for each category',
     dca: 'Hsieh and Shannon 2005: an operational definition for each code',
     quant: 'Neuendorf 2017: a definition for each code before anyone codes',
-    'ta/reliability': 'Boyatzis 1998: a definition for each code before the second coder starts',
+    'ta/reliability': 'Boyatzis 1998: a definition for each code before their reliability is tested',
     hyb: 'Fereday and Muir-Cochrane 2006: a definition for each code before you test it',
   },
 };

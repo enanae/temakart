@@ -3,6 +3,7 @@
 // Lane B); coders.js re-exports everything here.
 import { condensedOf, partUnit } from './meaningUnits.js';
 import { sameName } from './names.js';
+import { isReadForCoding } from './readForCoding.js';
 import { mixedOrder } from './answers.js';
 import { bringInPartner, scoresLine, without } from './coders.js';
 
@@ -34,15 +35,38 @@ export const sampleSet = (project) => (project.coders.sample ? new Set(project.c
 // tested on answers a coder built the codes from looks better than it is.
 // skip: those students' ids, kept with the sample and sent in the codebook
 // file, so the partner's app leaves out the same students.
-export function setSample(project, answerIds, size, { skip = [] } = {}) {
+// drafted: the answers the codebook was drafted on where there was no first
+// sample (answersDraftedOn), { ids, leftOut }, kept the same way.
+export function setSample(project, answerIds, size, { skip = [], drafted = null } = {}) {
   const n = Math.round(Number(size));
   if (!Number.isFinite(n) || n < 1) throw new Error('Type how many answers the sample should have.');
   const capped = Math.min(n, answerIds.length);
-  project.coders.sample = { size: capped, ids: reliabilitySample(answerIds, capped), ...(skip.length ? { skip: [...skip] } : {}) };
+  project.coders.sample = { size: capped, ids: reliabilitySample(answerIds, capped), ...(skip.length ? { skip: [...skip] } : {}), ...(drafted?.ids.length ? { drafted } : {}) };
   const share = Math.round((100 * capped) / answerIds.length);
-  const outside = skip.length ? `, outside the first sample of ${skip.length} students` : '';
+  const outside = skip.length ? `, outside the first sample of ${skip.length} students` : drafted?.leftOut ? `, without the ${drafted.ids.length} answers the codebook was drafted on` : '';
   project.history.add(`Reliability sample: the first ${capped} of ${answerIds.length} answers (${share} %) in the coding step’s random order${outside}`);
   return project.coders.sample;
+}
+
+// Plan 8, part 2: the answers coded before the codebook was written, for a
+// method that drafts its codebook from the data and then tests it. Coding
+// serves answers in the order the sample is taken from, so without this the
+// sample was those very answers. tools: the route's, in order.
+export function answersDraftedOn(project, tools, answerIds) {
+  const draftedAt = tools.indexOf('preliminaryCoding');
+  if (draftedAt < 0 || tools.indexOf('intercoder') < draftedAt) return [];
+  const used = usedInEarlierRounds(project);
+  return answerIds.filter((id) => isReadForCoding(project, id) && !project.laterAnswers.has(id) && !used.has(id));
+}
+
+// O'Connor and Joffe (2020): a sample is 10 to 25 % of the data. With less
+// than that left, the drafting answers stay in and the sample says so.
+const LEAST_LEFT = 0.1;
+
+// { ids, leftOut } for setSample. answerIds: the answers there are to draw from.
+export function draftedFor(project, tools, answerIds) {
+  const ids = answersDraftedOn(project, tools, answerIds);
+  return { ids, leftOut: ids.length > 0 && answerIds.length - ids.length >= LEAST_LEFT * answerIds.length };
 }
 
 // ---- Design round 56: checks protected from what they check ----
