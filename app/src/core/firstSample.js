@@ -27,14 +27,14 @@ const SOURCES = {
   // still switch a first sample on, with a neutral source line.
   'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
-  hyb: 'the test of the codebook on a few answers before the rest are coded (Fereday and Muir-Cochrane 2006, stage 2)',
+  hyb: 'the test of the codebook on a few answers before the remaining answers are coded (Fereday and Muir-Cochrane 2006, stage 2)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale et al. 2013)',
   'quant/emergent': 'drafting the codebook on a sample of the answers (Neuendorf 2017, emergent coding; Züll 2016)',
-  'ta/codebook': 'an initial template from a subset of the data, applied to the rest (King 2012)',
-  'gt/constructivist': 'initial coding of early data, then focused coding of the rest (Charmaz 2014)',
+  'ta/codebook': 'an initial template from a subset of the data, applied to the remaining answers (King 2012)',
+  'gt/constructivist': 'initial coding of early data, then focused coding of the remaining answers (Charmaz 2014)',
   // Plan 8: open coding starts on a part. Glaser ends it at the core category;
   // Strauss and Corbin choose the next data by what the categories lack.
-  'gt/classic': 'open coding until a core category is found, then selective coding of the rest (Glaser 1978; Glaser and Holton 2004)',
+  'gt/classic': 'open coding until a core category is found, then selective coding of the remaining answers (Glaser 1978; Glaser and Holton 2004)',
   'gt/straussian': 'open coding of the first data, then theoretical sampling (Strauss and Corbin 1990)',
 };
 

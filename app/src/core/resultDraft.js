@@ -58,7 +58,7 @@ function explanations(project, say) {
   const outcome = (which) => all.filter((e) => e.outcome === which).length;
   const outcomes = [[outcome(OUTCOME.KEPT), 'kept'], [outcome(OUTCOME.DROPPED), 'dropped'], [all.filter((e) => e.revised).length, 'changed along the way']].filter(([n]) => n).map(([n, word]) => `${n} ${wasWere(n)} ${word}`);
   say(`I wrote ${count(all.length, 'possible explanation')} for ${count(explained, 'surprising answer')}.${tests
-    ? ` I then looked for negative cases among other answers, not counting those an explanation was made from: in ${count(tests, 'comparison')} of an answer with an explanation, ${sum('supports')} fit${sum('unclear') ? ',' : ' and'} ${sum('contradicts')} contradicted it${sum('unclear') ? ` and ${sum('unclear')} did not decide` : ''}.`
+    ? ` I then looked for negative cases among other answers, not counting those an explanation was made from: in ${count(tests, 'comparison')} of an answer with an explanation, ${sum('supports')} fit${sum('unclear') ? ',' : ' and'} ${sum('contradicts')} contradicted it${sum('unclear') ? `, and for ${sum('unclear')} I could not tell` : ''}.`
     : ' They were not tested on other answers.'}${outcomes.length ? ` Of the explanations, ${outcomes.join(', ')}.` : ''} [Say what each explanation is, why you kept, changed or dropped it, and what this changes in the theories you brought.]`, [26], ['explanations']);
 }
 

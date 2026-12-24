@@ -116,7 +116,7 @@ function othersHtml(ws, state, chosen) {
   state.scope ??= leftToTry(ws.project, chosen, order, codeOf(SCOPE.SAME)).length ? SCOPE.SAME : SCOPE.ANY;
   const left = leftToTry(ws.project, chosen, order, codeOf(state.scope));
   const next = left.find((id) => !state.skipped.has(id));
-  const card = next ? nextHtml(ws, next) : `<p>${left.length ? 'You have skipped the remaining ones.' : state.scope === SCOPE.SAME && !codesOfSurprises(ws.project, chosen).length ? 'Tick the surprising answers it explains first, or choose other answers above.' : 'No more answers here. Choose others above.'}</p>`;
+  const card = next ? nextHtml(ws, next) : `<p>${left.length ? 'You have skipped the remaining ones.' : state.scope === SCOPE.SAME && !codesOfSurprises(ws.project, chosen).length ? 'First choose the surprising answers it explains, or choose other answers above.' : 'No more answers here. Choose others above.'}</p>`;
   return `${scopeHtml(ws, state, left.length)}${card}${testedHtml(ws, state, chosen)}`;
 }
 

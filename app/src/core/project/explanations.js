@@ -5,7 +5,12 @@ import { OUTCOME, UNCLEAR, EVIDENCE, tryOn, triedOn, forgetTried } from '../expl
 import { sameName } from '../names.js';
 import { METHOD } from './shared.js';
 
-const TRIED = { [EVIDENCE.SUPPORTS]: 'fits', [EVIDENCE.CONTRADICTS]: 'contradicts', [UNCLEAR]: 'does not decide' };
+// The audit trail's sentence for each of the screen's buttons: Fits, Contradicts, Cannot tell.
+const TRIED = {
+  [EVIDENCE.SUPPORTS]: (label, explanation) => `The answer from ${label} fits ${explanation}`,
+  [EVIDENCE.CONTRADICTS]: (label, explanation) => `The answer from ${label} contradicts ${explanation}`,
+  [UNCLEAR]: (label, explanation) => `Cannot tell if the answer from ${label} fits ${explanation}`,
+};
 
 export class ProjectExplanations {
   addExplanation(text, from = []) {
@@ -69,7 +74,8 @@ export class ProjectExplanations {
   tryExplanation(id, answerId, role, label) {
     const explanation = this.explanations.byId(id);
     tryOn(this, explanation, answerId, role);
-    this.history.add(role ? `The answer from ${label} ${TRIED[role]} the possible explanation “${explanation.text}”` : `Took back what the answer from ${label} says about “${explanation.text}”`, METHOD);
+    const tested = `the possible explanation “${explanation.text}”`;
+    this.history.add(role ? TRIED[role](label, tested) : `Removed the answer from ${label} from the tests of ${tested}`, METHOD);
   }
 
   // outcome: OUTCOME.KEPT, OUTCOME.DROPPED or null.
