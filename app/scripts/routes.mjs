@@ -78,7 +78,7 @@ import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
 import { OneNumber } from './lib/oneNumber.mjs';
-import { fillReturning, RETURNING, INTERVIEWS } from './lib/returning.mjs';
+import { fillReturning, asksFirst, RETURNING, INTERVIEWS } from './lib/returning.mjs';
 import { COMPUTER_DID } from '../src/core/computerHelp.js';
 
 // Playwright is installed globally on the test machine, not as a dependency.
@@ -635,7 +635,7 @@ async function openStep(page, run, label, useNext) {
 // its rule, or with nothing done, asks first; the walk goes on, as a person may.
 async function goOnIfAsked(page, run, label) {
   const warned = page.locator('#nextWarnGo').filter({ visible: true });
-  if (!(await warned.waitFor({ timeout: 500 }).then(() => true, () => false))) return;
+  if (!(await asksFirst(page, label))) return;
   // Plan 4, week 3 (handoff 1): every step's warning is pictured, not only
   // the first of the route, so readers see what a student leaving early
   // on that step is told.

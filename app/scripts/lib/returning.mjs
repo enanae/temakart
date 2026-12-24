@@ -85,13 +85,21 @@ export function questionsOf(file, ids) {
   return at < 0 ? {} : Object.fromEntries(ids.map((id) => [id, String(rows[Number(id.slice(1)) - 1]?.[at] ?? '')]));
 }
 
+// After a press on a step: whether the app asks before leaving, or opens it.
+// Waits for one of the two. Half a second was too short for WebKit on a
+// loaded machine, and the walk stayed on the step with the question open.
+export async function asksFirst(page, label) {
+  await page.waitForFunction((want) => document.querySelector('#nextWarnGo')?.getClientRects().length
+    || document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 5000 }).catch(() => {});
+  return Boolean(await page.locator('#nextWarnGo').filter({ visible: true }).count());
+}
+
 // Opens the step with this label from the list of steps.
 async function openStep(page, label) {
   const step = page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first();
   if (!(await step.count())) return false;
   await step.click();
-  const go = page.locator('#nextWarnGo').filter({ visible: true });
-  if (await go.waitFor({ timeout: 500 }).then(() => true, () => false)) await go.click();
+  if (await asksFirst(page, label)) await page.locator('#nextWarnGo').filter({ visible: true }).click();
   await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 }).catch(() => {});
   await sleep(500);
   return true;
