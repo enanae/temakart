@@ -14,7 +14,7 @@ import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingStepCount, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -126,9 +126,8 @@ function markWayPending(container, ws) {
 // coded.
 const answersLeft = (ws) => {
   const { steps, current } = ws.routeNav;
-  const coding = steps.slice(0, current).findLast((step) => isCoding(step.tool));
-  if (!coding) return false;
-  const { decided, of } = codingStepCount(ws, coding);
+  if (!steps.slice(0, current).some((step) => isCoding(step.tool))) return false;
+  const { decided, of } = codingCount(ws);
   return decided < of;
 };
 
@@ -299,14 +298,17 @@ function markStepRule(container, ws, step, input = -1) {
   try {
     if (matchMedia(WIDE).matches) {
       count = stepCount(ws, step);
-      if (!count && input >= 0) {
+      // On a coding step an earlier step's count would read as its own
+      // (plan 9 part 2).
+      if (!count && input >= 0 && !isCoding(step.tool)) {
         from = ws.routeNav.steps[input];
         count = asInput(stepCount(ws, from));
       }
     }
   } catch { /* counts not ready yet */ }
-  let rule = stepRule(ws.project.method, count);
-  if (!count || !rule || !head) { line?.remove(); return; }
+  const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) : '';
+  let rule = stepRule(ws.project.method, count) || firstFew;
+  if (!rule || !head) { line?.remove(); return; }
   // On a later step the line gives the earlier step's count only: its rule
   // is on that step, and the step list shows it left behind (plan 4 week 2
   // walk: a rule about step 6 on the Report read as the Report's own).
@@ -318,6 +320,7 @@ function markStepRule(container, ws, step, input = -1) {
     line.className = 'stepRule small';
     $('.stepMoves', head).append(line);
   }
+  if (firstFew) { line.textContent = firstFew; line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
   // Under "First sample" the verb would repeat what the rule beside it says.

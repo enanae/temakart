@@ -149,7 +149,6 @@ export class CodingWorkspace {
     this.memoDrafts = {}; // memo key -> what is written in a memo field in view, not saved yet
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
-    if (!opening) this.markRead(this.current);
     this.workStep = this.project.workStep ?? this.routeNav.current; // the step of the last real work, kept with the project (re-entry walk; design round 29)
     this.mount();
     this.startUndo(); // design round 69
@@ -313,6 +312,8 @@ export class CodingWorkspace {
     // still lists it as a step.
     const memosPage = this.tab === 'memos' && !this.routeNav.steps.some((s) => s.tool === 'memos');
     $('.work', this.container).classList.toggle('offRoute', memosPage);
+    // The answer counts as opened when a coding step shows it, not when the project loads.
+    if (this.tab === 'code' && this.answers[this.current]) this.markRead(this.current);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
     else if (this.tab === 'memos') renderMemosPage(body, this, memosPage);

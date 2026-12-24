@@ -96,7 +96,7 @@ export class WorkspaceReading {
       return { pattern: null, sample, ids: known, set: new Set(known) };
     }
     const { patterns, groups: run } = this.project.computerTools;
-    const runIds = run ? this.answers.filter((a) => run.question === null || a.question === run.question).map((a) => a.id) : [];
+    const runIds = run ? this.answers.filter((a) => (run.question === null || a.question === run.question) && !run.left?.includes(a.id)).map((a) => a.id) : [];
     const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
     if (!ids) return null;
     const known = ids.filter((id) => this.indexById.has(id));

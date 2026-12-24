@@ -125,10 +125,12 @@ const CODE_REST = 'readCode';
 // The step that takes the coding on to the remaining answers: Charmaz's focused
 // coding, or Glaser's selective coding, which comes before the categories are
 // related. In Strauss and Corbin it comes after, to integrate them.
-const codesTheRest = (steps) => {
+// Its place in the route, or -1.
+export function restCodingAt(steps) {
   const at = (tool) => steps.findIndex((step) => step.tool === tool);
-  return at('focusedCoding') >= 0 || (at('selectiveCoding') >= 0 && at('selectiveCoding') < at('relate'));
-};
+  if (at('focusedCoding') >= 0) return at('focusedCoding');
+  return at('selectiveCoding') < at('relate') ? at('selectiveCoding') : -1;
+}
 
 export function bracketOf(steps, sample) {
   let from = steps.findIndex((step) => step.inLoop);
@@ -139,7 +141,7 @@ export function bracketOf(steps, sample) {
     while (from >= 0 && to + 1 < steps.length && SAMPLE_TOOLS.includes(steps[to + 1].tool)) to += 1;
   }
   if (from < 0) return null;
-  const foot = Boolean(sample) && !codesTheRest(steps) && sampleEndOf(steps, { from, to }) < 0;
+  const foot = Boolean(sample) && restCodingAt(steps) < 0 && sampleEndOf(steps, { from, to }) < 0;
   return { from, to, loop: Boolean(steps[from].inLoop), foot };
 }
 
