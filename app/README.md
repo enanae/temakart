@@ -68,10 +68,9 @@ Other commands:
 ```bash
 npm test              # unit tests (node:test)
 npm run build         # static site in dist/
-node scripts/smoke.mjs [folder]   # end-to-end run in headless Chromium, optional screenshots
 node scripts/routes.mjs           # walk every method's route, laptop and phone (BROWSER=webkit, ONLY=qca,ta, SHOTS=folder); runs on every pull request in Chromium and WebKit
 taskset -c 0,1 node scripts/perf.mjs   # load and read on 2 cores: time, longest page freeze, peak memory
-node scripts/update-check.mjs      # work and remembered similar answers survive an app update
+node scripts/update-check.mjs     # work saved by version 1.0, and by this build, survives an app update; runs in the full route check
 ```
 
 ## How it is put together

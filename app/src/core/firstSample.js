@@ -27,7 +27,7 @@ const SOURCES = {
   // still switch a first sample on, with a neutral source line.
   'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
-  hyb: 'testing the code manual on a sample before applying it to all answers (Fereday and Muir-Cochrane 2006)',
+  hyb: 'trial coding on part of the material (Schreier 2012)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale et al. 2013)',
   'quant/emergent': 'drafting the codebook on a sample of the answers (Neuendorf 2017, emergent coding; Züll 2016)',
   'ta/codebook': 'an initial template from a subset of the data, applied to the rest (King 2012)',
@@ -41,7 +41,7 @@ const SAMPLE_RULES = {
   'qca/mayringInductive': 'Mayring 2014: code the first sample, then revise the categories',
   // Hsieh and Shannon ask for no first sample (method check, plan 5 week 4).
   dca: 'Schreier 2012: trial coding on the first sample, then revise the codebook',
-  hyb: 'Fereday and Muir-Cochrane 2006: test the codebook on the first sample',
+  hyb: 'Schreier 2012: trial coding on the first sample, then revise the codebook',
   fw: 'Gale et al. 2013: code the first sample, then write the framework',
   'quant/emergent': 'Neuendorf 2017: draft the codebook on the first sample',
   'ta/codebook': 'King 2012: code the first sample, then revise the template',

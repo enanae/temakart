@@ -54,6 +54,6 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: route-shots-smoke
+          name: route-shots-one-route
           path: app/route-shots
           retention-days: 7

@@ -47,7 +47,7 @@ function coreHtml(ws) {
   const codes = project.codes.names().map((c) => `<option value="${esc(valueOf({ kind: 'code', ref: c }))}"${core?.kind === 'code' && core.ref.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)} (${plural(students.get(c) ?? 0, 'student')})</option>`).join('');
   return `<h3 id="coreTitle">1. Choose the core category</h3>
     ${mainConcern(project.method) ? `<p class="small">${mainConcern(project.method)}</p>` : ''}
-    <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. Theoretical coding shows the same core category.</p>
+    <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. ${esc(ws.routeNav?.nameOf?.(['relate'], 'Theoretical coding') ?? 'Theoretical coding')} shows the same core category.</p>
     ${categories || codes ? `<label class="small"><span class="srOnly">Core category</span><select class="field" id="selectiveCore" data-focus="selectiveCore">
       <option value="">(none chosen yet)</option>
       ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}${codes ? `<optgroup label="Codes">${codes}</optgroup>` : ''}</select></label>`
@@ -61,7 +61,7 @@ function relatedHtml(ws) {
   const counts = project.codes.countsByStudent((id) => ws.studentOf(id));
   const rows = counts.map(({ code, students }, k) => {
     const inCore = own.has(code.toLowerCase());
-    const name = `<span class="focusName"><b>${esc(code)}</b> <span class="small">${plural(students, 'student')}${inCore ? ' · in the core category' : ''}</span></span>`;
+    const name = `<span class="focusName"><b data-own>${esc(code)}</b> <span class="small">${plural(students, 'student')}${inCore ? ' · in the core category' : ''}</span></span>`;
     // Design round 32: the tick box sits by its code, not across the row.
     return `<li class="focusRow${inCore || relations.isRelated(code) ? ' chosen' : ''}">${inCore ? name
       : `<label class="relatedPick"><input type="checkbox" data-related="${esc(code)}" data-focus="related-${k}"${relations.isRelated(code) ? ' checked' : ''}>${name}</label>`}</li>`;

@@ -30,10 +30,10 @@ const RULES = {
   // 15 Dec: "every category related" is a target the methods do not set).
   // Every group in the analysis named and written about: Braun and Clarke
   // 2006, phase 5 (define each theme in a couple of sentences); Tjora 2021
-  // (each code group developed into a concept).
+  // (one or more concepts developed from the code groups).
   defineCategories: {
     'ta/reflexive': 'Braun and Clarke 2006: say in a few sentences what each theme is about',
-    'gt/tjora': 'Tjora 2021: develop each code group into a concept',
+    'gt/tjora': 'Tjora 2021: develop one or more concepts from the code groups',
   },
   // Malterud 2012, step 3: a condensate for each code subgroup.
   condensation: {

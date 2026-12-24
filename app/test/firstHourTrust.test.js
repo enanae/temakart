@@ -78,5 +78,5 @@ test('the ring key names the kind on every method with steps of its own', async 
       assert.doesNotMatch(ringKey(state), /undefined/, `${method.id}/${kind.id}`);
     }
   }
-  assert.equal(ringKey(presetState('sum', 'hsiehShannon')), 'only in Hsieh and Shannon');
+  assert.equal(ringKey(presetState('sum', 'hsiehShannon')), 'only in Hsieh and Shannon 2005');
 });

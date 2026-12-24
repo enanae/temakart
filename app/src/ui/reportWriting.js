@@ -7,13 +7,15 @@
 // (what "Choose quotes" listed under each theme before) and the memos on
 // the theme and its codes (Charmaz 2014: memos become the draft). A quote
 // chosen and not placed yet waits under the text until it is.
+import { heldBelow, condensable } from '../core/categoryHolds.js';
+import { placesAccounts } from '../core/accounts.js';
 import { quoteSourceHtml } from './quoteSource.js';
 import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { hlName, hlStyle } from './highlight.js';
 import { memoWhen } from './memoBlock.js';
-import { writingWords, groupWords } from '../core/methods.js';
+import { writingWords, groupWords, levelName } from '../core/methods.js';
 import { mainOf, MAIN } from '../core/report.js';
 import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../core/analysis.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -72,7 +74,7 @@ export function condenseHtml(ws) {
   const focus = writingFocusId(ws);
   const one = oneAtATime(ws);
   const listOf = (list) => (list.length && !matchMedia(WIDE).matches ? `<ol class="writeRows">${list.map((c) => writeRowHtml(ws, c, hlName(c), book.depthOf(c))).join('')}</ol>` : '');
-  const ordered = book.ordered();
+  const ordered = condensable(ws.project);
   const at = ordered.findIndex((c) => c.id === focus);
   if (one && at >= 0) return `${showAllHtml(ws)}${listOf(ordered.slice(0, at))}${condenseOne(ws, ordered[at], label, g)}${listOf(ordered.slice(at + 1))}`;
   return `${showAllHtml(ws)}${ordered.map((category) => condenseOne(ws, category, label, g)).join('')}`;
@@ -82,8 +84,8 @@ function condenseOne(ws, category, label, g) {
   const book = ws.project.categories;
   return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
-      <p class="small">${category.codes.length ? `${ws.project.words('Codes')}: <span data-own>${category.codes.map(esc).join(', ')}</span>` : ws.project.words('No codes yet')}</p>
-      ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
+      <p class="small">${category.codes.length ? `${ws.project.words('Codes')}: <span data-own>${category.codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}</p>
+      ${condensateHtml(ws, category, `${label} of this ${(levelName(ws.project.method, book.heightOf(book.topOf(category)), book.depthOf(category)) ?? g.one)}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
     </section>`;
 }
@@ -115,9 +117,11 @@ export const showAllHtml = (ws) => `<div class="nav writeAll"><button class="btn
 // The theme whose evidence the side panel shows: the one last written in,
 // or the first not written yet, or the first.
 function focusOf(ws) {
-  const ordered = condensing(ws) ? ws.project.categories.ordered() : [...findingHolders(ws).map((f) => f.holder), ...ws.project.categories.ordered()];
+  const ordered = condensing(ws) ? condensable(ws.project) : [...findingHolders(ws).map((f) => f.holder), ...ws.project.categories.ordered()];
   const notWritten = ordered.find((h) => !(condensing(ws) ? String(h.condensate ?? '').trim() : wordCount(h)));
-  if (!ws.reportFocus || !holderOf(ws, ws.reportFocus)) ws.reportFocus = (notWritten ?? ordered[0])?.id ?? null;
+  const focused = ws.reportFocus ? holderOf(ws, ws.reportFocus) : null;
+  // Condensing: a group open in the report may only hold subgroups.
+  if (!focused || (condensing(ws) && !ordered.includes(focused))) ws.reportFocus = (notWritten ?? ordered[0])?.id ?? null;
   return ws.reportFocus ? holderOf(ws, ws.reportFocus) : null;
 }
 
@@ -152,7 +156,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
   // is shown to write from, not asked for again.
   const condensate = words.condensate && String(category.condensate ?? '').trim()
     ? `<div class="diff condensate readOnly"><b>${esc(words.condensate)}</b><p>${esc(category.condensate)}</p></div>`
-    : words.condensate && !prompt ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
+    : words.condensate && !prompt && condensable(ws.project).includes(category) ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
   return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
     ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in your analysis text</p>
       <ul class="reportQuotes toChoose">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
@@ -166,6 +170,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
 // quote in the report already.
 function codedPiecesOf(ws, category, byId) {
   const { project } = ws;
+  if (placesAccounts(project.method)) return accountPiecesOf(ws, category, byId);
   const codes = findingCodes(ws, category) ?? project.categories.allCodes(category);
   const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
   const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
@@ -179,8 +184,18 @@ function codedPiecesOf(ws, category, byId) {
     if (inIt(project.codes.wholeCodesOf(answerId))) found.push({ answerId, from: 0, to: answer.text.length });
     for (const s of project.codes.segmentsOf(answerId)) if (inIt(s.codes)) found.push({ answerId, from: s.from, to: s.to });
   }
-  const key = (p) => `${p.answerId}|${p.from}|${p.to}`;
-  return found.map((p) => ({ ...p, key: key(p), inText: quoted.has(key(p)) }));
+  return found.map((p) => ({ ...p, key: pieceKey(p), inText: quoted.has(pieceKey(p)) }));
+}
+const pieceKey = (p) => `${p.answerId}|${p.from}|${p.to}`;
+
+// Where whole accounts are placed and nothing is coded (Åkerlind), the
+// answers of the students placed in the category.
+function accountPiecesOf(ws, category, byId) {
+  const placed = ws.project.placedIn(category);
+  const quoted = new Set(ws.project.quotes.quotes.map(pieceKey));
+  return [...byId.values()].filter((a) => placed.has(String(a.personId)))
+    .map((a) => ({ answerId: a.id, from: 0, to: a.text.length }))
+    .map((p) => ({ ...p, key: pieceKey(p), inText: quoted.has(pieceKey(p)) }));
 }
 
 // The pieces the panel lists: those not chosen yet, and those chosen in
@@ -237,6 +252,7 @@ function emptyAnswers(ws, holder) {
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
+  if (placesAccounts(ws.project.method)) return 'No answers left to quote: each is a quote already, or no account is placed here yet.';
   return ws.project.words('No coded answers left to quote: each is a quote already, or none has its codes yet.');
 }
 
@@ -282,7 +298,7 @@ export function writingSideHtml(ws, known) {
   } else {
     list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {
       const inText = text.includes(m.text.trim());
-      return `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
+      return `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))} · on ${aboutLine(ws, m)}</span><p data-own>${esc(deid.shown(m.text, null))}</p>
         <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
     }).join('')}</ul>` : ws.project.words('<p class="small">No memos on it or its codes yet.</p>');
   }
@@ -292,7 +308,7 @@ export function writingSideHtml(ws, known) {
   const left = subjectOf(ws, category.id) ? '' : ` ${coded.length}`;
   return `<div class="sideHead"><h2>${hlName(category)}</h2></div>
     <div class="seg" role="group" data-arrows aria-label="Show">
-      <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers${left}</button>
+      <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">${placesAccounts(ws.project.method) ? 'Answers' : 'Coded answers'}${left}</button>
       <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">${subjectOf(ws, category.id) ? 'Memos' : 'Memos on it'} ${memos.length}</button>
     </div>
     <div class="sidePanel">${list}</div>`;
@@ -434,7 +450,8 @@ export function writingThings(ws) {
     const words = wordCount(holder);
     return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
   });
-  return [...findings, ...ws.project.categories.ordered().map((c) => {
+  const groups = condensing(ws) ? condensable(ws.project) : ws.project.categories.ordered();
+  return [...findings, ...groups.map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
     return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   })];

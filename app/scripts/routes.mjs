@@ -78,7 +78,7 @@ import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
 import { OneNumber } from './lib/oneNumber.mjs';
-import { fillReturning, RETURNING, INTERVIEWS } from './lib/returning.mjs';
+import { fillReturning, asksFirst, RETURNING, INTERVIEWS } from './lib/returning.mjs';
 import { COMPUTER_DID } from '../src/core/computerHelp.js';
 
 // Playwright is installed globally on the test machine, not as a dependency.
@@ -307,10 +307,11 @@ async function stepState(page) {
     of: document.querySelector('#stepOf')?.textContent.trim() ?? '',
     textLength: (document.querySelector('#screen')?.innerText ?? '').length,
     // Design round 23: words in sentences on the first screen, outside
-    // buttons, labels, headings and the answers themselves.
+    // buttons, labels, headings, the answers themselves and what the person
+    // wrote (data-own, as in lib/screenLoad.mjs).
     sentenceWords: (() => {
       const CONTROL = 'button,label,select,option,input,textarea,summary,h1,h2,h3,h4,h5,h6,th,legend,a,caption,kbd,.routeStep,.helpPanel';
-      const DATA = '.quote,.answer,.famAnswer,.bookAnswer,.deidText,.deidContext,.deidWords,.rowText,.walkAnswer,.pickAnswer,.reportQuote,.list,.cards,.answerList,.kwicLines,.groupMap,table,svg,canvas,[contenteditable]';
+      const DATA = '.quote,.answer,.famAnswer,.bookAnswer,.deidText,.deidContext,.deidWords,.rowText,.walkAnswer,.pickAnswer,.reportQuote,.list,.cards,.answerList,.kwicLines,.groupMap,table,svg,canvas,[contenteditable],[data-own]';
       const walker = document.createTreeWalker(document.querySelector('#screen') ?? document.body, NodeFilter.SHOW_TEXT);
       const NORWEGIAN = new Set('og jeg det som ikke på med til har var kan meg vi de av om å fra sammen også når eller seg blir litt mye fikk andre hvordan mellom fordi bare'.split(' '));
       let words = 0;
@@ -634,7 +635,7 @@ async function openStep(page, run, label, useNext) {
 // its rule, or with nothing done, asks first; the walk goes on, as a person may.
 async function goOnIfAsked(page, run, label) {
   const warned = page.locator('#nextWarnGo').filter({ visible: true });
-  if (!(await warned.waitFor({ timeout: 500 }).then(() => true, () => false))) return;
+  if (!(await asksFirst(page, label))) return;
   // Plan 4, week 3 (handoff 1): every step's warning is pictured, not only
   // the first of the route, so readers see what a student leaving early
   // on that step is told.
@@ -844,9 +845,9 @@ const RELOAD_GRACE = 8000; // ms after a reload in which a cut-off load is not t
 async function walkFilled(page, run, device) {
   for (const kind of [RETURNING.SKIPS, RETURNING.PLAUSIBLE]) {
     const name = kind === RETURNING.SKIPS ? 'Filled, steps skipped' : 'Filled';
-    run.reloadedAt = Date.now(); // fillReturning reloads the page
-    const filled = await fillReturning(page, { kind, file: device.madeUp ?? device.file ?? INTERVIEWS });
-    run.reloadedAt = Date.now();
+    const markReload = () => { run.reloadedAt = Date.now(); };
+    const filled = await fillReturning(page, { kind, file: device.madeUp ?? device.file ?? INTERVIEWS, onReload: markReload });
+    markReload();
     if (!filled) { run.problems.push(`${name}: no answers to fill`); return; }
     run.seen.add(`${name.toLowerCase()} project opens`);
     const numbers = new OneNumber(page);

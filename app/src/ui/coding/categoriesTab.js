@@ -3,6 +3,7 @@
 // on each code. Each category says what makes it different. A second view,
 // the map (themeMap.js), draws the categories over their answers; press
 // two to write what separates them.
+import { heldBelow } from '../../core/categoryHolds.js';
 import { usesVariables } from '../../core/variables.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { rulesFor } from '../../core/kindRules.js';
@@ -251,7 +252,7 @@ function tileHtml(ws, category, n, open) {
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
-    <span class="small">${plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>
+    <span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>
     ${moveHereHtml(ws, category.id)}
   </div>`;
 }
@@ -274,7 +275,7 @@ function defineRow(ws, category) {
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
+    <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
 }

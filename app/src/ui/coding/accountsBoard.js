@@ -109,7 +109,7 @@ export function renderAccountsBoard(body, ws) {
   body.innerHTML = `<div class="focusedStep reviewStep accountsStep">
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
-    <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each account says where they point. Students are counted by where their accounts are placed.</p>
+    <p data-help="">Read each student’s answers together, as one account (Åkerlind 2005), and place it in the most inclusive ${g.one} it reaches. The placing is a working aid from temakart: the ${g.many} describe the whole group of students, not types of student. Your codes stay as working notes; the line on each account says where they point. Students are counted by where their accounts are placed.</p>
     ${columns.length ? `<p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, ⌫ moves it back to Not placed yet.</p>` : ''}
     ${columns.length ? batchHtml(ws) : ''}
     <div class="reviewBoard reviewTiles" role="list">

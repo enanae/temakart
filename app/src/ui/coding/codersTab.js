@@ -51,7 +51,7 @@ function smallSampleLine(ws, total) {
 
 // Round 25 (panel, quantitative): the sample was the main button beside an
 // empty codebook. It stays open to press; the line says what comes first.
-const NO_CODES_YET = '<p class="small">Your codebook is empty. Coders compare on the same codebook, so write it first.</p>';
+const NO_CODES_YET = '<p class="small">Your codebook is empty. Write it before you compare.</p>';
 
 function samplePart(ws) {
   const sample = ws.testProject.coders.sample;
@@ -72,7 +72,7 @@ function samplePart(ws) {
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
       <span class="small">answers of ${total.toLocaleString('en-GB')}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
     ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}
-    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
+    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. ${skip.length ? 'Answers of the first sample are left out: agreement on them would look better than it is. ' : ''}The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done || noCodes ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -253,7 +253,7 @@ function chips(ws, codes, shared, cardOf, where = () => '', mark = null) {
     const both = shared.some((c) => c === code);
     const definition = cardOf(code)?.definition;
     const place = where(code);
-    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both applied it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
+    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both applied it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def" data-own>${esc(definition)}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -289,7 +289,7 @@ function walker(ws, rows) {
     ${newField}
     <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
       ${anyParts ? `<p class="small walkKey"><mark class="coded">Your coded segments</mark> · <span class="theirs">${esc(ws.testProject.coders.partner?.name ? `${ws.testProject.coders.partner.name}’s` : 'your partner’s')} coded segments</span></p>` : ''}
-      <p class="t">${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
+      <p class="t" data-own>${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
     ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : ws.testProject.words('no code')}</p>` : ''}
     <div class="walkCols">
       <div><h4>${self(ws) ? 'Your second coding' : 'You, as first coded'}</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.testProject.codeCards.of(c), places ? whereIn(places.mine) : undefined, row.relevance?.mine)}</div>

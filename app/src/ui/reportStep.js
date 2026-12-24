@@ -2,6 +2,8 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { heldBelow } from '../core/categoryHolds.js';
+import { placesAccounts } from '../core/accounts.js';
 import { dataShape } from '../core/dataShape.js';
 import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
@@ -92,10 +94,16 @@ function sampleWords(ws) {
 // Plan 4, week 3 (design walk Q3, B): how much of the data the results
 // come from, beside their heading, while not every answer is coded.
 function codedFromHtml(ws) {
+  if (placesAccounts(ws.project.method)) return placedFromHtml(ws);
   const total = ws.answers?.length ?? 0;
   const coded = ws.project.codes.byAnswer.size;
   if (!total || coded >= total) return '';
   return ` <span class="small codedFrom">· from ${formatNumber(coded)} of ${plural(total, 'answer')} coded${sampleWords(ws)}</span>`;
+}
+
+function placedFromHtml(ws) {
+  const students = new Set((ws.answers ?? []).map((a) => a.personId)).size;
+  return ` <span class="small codedFrom">· from ${formatNumber(ws.project.placedStudents().size)} of ${plural(students, 'account')} placed</span>`;
 }
 
 // Design round 55 (method review, cause 3): the report opens on the
@@ -156,7 +164,7 @@ const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // sees where in the data the dimension comes from.
 function categoryText(ws, category) {
   const { project } = ws;
-  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : '';
+  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: <span data-own>${esc(category.difference)}</span></p>` : '';
   const properties = project.categories.propertiesOf(category);
   const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
   const { byId } = answersOf(ws);
@@ -178,7 +186,7 @@ function groupsHtml(ws) {
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
   if (!groups.length && !loose.length) {
-    return `${readyLineHtml(ws, `No ${called} yet. Once you have them, you choose quotes for each here.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
+    return `${readyLineHtml(ws, `No ${called} yet. You choose quotes for each here.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const writes = writesHere(ws);
@@ -192,11 +200,11 @@ function groupsHtml(ws) {
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: ${codes.map(esc).join(', ')}` : project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(project, category)) || project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
-    <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
+    <p class="small">${placesAccounts(project.method) ? `The student’s account is not placed in one of your ${esc(called)}.` : `Their answers have no code that is in one of your ${esc(called)}.`}</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
   return `${writes ? showAllHtml(ws) : ''}${blocks}${rest}`;
 }
 
@@ -282,7 +290,7 @@ export function renderReportStep(body, ws) {
     : writesHere(ws) ? `<div class="report2">
       <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
-      <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
+      <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text${ws.project.method?.id === 'ta' ? ' (Braun and Clarke 2006: extracts embedded in an analytic narrative)' : ''}. The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
 </div>`);
   wireReport(body, ws);

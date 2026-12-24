@@ -61,7 +61,7 @@ function usesList(ws) {
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
     <p data-help="Code the uses">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>
-    <p data-help="Checking the coding">To check the coding, a second coder can code a sample of the uses: switch on Second coder in the Method panel (Hsieh and Shannon 2005, credibility).</p>`;
+    <p data-help="Checking the coding">To check the coding, a second coder can code a sample of the uses: switch on Second coder in the Method panel. Hsieh and Shannon (2005) name other checks for this method: ask experts on the topic, or the participants, whether your interpretation holds.</p>`;
 }
 
 function renderUses(body, ws) {

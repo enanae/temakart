@@ -4,6 +4,7 @@
 // nothing. All three fresh-eyes reviewers read the old "been here" tick as
 // "done", which made a methods draft and a list of ticks claim work no one
 // had done.
+import { condensable } from '../core/categoryHolds.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { goingThroughAgain } from '../core/revision.js';
 import { codebookCounts, medianInterviewWords } from '../core/overview.js';
@@ -147,8 +148,9 @@ const SOURCE_COUNTS = {
     return groups.length ? { done: groups.filter(hasAnalysis).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
   },
   condensation: (ws) => {
-    const groups = groupsOf(ws.project);
-    return groups.length ? { done: groups.filter((c) => Boolean(c.condensate?.trim())).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'condensed' } : null;
+    const groups = condensable(ws.project);
+    const units = ws.project.categories.top.length < ws.project.categories.categories.length ? { unit: 'subgroup', units: 'subgroups' } : groupUnits(ws.project.method);
+    return groups.length ? { done: groups.filter((c) => Boolean(c.condensate?.trim())).length, of: groups.length, ...units, verb: 'condensed' } : null;
   },
   frameworkMatrix: (ws) => {
     // Week 3: the one count the charting step and the Report use (a cell

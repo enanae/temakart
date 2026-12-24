@@ -97,6 +97,11 @@ jobs:
       - run: npm run build
       - run: npm install --global playwright@1.63.0
       - run: playwright install --with-deps ${{ matrix.browser }}
+      # Once per check, in the shortest job: a project saved by version 1.0,
+      # and one saved by this build, open whole after an update.
+      - name: Saved work survives an update
+        if: matrix.browser == 'chromium' && matrix.sizes == 'phone' && matrix.part == '1/2'
+        run: NODE_PATH="$(npm root --global)" node scripts/update-check.mjs
       - name: Walk every route
         # Backlog 2.5: laptop routes are walked a second time with a real-size
         # made-up returning project (FILLED=1, scripts/lib/returning.mjs).

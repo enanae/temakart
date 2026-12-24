@@ -6,6 +6,7 @@
 // replaced the shading by share, which made 3 of 7 look weightier than 20
 // of 52, and the dot rows under the table). Choosing a cell shows the
 // answers beside the grid, next to what the person expected to find.
+import { rulesOf } from '../../core/kindRules.js';
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
@@ -181,7 +182,9 @@ export function renderCompareTab(body, ws) {
   if (ws.compareView === 'map') ws.compareView = 'categories'; // the Map view was dropped (round 5, G5)
   // The framework matrix shows them already, so there only the second half is true.
   const matrix = ws.routeNav.steps.some((s) => s.tool === 'frameworkMatrix');
-  const intro = `<p class="small groupsNote">${matrix ? 'Groups' : '<b>Groups are shown from here on.</b> They'} stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
+  // Abductive analysis codes with the groups in view (rulesOf groupsIn).
+  const inView = rulesOf(ws.project.method).groupsIn.includes('code');
+  const intro = inView ? '' : `<p class="small groupsNote">${matrix ? 'Groups' : '<b>Groups are shown from here on.</b> They'} stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
     return;

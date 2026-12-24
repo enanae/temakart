@@ -276,7 +276,9 @@ export function bookChangesSinceTest(project) {
   const added = names(now).filter((c) => !(c in then)).length;
   const removed = names(then).filter((c) => !(c in now)).length;
   const kept = names(now).filter((c) => c in then);
-  const moved = kept.filter((c) => now[c].category !== then[c].category).length;
+  // Grouping codes after the test changes no code. Only where categories are
+  // variables does a code (a value) mean something else in another one.
+  const moved = usesVariables(project.method) ? kept.filter((c) => now[c].category !== then[c].category).length : 0;
   const defined = kept.filter((c) => now[c].definition !== then[c].definition || now[c].rule !== then[c].rule).length;
   return { added, removed, moved, defined, total: added + removed + moved + defined, addedNames: names(now).filter((c) => !(c in then)) };
 }

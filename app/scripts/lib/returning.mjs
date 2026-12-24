@@ -14,7 +14,9 @@
 //              units where the method condenses, the coding sample coded a
 //              second time where the method tests reliability, a round of
 //              revision (a merge, a rename, definitions), categories, dated
-//              memos, then a stop partway through coding.
+//              memos, then a stop partway through coding. In the methods of
+//              lib/methodWork.mjs the work goes on to the end, so that each
+//              method can be followed to its own result (plan 8, part 1).
 //   SKIPS      the same coding, but done as a hurried student might: straight
 //              to coding, De-identify left, a tenth of Familiarisation, no
 //              condensing, no reliability test, few definitions. Its own
@@ -30,6 +32,7 @@ import { condense, wholeUnit } from '../../src/core/meaningUnits.js';
 import { setSample, recodeSample } from '../../src/core/codingSample.js';
 import { isLaterCoding } from '../../src/core/codingPasses.js';
 import { codesFor } from './madeUpCodes.mjs';
+import { workOf, workToTheEnd, codeParts } from './methodWork.mjs';
 
 export const RETURNING = Object.freeze({ PLAUSIBLE: 'plausible', SKIPS: 'skips' });
 // The 200 made-up interviews ("Try it with 200 made-up student interviews").
@@ -74,13 +77,31 @@ export function studentsOf(file, ids) {
   return {};
 }
 
+// Which question each id answers, { id: number }, in a file with one answer
+// a row; empty for a file with one column per question.
+export function questionsOf(file, ids) {
+  const rows = XLSX.utils.sheet_to_json(XLSX.readFile(file).Sheets.Svar ?? {}, { header: 1 });
+  const at = (rows[0] ?? []).indexOf('Spørsmålsnr');
+  return at < 0 ? {} : Object.fromEntries(ids.map((id) => [id, String(rows[Number(id.slice(1)) - 1]?.[at] ?? '')]));
+}
+
+const SETTLE = 500; // ms for the screen to come to rest
+// After a press on a step: whether the app asks before leaving, or opens it.
+// Waits for one of the two. Half a second was too short for WebKit on a
+// loaded machine, and the walk stayed on the step with the question open.
+export async function asksFirst(page, label) {
+  await page.waitForFunction((want) => document.querySelector('#nextWarnGo')?.getClientRects().length
+    || document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 5000 }).catch(() => {});
+  await sleep(SETTLE);
+  return Boolean(await page.locator('#nextWarnGo').filter({ visible: true }).count());
+}
+
 // Opens the step with this label from the list of steps.
 async function openStep(page, label) {
   const step = page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first();
   if (!(await step.count())) return false;
   await step.click();
-  const go = page.locator('#nextWarnGo').filter({ visible: true });
-  if (await go.waitFor({ timeout: 500 }).then(() => true, () => false)) await go.click();
+  if (await asksFirst(page, label)) await page.locator('#nextWarnGo').filter({ visible: true }).click();
   await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 }).catch(() => {});
   await sleep(500);
   return true;
@@ -100,24 +121,44 @@ async function deidentifyAll(page) {
   return pressed;
 }
 
+// Nelson (2020): the clusters come first, so the page finds them, in the
+// answers about working with other fields (all questions together give
+// three clusters too wide to name). Done when the clusters can be named.
+const CLUSTERED_QUESTION = '2';
+async function findClusters(page) {
+  if (!(await openStep(page, 'Pattern detection'))) return;
+  const find = page.getByRole('button', { name: /^Find / }).filter({ visible: true }).first();
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => /^Find /.test(b.innerText.trim()) && b.getClientRects().length && !b.disabled), null, { timeout: 600000 });
+  await page.locator('.ctFirstSettings summary').click();
+  await page.locator('#ctQuestion').selectOption(CLUSTERED_QUESTION);
+  await find.click();
+  await page.getByRole('button', { name: /^Name it$/ }).filter({ visible: true }).first().waitFor({ timeout: 600000 });
+  await sleep(500);
+}
+
 // Fills the project open in the page with a returning project, reloads,
 // and opens it again where the work was. file: the made-up file the page
-// opened. False when no answers are open.
-export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = INTERVIEWS } = {}) {
-  if (kind === RETURNING.PLAUSIBLE) await deidentifyAll(page);
+// opened. onReload: called just before the reload, which can come half a
+// minute after the start. False when no answers are open.
+export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = INTERVIEWS, onReload = () => {} } = {}) {
+  if (kind === RETURNING.PLAUSIBLE) {
+    await deidentifyAll(page);
+    await findClusters(page); // only where the method has the step
+  }
   await page.getByRole('button', { name: 'Overview' }).filter({ visible: true }).first().click();
   await sleep(800);
   const ids = await page.$$eval('.gridOpen', (bs) => bs.flatMap((b) => b.dataset.ids.split(' ')));
   if (!ids.length) return false;
   const key = await page.evaluate(() => Object.keys(localStorage).find((k) => /^temakart:/.test(k)));
   const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
-  const project = buildReturning({ ids, texts: textsOf(file, ids), students: studentsOf(file, ids), saved: saved.project, kind, now: Date.now() });
+  const project = buildReturning({ ids, texts: textsOf(file, ids), students: studentsOf(file, ids), questions: questionsOf(file, ids), saved: saved.project, kind, now: Date.now() });
   await page.evaluate(({ k, project }) => {
     const v = JSON.parse(localStorage.getItem(k));
     v.project = project;
     v.read = project.readAnswers; v.current = project.currentAnswer;
     localStorage.setItem(k, JSON.stringify(v));
   }, { k: key, project });
+  onReload();
   await page.reload();
   await page.waitForSelector('#stepHead, .atHome', { timeout: 30000 });
   const go = page.getByRole('button', { name: /^Continue at / }).filter({ visible: true }).first();
@@ -138,7 +179,7 @@ const COLOURS = ['--hl1', '--hl2', '--hl3', '--hl4', '--hl5'];
 // The project, as the app saves it (Project.toJSON). saved: the project the
 // page holds (its method and setup are kept). Pure and the same on every
 // run for the same arguments, so pictures can be compared.
-export function buildReturning({ ids, texts, students = {}, saved = {}, kind = RETURNING.PLAUSIBLE, now }) {
+export function buildReturning({ ids, texts, students = {}, questions = {}, saved = {}, kind = RETURNING.PLAUSIBLE, now }) {
   const plausible = kind === RETURNING.PLAUSIBLE;
   const sessions = [now - 35 * DAY, now - 28 * DAY, now - 21 * DAY, now - 14 * DAY];
   // The first sample the method drew is kept, finished in the first coding
@@ -148,8 +189,12 @@ export function buildReturning({ ids, texts, students = {}, saved = {}, kind = R
   const inSample = (id) => drawn.has(students[id]);
   const sampled = ids.some(inSample);
   const sampleDone = sessions[1] + 150 * MIN;
-  const project = Project.fromJSON({ ...saved, firstSample: sampled ? { ...saved.firstSample, done: true, doneAt: sampleDone } : null });
+  // The route check fills the skipping project first, then this one on top.
+  const { categories, codes: oldCodes, codeCards, ...setUp } = saved;
+  const project = Project.fromJSON({ ...setUp, firstSample: sampled ? { ...saved.firstSample, done: true, doneAt: sampleDone } : null });
   const method = project.method ?? { id: 'ta', kind: 'reflexive' };
+  // Methods whose work is done to the end when done in order.
+  const variant = plausible ? workOf(method) : null;
   const steps = routeOf(project);
   // Where the person stopped: the main coding step (after preliminary
   // coding and a reliability test, where the method has them first).
@@ -173,23 +218,26 @@ export function buildReturning({ ids, texts, students = {}, saved = {}, kind = R
   // The first sample's answers come before the remaining ones.
   const order = [...inFile.filter(inSample), ...inFile.filter((id) => !inSample(id))];
   if (sampled) note(sampleDone, `Coding the remaining answers, after the first sample of ${drawn.size} students`);
-  const stop = Math.floor(order.length * 0.75);
+  const stop = variant ? order.length : Math.floor(order.length * 0.75);
   const read = order.slice(0, stop);
   // Where an answer gets one value of each variable (Krippendorff, Mayring
   // deductive) the app takes the old value off, so the project has one too.
   const { exclusive } = rulesOf(method);
   const oneValueEach = (found) => (exclusive ? found.filter((c, k) => !c.theme || found.findIndex((other) => other.theme === c.theme) === k) : found);
-  const codes = {}; const times = {};
+  const codes = {}; const times = {}; const entries = {};
+  const codesOf = variant?.codesFor ?? ((text) => codesFor(text));
   const made = new Map();
   read.forEach((id, k) => {
-    const found = oneValueEach(codesFor(texts[id] ?? ''));
+    const found = oneValueEach(codesOf(texts[id] ?? ''));
     if (!found.length) return;
     const at = sessions[1 + Math.min(2, Math.floor((k / stop) * 3))] + (k % 200) * 0.7 * MIN;
     codes[id] = found.map((c) => c.code);
+    entries[id] = found;
     times[id] = Object.fromEntries(found.map((c) => [c.code.toLowerCase(), at]));
     for (const c of found) if (!made.has(c.code)) { made.set(c.code, c); note(at, `Made the code “${c.code}”`); }
   });
-  project.codes = project.codes.constructor.fromJSON(codes);
+  if (variant?.onParts) for (const id of read) codeParts(project, id, texts[id] ?? '', entries[id] ?? []);
+  else project.codes = project.codes.constructor.fromJSON(codes);
   project.codingTimes = project.codingTimes.constructor.fromJSON(times);
   project.readAnswers = new Set(read);
   project.judgedAnswers = new Set(read); // opened and left behind, coded or not
@@ -214,26 +262,27 @@ export function buildReturning({ ids, texts, students = {}, saved = {}, kind = R
 
   // A round of revision, said in the audit trail as it happened.
   const used = [...made.keys()];
-  if (plausible) {
-    note(sessions[2] + 30 * MIN, `Merged “language trouble” into “${used.find((c) => made.get(c).theme === 'T1') ?? used[0]}”`);
+  const fromData = used.some((c) => made.get(c).theme === 'T1');
+  if (plausible && fromData) {
+    note(sessions[2] + 30 * MIN, `Merged “language trouble” into “${used.find((c) => made.get(c).theme === 'T1')}”`);
     note(sessions[2] + 32 * MIN, `Renamed “assessment” to “${used.find((c) => made.get(c).theme === 'T3') ?? used[1]}”`);
   }
   const byUse = used.map((c) => [c, Object.values(codes).filter((l) => l.includes(c)).length]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
   // Where the codebook is a step before coding, every code is defined
   // when done in order; elsewhere the bigger codes are.
-  const defined = byUse.slice(0, plausible ? (has('codeCards') ? byUse.length : 30) : 6);
+  const defined = variant ? [] : byUse.slice(0, plausible ? (has('codeCards') ? byUse.length : 30) : 6);
   project.codeCards = project.codeCards.constructor.fromJSON(Object.fromEntries(defined.map((c) => [c, { definition: `The student says: ${made.get(c).condensed.toLowerCase()}.`, example: null, rule: '', versions: [], fromCodebook: false, origin: '' }])));
 
   // Categories, one per theme the codes came from.
   const groups = CATEGORIES.map(([theme, name], i) => ({ id: `c${i + 1}`, name, colour: COLOURS[i % COLOURS.length], codes: used.filter((c) => made.get(c).theme === theme), difference: '', parent: null })).filter((g) => g.codes.length);
-  project.categories = project.categories.constructor.fromJSON({ categories: plausible ? groups : groups.slice(0, 4), pairs: {}, next: groups.length + 1 });
+  if (!variant) project.categories = project.categories.constructor.fromJSON({ categories: plausible ? groups : groups.slice(0, 4), pairs: {}, next: groups.length + 1 });
 
   // Reliability where the method tests it before the main coding: the
   // sample coded a second time on one's own (intracoder agreement, Mayring
   // 2014), the second coding a little different from the first, as it is.
   // Where the method tests it after coding, the test is still to come.
   const testsAgreement = has('intercoder') || between('intercoder');
-  if (plausible && testsAgreement) {
+  if (plausible && testsAgreement && !variant) {
     const codedIds = order.filter((id) => codes[id] && !inSample(id));
     setSample(project, codedIds, Math.min(50, codedIds.length), { skip: sampled ? [...drawn] : [] });
     project.coders.alone = true;
@@ -265,8 +314,8 @@ export function buildReturning({ ids, texts, students = {}, saved = {}, kind = R
     memo('m1', sessions[1] + 20 * MIN, { kind: 'project', ref: null }, plausible
       ? 'Read everything twice before coding. First impression: language between fields comes up far more than I expected.'
       : `Went straight to coding to get started. Not done yet: ${skipped.join(', ')}. Must do De-identify before anything leaves my computer.`),
-    memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`),
-    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Went through ${stop} of ${order.length.toLocaleString('en-GB')} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
+    ...(byUse.length ? [memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`)] : []),
+    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, variant ? 'Went through every answer. The last ones said little that was new to me.' : `Went through ${stop} of ${order.length.toLocaleString('en-GB')} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
   ], next: 4 });
 
   // What a person who goes in order writes before coding, where the method
@@ -285,23 +334,27 @@ export function buildReturning({ ids, texts, students = {}, saved = {}, kind = R
     }
   }
 
+  if (variant) workToTheEnd(variant, { project, ids: order, texts, students, questions, codes, found: entries, made, sessions, log: (entry) => log.push(entry), forget: (text) => { const k = log.findIndex((e) => e.text === text); if (k >= 0) log.splice(k, 1); } });
+
   // Which steps hold work: the steps up to coding whose work this project
   // holds, when done in order; only coding when the others were skipped.
   const HELD = new Set(['deidentify', 'familiarisation', 'preconceptions', 'hypotheses', 'codeCards', 'intercoder', 'preliminaryCoding', 'readCode']);
   if (plausible) { if (between('focusedCoding')) HELD.add('focusedCoding'); if (between('intercoder')) HELD.add('intercoder'); }
-  const reached = plausible ? Math.max(codingAt, categoriesAt - 1) : codingAt;
-  const worked = plausible ? steps.slice(0, reached + 1).filter((s) => HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
+  const reached = variant ? steps.length - 1 : plausible ? Math.max(codingAt, categoriesAt - 1) : codingAt;
+  const worked = plausible ? steps.slice(0, reached + 1).filter((s) => variant || HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
   project.workedSteps = new Set(worked.map((s) => s.label));
   project.visitedSteps = new Set(steps.slice(0, reached + 1).map((s) => s.label));
   // Both are places in the route, as numbers. A name here was read as no
   // step at all, so the return opened on step 1 (plan 5, week 6).
-  if (codingAt >= 0) { project.step = codingAt; project.workStep = codingAt; project.leftAtStop = `${order.length - stop} answers left`; }
+  if (variant) { project.step = reached; project.workStep = reached; project.leftAtStop = ''; }
+  else if (codingAt >= 0) { project.step = codingAt; project.workStep = codingAt; project.leftAtStop = `${order.length - stop} answers left`; }
 
   // The audit trail: the method chosen, then the work, in time order.
   const json = project.toJSON();
   const kept = (saved.history ?? []).filter((e) => e.about === 'method').map((e) => ({ ...e, at: sessions[0] - 2 * MIN }));
   const deid = plausible ? (saved.history ?? []).filter((e) => /placeholder|De-identif|Replaced/i.test(e.text)).map((e) => ({ ...e, at: sessions[0] + 20 * MIN })) : [];
-  const reliability = plausible && testsAgreement ? [{ at: sessions[2] + 90 * MIN, text: `Reliability sample: the first ${json.coders.sample.ids.length} coded answers, coded again on my own` }] : [];
-  json.history = [...kept, ...deid, ...log, ...reliability].sort((a, b) => a.at - b.at);
+  const reliability = plausible && testsAgreement && !variant ? [{ at: sessions[2] + 90 * MIN, text: `Reliability sample: the first ${json.coders.sample.ids.length} coded answers, coded again on my own` }] : [];
+  const runs = plausible ? (saved.history ?? []).filter((e) => /^(Clustering|Topic model): /.test(e.text)).map((e) => ({ ...e, at: sessions[0] + 40 * MIN })) : [];
+  json.history = [...kept, ...runs, ...deid, ...log, ...reliability].sort((a, b) => a.at - b.at);
   return json;
 }
