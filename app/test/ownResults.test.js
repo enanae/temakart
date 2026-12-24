@@ -137,3 +137,10 @@ test('in a method that starts from a codebook, codes no answer has yet can be gr
 test('a placeholder from De-identify is not a part to write', () => {
   assert.equal(placesToWrite('Placeholders such as [person 1]. [Say why.]').length, 1);
 });
+
+test('both of Mayring’s analyses ask for his three units', () => {
+  for (const [id, kind] of [['dca', 'mayringDeductive'], ['qca', 'mayringInductive']]) {
+    assert.match(draftOf(projectOf(id, kind)), /coding unit, context unit and recording unit/, kind);
+  }
+  assert.doesNotMatch(draftOf(projectOf('qca', 'eloKyngas')), /recording unit/);
+});

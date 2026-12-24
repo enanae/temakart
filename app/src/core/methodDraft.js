@@ -244,6 +244,7 @@ export function methodDraft(project, facts) {
   }
   // Elo and Kyngäs (2008), preparation: two choices only the researcher can say.
   if (kind?.id === 'eloKyngas') say('[Say what your unit of analysis was, and whether you analysed the manifest content only or the latent content too (Elo and Kyngäs 2008).]', [], READ);
+  if (kind?.id?.startsWith('mayring')) say('[Say what your coding unit, context unit and recording unit were (Mayring 2014).]', [], READ);
   const { focused } = project;
   if (focused?.chosen.length) {
     const grouped = Object.keys(focused.groupedUnder).length;
