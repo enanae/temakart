@@ -177,7 +177,9 @@ export function buildReturning({ ids, texts, students = {}, questions = {}, save
   const inSample = (id) => drawn.has(students[id]);
   const sampled = ids.some(inSample);
   const sampleDone = sessions[1] + 150 * MIN;
-  const project = Project.fromJSON({ ...saved, firstSample: sampled ? { ...saved.firstSample, done: true, doneAt: sampleDone } : null });
+  // The route check fills the skipping project first, then this one on top.
+  const { categories, codes: oldCodes, codeCards, ...setUp } = saved;
+  const project = Project.fromJSON({ ...setUp, firstSample: sampled ? { ...saved.firstSample, done: true, doneAt: sampleDone } : null });
   const method = project.method ?? { id: 'ta', kind: 'reflexive' };
   // Methods whose work is done to the end when done in order.
   const variant = plausible ? workOf(method) : null;

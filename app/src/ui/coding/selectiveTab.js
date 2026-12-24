@@ -61,7 +61,7 @@ function relatedHtml(ws) {
   const counts = project.codes.countsByStudent((id) => ws.studentOf(id));
   const rows = counts.map(({ code, students }, k) => {
     const inCore = own.has(code.toLowerCase());
-    const name = `<span class="focusName"><b>${esc(code)}</b> <span class="small">${plural(students, 'student')}${inCore ? ' · in the core category' : ''}</span></span>`;
+    const name = `<span class="focusName"><b data-own>${esc(code)}</b> <span class="small">${plural(students, 'student')}${inCore ? ' · in the core category' : ''}</span></span>`;
     // Design round 32: the tick box sits by its code, not across the row.
     return `<li class="focusRow${inCore || relations.isRelated(code) ? ' chosen' : ''}">${inCore ? name
       : `<label class="relatedPick"><input type="checkbox" data-related="${esc(code)}" data-focus="related-${k}"${relations.isRelated(code) ? ' checked' : ''}>${name}</label>`}</li>`;

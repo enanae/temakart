@@ -550,7 +550,7 @@ function summative(desk) {
     const at = desk.clock();
     const hits = desk.ids.filter((id) => usesOf(term, texts[id] ?? '').length);
     for (const id of hits) codeUses(desk, term, id, at);
-    checkTerm(desk, term, hits);
+    if (hits.length) checkTerm(desk, term, hits); // a small file may not use the word
     finding(desk, `word:${term.word}`, `What “${term.word}” means`, term.text, term.uses.map((u) => u.code));
   }
 }
@@ -577,7 +577,7 @@ function checkTerm(desk, term, hits) {
   const everySoOften = () => ((step += 1) * 0.37) % 1;
   act(desk, () => {
     project.startTermCheck(term.word, drawTermSample(hits, others, everySoOften), [term.word, ...term.forms]);
-    project.setTermBar(term.word, 8);
+    project.setTermBar(term.word, Math.min(8, project.termChecks[term.word].sample.filter((one) => one.hit).length));
     const isAbout = (text, hit) => (hit ? !term.notAbout?.test(text) : term.alsoAbout.test(text));
     for (const { id, hit } of project.termChecks[term.word].sample) project.markTermAnswer(term.word, id, isAbout(desk.texts[id], hit));
   });

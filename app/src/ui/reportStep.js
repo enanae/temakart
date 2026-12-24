@@ -164,7 +164,7 @@ const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // sees where in the data the dimension comes from.
 function categoryText(ws, category) {
   const { project } = ws;
-  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : '';
+  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: <span data-own>${esc(category.difference)}</span></p>` : '';
   const properties = project.categories.propertiesOf(category);
   const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
   const { byId } = answersOf(ws);
@@ -200,7 +200,7 @@ function groupsHtml(ws) {
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: ${codes.map(esc).join(', ')}` : esc(heldBelow(project, category)) || project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(project, category)) || project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>

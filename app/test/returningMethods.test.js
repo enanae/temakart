@@ -46,3 +46,12 @@ for (const [name, holds] of Object.entries(OWN_RESULT)) {
     if (!BUILT_ONCE.includes(name)) assert.ok(JSON.stringify(again()) === JSON.stringify(state), 'the same on every run');
   });
 }
+
+test('filled on top of the project that skips steps, a method’s project holds only its own categories and codes', () => {
+  const method = { id: 'ta', kind: 'reliability' };
+  const fill = (saved, kind) => buildReturning({ ids, texts, students, questions, saved, kind, now: NOW });
+  const clean = fill({ method, history: [] }, RETURNING.PLAUSIBLE);
+  const onTop = fill(fill({ method, history: [] }, RETURNING.SKIPS), RETURNING.PLAUSIBLE);
+  assert.deepEqual(onTop.categories, clean.categories);
+  assert.deepEqual(onTop.codes, clean.codes);
+});

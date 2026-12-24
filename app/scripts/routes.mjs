@@ -307,10 +307,11 @@ async function stepState(page) {
     of: document.querySelector('#stepOf')?.textContent.trim() ?? '',
     textLength: (document.querySelector('#screen')?.innerText ?? '').length,
     // Design round 23: words in sentences on the first screen, outside
-    // buttons, labels, headings and the answers themselves.
+    // buttons, labels, headings, the answers themselves and what the person
+    // wrote (data-own, as in lib/screenLoad.mjs).
     sentenceWords: (() => {
       const CONTROL = 'button,label,select,option,input,textarea,summary,h1,h2,h3,h4,h5,h6,th,legend,a,caption,kbd,.routeStep,.helpPanel';
-      const DATA = '.quote,.answer,.famAnswer,.bookAnswer,.deidText,.deidContext,.deidWords,.rowText,.walkAnswer,.pickAnswer,.reportQuote,.list,.cards,.answerList,.kwicLines,.groupMap,table,svg,canvas,[contenteditable]';
+      const DATA = '.quote,.answer,.famAnswer,.bookAnswer,.deidText,.deidContext,.deidWords,.rowText,.walkAnswer,.pickAnswer,.reportQuote,.list,.cards,.answerList,.kwicLines,.groupMap,table,svg,canvas,[contenteditable],[data-own]';
       const walker = document.createTreeWalker(document.querySelector('#screen') ?? document.body, NodeFilter.SHOW_TEXT);
       const NORWEGIAN = new Set('og jeg det som ikke på med til har var kan meg vi de av om å fra sammen også når eller seg blir litt mye fikk andre hvordan mellom fordi bare'.split(' '));
       let words = 0;

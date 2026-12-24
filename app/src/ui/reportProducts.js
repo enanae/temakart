@@ -62,7 +62,7 @@ function memosHtml(ws) {
   const sorted = relations.memoOrder.length > 0 || Object.keys(relations.memoPiles).length > 0;
   // Expert review GT16: sorted memos are read pile by pile.
   const memos = sorted ? relations.piles(ws.project.memos.memos, ws.project.categories).flatMap((p) => p.memos) : ws.project.memos.memos;
-  const items = memos.map((m) => `<li><p class="small">${day(m.at)}${esc(byLine(m))} · on ${memoAbout(ws, m)}${m.discussed ? ' · discussed with a colleague' : ''}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
+  const items = memos.map((m) => `<li><p class="small">${day(m.at)}${esc(byLine(m))} · on ${memoAbout(ws, m)}${m.discussed ? ' · discussed with a colleague' : ''}</p><p data-own>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
     <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first'}.</p>${sorted ? '' : '<p data-help="Memos">Oldest first, so the dates show how the thinking moved.</p>'}
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
@@ -178,7 +178,7 @@ function noCodeHtml(ws, context) {
   const leftOut = (a) => relevanceOf(project.judgements, wholeUnit(a.id))?.role === UNIT_ROLES.NOT_RELEVANT;
   const left = uncoded.filter((a) => !leftOut(a));
   const outside = uncoded.length - left.length;
-  const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+  const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
     ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}"`)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
     <p class="small">${plural(left.length, 'answer')} opened for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.${outside ? ` ${plural(outside, 'more answer')} marked not relevant.` : ''}</p>
@@ -188,7 +188,7 @@ function noCodeHtml(ws, context) {
 // Story B2: the answers that go against a theory or relation, as quotes.
 function evidenceQuotesHtml(context, answers, key) {
   if (!answers.length) return '';
-  return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+  return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
       ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}"`)}</li>`).join('')}</ul>`;
 }
 
@@ -201,11 +201,11 @@ function surprisesHtml(ws, context) {
   const fitting = (theory) => evidenceFor(ws.project, theoryLabel(theory.id)).supports.length; // story B2
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
-    const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+    const items = answers.map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
       ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}"`)}
-      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}</li>`).join('');
-    return `<h5>${esc(theory.name)}</h5>
-      ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}
+      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: <span data-own>${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</span></p>` : ''}</li>`).join('');
+    return `<h5 data-own>${esc(theory.name)}</h5>
+      ${theory.predicts ? `<p class="small">Predicts: <span data-own>${esc(ws.project.deid.shown(theory.predicts, null))}</span></p>` : ''}
       <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}${fitting(theory) ? `; ${plural(fitting(theory), 'answer')} marked as fitting it` : ''}</p>
       ${items ? `<ul class="reportQuotes">${items}</ul>` : ''}`;
   }).join('');
@@ -223,7 +223,7 @@ function relationsHtml(ws, context) {
     const { supports, contradicts } = evidenceFor(ws.project, relationLabel(r.id));
     const against = contradicts.map((id) => context?.answersById.get(id)).filter(Boolean);
     const tally = supports.length || contradicts.length ? `<p class="small">${plural(supports.length, 'answer')} ${supports.length === 1 ? 'supports' : 'support'} it; ${plural(contradicts.length, 'answer')} ${contradicts.length === 1 ? 'contradicts' : 'contradict'} it.</p>` : '<p class="small">No answer marked as supporting it yet.</p>';
-    return `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}${tally}${evidenceQuotesHtml(context, against, `rel-${r.id}`)}</li>`;
+    return `<li><span data-own>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</span>${tally}${evidenceQuotesHtml(context, against, `rel-${r.id}`)}</li>`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the ${groupWords(ws.project.method).many} relate</h4>
     ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet.</p><p data-help="Relations">Relations are written in the step that compares two categories or codes and relates them.</p>'}</section>`;
@@ -252,7 +252,7 @@ function patternsHtml(ws, context) {
     const decided = fit.inside.of + fit.outside.of;
     const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
     const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
-    const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+    const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
       ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}"`)}</li>`).join('');
     return `<h5>${esc(p.name)}</h5>
       <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}</p>

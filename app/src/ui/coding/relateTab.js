@@ -260,7 +260,7 @@ function relationsHtml(ws, gt) {
     const { supports, contradicts } = evidenceFor(project, relationLabel(r.id));
     return supports.length || contradicts.length ? ` <span class="small evidenceTally">${supports.length} support · ${contradicts.length} contradict</span>` : '';
   };
-  const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span>${tally(r)}</span>
+  const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span data-own><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span></span>${tally(r)}</span>
     <button class="btn small away" data-remove-relation="${esc(r.id)}" data-focus="removeRelation-${k}">Remove</button></li>`).join('');
   const core = gt ? coreHtml(ws) : '';
   const map = onDrawing(project) ? '' : relationsMapHtml(thingsOf(project).map((t) => ({ key: valueOf(t), label: t.label })),
@@ -311,7 +311,7 @@ function sortHtml(ws) {
     const n = numbered(pile);
     const name = pile.categoryId ? project.categories.byId(pile.categoryId).name : 'No pile yet';
     const items = pile.memos.map((m, k) => `<li class="reviewCard sortRow" tabindex="0" draggable="true" data-memo-card="${esc(m.id)}" data-pile="${esc(pile.categoryId)}" data-focus="memo-${esc(m.id)}">
-      <p class="small">On ${memoLine(project, m)}</p><p>${esc(project.deid.shown(m.text, null))}</p>
+      <p class="small">On ${memoLine(project, m)}</p><p data-own>${esc(project.deid.shown(m.text, null))}</p>
       <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${esc(m.id)}"${k === 0 ? ' disabled' : ''}>Move up</button>
       <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${esc(m.id)}"${k === pile.memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');
     return `<section class="reviewCol sortPile" data-pile-col="${esc(pile.categoryId)}" aria-label="${esc(name)}">

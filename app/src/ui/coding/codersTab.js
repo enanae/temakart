@@ -51,7 +51,7 @@ function smallSampleLine(ws, total) {
 
 // Round 25 (panel, quantitative): the sample was the main button beside an
 // empty codebook. It stays open to press; the line says what comes first.
-const NO_CODES_YET = '<p class="small">Your codebook is empty. Coders compare on the same codebook, so write it first.</p>';
+const NO_CODES_YET = '<p class="small">Your codebook is empty. Write it before you compare.</p>';
 
 function samplePart(ws) {
   const sample = ws.testProject.coders.sample;
