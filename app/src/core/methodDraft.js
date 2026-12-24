@@ -6,6 +6,7 @@
 // text, code names or memos.
 import { shareWords } from './share.js';
 import { quantReliability, settledWords } from './reliabilityDraft.js';
+import { placesAccounts } from './accounts.js';
 import { ownNameOf, propertySource, groupsInWords, accountsPlaced, groupsHiddenLine, hasStep } from './draftWords.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
@@ -325,7 +326,7 @@ export function methodDraft(project, facts) {
   else if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
   if (project.help === HELP.WHILE && facts.modelId) say('The computer showed similar answers, found with the embedding model, beside each answer while I read and coded.', [27], READ);
-  else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);
+  else if (project.help === HELP.AFTER) say(`I ${placesAccounts(project.method) ? 'read' : 'coded'} on my own first; the computer showed similar answers only ${project.similarOpen ? 'afterwards, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27], [...READ, 'growTheme', 'negativeCases', 'outliers', 'patterns']);
   if (corpusLine(project)) say(corpusLine(project), [27], ['wordCounts', 'concordance', 'keywords', 'compare', 'codeUses']);
   if (facts.toolOn('wholeMap')) say('A map of all answers, laid out with UMAP, was available beside the list of answers.', [27], READ);
@@ -525,7 +526,7 @@ export function computerHelpLines(project, facts, tagged = false) {
   if (leastRead) {
     const negative = entries.filter((t) => /^Negative case for “/.test(t)).length;
     about = ['negativeCases'];
-    line(`I read ${count(leastRead, 'coded answer')} that the computer placed least like the rest of their code, and judged ${negative ? count(negative, 'of them', 'of them') : 'none of them'} to contradict the code (negative case analysis; Lincoln and Guba 1985).`);
+    line(`I read ${count(leastRead, 'coded answer')} that the computer placed least like the rest of ${leastRead === 1 ? 'its' : 'their'} code, and judged ${leastRead === 1 ? `that it ${negative ? 'contradicts' : 'does not contradict'}` : `${negative ? count(negative, 'of them', 'of them') : 'none of them'} to contradict`} the code (negative case analysis; Lincoln and Guba 1985).`);
   }
   // Design round 55: machine-assisted coding, run by run, from the runs
   // kept (never more than the records show).

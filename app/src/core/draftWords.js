@@ -16,9 +16,11 @@ export const hasStep = (project, tool) => routeOf(project).some((step) => step.t
 // are listed under: Malterud (2012) presents a strategy of her own, Tjora
 // (2021) an alternative to grounded theory, and Mayring (2014) calls it
 // deductive category assignment ("directed" is Hsieh and Shannon's word).
+// Fereday and Muir-Cochrane's words are those of their title.
 const OWN_NAME = {
   'qca/malterud': 'systematic text condensation (Malterud 2012)',
   'gt/tjora': 'stepwise-deductive induction (Tjora 2021)',
+  'hyb/fereday': 'a hybrid approach of inductive and deductive coding and theme development (Fereday and Muir-Cochrane 2006)',
   'dca/mayringDeductive': 'qualitative content analysis with deductive category assignment (Mayring 2014)',
 };
 export const ownNameOf = (method) => OWN_NAME[`${method?.id}/${method?.kind}`] ?? null;

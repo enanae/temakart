@@ -27,11 +27,11 @@ const CLAIMS = {
   'phen/marton': 'the categories describe ways of describing the phenomenon in writing, and an answer too short to judge can stay unplaced',
   'phen/akerlind': 'an account is a student’s answers to the questions about the same phenomenon, and the categories describe ways of describing it in writing',
   'dca/hsiehShannon': 'each whole answer is coded, and the share of answers that fit no code is reported with the counts for each question',
-  'dca/mayringDeductive': 'the whole answer is the coding unit, so each answer gets one value on each dimension',
+  'dca/mayringDeductive': 'the whole answer is the coding unit',
   'quant/krippendorff': 'each answer is coded on the variables that apply to its question, and counts are of answers, each per cent with the number it is out of',
   'quant/emergent': 'the codebook is drafted question by question, and counts are of answers, each per cent with the number it is out of',
   'sum/hsiehShannon': 'a count is of the students who use a term, and not using a word does not show that a student lacks the idea',
-  'hyb/fereday': 'summaries per question and themes across them; the questions framed the codes from theory',
+  'hyb/fereday': 'I summarised the answers to each question and looked for themes across the questions; the questions framed the codes from theory',
   'fw/gale': 'the analysis is descriptive and comparative: each student is a row, and interpretation reads across a student’s answers',
   'abd/timmermans': 'the result is a candidate explanation from this material, not a new theory',
 };
