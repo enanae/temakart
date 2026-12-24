@@ -16,6 +16,11 @@
 import { sameName } from './names.js';
 import { cohenKappa } from './agreement.js';
 
+// Plan 8 part 3: what the researcher decided on a pattern after its checks.
+export const PATTERN_CHOICE = Object.freeze({ CONFIRMED: 'confirmed', READING: 'reading', REJECTED: 'rejected' });
+const testOf = (t) => (Number.isInteger(t?.n) && (t.alpha === null || Number.isFinite(t.alpha)) ? { alpha: t.alpha, n: t.n, pass: t.pass === true, inPattern: t.inPattern ?? null, left: t.left ?? 0, at: t.at ?? null } : null);
+const decisionOf = (d) => (Object.values(PATTERN_CHOICE).includes(d?.choice) ? { choice: d.choice, why: typeof d.why === 'string' ? d.why : '', at: d.at ?? null } : null);
+
 // The reading scope for "the answers in no named pattern".
 export const UNNAMED = 'unnamed';
 
@@ -50,6 +55,8 @@ export function patternsOf(json) {
     ...(SAMPLE_HALVES.includes(p.half) ? { half: p.half } : {}),
     ...(Array.isArray(p.sample) ? { sample: p.sample.filter((x) => typeof x?.id === 'string' && typeof x.inside === 'boolean').map((x) => ({ id: x.id, inside: x.inside })) } : {}),
     ...(typeof p.from === 'string' && p.from ? { from: p.from } : {}),
+    ...(testOf(p.test) ? { test: testOf(p.test) } : {}),
+    ...(decisionOf(p.decision) ? { decision: decisionOf(p.decision) } : {}),
   }));
 }
 
@@ -174,6 +181,8 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   delete was.bar;
   delete was.sample;
   delete was.heldOut;
+  delete was.test;
+  delete was.decision;
   return was;
 }
 

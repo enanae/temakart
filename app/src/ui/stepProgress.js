@@ -145,6 +145,9 @@ const SOURCE_COUNTS = {
   },
   defineCategories: (ws) => {
     const groups = groupsOf(ws.project);
+    const written = groups.filter(hasAnalysis).length;
+    // Tjora: one or more concepts, not one for every code group.
+    if (ws.project.method?.kind === 'tjora') return groups.length ? { done: written, of: Math.max(1, written), unit: 'concept', verb: 'written' } : null;
     return groups.length ? { done: groups.filter(hasAnalysis).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
   },
   condensation: (ws) => {
@@ -215,6 +218,8 @@ export function stepRule(method, count) {
   if (count.end === `${PART.REMAINING} coded`) return laterCodingRule(method);
   if (count.end === `${PART.FIRST} coded`) return 'the remaining answers come in a later step';
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
+  if (method?.kind === 'tjora') return 'Tjora 2021: test each code: could you have made it before reading?';
+  if (method?.kind === 'classic') return 'Glaser and Holton 2004: code openly until you see a core category';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
   return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code the whole dataset; an answer may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
 }
@@ -249,6 +254,7 @@ function safeRows(ws) {
 function heldWork(project, tool) {
   switch (tool) {
     case 'preconceptions': return Boolean(project.expectation?.text) || (project.theories?.size ?? 0) > 0;
+    case 'explanations': return project.explanations.size > 0;
     case 'focusedCoding': return (project.focused?.chosen.length ?? 0) > 0;
     case 'relate':
     case 'selectiveCoding': return (project.relations?.relations.length ?? 0) > 0 || Boolean(project.relations?.core);

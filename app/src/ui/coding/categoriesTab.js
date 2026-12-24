@@ -177,7 +177,7 @@ function aspectsHtml(ws, category, otherPlaceholder) {
   // the answer is the group's concept (Tjora 2021). Same field.
   if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
     return `<label class="diff"><b>Concept</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is this code group about?">${esc(category.difference)}</textarea></label>`;
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What does it say beyond the name of the group?">${esc(category.difference)}</textarea></label>`;
   }
   // Method review RTA-01, H8: in reflexive and hybrid thematic analysis a
   // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),

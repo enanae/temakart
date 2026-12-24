@@ -5,9 +5,11 @@
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
 import { shareWords } from './share.js';
-import { quantReliability, settledWords } from './reliabilityDraft.js';
+import { count } from './counted.js';
+import { resultLines } from './resultDraft.js';
+import { quantReliability, settledWords, themeScoresWords } from './reliabilityDraft.js';
 import { placesAccounts } from './accounts.js';
-import { ownNameOf, propertySource, groupsInWords, accountsPlaced, groupsHiddenLine, hasStep } from './draftWords.js';
+import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, groupsHiddenLine, hasStep } from './draftWords.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
@@ -62,7 +64,6 @@ export const LOMBARD = Object.freeze({
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 // As newCodeQuestion.js writes it; “while coding” in projects before 1.3.
 const LATE_CODE = /^Added “.*” to the codebook (while coding all answers|after the coding of all answers had begun)/;
-export const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 // The tools of steps where answers are read and coded (design round 51).
 const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
 const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
@@ -93,11 +94,11 @@ const DRAFT_KIND = {
 // abduction is not deduction plus induction).
 // Glaser rejects abduction as well as deduction, and reviewers reject
 // "inductive" for him, so classic grounded theory names no term either.
-const NO_TERM = new Set(['reflexive', 'timmermans', 'computational', 'emergent', 'classic']);
+// Tjora names both directions: inductive steps, each tested deductively.
+const NO_TERM = new Set(['reflexive', 'tjora', 'timmermans', 'computational', 'emergent', 'classic']);
 // Method review (8 Dec, GT3): grounded theory's later stages are abductive
 // (Bryant 2017 calls the inductive label erroneous).
-// Tjora: "basically inductive", with a test back down at each step.
-const TERM_OF = { gt: 'inductive and abductive', 'gt/tjora': 'inductive' };
+const TERM_OF = { gt: 'inductive and abductive' };
 // Kinds whose first sample tries out a codebook that already exists,
 // rather than developing the codes on it.
 const TRIES_CODEBOOK = new Set(['dca', 'hyb']);
@@ -201,7 +202,7 @@ export function methodDraft(project, facts) {
     const firstCode = project.history.entries.find((e) => /^(Applied|Made the)/.test(e.text))?.at ?? Infinity;
     const late = project.theories.theories.filter((t) => t.at && t.at > firstCode).length;
     const when = !late ? 'Before reading, I named' : late === names.length ? 'While reading, I named' : `Before and while reading (${names.length - late} before, ${late} during), I named`;
-    say(`${when} the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. I marked ${count(surprising, 'answer')} as surprising for one or more of them. [Say which surprises led to a new explanation, and what it was.]`, [9], ['preconceptions', ...READ]);
+    say(`${when} the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. I marked ${count(surprising, 'answer')} as surprising for one or more of them.${project.explanations.size ? '' : ' [Say which surprises led to a new explanation, and what it was.]'}`, [9], ['preconceptions', ...READ]);
   }
   // Design round 54 (Mayring, inductive): the criterion and level set
   // before categories were formed, in the person's words.
@@ -217,7 +218,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${afterSample(project, first, tries)}`, [25], READ);
   const codes = project.codes.names().length;
   const terms = project.studiedWords?.length ?? 0;
   if (codes && quant) {
@@ -261,7 +262,7 @@ export function methodDraft(project, facts) {
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.
     const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
-    const which = !described ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
+    const which = !described || kind?.id === 'tjora' ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
     const placedLine = accountsPlaced(project, facts.students);
     // Categories with properties were described in the sentence above.
     if (!withProperties) say(placedLine || project.words`The codes were grouped into ${groupsInWords(project)}${which}.`, [25], GROUPING);
@@ -341,9 +342,9 @@ export function methodDraft(project, facts) {
   const line = scored ? scoresLine(project) : '';
   const scores = line && rule.why ? `${line}. ${rule.why.replace(/\.$/, '')}` : line;
   if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
-  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
+  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${rule.why}`, [24], ['intercoder']);
-  else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${settledWords(project)}`, [24], ['intercoder']);
+  else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
   // Week 5 (quant teacher): codes added to a fixed codebook after the test.
   // A code the final test covered is no gap (plan 7).
@@ -385,6 +386,7 @@ export function methodDraft(project, facts) {
   if (discussed) say(`${count(discussed, 'memo records', 'memos record')} a discussion of the analysis with a colleague, such as a supervisor or co-author; the memos say what was discussed and what changed.`, [24], ['memos']);
   if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
   unitLines(project, facts, say);
+  resultLines(project, say);
   // Answers read and left without a code (Hsieh and Shannon 2005). Design
   // round 64: what is left is the residue as the strategy defines it, and
   // units judged not relevant are counted apart (unitLines).

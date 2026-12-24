@@ -32,6 +32,7 @@ import { PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
 import { suggestionsOf } from './codeSuggestions.js';
 import { freezeSample } from '../../core/patterns.js';
 import { wirePatternTest } from './patternTestView.js';
+import { wirePatternDecision } from './patternDecisionView.js';
 import { openUses } from '../concordancePanel.js';
 
 const TAB_NAMES = {
@@ -442,6 +443,7 @@ function wire(body, ws, open, code, lists, pattern) {
     };
   }
   wirePatternTest(body, ws, pattern);
+  wirePatternDecision(body, ws, pattern);
   const barField = $('#patternBar', body);
   if (barField && pattern) {
     const sample = patternItems(ws, pattern);
@@ -495,7 +497,7 @@ export function flagThings(ws) {
   const patternThings = patterns.map((p) => {
     const sample = patternItems(ws, p);
     const checked = sample.filter((x) => ws.answers[x.index].id in (p.checked ?? {})).length;
-    return { id: THING_PATTERN + p.id, nameHtml: `Pattern “${esc(p.name)}”`, count: `${checked} of ${sample.length}`, share: [checked, sample.length], colour: null, left: sample.length - checked, current: onPattern && ws.checkPattern === p.id };
+    return { id: THING_PATTERN + p.id, nameHtml: `Pattern “${esc(p.name)}”`, count: `${checked} of ${sample.length}`, share: [checked + (p.decision ? 1 : 0), sample.length + 1], colour: null, left: sample.length - checked, current: onPattern && ws.checkPattern === p.id };
   }).sort((a, b) => (a.left === 0) - (b.left === 0));
   const codeThings = codes.map((c) => {
     const holder = book.categoryOf(c.code);

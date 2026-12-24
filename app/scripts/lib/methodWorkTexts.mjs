@@ -236,6 +236,8 @@ export const TJORA = {
 // topic most of the cluster's answers are about.
 export const PATTERN_NAMES = { T1: 'Words that do not travel between fields', T2: 'Carrying the group\'s work', T3: 'Grading that nobody explains', 'T4.1': 'Seeing oneself from outside', 'T4.2': 'Cooperation as a skill for work', 'T4.3': 'A task somebody needs', T5: 'Interdisciplinary on paper', T6: 'Unsure of one\'s own field', T7: 'Not finding time to meet', T8: 'Fields that count more', G1: 'Groups put together by the course', G2: 'Useful later, in general', G3: 'What the programme looks like' };
 
+export const PATTERN_REASON = 'It is clear when I read the answers, but the sample had answers that were about something else.';
+
 // ---- phenomenography ----
 
 const way = (key, name, topics, difference, structural, added, cells, analysis) => ({ key, name, topics, difference, structural, added, cells, analysis });
@@ -284,5 +286,12 @@ export const ABDUCTIVE = [
   tree('m3', 'Clearer through the others', 'The meeting works as the theories say.', ['Here the theories fit: students see their own field from outside and learn to cooperate.', 'These students more often had a real problem to solve.'], '', ['T4.1', 'T4.2', 'T4.3', 'G2']),
   tree('m4', 'No support for meeting', 'What the university did not do to make the fields meet.', ['Allport asks for support from authorities. Students describe a course without it.', 'Words and timetables were left to the group.'], '', ['T1', 'T5', 'T7', 'G1']),
 ];
-// An answer with the first code and one of a topic that speaks against it.
-export const NEGATIVE_CASE = { code: 'solving a real problem', against: ['T2', 'T3', 'T8'], why: 'A real problem from outside, and still the group had the trouble it was said to help against.' };
+// What would explain the surprises, and which other answers fit or contradict it.
+export const EXPLANATIONS = [
+  { text: 'If a student needs a place in a field of their own before crossing to others, it would be expected that those who meet other fields first feel less sure of their own.',
+    surprised: ['unsure what I am trained as', 'fear of becoming a generalist', 'feeling watered down', 'missing depth in own field'], fits: ['own field first', 'hard to explain to employers', 'superficial knowledge'], contradicted: ['new view of own field', 'more confident in own field'],
+    outcome: 'KEPT', why: 'More of the tested answers fit than contradict. The ones that contradict it tell of cooperation that went well, not of a clearer place in their own field.' },
+  { text: 'If a common grade makes students watch each other, it would be expected that groups with a common goal still blame each other.',
+    surprised: ['free riders', 'some fields count more', 'same two had the last word'], fits: ['same grade for unequal work', 'wish for individual grades'], contradicted: ['learning to cooperate', 'negotiating disagreement'],
+    outcome: 'DROPPED', why: 'Several groups with a common grade tell of good cooperation, so the grade alone does not explain it.' },
+];

@@ -59,7 +59,7 @@ export const EXTRAS = Object.freeze({
   phen: ['separates'],
   phenAccounts: ['separates'],
   dca: ['noCode', 'unused'],
-  abd: ['surprises', 'memos'],
+  abd: ['surprises', 'explanations', 'memos'],
   hyb: ['relations', 'unused'],
   quant: ['agreement'],
   gtComputational: ['patterns', 'memos'],
@@ -76,7 +76,7 @@ export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
 // with quotes: the method's own result (Strauss and Corbin 1990, Charmaz
 // 2014: a theory around a core category; Timmermans and Tavory 2012: a
 // theorisation of surprising findings).
-const LEADS = { gt: ['relations'], abd: ['surprises'], gtComputational: ['patterns'] };
+const LEADS = { gt: ['relations'], abd: ['surprises', 'explanations'], gtComputational: ['patterns'] };
 // Expert review D14: Mayring's deductive route ends in Counts per category,
 // so its report leads with the counts.
 const KIND_LEADS = { mayringDeductive: ['counts'] };

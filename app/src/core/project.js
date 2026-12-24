@@ -13,6 +13,7 @@ import { SuggestedCodings } from './suggestedCodings.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
 import { TheoryBook } from './theories.js';
+import { ExplanationBook } from './explanations.js';
 import { HypothesisBook } from './hypotheses.js';
 import { FocusedCodes } from './focusedCoding.js';
 import { Familiarisation } from './familiarisation.js';
@@ -31,6 +32,7 @@ import { keepsWithoutCode, moveCondensedIn } from './meaningUnits.js';
 import { METHOD, leftOut, HELP, HELP_NAMES, ROUTES_VERSION, renamedStep } from './project/shared.js';
 import { ProjectWords } from './project/words.js';
 import { ProjectTheory } from './project/theory.js';
+import { ProjectExplanations } from './project/explanations.js';
 import { ProjectReview } from './project/review.js';
 import { ProjectCodebook } from './project/codebook.js';
 import { ProjectCoding } from './project/coding.js';
@@ -48,7 +50,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -119,6 +121,7 @@ export class Project {
     // the model itself is never kept.
     this.machine = { runs: Array.isArray(machine?.runs) ? machine.runs.filter((r) => r && r.codes) : [], next: Number.isInteger(machine?.next) ? machine.next : 1 };
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
+    this.explanations = ExplanationBook.fromJSON(explanations); // abductive analysis: what would explain the surprises
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
     // Design round 64: a meaning unit stays without a code when it was made
@@ -300,6 +303,7 @@ export class Project {
       report: this.report,
       expectation: this.expectation,
       theories: this.theories.toJSON(),
+      explanations: this.explanations.toJSON(),
       hypotheses: this.hypotheses.toJSON(),
       machine: this.machine,
       focused: this.focused.toJSON(),
@@ -336,7 +340,7 @@ export class Project {
 }
 
 // The methods kept in core/project/, one file per area of work.
-for (const part of [ProjectWords, ProjectTheory, ProjectReview, ProjectCodebook, ProjectCoding]) {
+for (const part of [ProjectWords, ProjectTheory, ProjectExplanations, ProjectReview, ProjectCodebook, ProjectCoding]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(Project.prototype, methods);
 }

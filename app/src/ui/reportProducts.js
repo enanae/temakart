@@ -6,6 +6,8 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
+import { explanationsHtml } from './reportExplanations.js';
+import { CHOICE_NAMES } from './coding/patternDecisionView.js';
 import { relevanceOf, wholeUnit, UNIT_ROLES } from '../core/meaningUnits.js';
 import { rareVariables, TOO_FEW } from '../core/reliabilityDraft.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
@@ -15,7 +17,7 @@ import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from './groupStrip.js';
 import { agreementRule, AGREEMENT } from '../core/kindRules.js';
-import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst, spreadWords, testedWhen } from '../core/coders.js';
+import { segmentAgreementOf, agreementOf, themeAgreementOf, variableAgreementOf, lowestFirst, spreadWords, testedWhen } from '../core/coders.js';
 import { atFinalTest, testsFinalCoding } from '../core/finalTest.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
@@ -151,6 +153,15 @@ function variableAgreementHtml(project, test) {
 
 const times = (n) => (n === 1 ? 'once' : `${n.toLocaleString('en-GB')} times`);
 
+// Coding reliability: the themes are settled before the test, so agreement is
+// said for each of them too.
+function themeAgreementHtml(project) {
+  const themes = themeAgreementOf(project);
+  if (!themes.length) return '';
+  const rows = themes.map((t) => `<tr><th scope="row" data-own>${esc(t.code)}</th><td>${t.both + t.onlyMine + t.onlyTheirs}</td><td>${t.alpha === null ? 'too few to judge' : t.alpha.toFixed(2)}</td></tr>`).join('');
+  return `<table class="small"><thead><tr><th scope="col">Theme</th><th scope="col">Answers</th><th scope="col">Krippendorff’s alpha</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function codeAgreementHtml(ws) {
   const a = agreementOf(ws.project);
   const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
@@ -160,7 +171,7 @@ function codeAgreementHtml(ws) {
   const counts = project.coders.partner.self
     ? `On the ${plural(a.answers, 'answer')} you coded twice, a code was applied both times ${times(totals.both)}, only the first time ${times(totals.theirs)} and only the second time ${times(totals.mine)}.`
     : `On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${times(totals.both)}, by you alone ${times(totals.mine)} and by your partner alone ${times(totals.theirs)}.`;
-  return `<p>${esc(project.deid.shown(counts + alpha, null))}</p>${alpha ? `<p>${esc(testedWhen(project, ws.answers.length))}</p>` : ''}`;
+  return `<p>${esc(project.deid.shown(counts + alpha, null))}</p>${alpha ? `<p>${esc(testedWhen(project, ws.answers.length))}</p>` : ''}${themeAgreementHtml(project)}`;
 }
 
 function agreementHtml(ws, context) {
@@ -249,6 +260,10 @@ function unusedHtml(ws) {
 // found in: its size, how many of its answers were read, its most typical
 // answers, and the blind check in Pattern confirmation.
 const PATTERN_QUOTES = 2;
+const testLine = ({ test, decision }) => (!test ? (decision ? ' Computational test: not run.' : '') : test.pass
+  ? ` The computer finds it from the coding (alpha ${test.alpha.toFixed(2)}), in ${test.inPattern} of ${test.left} unread answers.`
+  : ` The computer cannot find it from the coding (alpha ${test.alpha === null ? 'not computable' : test.alpha.toFixed(2)}).`);
+const decisionLine = ({ decision }) => (decision ? `<p class="small"><b>${CHOICE_NAMES[decision.choice]}</b>${decision.why ? `: <span data-own>${esc(decision.why)}</span>` : ''}</p>` : '');
 function patternsHtml(ws, context) {
   const patterns = (ws.project.computerTools?.patterns ?? []).filter((p) => p.answerIds.some((id) => context.answersById.has(id)));
   const head = '<h4 id="extraPatterns">Patterns and how they held</h4>';
@@ -263,12 +278,13 @@ function patternsHtml(ws, context) {
     const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
       ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}"`)}</li>`).join('');
     return `<h5>${esc(p.name)}</h5>
-      <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}</p>
+      <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}${testLine(p)}</p>
+      ${decisionLine(p)}
       ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;
 }
 
-const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
+const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml, explanations: (ws, context) => explanationsHtml(ws, context, evidenceQuotesHtml) };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

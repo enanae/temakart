@@ -37,6 +37,7 @@ import { renderCodebookTab } from './codebookTab.js';
 import { renderRelateTab } from './relateTab.js';
 import { renderNoCodeTab } from './noCodeTab.js';
 import { renderSelectiveTab } from './selectiveTab.js';
+import { renderExplanationsTab } from './explanationsTab.js';
 import { renderReviewTab } from './reviewTab.js';
 import { renderFocusedTab } from './focusedTab.js';
 import { renderFamiliariseTab } from './familiariseTab.js';
@@ -70,13 +71,14 @@ const TABS = [
   ['compare', 'Compare groups', renderCompareTab],
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
-  ['coders', 'Coding comparison', renderCodersTab],
-  ['finalTest', 'Final reliability', renderCodersTab],
+  ['coders', 'Coding consistency', renderCodersTab],
+  ['finalTest', 'Reliability after coding (final)', renderCodersTab],
   ['hypotheses', 'Hypotheses', renderHypothesesTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
   ['nocode', 'Answers no code fits', renderNoCodeTab],
   ['selective', 'Selective coding', renderSelectiveTab],
+  ['explanations', 'Possible explanations', renderExplanationsTab],
   ['review', 'Reviewing themes', renderReviewTab],
   ['outliers', 'Outliers', renderFlaggedTab],
   ['patterns', 'Clusters and topic models', renderPatternsTab],

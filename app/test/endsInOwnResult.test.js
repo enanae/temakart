@@ -46,7 +46,7 @@ test('the report opens on the kind’s own result', () => {
   assert.match(productName(gt), /^Theoretical categories, how they relate/);
   assert.match(productName(projectWith('gt', 'straussian')), /^Theory: the core category/);
   const abd = projectWith('abd', 'timmermans');
-  assert.deepEqual(leadOf(abd), ['surprises']);
+  assert.deepEqual(leadOf(abd), ['surprises', 'explanations']);
   assert.match(productName(abd), /^Surprises for each theory/);
   assert.deepEqual(leadOf(projectWith('ta', 'reflexive')), []);
 });

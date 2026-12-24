@@ -27,11 +27,15 @@ const SOURCES = {
   // still switch a first sample on, with a neutral source line.
   'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
-  hyb: 'trial coding on part of the material (Schreier 2012)',
+  hyb: 'the test of the codebook on a few answers before the rest are coded (Fereday and Muir-Cochrane 2006, stage 2)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale et al. 2013)',
   'quant/emergent': 'drafting the codebook on a sample of the answers (Neuendorf 2017, emergent coding; Züll 2016)',
   'ta/codebook': 'an initial template from a subset of the data, applied to the rest (King 2012)',
   'gt/constructivist': 'initial coding of early data, then focused coding of the rest (Charmaz 2014)',
+  // Plan 8: open coding starts on a part. Glaser ends it at the core category;
+  // Strauss and Corbin choose the next data by what the categories lack.
+  'gt/classic': 'open coding until a core category is found, then selective coding of the rest (Glaser 1978; Glaser and Holton 2004)',
+  'gt/straussian': 'open coding of the first data, then theoretical sampling (Strauss and Corbin 1990)',
 };
 
 // Design round "Show when a step is done enough" (14 Dec 2026): what the
@@ -41,11 +45,13 @@ const SAMPLE_RULES = {
   'qca/mayringInductive': 'Mayring 2014: code the first sample, then revise the categories',
   // Hsieh and Shannon ask for no first sample (method check, plan 5 week 4).
   dca: 'Schreier 2012: trial coding on the first sample, then revise the codebook',
-  hyb: 'Schreier 2012: trial coding on the first sample, then revise the codebook',
+  hyb: 'Fereday and Muir-Cochrane 2006: try the codebook on the first sample, then revise it',
   fw: 'Gale et al. 2013: code the first sample, then write the framework',
   'quant/emergent': 'Neuendorf 2017: draft the codebook on the first sample',
   'ta/codebook': 'King 2012: code the first sample, then revise the template',
   'gt/constructivist': 'Charmaz 2014: initial coding on the first sample, then focused coding',
+  'gt/classic': 'Glaser and Holton 2004: code openly until you have a core category',
+  'gt/straussian': 'Strauss and Corbin 1990: code the first sample openly, then choose what to code next',
 };
 
 // The rule for a method ({ id, kind }) with a first sample, or null.
@@ -111,11 +117,18 @@ export function drawSample(personIds, seed, share = SHARE) {
 // inLoop }), or null. A defined loop is the bracket; otherwise the sample's
 // reading and coding steps up to the codebook. foot: the bracket ends in
 // the one move on to the remaining answers, unless the method has its own
-// step for it: grounded theory's Focused coding, or (journey walk, 8 Dec,
+// step for it: grounded theory's Focused or Selective coding, or (journey walk, 8 Dec,
 // cause 1: two doors to one job) a coding step after the bracket, such as
 // "Code all answers" or framework Indexing (sampleEndOf).
 const SAMPLE_TOOLS = ['familiarisation', 'readCode', 'codeCards', 'preliminaryCoding'];
 const CODE_REST = 'readCode';
+// The step that takes the coding on to the remaining answers: Charmaz's focused
+// coding, or Glaser's selective coding, which comes before the categories are
+// related. In Strauss and Corbin it comes after, to integrate them.
+const codesTheRest = (steps) => {
+  const at = (tool) => steps.findIndex((step) => step.tool === tool);
+  return at('focusedCoding') >= 0 || (at('selectiveCoding') >= 0 && at('selectiveCoding') < at('relate'));
+};
 
 export function bracketOf(steps, sample) {
   let from = steps.findIndex((step) => step.inLoop);
@@ -126,7 +139,7 @@ export function bracketOf(steps, sample) {
     while (from >= 0 && to + 1 < steps.length && SAMPLE_TOOLS.includes(steps[to + 1].tool)) to += 1;
   }
   if (from < 0) return null;
-  const foot = Boolean(sample) && !steps.some((step) => step.tool === 'focusedCoding') && sampleEndOf(steps, { from, to }) < 0;
+  const foot = Boolean(sample) && !codesTheRest(steps) && sampleEndOf(steps, { from, to }) < 0;
   return { from, to, loop: Boolean(steps[from].inLoop), foot };
 }
 

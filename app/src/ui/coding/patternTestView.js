@@ -35,14 +35,14 @@ function resultHtml(result, name) {
   if (result.alpha === null) return '<p class="small">Too few answers to judge.</p>';
   const verdict = result.pass
     ? `The computer reproduces “${esc(name)}” from your coding. Of the ${plural(result.left, 'answer')} you have not read, it would put ${result.inPattern} in the pattern.`
-    : `The computer cannot reproduce “${esc(name)}” from your coding, so there is no count of it in the answers you have not read. Code more answers with the pattern’s codes, or report the pattern as found by reading.`;
-  return `<p class="patternAlpha small"><span>Your coding and the computer’s, on ${plural(result.n, 'answer')} it did not learn from: Krippendorff’s alpha ${fixed(result.alpha)} (${fixed(GOOD)} needed)</span>${rulerHtml(Math.max(0, result.alpha), 1, result.pass ? '--green' : '--soft')}</p>
+    : `The computer cannot reproduce “${esc(name)}” from your coding, so there is no count of it in the answers you have not read. The pattern may still be there: code more answers and test again, or report it as found by reading.`;
+  return `<p class="patternAlpha small"><span>Your coding and the computer’s, on ${plural(result.n, 'answer')} it did not learn from: Krippendorff’s alpha ${fixed(result.alpha)} (${fixed(GOOD)} needed; temakart’s limit)</span>${rulerHtml(Math.max(0, result.alpha), 1, result.pass ? '--green' : '--soft')}</p>
     <p role="status">${verdict}</p>`;
 }
 
 export function patternTestHtml(ws, pattern) {
   const labels = labelsOf(ws, pattern);
-  const head = '<h3 class="small" id="patternTestHead">Second test: can the computer find the pattern from your coding?</h3>';
+  const head = '<h3 class="small" id="patternTestHead">2. Can the computer find the pattern from your coding?</h3>';
   // Codes imported from the data file were made before the pattern
   // existed, so the test learns only from codes applied in the app.
   const used = codesInPattern(pattern.answerIds, (id) => ws.project.ownCodesOf(id));
@@ -53,16 +53,18 @@ export function patternTestHtml(ws, pattern) {
     return `<button class="chip${on ? ' on' : ''}" data-pattern-code="${esc(code)}" data-focus="patternCode-${k}" aria-pressed="${on}">${on ? '✓' : '+'} ${esc(code)} <span class="count">${n}</span></button>`;
   }).join('');
   const pick = `<div class="patternCodes" role="group" data-arrows aria-labelledby="patternCodesHead"><span class="small" id="patternCodesHead">Codes that stand for the pattern (number = answers of the pattern with the code):</span>${chips}</div>`;
+  const folded = chosen.size ? `<details class="patternPick"${ws.patternPickOpen === pattern.id ? ' open' : ''}><summary class="btn small show showHide">Change the codes</summary>${pick}</details>` : pick;
+  const stands = chosen.size ? `<p class="small">Codes that stand for it: <span data-own>${chosenCodes(ws, pattern).map(esc).join(', ')}</span></p>` : '';
   let body;
   if (!chosen.size) body = '<p class="small">Pick the codes that stand for it.</p>';
   else if (!enoughToTest(labels)) {
     body = `<p class="small">It needs ${MIN_EXAMPLES} answers coded with the pattern’s codes and ${MIN_EXAMPLES} read without them: ${labels.yes.length} and ${labels.no.length} so far.</p>`;
   } else {
-    const result = ws.patternTests?.[pattern.id];
+    const result = pattern.test;
     const run = `<button class="btn small go" id="patternTestRun" data-focus="patternTestRun">${result ? 'Test again' : 'Run the test'}</button>`;
     body = result ? `${resultHtml(result, pattern.name)}<div class="nav">${run}</div>` : `<p class="small">From ${plural(labels.yes.length, 'answer')} in the pattern and ${labels.no.length} outside it.</p><div class="nav">${run}<span class="small" id="patternTestBusy" role="status"></span></div>`;
   }
-  return `<section class="patternTest" aria-labelledby="patternTestHead">${head}${pick}${body}</section>`;
+  return `<section class="patternTest" aria-labelledby="patternTestHead">${head}${stands}${body}${folded}</section>`;
 }
 
 export function wirePatternTest(body, ws, pattern) {
@@ -73,8 +75,9 @@ export function wirePatternTest(body, ws, pattern) {
       const was = chosenCodes(ws, pattern);
       const on = was.some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase());
       pattern.codes = on ? was.filter((c) => c.toLocaleLowerCase() !== code.toLocaleLowerCase()) : [...was, code];
-      if (ws.patternTests) delete ws.patternTests[pattern.id];
+      delete pattern.test;
       ws.project.history.add(`Pattern confirmation, “${pattern.name}”: ${on ? 'took' : 'put'} the code “${code}” ${on ? 'out of' : 'into'} the codes that stand for it`);
+      ws.patternPickOpen = pattern.id;
       ws.focusNext(chip.dataset.focus);
       ws.changed();
     };
@@ -89,7 +92,7 @@ export function wirePatternTest(body, ws, pattern) {
     setTimeout(() => {
       const labels = labelsOf(ws, pattern);
       const result = patternTest(labels, ws.vectors, ws.project.computerTools.seed ?? 1);
-      ws.patternTests = { ...ws.patternTests, [pattern.id]: result };
+      pattern.test = { ...result, at: Date.now() };
       const said = result.pass ? `reproduced it, alpha ${fixed(result.alpha)}; ${result.inPattern} of ${result.left} unread answers in it` : `could not reproduce it, alpha ${result.alpha === null ? 'not judged' : fixed(result.alpha)}`;
       ws.project.history.add(`Pattern confirmation, “${pattern.name}”: second test, a classifier learned from ${labels.yes.length} answers in the pattern and ${labels.no.length} outside it ${said} (Krippendorff’s alpha on held-out answers, 5 folds)`);
       ws.save();

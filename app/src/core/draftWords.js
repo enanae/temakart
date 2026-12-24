@@ -10,7 +10,7 @@ const number = (n) => n.toLocaleString('en-GB');
 const plural = (word) => (/y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`);
 const counted = (n, one, many = plural(one)) => `${number(n)} ${n === 1 ? one : many}`;
 
-export const hasStep = (project, tool) => routeOf(project).some((step) => step.tool === tool);
+export const hasStep = (project, tool) => Boolean(project.method) && routeOf(project).some((step) => step.tool === tool);
 
 // Kinds with a name of their own, which is not a variant of the family they
 // are listed under: Malterud (2012) presents a strategy of her own, Tjora
@@ -26,7 +26,7 @@ const OWN_NAME = {
 export const ownNameOf = (method) => OWN_NAME[`${method?.id}/${method?.kind}`] ?? null;
 
 // Where each kind of grounded theory writes of a category's properties.
-const PROPERTIES_FROM = { straussian: 'Strauss and Corbin 1990', classic: 'Glaser 1978', constructivist: 'Charmaz 2014' };
+const PROPERTIES_FROM = { straussian: 'Strauss and Corbin 1990', classic: 'Glaser 1978; the ranges, Strauss and Corbin 1990', constructivist: 'Charmaz 2014' };
 export const propertySource = (method) => PROPERTIES_FROM[method?.kind] ?? null;
 
 // "3 main categories with 13 subcategories under them", or "5 themes" where
@@ -48,7 +48,19 @@ export function accountsPlaced(project, students) {
   const placed = placesAccounts(project.method) ? project.placedStudents().size : 0;
   if (!placed) return '';
   const left = Math.max(0, students - placed);
-  return `I read each student’s answers together, as one account, and placed ${number(placed)} of ${counted(students, 'account')} in ${counted(project.categories.categories.length, 'category of description', 'categories of description')}${left ? `; ${number(left)} ${left === 1 ? 'was' : 'were'} not placed` : ''}.`;
+  // The categories describe the group: an account's place is a working aid.
+  return `I read each student’s answers together, as one account, and placed ${number(placed)} of ${counted(students, 'account')} in ${counted(project.categories.categories.length, 'category of description', 'categories of description')}${left ? `; ${number(left)} ${left === 1 ? 'was' : 'were'} not placed` : ''}. The placing was a working aid: the categories describe ways of seeing in the group, not types of student. [Say how the categories changed as you reread the accounts${left ? ', and why some were not placed' : ''} (Åkerlind 2005).]`;
+}
+
+// How the coding went on after the first sample, where the method has a rule
+// for it: Mayring codes everything again with the revised guideline, Glaser
+// codes only for the core category, Strauss and Corbin choose what comes next.
+export function afterSample(project, first, tries) {
+  if (!first.done) return '; the remaining answers are not coded yet.';
+  if (project.method?.kind === 'mayringDeductive') return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning (Mayring 2014).]';
+  if (hasStep(project, 'selectiveCoding') && project.relations.core && project.relations.related.length) return '.';
+  const after = `; the remaining answers were then coded with ${tries ? 'it' : 'them'}.`;
+  return project.method?.kind === 'straussian' ? `${after} [Say which answers you chose to code next, and why (theoretical sampling).]` : after;
 }
 
 // Whether the groups (such as study programme) were hidden, and shown where.

@@ -57,6 +57,10 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 23 (plan 8, part 3): coding reliability settles its
+//   themes, and Mayring's deductive route its main categories, before the
+//   answers are coded; abductive analysis has Possible explanations where
+//   Outliers and Negative cases were.
 // - Routes version 22 (plan 8): coding reliability has no Theme suggestions
 //   step after its agreement test.
 // - Routes version 21 (plan 7): quantitative content analysis tests
@@ -166,6 +170,38 @@ const ROUTES_BEFORE_VERSION_19 = {
     return now.includes('hypotheses') && at >= 0 ? [...rest.slice(0, at), 'hypotheses', ...rest.slice(at)] : null;
   },
 };
+// Version 23: categories came after the coding; abductive analysis judged codes.
+const categoriesAfter = (anchor) => (now) => {
+  const rest = now.filter((tool) => tool !== 'categories');
+  const after = rest.indexOf(anchor);
+  return now.includes('categories') && after >= 0 ? [...rest.slice(0, after + 1), 'categories', ...rest.slice(after + 1)] : null;
+};
+const beforeTheEnd = (now) => {
+  const rest = now.filter((tool) => tool !== 'categories');
+  const end = rest.findIndex((tool) => ['compare', 'report'].includes(tool));
+  return now.includes('categories') && end >= 0 ? [...rest.slice(0, end), 'categories', ...rest.slice(end)] : null;
+};
+const JUDGED_CODES = ['outliers', 'negativeCases'];
+const ROUTES_BEFORE_VERSION_23 = {
+  'ta/reliability': categoriesAfter('readCode'),
+  'dca/mayringDeductive': beforeTheEnd,
+  'abd/timmermans': (now) => (now.includes('explanations') ? now.flatMap((tool) => (tool === 'explanations' ? JUDGED_CODES : [tool])) : null),
+};
+// The steps whose work moved to another tool in that version.
+const MOVED_IN_23 = { 'abd/timmermans': { outliers: 'explanations', negativeCases: 'explanations' } };
+const STEP_OF_TOOL = { outliers: 'Outliers', negativeCases: 'Negative cases' };
+
+// A project that already judged codes on those steps keeps them.
+export function keepJudgedCodes(project, routesVersion) {
+  const { method } = project;
+  if (routesVersion >= 23 || `${method?.id}/${method?.kind}` !== 'abd/timmermans') return;
+  const open = routeOf(project)[project.step]?.tool;
+  for (const tool of JUDGED_CODES) {
+    if (project.workedSteps.has(STEP_OF_TOOL[tool]) && method.tools?.[tool] === undefined) method.tools = { ...method.tools, [tool]: true };
+  }
+  // The steps switched on move the ones after them along.
+  if (open) project.step = Math.max(0, routeOf(project).findIndex((step) => step.tool === open));
+}
 // Version 22: Theme suggestions right after Code all answers.
 const ROUTES_BEFORE_VERSION_22 = {
   'ta/reliability': (now) => {
@@ -206,7 +242,7 @@ const OLD_DEFAULTS_16 = {
   'hyb/fereday': { noCodeFits: false },
   'phen/marton': { compare: true },
   'phen/akerlind': { compare: true },
-  'abd/timmermans': { relate: false },
+  'abd/timmermans': { relate: false, explanations: false },
   // As with version 21 below: older routes had this step.
   'ta/reliability': { growTheme: true },
   // Version 21 came later; older routes are worked out without it here too.
@@ -259,7 +295,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 22, the newest: no Theme suggestions after the agreement test.
+  // Version 23, the newest.
+  const before23 = ROUTES_BEFORE_VERSION_23[key]?.(later);
+  if (before23) {
+    if (!(routesVersion >= 23)) worked.unshift(before23);
+    later = before23;
+  }
+  // Version 22: no Theme suggestions after the agreement test.
   const before22 = ROUTES_BEFORE_VERSION_22[key]?.(later);
   if (before22) {
     if (!(routesVersion >= 22)) worked.unshift(before22);
@@ -390,6 +432,7 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   const routes = [...changes, now];
   for (let i = 0; i < changes.length; i += 1) {
     if (project.step >= routes[i].length) return;
-    project.step = matchingStep(routes[i] === before14 ? bridge : routes[i], routes[i + 1], project.step);
+    const from = routes[i] === before14 ? bridge : routes[i] === before23 ? routes[i].map((tool) => MOVED_IN_23[key]?.[tool] ?? tool) : routes[i];
+    project.step = matchingStep(from, routes[i + 1], project.step);
   }
 }

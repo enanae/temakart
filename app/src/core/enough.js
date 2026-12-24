@@ -33,7 +33,7 @@ const RULES = {
   // (one or more concepts developed from the code groups).
   defineCategories: {
     'ta/reflexive': 'Braun and Clarke 2006: say in a few sentences what each theme is about',
-    'gt/tjora': 'Tjora 2021: develop one or more concepts from the code groups',
+    'gt/tjora': 'Tjora 2021: develop at least one concept, and test it against the codes below it',
   },
   // Malterud 2012, step 3: a condensate for each code subgroup.
   condensation: {
@@ -50,8 +50,9 @@ const RULES = {
   categories: {
     'qca/eloKyngas': 'Elo and Kyngäs 2008: group every code under a category',
     'ta/reflexive': 'Braun and Clarke 2006: sort every code into a theme, or into a miscellaneous theme',
+    'gt/tjora': 'Tjora 2021: test each group: are its codes about the same thing?',
   },
-  // A codebook entry for every code: Mayring 2014 (coding agenda),
+  // A codebook entry for every code: Mayring 2014 (coding guideline),
   // Hsieh and Shannon 2005 (operational definitions), Neuendorf 2017.
   codeCards: {
     'qca/mayringInductive': 'Mayring 2014: write the selection criterion and the level of abstraction first',

@@ -60,7 +60,7 @@ export function patternFitReading({ inside, outside }) {
   if (!inside.of) return '';
   const most = inside.fits * 2 > inside.of;
   const wide = outside.of > 0 && outside.fits * 2 >= outside.of;
-  if (most && !wide) return 'More than half the answers from the cluster fit the name, and fewer than half from outside: the name describes the cluster.';
+  if (most && !wide) return 'More than half the answers from the cluster fit the name, and fewer than half from outside.';
   if (most && wide) return 'The name fits the cluster, but also half or more of the answers outside it: the name is wider than the cluster. Narrow it, or read what the outside answers share.';
   return 'Half or fewer of the answers from the cluster fit the name: rename it, or read the cluster again before you rely on it.';
 }

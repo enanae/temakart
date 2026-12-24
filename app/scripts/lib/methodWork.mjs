@@ -17,6 +17,8 @@ import { HIGHLIGHTERS } from '../../src/core/themes.js';
 import { blindNumbers } from '../../src/core/answers.js';
 import { shownGroups } from '../../src/core/groupRuns.js';
 import { codesFor, MADE_UP_CODES } from './madeUpCodes.mjs';
+import { EVIDENCE, OUTCOME } from '../../src/core/explanations.js';
+import { PATTERN_CHOICE } from '../../src/core/patterns.js';
 import * as words from './methodWorkTexts.mjs';
 
 const DAY = 864e5;
@@ -457,7 +459,13 @@ function computational(desk) {
     const codes = codesOfTopics(desk, [pattern.topic]).filter((code) => answersWith(desk, [code]).length);
     if (codes.length) write(desk, addCategory(desk, words.TOPICS[pattern.topic], { codes }), words.TOPICS[pattern.topic].analysis, codes);
   }
-  for (const pattern of patterns.slice(0, 2)) checkBlind(desk, pattern, read, clustered);
+  patterns.slice(0, 2).forEach((pattern, k) => {
+    checkBlind(desk, pattern, read, clustered);
+    pattern.codes = codesOfTopics(desk, [pattern.topic]);
+    if (k) return; // the second is left for its test and decision
+    pattern.decision = { choice: PATTERN_CHOICE.READING, why: words.PATTERN_REASON, at: desk.clock() };
+    desk.log({ at: desk.clock(), text: `Pattern confirmation, “${pattern.name}”: found by reading, not confirmed` });
+  });
   for (const pattern of patterns) delete pattern.topic;
 }
 
@@ -596,6 +604,24 @@ function checkTerm(desk, term, hits) {
 
 // ---- abductive analysis ----
 
+// An explanation of the answers that surprised a theory, tried on others:
+// the ones about its topics fit, the ones about the opposite contradict it.
+function explain(desk, { text, surprised, fits, contradicted, outcome, why }) {
+  const { project } = desk;
+  const from = desk.ids.filter((id) => project.theories.surprisedBy(id).length && answersWith(desk, surprised).includes(id)).slice(0, EXPLAINED);
+  const others = (codes) => answersWith(desk, codes).filter((id) => !project.theories.surprisedBy(id).length).slice(0, TRIED);
+  act(desk, () => {
+    const { id } = project.addExplanation(text, from);
+    const against = others(contradicted);
+    for (const answer of others(fits).filter((a) => !against.includes(a))) project.tryExplanation(id, answer, EVIDENCE.SUPPORTS, `student ${desk.numberOf(answer)}`);
+    for (const answer of against) project.tryExplanation(id, answer, EVIDENCE.CONTRADICTS, `student ${desk.numberOf(answer)}`);
+    project.decideExplanation(id, OUTCOME[outcome]);
+    project.whyExplanation(id, why);
+  });
+}
+const EXPLAINED = 5;
+const TRIED = 6;
+
 function abductive(desk) {
   const { project } = desk;
   const ids = words.THEORIES.map(({ name, predicts }, k) => {
@@ -614,8 +640,7 @@ function abductive(desk) {
     write(desk, category, spec.analysis, codes);
     return category;
   });
-  const { code, against, why } = words.NEGATIVE_CASE;
-  negativeCase(desk, code, codesOfTopics(desk, against), why);
+  for (const spec of words.EXPLANATIONS) explain(desk, spec);
   const relate = (from, to, memo) => act(desk, () => project.addRelation(thing(from.id), 'relates to', thing(to.id), quoted(project), memo));
   relate(categories[1], categories[3], 'Without support from the course, the terms stay unequal. Allport names both as conditions.');
   relate(categories[0], categories[2], 'The same meeting with two outcomes. What differs is whether the student had a field to start from.');

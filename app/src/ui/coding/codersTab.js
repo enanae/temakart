@@ -7,7 +7,7 @@ import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { smallSample } from '../../core/methodChecks.js';
-import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, lowCodes, TENTATIVE, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, themeAgreementOf, variableAgreementOf, lowestFirst, lowCodes, TENTATIVE, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
@@ -232,7 +232,14 @@ function lowCodesLine(ws, rows) {
   const low = lowCodes(rows);
   if (!low.length) return '';
   const named = low.slice(0, 3).map((c) => `“${esc(c.code)}”`).join(', ');
-  return `<p class="small few">${low.length} of ${plural(rows.filter(({ alpha }) => alpha !== null).length, ...ws.testProject.codeNoun)} ${low.length === 1 ? 'is' : 'are'} under ${TENTATIVE}: ${named}${low.length > 3 ? ' and more' : ''}. Read ${low.length === 1 ? 'its definition' : 'their definitions'} again.</p>`;
+  return `<p class="small few">${low.length} of ${plural(rows.filter(({ alpha }) => alpha !== null).length, ...ws.testProject.codeNoun)} ${low.length === 1 ? 'is' : 'are'} under ${TENTATIVE}: ${named}${low.length > 3 ? ' and more' : ''}. Revise, merge or remove ${low.length === 1 ? 'it' : 'them'}, then test on new answers.</p>`;
+}
+
+// Coding reliability settles its themes before the test (Boyatzis 1998).
+function themeScores(ws) {
+  const rows = alphaRowsSvg(themeAgreementOf(ws.testProject).map((t) => ({ name: t.code, alpha: t.alpha })), ['theme', 'themes']);
+  if (!rows) return '';
+  return `<h3 class="unitHead">By theme</h3><p data-help="By theme">An answer has a theme when it has any of the theme’s codes, so two coders can agree on the theme and still differ on the code. A theme on fewer than 5 answers has no score.</p>${rows}`;
 }
 
 function alphaBlock(ws) {
@@ -253,7 +260,7 @@ function alphaBlock(ws) {
     <tbody data-own>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">${ws.testProject.words('An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code')} neither coding used on these answers, or one both applied to every answer.</p></div>`;
-  return `${head}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name, { noun: ws.testProject.codeNoun })}${lowest ? '' : lowCodesLine(ws, a.codes) + alphaRowsSvg(codes.map((c) => ({ name: c.code, alpha: c.alpha })), ws.testProject.codeNoun)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
+  return `${head}${themeScores(ws)}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name, { noun: ws.testProject.codeNoun })}${lowest ? '' : lowCodesLine(ws, a.codes) + alphaRowsSvg(codes.map((c) => ({ name: c.code, alpha: c.alpha })), ws.testProject.codeNoun)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
     ${segmentTable(ws)}`;
 }
 
@@ -455,7 +462,7 @@ function finalParts(ws) {
 }
 
 export function renderCodersTab(body, ws) {
-  const step = ['intercoder', 'finalReliability'].includes(ws.routeNav.step?.tool) ? ws.routeNav.step.label : 'Coding comparison';
+  const step = ['intercoder', 'finalReliability'].includes(ws.routeNav.step?.tool) ? ws.routeNav.step.label : 'Coding consistency';
   const parts = ws.isFinalTest ? finalParts(ws) : alone(ws) ? `${aloneSamplePart(ws)}${againPart(ws)}${ws.testProject.coders.partner?.self ? comparePart(ws) : ws.testProject.coders.recode ? '' : LATER}` : `${sharePart(ws)}${savePart(ws)}${comparePart(ws)}`;
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${notCoveredHtml(ws)}${whoHtml(ws)}
