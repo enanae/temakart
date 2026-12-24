@@ -35,6 +35,9 @@ const RULES = {
     'ta/reflexive': 'Braun and Clarke 2006: say in a few sentences what each theme is about',
     'gt/tjora': 'Tjora 2021: develop at least one concept, and test it against the codes below it',
   },
+  explanations: {
+    'abd/timmermans': 'Timmermans and Tavory 2012: test each explanation on other answers',
+  },
   // Malterud 2012, step 3: a condensate for each code subgroup.
   condensation: {
     'qca/malterud': 'Malterud 2012: write a condensate for each subgroup',
@@ -50,7 +53,7 @@ const RULES = {
   categories: {
     'qca/eloKyngas': 'Elo and Kyngäs 2008: group every code under a category',
     'ta/reflexive': 'Braun and Clarke 2006: sort every code into a theme, or into a miscellaneous theme',
-    'gt/tjora': 'Tjora 2021: test each group: are its codes about the same thing?',
+    'gt/tjora': 'Tjora 2021: test each group: are its codes about the same thing? The rest can stay outside',
   },
   // A codebook entry for every code: Mayring 2014 (coding guideline),
   // Hsieh and Shannon 2005 (operational definitions), Neuendorf 2017.

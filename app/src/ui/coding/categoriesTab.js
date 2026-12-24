@@ -118,7 +118,7 @@ function looseBox(ws) {
   // grouped under a focused code travel with it.
   const { focused } = ws.project;
   const byFocus = ws.project.method?.id === 'gt' && focused?.chosen.length;
-  const names = ws.project.codes.names();
+  const names = ws.project.codesToGroup();
   const left = byFocus ? names.filter((code) => focused.isFocused(code)) : names;
   const loose = ws.project.categories.loose(left)
     .map((code) => [code, codeCount(ws, code)])
@@ -131,7 +131,7 @@ function looseBox(ws) {
     <h2>${ws.project.words`Codes in no ${g.one} yet`}</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. ${notShown ? ` ${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown; choose more focused codes in Focused coding.` : ''}` : ''}${loose.length ? (asksConcept(ws.project.method) ? ws.project.words` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || ws.project.words`Press codes, then Move here on a ${g.one}.`}</div>
-    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>'))}</div>
+    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>'))}</div>
   </div>`;
 }
 
@@ -249,7 +249,8 @@ const studentsNote = (ws, category) => (ws.project.countsShown() ? ` · ${ws.ofS
 // 1954); the category in focus shows its codes, definition and properties
 // beside the codes in no category (constant comparison, Charmaz 2014).
 function tileHtml(ws, category, n, open) {
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length).length;
+  const there = new Set(ws.project.codesToGroup().map((code) => code.toLocaleLowerCase()));
+  const codes = category.codes.filter((code) => there.has(code.toLocaleLowerCase())).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
     <span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>

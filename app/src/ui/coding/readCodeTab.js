@@ -289,10 +289,14 @@ export function renderReadCodeTab(body, ws) {
   // An answer to look at again: its codes and the decision come before the
   // moves (plan 6, week 4).
   const change = changeHtml(ws, answer.id);
+  // Abductive analysis: whether the answer surprises is the method's own
+  // question, so it is in the window without scrolling (round 27).
+  const surprise = surpriseHtml(ws.project, answer.id);
+  const readHeight = condenses(ws) ? ' withUnits' : surprise ? ' withTheories' : '';
   const here = inList
     ? `${reading}
       <div class="codeDock">${form}${codesSlot}${partUnitsHtml(ws)}
-      ${surpriseHtml(ws.project, answer.id)}
+      ${surprise}
       ${change}
       </div>
       ${notRelevantHtml(ws)}
@@ -300,10 +304,9 @@ export function renderReadCodeTab(body, ws) {
       ${keyLine}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
-    : `<div class="answerRead${condenses(ws) ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${moreLinesHtml}${form}${change ? `${codesSlot}${change}${moves}` : `${moves}${codesSlot}`}${partUnitsHtml(ws)}
+    : `<div class="answerRead${readHeight}" tabindex="0" aria-label="The answer">${reading}</div>
+      <div class="codeDock dockFoot">${moreLinesHtml}${form}${change ? `${codesSlot}${change}${moves}${surprise}` : `${moves}${surprise}${codesSlot}`}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
-      ${surpriseHtml(ws.project, answer.id)}
       ${unitCountsHtml(ws)}
       ${keyLine}</div>
       ${answerMemos(ws)}`;

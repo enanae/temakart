@@ -11,12 +11,18 @@ export const CHOICE_NAMES = Object.freeze({
   [PATTERN_CHOICE.REJECTED]: 'Rejected',
 });
 
+// Confirming against the test, or without it, is allowed; the reason is asked.
+function whyWords({ decision, test }) {
+  if (decision.choice !== PATTERN_CHOICE.CONFIRMED || test?.pass) return 'Why';
+  return test ? 'Why, although the computer could not find it' : 'Why, although the test was not run';
+}
+
 export function patternDecisionHtml(pattern) {
   const { choice = null, why = '' } = pattern.decision ?? {};
   const buttons = Object.entries(CHOICE_NAMES).map(([id, name]) => `<button class="btn small${choice === id ? ' decide on' : ''}" data-pattern-choice="${id}" data-focus="choice-${id}" aria-pressed="${choice === id}">${name}</button>`).join('');
   return `<section class="patternDecision" aria-labelledby="patternDecisionHead"><h3 class="small" id="patternDecisionHead">Your decision on this pattern</h3>
     <div class="nav" role="group" aria-labelledby="patternDecisionHead">${buttons}</div>
-    ${choice ? `<label class="whyNote"><span class="small">Why</span><textarea class="field" id="patternWhy" data-focus="patternWhy" rows="2">${esc(why)}</textarea></label>` : ''}</section>`;
+    ${choice ? `<label class="whyNote"><span class="small">${whyWords(pattern)}</span><textarea class="field" id="patternWhy" data-focus="patternWhy" rows="2">${esc(why)}</textarea></label>` : ''}</section>`;
 }
 
 export function wirePatternDecision(body, ws, pattern) {

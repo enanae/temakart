@@ -4,6 +4,7 @@
 // puts the draft together.
 import { groupWords, levelName } from './methods.js';
 import { placesAccounts } from './accounts.js';
+import { lookedAt } from './coders.js';
 import { routeOf } from './route.js';
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -52,14 +53,22 @@ export function accountsPlaced(project, students) {
   return `I read each student’s answers together, as one account, and placed ${number(placed)} of ${counted(students, 'account')} in ${counted(project.categories.categories.length, 'category of description', 'categories of description')}${left ? `; ${number(left)} ${left === 1 ? 'was' : 'were'} not placed` : ''}. The placing was a working aid: the categories describe ways of seeing in the group, not types of student. [Say how the categories changed as you reread the accounts${left ? ', and why some were not placed' : ''} (Åkerlind 2005).]`;
 }
 
+// The answers nobody has opened for coding, said wherever the draft counts
+// the coded ones (round 27: 299 answers were left out in silence).
+const notOpened = (project, facts) => Math.max(0, (facts.answers ?? 0) - lookedAt(project).length);
+export function notOpenedLine(project, facts) {
+  const left = notOpened(project, facts);
+  return left ? ` ${counted(left, 'answer')} ${left === 1 ? 'is' : 'are'} not opened for coding yet.` : '';
+}
+
 // How the coding went on after the first sample, where the method has a rule
 // for it: Mayring codes everything again with the revised guideline, Glaser
 // codes only for the core category, Strauss and Corbin choose what comes next.
-export function afterSample(project, first, tries) {
+export function afterSample(project, first, tries, facts) {
   if (!first.done) return '; the remaining answers are not coded yet.';
   if (project.method?.kind === 'mayringDeductive') return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning (Mayring 2014).]';
   if (hasStep(project, 'selectiveCoding') && project.relations.core && project.relations.related.length) return '.';
-  const after = `; the remaining answers were then coded with ${tries ? 'it' : 'them'}.`;
+  const after = notOpened(project, facts) ? '; I then went on with the remaining answers.' : `; the remaining answers were then coded with ${tries ? 'it' : 'them'}.`;
   return project.method?.kind === 'straussian' ? `${after} [Say which answers you chose to code next, and why (theoretical sampling).]` : after;
 }
 

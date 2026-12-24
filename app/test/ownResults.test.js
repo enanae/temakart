@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
 import { bringInPartner, setSample, testedWhen, themeAgreementOf } from '../src/core/coders.js';
 import { patternsOf, namePattern, PATTERN_CHOICE } from '../src/core/patterns.js';
-import { methodDraft } from '../src/core/methodDraft.js';
+import { methodDraft, placesToWrite } from '../src/core/methodDraft.js';
 import { routeOf } from '../src/core/route.js';
 import { bracketOf } from '../src/core/firstSample.js';
 import { moveSavedStep } from '../src/core/stepMigration.js';
@@ -100,7 +100,7 @@ test('Tjora’s draft counts the concepts, not one for every code group', () => 
   project.codeAnswer('R1', 'time');
   group(project, 'Hours', ['time']).difference = 'Time as a debt between students';
   group(project, 'Rooms', []);
-  assert.match(draftOf(project), /From the code groups I developed 1 concept\. \[Say what each concept is, and how you tested it/);
+  assert.match(draftOf(project), /From the code groups I developed 1 concept\. \[Say what each concept is, and how you tested the codes/);
   assert.doesNotMatch(draftOf(project), /an inductive approach|what sets them apart/);
 });
 
@@ -113,8 +113,8 @@ test('what follows the first sample is said as each method does it', () => {
     return draftOf(project);
   };
   assert.match(after('dca', 'mayringDeductive'), /whether you then coded all the answers again from the beginning/);
-  assert.match(after('gt', 'straussian'), /then coded with them\. \[Say which answers you chose to code next/);
-  assert.match(after('hyb', 'fereday'), /Fereday and Muir-Cochrane 2006, stage 2\); the remaining answers were then coded with it\./);
+  assert.match(after('gt', 'straussian'), /went on with the remaining answers\. \[Say which answers you chose to code next/);
+  assert.match(after('hyb', 'fereday'), /Fereday and Muir-Cochrane 2006, stage 2\); I then went on with the remaining answers\..*39 answers are not opened for coding yet/);
 });
 
 test('the check against the answers is counted in the draft', () => {
@@ -123,4 +123,17 @@ test('the check against the answers is counted in the draft', () => {
   const category = group(project, 'A course to get through', ['time']);
   project.reviewBorderline(category, 'R1', 'Student 1');
   assert.match(draftOf(project), /checked 1 answer in one [a-z ]+ \(Marton 1986\); 1 was borderline\. \[Say what you moved/);
+});
+
+test('in a method that starts from a codebook, codes no answer has yet can be grouped', () => {
+  const mayring = projectOf('dca', 'mayringDeductive');
+  mayring.defineCode('Transformation');
+  assert.deepEqual(mayring.codesToGroup(), ['Transformation']);
+  const reflexive = projectOf('ta', 'reflexive');
+  reflexive.defineCode('Unused');
+  assert.deepEqual(reflexive.codesToGroup(), []);
+});
+
+test('a placeholder from De-identify is not a part to write', () => {
+  assert.equal(placesToWrite('Placeholders such as [person 1]. [Say why.]').length, 1);
 });

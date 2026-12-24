@@ -1893,3 +1893,7 @@ Marton 1986	field: source, Marton 1986
 Fereday and Muir-Cochrane 2006, stage 6	field: source, Fereday and Muir-Cochrane 2006, stage 6
 What does it say beyond the name of the group?	field: concept development, Tjora 2021 (plan 8, teacher 3)
 Words typical of this pattern’s answers	field: typical words (keyness) of a cluster (plan 8, teacher 5)
+The material was a fixed set of answers…	plain: opening words of a sentence in the draft
+Why	plain: the reason for a decision
+Why, although the computer could not find it	plain: the reason for a decision against the test (Nelson 2020)
+Why, although the test was not run	plain: the reason for a decision without the test (Nelson 2020)

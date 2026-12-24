@@ -101,7 +101,7 @@ function codingGuideline(project, say) {
 function concepts(project, say) {
   if (project.method?.kind !== 'tjora') return;
   const written = project.categories.categories.filter((c) => c.difference?.trim()).length;
-  if (written) say(`From the code groups I developed ${count(written, 'concept')}. [Say what each concept is, and how you tested it against the codes and the answers (Tjora 2021).]`, [26], ['defineCategories']);
+  if (written) say(`From the code groups I developed ${count(written, 'concept')}. [Say what each concept is, and how you tested the codes, the code groups and the concepts, each against the stage before it (Tjora 2021).]`, [26], ['defineCategories']);
 }
 
 function dimensionsOfVariation(project, say) {

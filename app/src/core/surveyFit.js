@@ -27,7 +27,7 @@ const CLAIMS = {
   'phen/marton': 'the categories describe ways of describing the phenomenon in writing, and an answer too short to judge can stay unplaced',
   'phen/akerlind': 'an account is a student’s answers to the questions about the same phenomenon, and the categories describe ways of describing it in writing',
   'dca/hsiehShannon': 'the whole answer was the unit of coding',
-  'dca/mayringDeductive': 'the counts are of answers, and a frequent category is not for that reason an important one',
+  'dca/mayringDeductive': 'a frequent category is not for that reason an important one',
   'quant/krippendorff': 'each answer is coded on the variables that apply to its question, and counts are of answers, each per cent with the number it is out of',
   'quant/emergent': 'the codebook is drafted question by question, and counts are of answers, each per cent with the number it is out of',
   'sum/hsiehShannon': 'a count is of the students who use a term, and not using a word does not show that a student lacks the idea',

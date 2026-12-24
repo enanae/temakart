@@ -517,7 +517,8 @@ export function clusterThings(ws) {
     return {
       id: String(n),
       nameHtml: `${esc(noun.charAt(0).toUpperCase() + noun.slice(1))} ${n + 1}${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}`,
-      count: `${plural(g.indexes.length, unitNoun)}${read ? ', read' : ''}`,
+      count: g.indexes.length.toLocaleString('en-GB'),
+      spoken: `${unitNoun}s${read ? ', read' : ''}`,
       share: [g.indexes.length, most],
       colour: null,
       left: read ? 0 : 1,

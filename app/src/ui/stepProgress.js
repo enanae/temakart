@@ -15,6 +15,7 @@ import { hasAnalysis } from '../core/analysis.js';
 import { keepsImportedApart } from '../core/patterns.js';
 import { sampleRuleOf } from '../core/firstSample.js';
 import { enoughRule } from '../core/enough.js';
+import { triedOn } from '../core/explanations.js';
 import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
@@ -88,7 +89,7 @@ function shareOf(ws, step) {
       return c.codes ? of(c.codes - c.undefinedCodes, c.codes) : null;
     }
     case 'categories': {
-      const names = project.codes.names();
+      const names = project.codesToGroup();
       if (!names.length || !project.categories.categories.length) return null;
       return of(names.length - project.categories.loose(names).length, names.length);
     }
@@ -143,12 +144,25 @@ const SOURCE_COUNTS = {
     if (!groups.length) return null;
     return { done: groups.filter((c) => ws.project.saturated[c.id]).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'saturated' };
   },
+  // Tjora tests each group before the concepts are made of them. Other methods
+  // show on the board itself which codes are left.
+  categories: ({ project }) => {
+    const codes = project.codeNames();
+    if (project.method?.kind !== 'tjora' || !codes.length) return null;
+    return { done: codes.filter((code) => project.categories.categoryOf(code)).length, of: codes.length, unit: 'code', verb: 'in a code group' };
+  },
   defineCategories: (ws) => {
     const groups = groupsOf(ws.project);
     const written = groups.filter(hasAnalysis).length;
     // Tjora: one or more concepts, not one for every code group.
     if (ws.project.method?.kind === 'tjora') return groups.length ? { done: written, of: Math.max(1, written), unit: 'concept', verb: 'written' } : null;
-    return groups.length ? { done: groups.filter(hasAnalysis).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
+    return groups.length ? { done: written, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
+  },
+  // An explanation nobody has tested is a guess still (Timmermans and Tavory 2012).
+  explanations: ({ project }) => {
+    const all = project.explanations.explanations;
+    const tested = all.filter((e) => { const t = triedOn(project, e); return t.supports.length + t.contradicts.length > 0 || e.outcome; });
+    return all.length ? { done: tested.length, of: all.length, unit: 'explanation', verb: 'tested' } : null;
   },
   condensation: (ws) => {
     const groups = condensable(ws.project);

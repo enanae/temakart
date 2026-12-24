@@ -9,7 +9,7 @@ import { count } from './counted.js';
 import { resultLines } from './resultDraft.js';
 import { quantReliability, settledWords, themeScoresWords } from './reliabilityDraft.js';
 import { placesAccounts } from './accounts.js';
-import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, groupsHiddenLine, hasStep } from './draftWords.js';
+import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, notOpenedLine, groupsHiddenLine, hasStep } from './draftWords.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
@@ -181,7 +181,7 @@ export function methodDraft(project, facts) {
     if (method.id === 'gt' && kind.id !== 'computational') {
       // Said of theoretical sampling only once its step holds work.
       const sampled = routeOf(project).some((step) => step.tool === 'newCodesCurve' && !facts.notDone?.includes(step.label));
-      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}; ${kind.id === 'tjora' ? 'the concepts are' : 'the theory is'} grounded in this material only.`, [10], ['newCodesCurve']);
+      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}${kind.id === 'tjora' ? '. [Say whether the concepts would hold beyond this material, and why (Tjora 2021).]' : '; the theory is grounded in this material only.'}`, [10], ['newCodesCurve']);
     }
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
@@ -218,7 +218,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${afterSample(project, first, tries)}`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${afterSample(project, first, tries, facts)}`, [25], READ);
   const codes = project.codes.names().length;
   const terms = project.studiedWords?.length ?? 0;
   if (codes && quant) {
@@ -240,7 +240,7 @@ export function methodDraft(project, facts) {
     const parts = project.codes.segments.length;
     const where = parts ? project.words`Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each ${terms ? 'the sentence a search term stands in' : 'a stretch of words chosen by me'})` : project.words('Codes were applied to whole answers');
     const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
-    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, ...project.codeNoun)}, and an answer could have more than one.`, [25], READ);
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, ...project.codeNoun)}, and an answer could have more than one.${notOpenedLine(project, facts)}`, [25], READ);
   }
   // Elo and Kyngäs (2008), preparation: two choices only the researcher can say.
   if (kind?.id === 'eloKyngas') say('[Say what your unit of analysis was, and whether you analysed the manifest content only or the latent content too (Elo and Kyngäs 2008).]', [], READ);
@@ -298,7 +298,7 @@ export function methodDraft(project, facts) {
   if (fromBook) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
     say(`${start}; ${fromData ? `${count(fromData, ...wereCodes)} added from the data while coding` : project.words('no codes were added from the data')}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
-  } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.`, [26], READ);
+  } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.${kind?.id === 'krippendorff' ? ' [A priori coding sets the codebook before the coding (Neuendorf 2017): say how the codes came about.]' : ''}`, [26], READ);
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what
   // the method assumes (method review cause 7).
@@ -412,12 +412,13 @@ export function methodDraft(project, facts) {
   }
   if (hyp?.exploratory.length) say(`${count(hyp.exploratory.length, 'further test was', 'further tests were')} exploratory: chosen after seeing the tables, not planned, and reported as exploratory.`, [], ['compare']);
   // Expert review A13, F4: where the kind reads with the groups in view.
-  const groupsIn = rulesOf(project.method).groupsIn;
-  if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding' : 'charting, as the framework method charts with each case’s attributes (Gale et al. 2013)'}.`, [], [...READ, 'frameworkMatrix']);
+  // Charting shows no groups since version 1.4 (plan 7).
+  const groupsInView = rulesOf(project.method).groupsIn.includes('code');
+  if (facts.groupNames.length && groupsInView) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while coding.`, [], READ);
   // The coding screen hides the groups unless the kind reads with them in
   // view (rulesOf groupsIn, as CodingWorkspace.groupsShownHere), so the
   // draft says what the screen did.
-  if (facts.groupNames.length && !groupsIn.includes('code')) say(groupsHiddenLine(project, facts.groupNames), [], [...READ, 'compare']);
+  if (facts.groupNames.length && !groupsInView) say(groupsHiddenLine(project, facts.groupNames), [], [...READ, 'compare']);
 
   const replaced = facts.wordsReplaced ?? Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
@@ -576,7 +577,8 @@ export function checklistOf(project, sentences) {
 // Backlog 6.9: the parts of a draft in [brackets], left for the person to
 // write. text: the draft as it stands. Returns [{ from, to }].
 export function placesToWrite(text) {
-  return [...String(text ?? '').matchAll(/\[[^\]\n]+\]/g)].map((m) => ({ from: m.index, to: m.index + m[0].length }));
+  // [person 1] is a placeholder from De-identify, not a part to write.
+  return [...String(text ?? '').matchAll(/\[[^\]\n]+\]/g)].filter((m) => !/^\[[a-z]+ \d+\]$/.test(m[0])).map((m) => ({ from: m.index, to: m.index + m[0].length }));
 }
 
 export function coreqCovered(sentences) {

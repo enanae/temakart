@@ -27,7 +27,7 @@ export function renderExplanationsTab(body, ws) {
   wireReadyLine(body, ws);
 }
 
-const stateOf = (ws) => (ws.explaining ??= { id: null, view: VIEW.SURPRISES, scope: SCOPE.SAME, skipped: new Set(), editing: false, all: false });
+const stateOf = (ws) => (ws.explaining ??= { id: null, view: VIEW.SURPRISES, scope: null, skipped: new Set(), editing: false, all: false });
 
 const chosenOf = (ws, state) => ws.project.explanations.byId(state.id) ?? ws.project.explanations.explanations.at(-1) ?? null;
 
@@ -45,7 +45,7 @@ function explainedFirst(state, ids, chosen) {
 function leftHtml(ws, state, chosen) {
   const { explanations } = ws.project.explanations;
   return `<h2 class="toolHead" id="explainTitle">Possible explanations</h2>
-    <p data-help="">Abduction goes from a surprise to a guess that would explain it (Peirce; Timmermans and Tavory 2012). Write one or more, then look for answers that contradict them, first where the explanation should hold but may not. Answers you wrote it from do not count as a test.</p>
+    <p data-help="">Abduction goes from a surprise to a guess that would explain it (Peirce; Timmermans and Tavory 2012). Write one or more, then look for answers that contradict them, first where the explanation should hold but may not. Answers you wrote it from do not count as a test. Press Cannot tell when an answer says nothing either way, and Skip to leave it for later.</p>
     ${explanations.length ? `<ul class="theoryList">${explanations.map((e) => cardHtml(ws, state, e, e === chosen)).join('')}</ul>` : ''}
     <form class="theoryAdd" id="explainAdd"><label for="explainText"><b>What would explain the surprises?</b></label>
       <textarea class="field" id="explainText" data-focus="explainText" rows="3" placeholder="If … were so, it would be expected that …"></textarea>
@@ -112,6 +112,8 @@ const codeOf = (scope) => (scope === SCOPE.SAME ? null : scope === SCOPE.ANY ? '
 
 function othersHtml(ws, state, chosen) {
   const order = ws.order.map((i) => ws.answers[i].id);
+  // The nearest cases first, and any answer where no other has the same codes.
+  state.scope ??= leftToTry(ws.project, chosen, order, codeOf(SCOPE.SAME)).length ? SCOPE.SAME : SCOPE.ANY;
   const left = leftToTry(ws.project, chosen, order, codeOf(state.scope));
   const next = left.find((id) => !state.skipped.has(id));
   const card = next ? nextHtml(ws, next) : `<p>${left.length ? 'You have skipped the remaining ones.' : state.scope === SCOPE.SAME && !codesOfSurprises(ws.project, chosen).length ? 'Tick the surprising answers it explains first, or choose other answers above.' : 'No more answers here. Choose others above.'}</p>`;

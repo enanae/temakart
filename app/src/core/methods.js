@@ -51,7 +51,7 @@ export const TOOLS = Object.freeze([
   { id: 'explanations', note: 'Write what would explain the surprising answers, then look for answers that contradict it.', name: 'Possible explanations', built: true, phase: true, methodOnly: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
   { id: 'noCodeFits', note: 'The answers you read and did not code, one at a time: code each with a new code from the data, or with a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
-  { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
+  { id: 'compare', note: 'Codes and categories by the groups in your file, such as study programme.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per category (charting).', name: 'Framework matrix', built: true, phase: true },
   // Design round 53: what will be tested, written before coding all answers.
   { id: 'hypotheses', note: 'Write what you will test before coding all answers, or choose to describe only. Tests you did not plan are labelled exploratory.', name: 'Hypotheses', built: true, phase: true },

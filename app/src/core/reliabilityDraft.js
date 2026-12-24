@@ -63,7 +63,7 @@ function pilotTest(project, facts, say) {
   earlierTests(earlier, 'pilot', say, steps);
   if (partner?.self) say('One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).', [24], steps, [3, 4]);
   else if (partner) say('Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.', [24], steps, [3, 4]);
-  else say('[The reliability sample is drawn but not yet coded a second time: report the agreement once it is.]', [], steps, []);
+  else say('[The reliability sample is drawn, but the two codings are not compared yet: report the agreement once they are.]', [], steps, []);
 }
 
 function earlierTests(earlier, name, say, steps) {
