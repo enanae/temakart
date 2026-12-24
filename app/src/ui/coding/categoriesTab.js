@@ -88,6 +88,12 @@ function groupUnderHtml(ws, category) {
     </select></label>`;
 }
 
+// The category's own codes that are still in the project.
+function codesIn(ws, category) {
+  const there = new Set(ws.project.codesToGroup().map((code) => code.toLocaleLowerCase()));
+  return category.codes.filter((code) => there.has(code.toLocaleLowerCase()));
+}
+
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
   return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
@@ -204,7 +210,7 @@ function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
   const book = ws.project.categories;
   const students = ws.categoryStudents(category).size;
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  const codes = codesIn(ws, category);
   const level = levelOf(ws, category);
   const children = book.childrenOf(category);
   // Design round 50 (round 15: properties not found behind Details): where
@@ -249,8 +255,7 @@ const studentsNote = (ws, category) => (ws.project.countsShown() ? ` · ${ws.ofS
 // 1954); the category in focus shows its codes, definition and properties
 // beside the codes in no category (constant comparison, Charmaz 2014).
 function tileHtml(ws, category, n, open) {
-  const there = new Set(ws.project.codesToGroup().map((code) => code.toLocaleLowerCase()));
-  const codes = category.codes.filter((code) => there.has(code.toLocaleLowerCase())).length;
+  const codes = codesIn(ws, category).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
     <span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>
@@ -273,7 +278,7 @@ function board(ws) {
 // Same name field and the same "What makes it different" text as the board.
 function defineRow(ws, category) {
   const g = groupWords(ws.project.method);
-  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  const codes = codesIn(ws, category);
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
