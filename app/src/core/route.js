@@ -348,7 +348,7 @@ const VARIANT_PURPOSES = {
   'gt/tjora|Empirical close coding': 'Code close to the words in the answers, not in the words of your questions or theory (Tjora 2021). Codes are often in the students’ own words (in vivo codes). Test each code: could you have made it before you read the answers? Then it says what the answer is about, not what the student says.',
   'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Test each group: are its codes about the same thing (Tjora 2021), and does it matter for your question? Codes that do not can stay outside the groups.',
   'gt/tjora|Concept development': 'Develop one or more concepts from your code groups, and test each one against the codes below it (Tjora 2021). Does it say more than the name of the group? A concept may cover several groups, and not every group needs one.',
-  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report. Ask what changes over time, and under which conditions, and fill in the categories that are thin (Strauss and Corbin 1990).',
+  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report. Ask what changes over time, and under which conditions, and fill in the categories that need further development (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
   // Design round 54 (method review, 8 Dec 2026): each step says the job
   // its own kind gives it.

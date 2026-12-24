@@ -107,6 +107,14 @@ const NEVER = [
   [/\bhidden by de-identification\b/i, 'say "replaced in De-identify" (guide: Replace with a placeholder)'],
   [/\bis out of the (report|text)\b/i, 'say "Removed … from" (guide: Taking any item out)'],
   [/\bloose codes?\b/i, 'say "codes in no category yet" / "codes outside the variables" (guide)'],
+  // Daily phrasing check, 24 Dec: "the rest" after a kind of coding, a
+  // threshold called a limit, and two metaphors (a size that travels, a
+  // category that is thin).
+  [/\btook back\b/i, 'say "Removed" or "Undid" (guide: Taking any item out)'],
+  [/\bcoding of the rest\b|\bapplied to the rest\b/i, 'say "the remaining answers" (guide)'],
+  [/temakart’s limit\b/i, 'say "threshold" (guide)'],
+  [/\btravels? with\b/i, 'say "is saved in" (no metaphor)'],
+  [/\b(categories|ones) that are thin\b/i, 'say "that need further development" (Strauss and Corbin 1990)'],
   [/… of … read in the … sample|sample (·|again:) … of … read\b/, 'say "opened for coding" (guide: How far coding is)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status

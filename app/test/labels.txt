@@ -1849,7 +1849,8 @@ Wrote a possible explanation: …	field: Timmermans and Tavory 2012 (audit trail
 Changed a possible explanation, from “…” to “…”	field: Timmermans and Tavory 2012 (audit trail)
 Removed the possible explanation “…”	plain: audit trail, plan 8 part 3
 “…” … the answer from …	plain: audit trail, plan 8 part 3 (an explanation would explain an answer)
-The answer from … the possible explanation “…”	plain: audit trail, plan 8 part 3 (fits, contradicts, does not decide)
+The answer from … fits …	guide (What an answer says of a possible explanation: Fits, Contradicts, Cannot tell)
+The answer from … contradicts …	guide (What an answer says of a possible explanation: Fits, Contradicts, Cannot tell)
 Dropped	field: hypotheses are kept or dropped when tested on more cases, Timmermans and Tavory 2012
 Reopened	plain: audit trail, a decision taken back
 Wrote why, for the possible explanation “…”	plain: audit trail, plan 8 part 3
@@ -1862,7 +1863,7 @@ If … were so, it would be expected that …	field: Peirce’s form of abductiv
 Possible explanation	field: Timmermans and Tavory 2012
 Explains …	field: Timmermans and Tavory 2012, an explanation accounts for a surprising finding
 Explains no surprising answer yet	field: Timmermans and Tavory 2012, an explanation accounts for a surprising finding
-Keep	software: standard control word (Keep, Drop on a decision)
+Keep	plain: the opposite of Drop, for an explanation that stands after its tests (plan 8, part 3)
 Drop	field: hypotheses are kept or dropped when tested on more cases, Timmermans and Tavory 2012
 Why …	plain: a field for the reason of a decision
 Surprising answers	field: Timmermans and Tavory 2012, surprising findings

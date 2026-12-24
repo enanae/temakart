@@ -39,10 +39,10 @@ const laterHtml = () => `<section class="box selectiveLater" aria-labelledby="re
     <section class="box selectiveLater" aria-labelledby="selectiveTitle"><h3 id="selectiveTitle">3. Code the remaining answers</h3></section>`;
 
 // Glaser's rule. Strauss and Corbin (1990) relate every category to the core
-// and fill in the ones that are thin.
+// and fill in the ones that need further development.
 const CODES_ONLY_FOR_CORE = Object.freeze({
   classic: 'From here you code only for it and what relates to it. ',
-  straussian: 'Relate all your categories to it, and fill in the ones that are thin. ',
+  straussian: 'Relate all your categories to it, and fill in the ones that need further development. ',
 });
 
 function coreHtml(ws) {

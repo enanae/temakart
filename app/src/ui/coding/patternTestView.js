@@ -34,9 +34,9 @@ const fixed = (x) => x.toFixed(2);
 function resultHtml(result, name) {
   if (result.alpha === null) return '<p class="small">Too few answers to judge.</p>';
   const verdict = result.pass
-    ? `The computer reproduces “${esc(name)}” from your coding. Of the ${plural(result.left, 'answer')} you have not read, it would put ${result.inPattern} in the pattern.`
-    : `The computer cannot reproduce “${esc(name)}” from your coding, so there is no count of it in the answers you have not read. The pattern may still be there: code more answers and test again, or report it as found by reading.`;
-  return `<p class="patternAlpha small"><span>Your coding and the computer’s, on ${plural(result.n, 'answer')} it did not learn from: Krippendorff’s alpha ${fixed(result.alpha)} (${fixed(GOOD)} needed; temakart’s limit)</span>${rulerHtml(Math.max(0, result.alpha), 1, result.pass ? '--green' : '--soft')}</p>
+    ? `The computer reproduces “${esc(name)}” from your coding. Of the ${plural(result.left, 'answer')} not opened for coding, it would put ${result.inPattern} in the pattern.`
+    : `The computer cannot reproduce “${esc(name)}” from your coding, so there is no count of it in the answers not opened for coding. The pattern may still be there: code more answers and test again, or report it as found by reading.`;
+  return `<p class="patternAlpha small"><span>Your coding and the computer’s, on ${plural(result.n, 'answer')} it did not learn from: Krippendorff’s alpha ${fixed(result.alpha)} (${fixed(GOOD)} needed; temakart’s threshold)</span>${rulerHtml(Math.max(0, result.alpha), 1, result.pass ? '--green' : '--soft')}</p>
     <p role="status">${verdict}</p>`;
 }
 
@@ -93,7 +93,7 @@ export function wirePatternTest(body, ws, pattern) {
       const labels = labelsOf(ws, pattern);
       const result = patternTest(labels, ws.vectors, ws.project.computerTools.seed ?? 1);
       pattern.test = { ...result, at: Date.now() };
-      const said = result.pass ? `reproduced it, alpha ${fixed(result.alpha)}; ${result.inPattern} of ${result.left} unread answers in it` : `could not reproduce it, alpha ${result.alpha === null ? 'not judged' : fixed(result.alpha)}`;
+      const said = result.pass ? `reproduced it, alpha ${fixed(result.alpha)}; ${result.inPattern} of ${result.left} answers not opened for coding in it` : `could not reproduce it, alpha ${result.alpha === null ? 'not judged' : fixed(result.alpha)}`;
       ws.project.history.add(`Pattern confirmation, “${pattern.name}”: second test, a classifier learned from ${labels.yes.length} answers in the pattern and ${labels.no.length} outside it ${said} (Krippendorff’s alpha on held-out answers, 5 folds)`);
       ws.save();
       ws.focusNext('patternTestRun');

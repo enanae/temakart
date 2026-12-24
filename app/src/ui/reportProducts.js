@@ -263,7 +263,7 @@ function unusedHtml(ws) {
 // answers, and the blind check in Pattern confirmation.
 const PATTERN_QUOTES = 2;
 const testLine = ({ test, decision }) => (!test ? (decision ? ' Computational test: not run.' : '') : test.pass
-  ? ` The computer finds it from the coding (alpha ${test.alpha.toFixed(2)}), in ${test.inPattern} of ${test.left} unread answers.`
+  ? ` The computer finds it from the coding (alpha ${test.alpha.toFixed(2)}), in ${test.inPattern} of ${test.left} answers not opened for coding.`
   : ` The computer cannot find it from the coding (alpha ${test.alpha === null ? 'not computable' : test.alpha.toFixed(2)}).`);
 const decisionLine = ({ decision }) => (decision ? `<p class="small"><b>${CHOICE_NAMES[decision.choice]}</b>${decision.why ? `: <span data-own>${esc(decision.why)}</span>` : ''}</p>` : '');
 function patternsHtml(ws, context) {
