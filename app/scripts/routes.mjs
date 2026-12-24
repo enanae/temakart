@@ -495,10 +495,11 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     if (k === 0) {
       // design round 37: with a code typed, adding it is the next move.
       // The mark follows on the next frame; headless WebKit can take longer
-      // than 50 ms to draw one, so wait up to a second for it.
+      // than 50 ms to draw one, and on a busy machine longer than a second
+      // (24 Dec), so wait up to five for it.
       // Seen once is enough: read again, it can fall in the one frame after the
       // similar answers arrive and the screen is redrawn.
-      const filled = await page.waitForFunction(() => /^Apply (code|category)/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).then(() => true, () => false);
+      const filled = await page.waitForFunction(() => /^Apply (code|category)/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 5000 }).then(() => true, () => false);
       const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
       if (!filled) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
       else seen.add('typing a code fills Apply code');
