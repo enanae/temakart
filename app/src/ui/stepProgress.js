@@ -227,12 +227,13 @@ export function stepRule(method, count) {
     const who = method && (READ_ALL[`${method.id}/${method.kind}`] ?? READ_ALL[method.id]);
     // Week 6 (method teachers): the sources ask for repeated reading
     // (immersion), so "once" misstated them.
+    if (method?.kind === 'malterud') return `${who}: read all the answers for an overall impression before you code`;
     return who ? `${who}: read all the answers, more than once if you can, before you code` : 'read every answer before you code';
   }
   if (count.end === `${PART.REMAINING} coded`) return laterCodingRule(method);
   if (count.end === `${PART.FIRST} coded`) return 'the remaining answers come in a later step';
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
-  if (method?.kind === 'tjora') return 'Tjora 2021: test each code: could you have made it before reading?';
+  if (method?.kind === 'tjora') return 'test each code: could you have made it before reading?';
   if (method?.kind === 'classic') return 'Glaser and Holton 2004: code openly until you see a core category';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
   return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code the whole dataset; an answer may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';

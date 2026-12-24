@@ -304,11 +304,11 @@ const STEP_PURPOSES = {
 // survey answers alike.
 const VARIANT_PURPOSES = {
   'gt/classic|Open coding': 'Code incident by incident, and ask of each: what is the main concern here, what category does this incident point to, and what is happening? Go on until you see a core category (Glaser and Holton 2004).',
-  'ta/codebook|Integrative themes and links': 'Compare two codes or themes and write how they relate. A theme that runs through several clusters is an integrative theme: add it at the top level of the template (King 2012).',
+  'ta/codebook|Integrative themes and links': 'Compare two codes or themes and write how they relate. A theme that runs through several clusters is an integrative theme (King 2012). Add it at the top level of the template.',
   'abd/timmermans|Report': 'The surprises, the explanations you kept or dropped and the answers behind them, with your categories and quotes.',
   'phen/akerlind|Each student’s answers whole': 'Read each student’s answers together, as one account, more than once, and note first ideas about ways of seeing (Åkerlind 2005).',
-  'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under”, as far as is reasonable; two levels can be enough (Elo and Kyngäs 2008).',
-  'qca/eloKyngas|Making sense of the data': 'Read the material through several times, one student or one question at a time, to make sense of the data and the whole. Decide on your unit of analysis, and whether you look at the manifest content only or the latent content too (Elo and Kyngäs 2008).',
+  'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under”, as far as is reasonable (Elo and Kyngäs 2008); two levels can be enough.',
+  'qca/eloKyngas|Making sense of the data': 'Read the material through several times, to make sense of the data and the whole. Decide on your unit of analysis, and whether you look at the manifest content only or the latent content too (Elo and Kyngäs 2008).',
   'qca/graneheim|Reading for a sense of the whole': 'Read all the answers through several times, one student or one question at a time, for a sense of the whole (Graneheim and Lundman 2004).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
   'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
@@ -345,9 +345,9 @@ const VARIANT_PURPOSES = {
   'qca/malterud|Code groups and subgroups': 'Put codes that belong together in a code group, then sort each code group into subgroups with “Group under” (Malterud 2012).',
   'qca/malterud|Synthesising': 'For each code group, write an analytic text from its condensates, with a quote that shows it, and check it against the whole data (Malterud 2012).',
   // Design round 52: Tjora (2021), stepwise-deductive induction.
-  'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory. Test each code: could you have made it before you read the answers? Then it says what the answer is about, not what the student says (Tjora 2021).',
-  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Test each group: are its codes about the same thing, and does it matter for your question? Codes that do not can stay outside the groups (Tjora 2021).',
-  'gt/tjora|Concept development': 'Develop one or more concepts from your code groups. Test each concept: does it say more than the name of the group, and does it fit the codes below it? A concept may cover several groups, and not every group needs one (Tjora 2021).',
+  'gt/tjora|Empirical close coding': 'Code close to the words in the answers, not in the words of your questions or theory (Tjora 2021). Codes are often in the students’ own words (in vivo codes). Test each code: could you have made it before you read the answers? Then it says what the answer is about, not what the student says.',
+  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Test each group: are its codes about the same thing (Tjora 2021), and does it matter for your question? Codes that do not can stay outside the groups.',
+  'gt/tjora|Concept development': 'Develop one or more concepts from your code groups, and test each one against the codes below it (Tjora 2021). Does it say more than the name of the group? A concept may cover several groups, and not every group needs one.',
   'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report. Ask what changes over time, and under which conditions, and fill in the categories that are thin (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
   // Design round 54 (method review, 8 Dec 2026): each step says the job
@@ -360,8 +360,8 @@ const VARIANT_PURPOSES = {
   'abd/timmermans|Outliers': 'Read the answers least like the others. An unusual answer is not yet a surprise: which ones do the theories you bring not explain?',
   // Method review A10: in abductive analysis negative cases test the new
   // explanation, not a code (Timmermans and Tavory 2012).
-  'abd/timmermans|Possible explanations': 'Write what would explain the surprising answers, more than one explanation of the same surprise if you can. Then look among other answers for ones that contradict it. Go back to the coding, or on to the categories, as often as you need (Timmermans and Tavory 2012).',
-  'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation (Timmermans and Tavory 2012).',
+  'abd/timmermans|Possible explanations': 'Write what would explain the surprising answers, more than one explanation of the same surprise if you can (Timmermans and Tavory 2012). Then look among other answers for ones that contradict it. Go back to the coding, or on to the categories, as often as you need.',
+  'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation.',
   'sum/hsiehShannon|Choose search terms': 'Choose the search terms: words or phrases from your question or from the literature (Hsieh and Shannon 2005). The word frequencies show which words the answers use. Look for other words for the same thing too, such as euphemisms.',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
