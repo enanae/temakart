@@ -20,7 +20,8 @@ const METHODS_OWN = {
 const ADDED_IN = {
   intercoder: ['dca/hsiehShannon'],
   noCodeFits: ['dca/mayringDeductive'],
-  negativeCases: ['dca/mayringDeductive'],
+  negativeCases: ['dca/hsiehShannon', 'dca/mayringDeductive'],
+  outliers: ['abd/timmermans'],
   growTheme: ['ta/codebook', 'ta/reliability'],
 };
 
@@ -31,6 +32,7 @@ const WHY = {
   noCodeFits: 'to find gaps in your codebook',
   negativeCases: 'to look for answers that do not fit your codes',
   growTheme: 'to find answers you may have missed',
+  outliers: 'to find answers unlike the others',
 };
 
 const names = (list, { id, kind }) => list.includes(id) || list.includes(`${id}/${kind}`);

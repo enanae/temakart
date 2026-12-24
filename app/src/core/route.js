@@ -314,6 +314,7 @@ const VARIANT_PURPOSES = {
   'ta/reliability|Code all answers': 'Code the remaining answers with the codebook the two coders agreed on.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
   'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton and Booth 1997).',
+  'phen/akerlind|Categories of description': 'Read each student’s answers together, as one account, and place the account in a category of description. Revise the categories where accounts fit none (Åkerlind 2005).',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
   'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
   'phen/akerlind|Test categories against the answers': 'Read each student’s answers together and place the account in your draft categories, at the most inclusive level it reaches. Revise the categories where accounts fit none (Åkerlind 2005).',
@@ -338,9 +339,9 @@ const VARIANT_PURPOSES = {
   'qca/malterud|Synthesising': 'For each code group, write an analytic text from its condensates, with a quote that shows it, and check it against the whole data (Malterud 2012).',
   // Design round 52: Tjora (2021), stepwise-deductive induction.
   'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory (Tjora 2021).',
-  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Go on until every code is in a group (Tjora 2021).',
-  'gt/tjora|Concept development': 'Name a concept for each code group: say what the group is about, and check that the concept fits the codes in it (Tjora 2021).',
-  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them; code the remaining answers for those (Strauss and Corbin 1990).',
+  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it (Tjora 2021).',
+  'gt/tjora|Concept development': 'Develop one or more concepts from your code groups: say what each concept is about, and check that it fits the codes (Tjora 2021). A concept may cover several groups.',
+  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them, in the report (Strauss and Corbin 1990). You can also code the remaining answers for the core.',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
   // Design round 54 (method review, 8 Dec 2026): each step says the job
   // its own kind gives it.
@@ -348,8 +349,8 @@ const VARIANT_PURPOSES = {
   'ta/codebook|First template of codes': 'Group the codes from preliminary coding into a first template: themes, with codes under them (King 2012).',
   'hyb/fereday|Connect codes and identify themes': 'Put codes that belong together, from the codebook and from the answers, under a theme and name it (Fereday and Muir-Cochrane 2006).',
   'hyb/fereday|Check against the data': 'Go back to the answers, theme by theme: does each coded answer fit its theme? Move or remove the ones that do not (Fereday and Muir-Cochrane 2006).',
-  'gt/computational|Pattern confirmation': 'Check each pattern on answers it was not found in: read a sample blind and decide whether the pattern holds (Nelson 2020).',
-  'abd/timmermans|Outliers': 'Read the answers least like the others: which ones surprise you, in the light of the theories you bring (Timmermans and Tavory 2012)?',
+  'gt/computational|Pattern confirmation': 'Check each pattern: read a sample of answers blind and decide whether its name holds. Nelson (2020) confirms patterns with further computational techniques; the second test is one of these.',
+  'abd/timmermans|Outliers': 'Read the answers least like the others. An unusual answer is not yet a surprise: which ones do the theories you bring not explain?',
   // Method review A10: in abductive analysis negative cases test the new
   // explanation, not a code (Timmermans and Tavory 2012).
   'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation (Timmermans and Tavory 2012).',

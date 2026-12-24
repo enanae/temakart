@@ -17,7 +17,7 @@
 .catTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}
 .catTiles + .boardWrap .cats{grid-template-columns:1fr}
 .catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
-.catTile .catTileName{justify-self:start;font-weight:600;text-align:left}
+.catTile .catTileName{justify-self:start;font-weight:600;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper));border-color:var(--ink)}
 .catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18)} /* an open theme keeps its own colour */
 .catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}

@@ -92,7 +92,8 @@ function notCompared(project) {
   return left > 0 ? `${count(left, 'answer')} of the sample ${left === 1 ? 'was' : 'were'} not coded a second time and ${left === 1 ? 'is' : 'are'} left out.` : '';
 }
 
-function settledWords(project) {
+// What became of the answers coded differently, never more than the records show.
+export function settledWords(project) {
   const differ = disagreements(project).length;
   const settled = Object.keys(project.coders.decisions).length;
   if (!differ) return 'No answer was coded differently.';

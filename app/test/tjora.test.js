@@ -27,7 +27,7 @@ test('the route is Tjora’s steps, each opening the screen for that job', () =>
   ]);
   for (const step of steps) assert.ok(step.purpose, `${step.label} says what it is for`);
   assert.match(steps[1].purpose, /own words \(in vivo codes\)/);
-  assert.match(steps[2].purpose, /until every code is in a group/);
+  assert.match(steps[2].purpose, /codes that belong together in a code group/);
   assert.match(steps[3].purpose, /concept/);
 });
 
@@ -52,7 +52,7 @@ test('the deductive tests are the loop over the three stages, and nothing Tjora 
 
 test('the methods draft names stepwise-deductive induction and its source', () => {
   const text = methodDraft(tjora(), { answers: 4, students: 4, modelId: null, groupNames: [], toolOn: () => false, version: 'x' }).map((s) => s.text).join(' ');
-  assert.match(text, /Tjora’s stepwise-deductive induction \(Tjora 2021\)/);
+  assert.match(text, /follows stepwise-deductive induction \(Tjora 2021\)/);
 });
 
 test('the coding step asks for codes close to the student’s words, not in your own', () => {

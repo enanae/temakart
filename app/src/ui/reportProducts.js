@@ -6,6 +6,7 @@
 // fits (directed content analysis), surprises per theory brought
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
+import { relevanceOf, wholeUnit, UNIT_ROLES } from '../core/meaningUnits.js';
 import { rareVariables, TOO_FEW } from '../core/reliabilityDraft.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { esc } from './dom.js';
@@ -171,11 +172,16 @@ function agreementHtml(ws, context) {
 
 function noCodeHtml(ws, context) {
   const { project } = ws;
-  const left = context.answers.filter((a) => project.readAnswers.has(a.id) && !project.codes.codesOf(a.id).length);
+  // Answers judged not relevant are left out of the analysis: that no code
+  // fits them is not what was found (as residueOf counts them).
+  const uncoded = context.answers.filter((a) => project.readAnswers.has(a.id) && !project.codes.codesOf(a.id).length);
+  const leftOut = (a) => relevanceOf(project.judgements, wholeUnit(a.id))?.role === UNIT_ROLES.NOT_RELEVANT;
+  const left = uncoded.filter((a) => !leftOut(a));
+  const outside = uncoded.length - left.length;
   const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
     ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}"`)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
-    <p class="small">${plural(left.length, 'answer')} opened for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
+    <p class="small">${plural(left.length, 'answer')} opened for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.${outside ? ` ${plural(outside, 'more answer')} marked not relevant.` : ''}</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
@@ -216,7 +222,7 @@ function relationsHtml(ws, context) {
   const items = relations.relations.map((r) => {
     const { supports, contradicts } = evidenceFor(ws.project, relationLabel(r.id));
     const against = contradicts.map((id) => context?.answersById.get(id)).filter(Boolean);
-    const tally = supports.length || contradicts.length ? `<p class="small">${plural(supports.length, 'answer')} ${supports.length === 1 ? 'supports' : 'support'} it; ${plural(contradicts.length, 'answer')} ${contradicts.length === 1 ? 'contradicts' : 'contradict'} it.</p>` : '';
+    const tally = supports.length || contradicts.length ? `<p class="small">${plural(supports.length, 'answer')} ${supports.length === 1 ? 'supports' : 'support'} it; ${plural(contradicts.length, 'answer')} ${contradicts.length === 1 ? 'contradicts' : 'contradict'} it.</p>` : '<p class="small">No answer marked as supporting it yet.</p>';
     return `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}${tally}${evidenceQuotesHtml(context, against, `rel-${r.id}`)}</li>`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the ${groupWords(ws.project.method).many} relate</h4>

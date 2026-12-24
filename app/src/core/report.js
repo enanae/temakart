@@ -4,6 +4,7 @@
 // has one of the category's codes. Pure functions: no interview text is
 // copied, quotes are drawn from the answers when shown.
 import { sameName } from './names.js';
+import { placesAccounts } from './accounts.js';
 import { methodById, kindOf } from './methods.js';
 
 // The product each method ends in, as its authors name it (epic D0). The
@@ -18,7 +19,8 @@ export const PRODUCTS = Object.freeze({
   taReliability: 'Themes with counts, agreement and quotes',
   gt: 'Theory: the core category, how the categories relate, and the memos by date',
   phen: 'Outcome space: categories of description, what separates them, and quotes',
-  dca: 'Codes with quotes, and the answers no code fits',
+  phenAccounts: 'Outcome space: categories of description, what separates them, and quotes',
+  dca: 'Categories with quotes, and the answers no code fits',
   quant: 'Frequency tables and agreement between coders',
   abd: 'Surprises for each theory you bring, and the categories with quotes',
   fw: 'Framework matrix and quotes',
@@ -55,6 +57,7 @@ export const EXTRAS = Object.freeze({
   taReliability: ['counts', 'agreement'],
   gt: ['relations', 'memos'],
   phen: ['separates'],
+  phenAccounts: ['separates'],
   dca: ['noCode', 'unused'],
   abd: ['surprises', 'memos'],
   hyb: ['relations', 'unused'],
@@ -93,6 +96,8 @@ export function productName(project, { planned = false } = {}) {
   if (WITHOUT_AGREEMENT[profile] && !planned && !hasSecondCoder(project)) return WITHOUT_AGREEMENT[profile];
   // Plan 4, week 3 (teachers): the constructivist kind in Charmaz's words.
   if (project.method?.id === 'gt' && project.method.kind === 'constructivist') return 'Theoretical categories, how they relate, and the memos by date';
+  // Plan 8: Mayring's deductive categories hold no codes.
+  if (project.method?.kind === 'mayringDeductive') return 'Main categories with counts and quotes, and the answers no category fits';
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
   // by the themes (latent content), then the categories.
@@ -123,11 +128,15 @@ export function quotesByCategory(project) {
   const codesOf = (quote) => codesOfQuote(project, quote);
   const book = project.categories;
   const numbers = numberTree(book);
+  // Whole accounts placed (Åkerlind): a quote follows its student's place.
+  const accounts = placesAccounts(project.method);
   const groups = book.ordered().map((category) => {
     const inIt = (code) => category.codes.some((c) => sameName(c, code));
-    return { category, codes: category.codes, quotes: quotes.filter((q) => codesOf(q).some(inIt)), number: numbers.get(category.id), depth: book.depthOf(category) };
+    const belongs = accounts ? (q) => project.placedIn(category).has(String(q.personId)) : (q) => codesOf(q).some(inIt);
+    return { category, codes: category.codes, quotes: quotes.filter(belongs), number: numbers.get(category.id), depth: book.depthOf(category) };
   });
-  const loose = quotes.filter((q) => !codesOf(q).some((code) => project.categories.categoryOf(code)));
+  const placed = accounts ? project.placedStudents() : null;
+  const loose = quotes.filter((q) => (accounts ? !placed.has(String(q.personId)) : !codesOf(q).some((code) => project.categories.categoryOf(code))));
   return { groups, loose };
 }
 

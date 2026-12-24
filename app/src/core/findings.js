@@ -70,7 +70,7 @@ const STORYLINES = {
   // Plan 4, week 3 (teachers, two rounds): "storyline" is Strauss and
   // Corbin's word, and Charmaz treats a single core category as optional.
   constructivist: { name: 'Integrating the categories', prompt: 'How your theoretical categories fit together and what process they show, from your sorted memos and diagrams; a core category is optional (Charmaz 2014).' },
-  classic: { name: 'Theory around the core variable', prompt: 'How the core variable explains what the students are mainly concerned with, and how the other categories relate to it, written from your sorted memos (Glaser 1978).' },
+  classic: { name: 'Theory around the core category', prompt: 'How the core category explains what the students are mainly concerned with, and how the other categories relate to it, written from your sorted memos (Glaser 1978).' },
   tjora: { name: 'Concepts', prompt: 'Each concept and what it says in answer to your research question, tested against the code groups below it (Tjora 2021).' },
 };
 

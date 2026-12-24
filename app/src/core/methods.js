@@ -70,7 +70,7 @@ export const TOOLS = Object.freeze([
   // condensate per code group, on the report page beside its coded answers.
   // methodOnly: it needs its method's words (writingWords), so "Your own
   // choice of tools" does not offer it (design round 52).
-  { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, methodOnly: true },
+  { id: 'condensation', note: 'Write a condensate for each subgroup: its meaning units retold as one text in the first person, as if one participant spoke (Malterud 2012).', name: 'Condensation', built: true, phase: true, methodOnly: true },
   { id: 'report', note: 'Your codes and categories with counts and quotes.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
@@ -218,7 +218,7 @@ export const METHODS = Object.freeze([
         stepsBefore11: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical sampling and saturation', 'newCodesCurve'], ['Report', 'report']] },
-      { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'Computer-led pattern detection with clustering or topic models, guided reading to refine the patterns, then a confirmation test on answers they were not found in (Nelson 2020). Not a constant-comparison process theory.',
+      { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'Computer-led pattern detection with clustering or topic models, guided reading to refine the patterns, then a test of whether the patterns hold (Nelson 2020). Not a constant-comparison process theory.',
         // Design round 29: Nelson's confirmation tests the refined codes
         // across all the answers, so Pattern confirmation opens Negative
         // cases (answers a code may have missed or may not fit); it opened
@@ -265,7 +265,7 @@ export const METHODS = Object.freeze([
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', does: 'Codes from theory; a new code only for what fits none', cite: 'Hsieh and Shannon 2005', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
         steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
+      { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category assignment, Mayring 2014).',
         steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Main categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },
@@ -299,7 +299,7 @@ export const METHODS = Object.freeze([
     about: 'You start from chosen words, count them, and then read each use in context to find out what it means.',
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
-      { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
+      { id: 'hsiehShannon', name: 'Hsieh and Shannon', cite: 'Hsieh and Shannon 2005', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
         steps: [['Choose search terms', 'wordCounts'], ['Concordance (keyword in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
@@ -337,7 +337,7 @@ export const METHODS = Object.freeze([
     kinds: [
       // Design round 54 (abductive A1): abduction is not deduction plus
       // induction, so coding reads as open coding, with theories beside it.
-      { id: 'timmermans', start: 'inductive', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
+      { id: 'timmermans', start: 'inductive', name: 'Timmermans and Tavory', cite: 'Timmermans and Tavory 2012', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
         // Routes version 16 (method review A4, A11): grouping codes and
         // relating them (code equations, Vila-Henninger 2024) come after
         // the surprises, which drive the analysis.

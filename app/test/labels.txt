@@ -450,7 +450,6 @@ Mayring 2014, deductive	field: citation (Mayring 2014, deductive category applic
 Mayring 2014, inductive	field: citation (Mayring 2014, inductive category formation)
 Mayring, deductive	field: Mayring 2014, deductive category application
 Mayring, inductive	field: Mayring 2014, inductive category formation
-Mayring’s deductive variant	field: Mayring 2014, deductive category application
 Mayring’s inductive variant	field: Mayring 2014, inductive category formation
 Meaning units and coding	field: Graneheim and Lundman 2004, meaning units
 Memo	guide (kept list)
@@ -1169,7 +1168,6 @@ Cleared the condensate of “…”	plain: audit trail line (design round 53)
 Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; Charmaz 2014); the side panel of the report step
 Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
-Coded answers…	field: coded segments (CAQDAS); as the side panel of coding steps
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong et al. 2007); software: Word
 Quotes not in the analysis text:	plain: export heading for quotes chosen but not placed in the analysis (design round 53; “the text” was read as the answer, plan 6 week 3)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
@@ -1422,7 +1420,6 @@ Your … beside your partner’s	plain: view heading, side by side (round 16)
 Not started	plain: a theme whose analysis has no text yet (round 16 walk, cause 3)
 One at a time	plain: back to writing one theme at a time (round 16 walk, cause 3)
 Show all	plain: the same words as the step list's Show all (round 16 walk, cause 3)
-Theory around the core variable	field: Glaser 1978 (core variable), classic GT result (round 16 walk, cause 4)
 Concepts	field: Tjora 2021 (concept development), result of stepwise-deductive induction (round 16 walk, cause 4)
 Themes (latent)	field: Graneheim and Lundman 2004 (latent content), round 16 walk cause 4
 Runs through	plain: a theme as a thread of meaning through categories (Graneheim and Lundman 2004)
@@ -1839,3 +1836,6 @@ Quotes in this file	plain: read aloud name of the list of quotes the file will h
 Your own text in this file	plain: what the person wrote themselves that the file will hold
 Quotes from all … students shown	plain: how much of the list has been on the screen (Nielsen: visibility of system status)
 (too few)	plain: beside an alpha from too few answers, as the note under the table says
+Theory around the core category	field: Glaser with Holton 2004 (core category and core variable name the same thing); the word used on the other steps (plan 8, part 1)
+Two coders coded … independently.…	field: intercoder reliability, independent coding (Neuendorf 2017); a sentence of the methods draft (plan 8, part 1)
+Strauss and Corbin 1998	field: citation for the saturation line (Basics of Qualitative Research, second edition)

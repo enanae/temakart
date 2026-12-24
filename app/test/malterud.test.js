@@ -57,5 +57,5 @@ test('condensation is offered only by its method, not in Your own choice of tool
 
 test('the methods draft names systematic text condensation and its source', () => {
   const text = methodDraft(malterud(), { answers: 4, students: 4, modelId: null, groupNames: [], toolOn: () => false, version: 'x' }).map((s) => s.text).join(' ');
-  assert.match(text, /Malterud’s systematic text condensation \(Malterud 2012\)/);
+  assert.match(text, /follows systematic text condensation \(Malterud 2012\)/);
 });
