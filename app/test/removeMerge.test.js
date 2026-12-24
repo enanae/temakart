@@ -9,7 +9,7 @@ test('the step where codings are compared shares the codebook in place, with no 
   const coder = await step('dca', 'mayringDeductive', 'Coding consistency');
   assert.ok(coder.$('#tabBody #shareBook'), 'sharing sits in the step');
   assert.equal(coder.$('#toBook'), null, 'no "Go to Codebook" door');
-  const book = await step('dca', 'mayringDeductive', 'Coding guideline: definition, anchor example, coding rule');
+  const book = await step('dca', 'mayringDeductive', 'Coding guideline');
   assert.equal(book.$('#shareBook'), null, 'where a Second coder step shares, the codebook step does not');
 });
 

@@ -33,7 +33,7 @@ export const ROUTES_VERSION = 23;
 // its mark (design round 39: the grounded theory saturation step also
 // holds theoretical sampling).
 export const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes', 'Two coders, a sample': 'Reliability before coding (pilot)',
-  'Coding agenda: definition, anchor example, coding rule': 'Coding guideline: definition, anchor example, coding rule', 'Trial coding and revision': 'Trial coding, then final coding', 'Themes and counts': 'Themes',
+  'Coding agenda: definition, anchor example, coding rule': 'Coding guideline', 'Trial coding and revision': 'Trial coding, then final coding', 'Themes and counts': 'Themes',
   // Plan 8, parts 2 and 3: names that also hold for a person who works alone.
   'Second coder': 'Coding consistency', 'Two coders code a sample': 'Test the reliability of the codes', 'Test the codes with a second coder': 'Test the reliability of the codes', 'Intercoder reliability': 'Reliability before coding (pilot)',
   'Coding comparison': 'Coding consistency', 'Pilot reliability': 'Reliability before coding (pilot)', 'Final reliability': 'Reliability after coding (final)' });

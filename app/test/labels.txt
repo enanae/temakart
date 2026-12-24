@@ -1842,7 +1842,7 @@ Possible explanations	field: abduction forms new explanations of surprising evid
 Coding consistency	field: Zhang and Wildemuth 2009, step 6 “Assess Your Coding Consistency” (plan 8, part 3)
 Reliability after coding (final)	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002 (plan 8, part 3)
 Reliability before coding (pilot)	field: Neuendorf 2002 ch. 6, “Pilot and Final Reliabilities”; Lombard, Snyder-Duch and Bracken 2002, pilot test (plan 8, part 3)
-Coding guideline: definition, anchor example, coding rule	field: Mayring 2014, coding guideline
+Coding guideline	field: Mayring 2014, coding guideline
 Trial coding, then final coding	field: Mayring 2014, trial run, then the final working through the material (plan 8, part 3)
 The coding guideline is revised	field: Mayring 2014, revision of the coding guideline
 Wrote a possible explanation: …	field: Timmermans and Tavory 2012 (audit trail)

@@ -212,7 +212,9 @@ function evidenceQuotesHtml(context, answers, key) {
 }
 
 // Abductive analysis: each theory brought, what it predicts, and the
-// answers marked surprising for it, where new theory starts.
+// answers marked surprising for it, where new theory starts. All of them are
+// beside the explanations, in their step.
+const SURPRISES_SHOWN = 3;
 function surprisesHtml(ws, context) {
   const book = ws.project.theories;
   if (!book.size) return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>
@@ -220,12 +222,12 @@ function surprisesHtml(ws, context) {
   const fitting = (theory) => evidenceFor(ws.project, theoryLabel(theory.id)).supports.length; // story B2
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
-    const items = answers.map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
+    const items = answers.slice(0, SURPRISES_SHOWN).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
       ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}"`)}
       ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: <span data-own>${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</span></p>` : ''}</li>`).join('');
     return `<h5 data-own>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: <span data-own>${esc(ws.project.deid.shown(theory.predicts, null))}</span></p>` : ''}
-      <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}${fitting(theory) ? `; ${plural(fitting(theory), 'answer')} marked as fitting it` : ''}</p>
+      <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}${answers.length > SURPRISES_SHOWN ? `, ${SURPRISES_SHOWN} shown (all are in the step “Possible explanations”)` : ''}${fitting(theory) ? `; ${plural(fitting(theory), 'answer')} marked as fitting it` : ''}</p>
       ${items ? `<ul class="reportQuotes">${items}</ul>` : ''}`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>${theories}</section>`;

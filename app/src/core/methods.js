@@ -274,8 +274,8 @@ export const METHODS = Object.freeze([
       { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category assignment, Mayring 2014).',
         // Routes version 23 (plan 8): the category system is settled before any
         // answer is coded, and the trial ends in a coding of all the answers.
-        steps: [['Coding guideline: definition, anchor example, coding rule', 'codeCards'], ['Main categories', 'categories'], ['Trial coding, then final coding', 'readCode'], ['Counts per category', 'report']],
-        stepsBefore16: [['Coding guideline: definition, anchor example, coding rule', 'codeCards'], ['Trial coding, then final coding', 'readCode'], ['Main categories', 'categories'], ['Counts per category', 'report']] },
+        steps: [['Coding guideline', 'codeCards'], ['Main categories', 'categories'], ['Trial coding, then final coding', 'readCode'], ['Counts per category', 'report']],
+        stepsBefore16: [['Coding guideline', 'codeCards'], ['Trial coding, then final coding', 'readCode'], ['Main categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },
   {
