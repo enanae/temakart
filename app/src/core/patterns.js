@@ -186,6 +186,17 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   return was;
 }
 
+// Plan 9, part 2: the answers Pattern refinement asks the person to read are
+// the ones in the named patterns, not the whole file (Nelson 2020: guided deep
+// reading). Every answer until a pattern is named, as the step then says.
+export function answersToRefine(project, answers) {
+  if (!keepsImportedApart(project.method)) return answers;
+  const { patterns } = project.computerTools;
+  if (!patterns.length) return answers;
+  const inPatterns = new Set(patterns.flatMap((p) => p.answerIds));
+  return answers.filter(({ id }) => inPatterns.has(id));
+}
+
 // The answer ids a reading scope covers, in reading order, or null for a
 // scope that is not a pattern. runAnswerIds: every answer id in the run
 // shown (for the unnamed clusters).

@@ -18,7 +18,7 @@ function thingOf(value) {
   return { kind: value.slice(0, at), ref: value.slice(at + 1) };
 }
 
-const codesFor = (project) => project.relations.selectiveCodes(project.categories, project.codes.names());
+const codesFor = (project) => project.codesForCore();
 
 export function renderSelectiveTab(body, ws) {
   const { project } = ws;
@@ -78,13 +78,8 @@ function relatedHtml(ws) {
     <ul class="focusList">${rows}</ul>`;
 }
 
-// The answers with none of the selective codes, not marked as off the core.
-function remaining(ws) {
-  const { project } = ws;
-  const codes = codesFor(project).map((c) => c.toLowerCase());
-  return ws.order.map((i) => ws.answers[i].id).filter((id) => !project.relations.notRelevant.has(id)
-    && !project.codes.codesOf(id).some((c) => codes.includes(c.toLowerCase())));
-}
+// The answers with none of the selective codes, in mixed order.
+const remaining = (ws) => ws.project.remainingForCore(ws.order.map((i) => ws.answers[i].id));
 
 function queueHtml(ws) {
   const { project } = ws;

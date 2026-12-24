@@ -76,7 +76,7 @@ test('every method that codes twice counts its later step on the remaining answe
     const { steps } = open(id, kind).routeNav;
     return steps.some((_, i) => isLaterCoding(steps, i));
   }).map((pair) => pair.join('/'));
-  assert.deepEqual(twice.sort(), ['fw/gale', 'quant/emergent', 'ta/codebook', 'ta/reliability']);
+  assert.deepEqual(twice.sort(), ['fw/gale', 'gt/classic', 'gt/constructivist', 'quant/emergent', 'ta/codebook', 'ta/reliability']);
 });
 
 test('a second coding that is not compared says so on its step', () => {

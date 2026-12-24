@@ -12,7 +12,7 @@ import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
 import { hasAnalysis } from '../core/analysis.js';
-import { keepsImportedApart } from '../core/patterns.js';
+import { keepsImportedApart, answersToRefine } from '../core/patterns.js';
 import { sampleRuleOf } from '../core/firstSample.js';
 import { enoughRule } from '../core/enough.js';
 import { triedOn } from '../core/explanations.js';
@@ -42,8 +42,10 @@ const againOn = (ws, step) => {
   return project.codingPattern === null ? goingThroughAgain(project) : ws.patternScope?.()?.change ?? null;
 };
 const CODING = new Set(['readCode', 'preliminaryCoding']);
-// Whether the coding step now goes through a part with an end of its own. The
-// final test's sample is coded a second time: the step's end stays every answer.
+// Whether the Read list keeps to a part (a pattern, a sample). The line under
+// the title is about the whole step, so it waits meanwhile. The ring and what
+// is left never follow the Read list: 20 of 20 answers of a sample are not the
+// end of the step (plan 9, part 2).
 export const readsPart = ({ codingPattern }) => codingPattern !== null && codingPattern !== FINAL_TEST;
 export const isCoding = (tool) => CODING.has(tool);
 
@@ -75,11 +77,10 @@ function shareOf(ws, step) {
     }
     case 'readCode':
     case 'preliminaryCoding': {
-      const scope = readsPart(project) ? ws.patternScope?.() : null;
       const again = againOn(ws, step);
       if (again) return of(again.all - again.ids.length, again.all);
-      if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
-      const { decided, coded, of: answers } = codingStepCount(ws, step);
+      const { decided, coded, of: answers, open: noTotal } = codingStepCount(ws, step);
+      if (noTotal) return null;
       return of(coded ? decided : 0, answers); // opening answers alone does not start coding
     }
     case 'codeCards': {
@@ -105,20 +106,24 @@ function shareOf(ws, step) {
 }
 
 // The coding step's own count, everywhere it is said (core/readForCoding.js).
-// While there is a first sample, its answers. Codes that came with the file
+// While there is a first sample, its answers; in Pattern refinement, the
+// answers in the patterns. Codes that came with the file
 // count only where the method does not keep them apart.
 export function codingCount(ws) {
   const { project } = ws;
-  return codingProgress(project, sampleOf(ws) ?? ws.answers ?? [], ownCodes(project));
+  return codingProgress(project, sampleOf(ws) ?? answersToRefine(project, ws.answers ?? []), ownCodes(project));
 }
 
 const ownCodes = (project) => (keepsImportedApart(project.method) ? (id) => project.ownCodesOf(id).length > 0 : undefined);
 
 // The same for one coding step: a method that codes twice (framework: Coding,
-// then Indexing) counts each step's own answers (core/codingPasses.js).
+// then Indexing) counts each step's own answers (core/codingPasses.js). open:
+// the step has no total yet. inPatterns: the total is the patterns' answers.
 export function codingStepCount(ws, step) {
   if (sampleOf(ws)) return { ...codingCount(ws), part: null };
-  return codingStepProgress(ws.project, ws.answers ?? [], ws.routeNav?.steps ?? [], step, ownCodes(ws.project));
+  const all = ws.answers ?? [];
+  const asked = answersToRefine(ws.project, all);
+  return { ...codingStepProgress(ws.project, asked, ws.routeNav?.steps ?? [], step, ownCodes(ws.project)), inPatterns: asked !== all };
 }
 
 // "opened for coding", or "coded" where every answer gets a code. "Read" is
@@ -134,10 +139,19 @@ const groupUnits = (method) => { const g = groupWords(method); return { unit: g.
 const SOURCE_COUNTS = {
   focusedCoding: (ws) => {
     const { project } = ws;
-    const coded = (ws.answers ?? []).filter((a) => project.codes.codesOf(a.id).length).map((a) => a.id);
-    if (!coded.length) return null;
-    const left = project.focused.chosen.length ? project.focused.remaining(coded, (id) => project.codes.codesOf(id)).length : coded.length;
-    return { done: coded.length - left, of: coded.length, unit: 'coded answer', units: 'coded answers', verb: 'with a focused code' };
+    const all = (ws.answers ?? []).map((a) => a.id);
+    const codesOf = (id) => project.codes.codesOf(id);
+    if (!all.some((id) => codesOf(id).length)) return null;
+    // The answers the step goes through: every one without a focused code.
+    const left = project.focused.chosen.length ? project.focused.remaining(all, codesOf).length : all.length;
+    return { done: all.length - left, of: all.length, unit: 'answer', verb: 'with a focused code' };
+  },
+  // Glaser and Holton (2004): the answers after the core category are coded only
+  // for it. Strauss and Corbin's selective coding integrates the categories, and
+  // has no answers of its own to go through.
+  selectiveCoding: ({ project, answers = [] }) => {
+    if (project.method?.kind !== 'classic' || !project.codesForCore().length) return null;
+    return { done: answers.length - project.remainingForCore(answers.map((a) => a.id)).length, of: answers.length, unit: 'answer', verb: 'coded for the core' };
   },
   newCodesCurve: (ws) => {
     const groups = groupsOf(ws.project);
@@ -197,14 +211,19 @@ export function stepCount(ws, step) {
     return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
-  if (readsPart(project)) return null; // reading a pattern has no total (design round 31)
+  if (readsPart(project)) return null;
   const inSample = sampleOf(ws);
-  const { done, coded, of, part } = codingStepCount(ws, step);
-  if (!of) return null;
+  const { done, coded, of, part, open, inPatterns } = codingStepCount(ws, step);
+  if (!of || open) return null;
   // Mayring 2014: categories and criterion are revised after part of the
   // material; here the first sample is that part (A5, decide-now).
   const revise = inSample && project.method?.kind === 'mayringInductive';
-  return { done, coded, of, ...(part ? { unit: 'answer on this step', units: 'answers on this step' } : { unit: 'answer' }), verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : part ? `${part} coded` : 'all coded' };
+  return { done, coded, of, ...unitWords(part, inPatterns), verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : part ? `${part} coded` : inPatterns ? 'patterns coded' : 'all coded' };
+}
+
+function unitWords(part, inPatterns) {
+  if (part) return { unit: 'answer on this step', units: 'answers on this step' };
+  return inPatterns ? { unit: 'answer in the patterns', units: 'answers in the patterns' } : { unit: 'answer' };
 }
 
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
@@ -218,6 +237,11 @@ const READ_ALL = {
 };
 // "3 of 8 categories": the count's unit, in the plural where it needs one.
 export const unitOf = (count) => (count.of === 1 ? count.unit : count.units ?? `${count.unit}s`);
+
+// A first coding with no total says how far it goes instead of a count (plan
+// 9 part 2, blind check: without it people coded on; the words are the step's
+// own note in core/methods.js).
+export const openCodingRule = (ws, step) => (isCoding(step.tool) && codingStepCount(ws, step).open ? 'Code the first few students’ answers, then go on to the codebook' : '');
 
 export function stepRule(method, count) {
   if (!count) return '';
@@ -233,6 +257,7 @@ export function stepRule(method, count) {
   if (count.end === `${PART.REMAINING} coded`) return laterCodingRule(method);
   if (count.end === `${PART.FIRST} coded`) return 'the remaining answers come in a later step';
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
+  if (count.end === 'patterns coded') return 'read each pattern, most typical answers first';
   if (method?.kind === 'tjora') return 'test each code: could you have made it before reading?';
   if (method?.kind === 'classic') return 'Glaser and Holton 2004: code openly until you see a core category';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
@@ -270,6 +295,7 @@ function heldWork(project, tool) {
   switch (tool) {
     case 'preconceptions': return Boolean(project.expectation?.text) || (project.theories?.size ?? 0) > 0;
     case 'explanations': return project.explanations.size > 0;
+    case 'preliminaryCoding': return project.codes.byAnswer.size > 0;
     case 'focusedCoding': return (project.focused?.chosen.length ?? 0) > 0;
     case 'relate':
     case 'selectiveCoding': return (project.relations?.relations.length ?? 0) > 0 || Boolean(project.relations?.core);

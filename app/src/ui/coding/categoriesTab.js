@@ -10,12 +10,12 @@ import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
 import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
-import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
+import { groupWords, levelName, propertiesLabel, startsFromCodebook } from '../../core/methods.js';
 import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
 import { writesMemosOnCategories } from '../../core/methodChecks.js';
-import { wireReadyLine } from './readyLine.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle, codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
@@ -117,6 +117,15 @@ function newCategoryTile(ws) {
   </div>`;
 }
 
+// Where the codebook is a step before this one, the codes are written there and
+// not while coding (plan 9: a new project with Mayring's deductive method).
+export function noCodesYet(ws) {
+  const { steps, current } = ws.routeNav;
+  const codebook = steps.findIndex((step) => step.tool === 'codeCards');
+  if (!startsFromCodebook(ws.project.method) || codebook < 0 || codebook > current) return ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>');
+  return readyLineHtml(ws, ws.project.words`No codes yet. Write them in “${steps[codebook].label}” first.`, { tab: steps[codebook].home.tab });
+}
+
 function looseBox(ws) {
   // Most students first, then by name, so the big codes are easy to find.
   // Round 6 (T11): in grounded theory, once focused codes are chosen,
@@ -136,8 +145,8 @@ function looseBox(ws) {
   return `<div class="loose pane" data-drop="loose">
     <h2>${ws.project.words`Codes in no ${g.one} yet`}</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. ${notShown ? ` ${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown; choose more focused codes in Focused coding.` : ''}` : ''}${loose.length ? (asksConcept(ws.project.method) ? ws.project.words` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
-    <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || ws.project.words`Press codes, then Move here on a ${g.one}.`}</div>
-    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : ws.project.words('<span class="small">No codes yet. Codes you apply while coding show up here.</span>'))}</div>
+    <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || (loose.length ? ws.project.words`Press codes, then Move here on a ${g.one}.` : '')}</div>
+    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : noCodesYet(ws))}</div>
   </div>`;
 }
 

@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beside, notYet } from '../src/ui/coding/categoryViews.js';
+import { noCodesYet } from '../src/ui/coding/categoriesTab.js';
+import { sourceOf } from './sourceText.js';
 import { wordsFor, codeNoun } from '../src/core/methodWords.js';
 import { groupWords } from '../src/core/methods.js';
 
@@ -50,4 +52,22 @@ test('a view with nothing to show yet says so in the ready line, with a way to t
   assert.match(html, /class="readyLine/);
   assert.ok(html.includes(`You have 3 codes and no ${groupWords(ws.project.method).many} yet.`));
   assert.match(html, /Open step 3, Generating initial themes/);
+});
+
+// Plan 9 part 2: Main categories comes before coding in Mayring's deductive
+// analysis, so "codes you apply while coding" are not what it waits for.
+test('where codes are written before coding, a grouping step without codes offers the step that writes them', () => {
+  const at = (method, current, steps) => ({ project: { method, words: wordsFor(method) }, routeNav: { current, steps } });
+  const codebook = { tool: 'codeCards', label: 'Coding guideline', number: 2, home: { tab: 'codebook' } };
+  const grouping = { tool: 'categories', label: 'Main categories', number: 3, home: { tab: 'categories' } };
+  const html = noCodesYet(at({ id: 'dca', kind: 'mayringDeductive' }, 1, [codebook, grouping]));
+  assert.match(html, /Write them in “Coding guideline” first\./);
+  assert.match(html, /Open step 2, Coding guideline/);
+  assert.match(noCodesYet(at(method, 1, [codebook, grouping])), /Codes you apply while coding show up here/);
+});
+
+test('an answer counts as opened for coding when a coding step shows it, not when the project loads', () => {
+  const source = sourceOf('ui/coding/codingWorkspace.js');
+  assert.match(source, /if \(this\.tab === 'code' && this\.answers\[this\.current\]\) this\.markRead\(this\.current\)/);
+  assert.doesNotMatch(source, /if \(!opening\) this\.markRead/);
 });

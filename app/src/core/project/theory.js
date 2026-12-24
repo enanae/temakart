@@ -12,6 +12,17 @@ import { EVIDENCE, theoryLabel, relationLabel, evidenceOf, setEvidence, forgetEv
 import { METHOD } from './shared.js';
 
 export class ProjectTheory {
+  // The codes of selective coding: the core category's and the ones that
+  // relate to it.
+  codesForCore() { return this.relations.selectiveCodes(this.categories, this.codes.names()); }
+
+  // The answers selective coding still asks for: with none of those codes, and
+  // not marked as not about the core.
+  remainingForCore(answerIds) {
+    const forCore = new Set(this.codesForCore().map((code) => code.toLowerCase()));
+    return answerIds.filter((id) => !this.relations.notRelevant.has(id) && !this.codes.codesOf(id).some((code) => forCore.has(code.toLowerCase())));
+  }
+
   // Epic H12: the round of the method's loop now under way, from 1.
   get round() { return this.rounds.length + 1; }
 

@@ -28,14 +28,14 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     return `${num(p.done)} of ${plural(p.of, p.unit)} read${sampleWords}`;
   }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
-    // Design round 31: reading a pattern has no total to finish; guided
-    // reading stops when new answers stop changing the pattern.
+    // Design round 31: guided reading of one pattern stops when new answers
+    // stop changing it, so the pattern's own line has no total.
     const scope = ws.patternScope?.();
     if (scope) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
       if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} opened for coding in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
       if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} opened for coding in theoretical sampling for “${scope.sample.name}”`;
-      return `${num(read)} read in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
+      return `${num(read)} opened for coding in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
     }
   }
   if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
@@ -43,9 +43,10 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     // gives the number of codes here, also when it is 0, so the line
     // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
-    const { done, coded, of, part } = codingStepCount(ws, step);
+    const { done, coded, of, part, open, inPatterns } = codingStepCount(ws, step);
     const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(coded)}`;
-    return `${num(done)} of ${num(of)} answers ${part ? 'on this step ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}`;
+    const answers = open ? plural(done, 'answer') : `${num(done)} of ${num(of)} answers`;
+    return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.
