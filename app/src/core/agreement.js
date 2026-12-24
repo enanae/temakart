@@ -180,7 +180,8 @@ export function weightedKappa(pairs, size) {
 // rest, shown beside them. Design round 54 (Q7): rarest is the value
 // fewest answers in the sample have from either coder, { value, n }.
 // variables: [{ name, values: [code], ordinal }].
-// Returns [{ name, answers, agreement, kappa, alpha, ordinal, oneEmpty, rarest }].
+// withValue: the answers with a value from either coder.
+// Returns [{ name, answers, agreement, kappa, alpha, ordinal, oneEmpty, rarest, withValue }].
 export const NO_VALUE = '\u0000no value';
 export function variableAgreement(mine, theirs, variables, within = null) {
   const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
@@ -194,7 +195,8 @@ export function variableAgreement(mine, theirs, variables, within = null) {
     const oneEmpty = units.filter(([a, b]) => (a === null) !== (b === null)).length;
     const counted = values.map((v) => ({ value: v, n: units.filter(([a, b]) => a === low(v) || b === low(v)).length }));
     const rarest = counted.length ? counted.reduce((least, c) => (c.n < least.n ? c : least)) : null;
-    const extra = { oneEmpty, rarest };
+    const withValue = units.filter(([a, b]) => a !== null || b !== null).length;
+    const extra = { oneEmpty, rarest, withValue };
     if (ordinal) {
       const order = values.map((v) => v.toLocaleLowerCase());
       const k = weightedKappa(both.map(([a, b]) => [order.indexOf(a), order.indexOf(b)]), order.length);

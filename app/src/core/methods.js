@@ -61,7 +61,7 @@ export const TOOLS = Object.freeze([
   // Quantitative content analysis only (onlyFor): it needs variables and a
   // codebook tested for agreement (expert panel, 8 Dec 2026).
   { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where its confidence is high enough, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
-  { id: 'intercoder', note: 'A second coder codes the same answers, or a share of them, alone; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Second coder', built: true },
+  { id: 'intercoder', note: 'A second coder, or you after a few days, codes the same answers again; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Coding comparison', built: true },
   // Plan 7: only where agreement is what the method reports (core/finalTest.js).
   { id: 'finalReliability', note: 'After the main coding, a random sample of the coded answers is coded again by the second coder, or by you, to test that agreement held to the end.', name: 'Final reliability', built: true, phase: true, methodOnly: true, onlyFor: ['quant'] },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
@@ -111,7 +111,9 @@ const PROFILES = {
   qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, newCodesCurve: WHY.curveReflexive, wholeMap: WHY.mapReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'noCodeFits', 'memos', 'categories', 'relate', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
-  taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
+  // Plan 8, part 2: no Theme suggestions step after the test, as codings
+  // accepted there are not covered by it; one switch away.
+  taReliability: { on: ['readCode', 'similar', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
   // refines them by reading, then checks them across the whole data.
   gtComputational: { on: ['patterns', 'readCode', 'similar', 'memos', 'negativeCases', 'compare', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
@@ -177,7 +179,7 @@ export const METHODS = Object.freeze([
       // intra- and intercoder check, and the results after it (Mayring 2014;
       // step model in Mayring's chapter, d-nb.info/1248197224/34).
       { id: 'mayringInductive', profile: 'qcaMayring', called: 'main categories', name: 'Mayring, inductive', does: 'Categories from the answers by a written selection criterion, revised after part of them', cite: 'Mayring 2014, inductive', codingWords: { hint: 'When a passage fits your definition, code it with a new category close to its words, at your level of abstraction, or with a category you already have (subsumption, Mayring 2014).', field: 'Add a category, at your level of abstraction' }, note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
-        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Second coder', 'intercoder'], ['Counts and quotes per category', 'report']],
+        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Coding comparison', 'intercoder'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
   },
@@ -198,7 +200,7 @@ export const METHODS = Object.freeze([
       { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest et al. 2012).',
         // Routes version 16 (method review F3): codebooks are also drafted
         // from the data (Boyatzis 1998; Guest et al. 2012).
-        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']],
+        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Test the reliability of the codes', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']],
         stepsBefore16: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
   },
@@ -287,11 +289,11 @@ export const METHODS = Object.freeze([
       // colleagues 2019, ch. 3). Emergent coding finds its variables in the
       // sample first, so its hypotheses still follow the codebook.
       { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', codingWords: FIXED_CODEBOOK, note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
-        steps: [['Hypotheses', 'hypotheses'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        steps: [['Hypotheses', 'hypotheses'], ['Codebook with definitions', 'codeCards'], ['Pilot reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']],
         stepsBefore19: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
         stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
       { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', codingWords: FIXED_CODEBOOK, note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
-        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Pilot reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Final reliability', 'finalReliability'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -311,7 +313,7 @@ export const METHODS = Object.freeze([
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
         // Design round 60 (expert review H2): stage 2, testing the codes, is
         // a second coder on a few answers (Fereday and Muir-Cochrane 2006).
-        steps: [['Codebook from theory', 'codeCards'], ['Test the codes with a second coder', 'intercoder'], ['Summarising the data', 'familiarisation'], ['Code with the codebook', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        steps: [['Codebook from theory', 'codeCards'], ['Test the reliability of the codes', 'intercoder'], ['Summarising the data', 'familiarisation'], ['Code with the codebook', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
         stepsBefore16: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
         stepsBefore14: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
@@ -422,7 +424,7 @@ const LOOPS = {
   'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
-  'ta/reliability': defined(1, 3, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest et al. (2012)'),
+  'ta/reliability': defined(1, 3, 'Code a sample, check agreement and revise the codebook until the two codings agree.', 'The two codings agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest et al. (2012)'),
   'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),

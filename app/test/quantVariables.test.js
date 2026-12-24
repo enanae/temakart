@@ -158,3 +158,21 @@ test('one code has one count: answers in the codebook, the coding form and the t
   project.method = { id: 'fw', kind: 'gale' };
   assert.equal(codeCountWords(ws, 'Positive'), '2 students');
 });
+
+test('a group of few answers has a mark and no share in the table of one variable, and the bars are explained', async () => {
+  const { codingScreen } = await import('./lib/screen.js');
+  const answers = Array.from({ length: 14 }, (_, i) => ({ text: `answer ${i}`, group: i < 3 ? 'Small' : 'Large' }));
+  const { ws, screen, project } = await codingScreen({ method: { id: 'quant', kind: 'krippendorff' }, step: 'compare', answers });
+  ws.answers.forEach(({ id }, i) => project.codeAnswer(id, i % 2 ? 'high' : 'low'));
+  const load = project.categories.create('Workload');
+  for (const code of ['high', 'low']) project.categories.move(code, load.id);
+  ws.variableShown = load.id;
+  ws.render();
+  const heads = [...screen.querySelectorAll('.crossTab thead th')];
+  const small = heads.findIndex((th) => /Small/.test(th.textContent));
+  assert.ok(heads[small].querySelector('.tooFew'));
+  assert.equal(heads.filter((th) => th.querySelector('.tooFew')).length, 1);
+  const cells = [...screen.querySelectorAll('.crossTab tbody tr')].map((tr) => tr.children[small].textContent);
+  assert.ok(cells.every((text) => /^\d+$/.test(text.trim())), cells.join());
+  assert.match(screen.querySelector('.gmKey').textContent, /share and its 95 % interval.*under 5 answers, no share/);
+});

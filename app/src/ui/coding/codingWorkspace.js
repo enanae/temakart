@@ -70,7 +70,7 @@ const TABS = [
   ['compare', 'Compare groups', renderCompareTab],
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
-  ['coders', 'Second coder', renderCodersTab],
+  ['coders', 'Coding comparison', renderCodersTab],
   ['finalTest', 'Final reliability', renderCodersTab],
   ['hypotheses', 'Hypotheses', renderHypothesesTab],
   ['matrix', 'Framework matrix', renderMatrixTab],

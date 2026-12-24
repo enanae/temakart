@@ -79,4 +79,4 @@ test('routes version 16: a project saved before keeps the step it was on', () =>
   assert.equal(now.step, 4, 'work saved with version 16 is not moved');
 });
 
-const OLD = { 'qca/eloKyngas': { codeCards: true }, 'phen/marton': { compare: true }, 'abd/timmermans': { relate: false }, 'ta/reflexive': { relate: false } };
+const OLD = { 'qca/eloKyngas': { codeCards: true }, 'phen/marton': { compare: true }, 'abd/timmermans': { relate: false }, 'ta/reflexive': { relate: false }, 'ta/reliability': { growTheme: true } };

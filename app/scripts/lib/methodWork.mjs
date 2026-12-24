@@ -190,20 +190,31 @@ function twoLevels(desk, trees, { condensates = false } = {}) {
   }
 }
 
+// The answers the codebook was made from, where the method codes some first.
+function codedFirstIn({ project, ids, codes }) {
+  if (!project.laterAnswers.size) return new Set();
+  return new Set(ids.filter((id) => codes[id] && !project.laterAnswers.has(id)));
+}
+
 // A second coder's file for the sample: as this coder's, but every fifth
 // answer coded a little differently.
-function secondCoder(desk, at) {
+// testedLast: the method tests agreement after the coding, so all of it was
+// there when the file came in.
+function secondCoder(desk, at, { testedLast = false } = {}) {
   const { project } = desk;
   const mine = { whole: new Map(project.codes.whole), read: project.readAnswers };
-  const sample = desk.ids.filter((id) => desk.codes[id]).slice(0, SAMPLE);
-  setSample(project, sample, sample.length);
+  // As the app draws it: without the answers the codebook was drafted on.
+  const drafted = codedFirstIn(desk);
+  const sample = desk.ids.filter((id) => desk.codes[id] && !drafted.has(id)).slice(0, SAMPLE);
+  setSample(project, sample, sample.length, { drafted: { ids: [...drafted], leftOut: true } });
   const theirs = Object.fromEntries(project.coders.sample.ids.map((id, k) => [id, otherReading(desk, desk.codes[id], k)]));
-  // When the file came in, only the sample was coded, and what the codebook
-  // was made from where the method codes some answers first.
-  const codedFirst = (id) => project.laterAnswers.size > 0 && !project.laterAnswers.has(id);
-  project.codes.whole = new Map([...mine.whole].filter(([id]) => id in theirs || codedFirst(id)));
-  project.codes.changed();
-  project.readAnswers = new Set(Object.keys(theirs));
+  // Otherwise only the sample was coded, and what the codebook was made from
+  // where the method codes some answers first.
+  if (!testedLast) {
+    project.codes.whole = new Map([...mine.whole].filter(([id]) => id in theirs || drafted.has(id)));
+    project.codes.changed();
+    project.readAnswers = new Set([...Object.keys(theirs), ...drafted]);
+  }
   dated(desk, at, () => bringInPartner(project, { coder: SECOND_CODER, coding: theirs, book: null }, `coding ${SECOND_CODER}.xlsx`, at));
   project.codes.whole = mine.whole;
   project.codes.changed();
@@ -254,14 +265,14 @@ function directed(desk) {
   settleUncoded(desk);
   theoryCategories(desk);
   negativeCase(desk, 'shared problem space', ['uneven share of the work', 'unclear assessment'], 'A shared problem, and still the work was not shared.');
-  secondCoder(desk, desk.clock());
+  secondCoder(desk, desk.clock(), { testedLast: true });
 }
 
 function mayringDeductive(desk) {
   define(desk, [...words.THEORY_CODES, ...words.FOUND_CODES].map(cardOf));
   settleUncoded(desk);
   theoryCategories(desk);
-  secondCoder(desk, desk.clock());
+  secondCoder(desk, desk.clock(), { testedLast: true });
 }
 
 // An answer that keeps the code and speaks against it.

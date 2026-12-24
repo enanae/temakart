@@ -119,6 +119,11 @@ function ciHtml(n, total) {
   return `<span class="ci" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(1, hi - lo)}%"></i><b style="left:${Math.round((100 * n) / total)}%"></b></span><span class="srOnly">95 % interval ${lo} to ${hi} %</span>`;
 }
 
+// Plan 8, part 2: a group of few answers has the map's mark by its name and
+// no share, and what the bar in a cell is stands over the table.
+const fewMark = ' <i class="tooFew has" aria-hidden="true"></i><span class="srOnly">, too few for a share</span>';
+const tableKey = (totals) => `<p class="small gmKey"><span class="ci" aria-hidden="true"><i style="left:30%;width:40%"></i><b style="left:50%"></b></span>share and its 95 % interval${totals.some((n) => n < FEW) ? `<i class="tooFew has" aria-hidden="true"></i>under ${FEW} answers, no share` : ''}</p>`;
+
 // Design round 50 (round 15: "which codes occur together" was not found in
 // this method): the columns can be another code or variable instead of a
 // group, so co-occurrence is counted in the step that counts. The button
@@ -253,11 +258,11 @@ export function variablesView(ws, groups) {
   const askQuestion = questionPickHtml(ws, questions, question);
   const against = againstOf(ws);
   if (against) return togetherView(ws, measure, against, { pick, askQuestion, question, isRead });
-  const head = `<tr><th scope="col">${esc(measure.name)}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}</th>${groups.map((g) => `<th scope="col">${g.values.map(esc).join('<br>')}</th>`).join('')}</tr>`;
+  const head = `<tr><th scope="col">${esc(measure.name)}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}</th>${groups.map((g, k) => `<th scope="col">${g.values.map(esc).join('<br>')}${tab.totals[k] < FEW ? fewMark : ''}</th>`).join('')}</tr>`;
   const rows = tab.rows.map((r, i) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th>${r.counts.map((n, k) => {
     const total = tab.totals[k];
     const ci = measure.yesNo && i > 0 ? '' : ciHtml(n, total); // "Without it" is the rest of "With it"
-    return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>${ci}` : ''}</td>`;
+    return `<td>${n}${total >= FEW ? `<small>${Math.round((n / total) * 100)} %</small>${ci}` : ''}</td>`;
   }).join('')}</tr>`).join('');
   const median = tab.medians && tab.once ? `<tr><th scope="row">Median</th>${tab.medians.map((m) => `<td>${m ? m.map(esc).join(' to ') : ''}</td>`).join('')}</tr>` : '';
   // Design round 54 (expert review Q2): answers read with no value of the
@@ -267,6 +272,7 @@ export function variablesView(ws, groups) {
   const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Coded answers' : 'Answers with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
   return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Answers${measure.yesNo ? ' with the code' : ' with each value'}, out of those ${measure.yesNo ? 'coded' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
+    ${tableKey(tab.totals)}
     <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} by group"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: answers per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
     ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'answer', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;
 }

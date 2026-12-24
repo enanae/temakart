@@ -7,7 +7,7 @@ import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { smallSample } from '../../core/methodChecks.js';
-import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, lowCodes, TENTATIVE, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
@@ -53,12 +53,16 @@ function smallSampleLine(ws, total) {
 // empty codebook. It stays open to press; the line says what comes first.
 const NO_CODES_YET = '<p class="small">Your codebook is empty. Write it before you compare.</p>';
 
+// Plan 8, part 2: too few answers are left without the ones the codebook was
+// drafted on, so the sample can hold them.
+const draftedInSampleLine = ({ ids, leftOut }) => (ids.length && !leftOut ? `<p class="small few">The codebook was drafted on ${plural(ids.length, 'answer')}, and too few others are left for a sample. Agreement on answers you drafted it on can look better than it is; the methods section draft says so.</p>` : '');
+
 function samplePart(ws) {
   const sample = ws.testProject.coders.sample;
   if (ws.isFinalTest) return codeSampleLine(ws);
-  const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
-  const total = ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
-  const earlier = ws.testProject.coders.earlier?.length ?? 0;
+  const total = ws.samplePool().length;
+  const drafted = ws.draftedOn();
+  const leavesOut = total < ws.answers.length;
   const size = sample ? sample.ids.length : defaultSampleSize(total);
   // Design round 53: Lacy and Riffe (1996), for this file.
   const least = reliabilitySampleSize(total);
@@ -70,9 +74,9 @@ function samplePart(ws) {
   return `${noCodes ? NO_CODES_YET : ''}<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total.toLocaleString('en-GB')}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
-    ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}
-    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. ${skip.length ? 'Answers of the first sample are left out: agreement on them would look better than it is. ' : ''}The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
+      <span class="small">answers of ${total.toLocaleString('en-GB')}${leavesOut ? ' not used for the codebook' : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
+    ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}${draftedInSampleLine(drafted)}
+    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. ${leavesOut ? 'Answers used to write the codebook, or in an earlier test, are left out: agreement on them would look better than it is. ' : ''}The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done || noCodes ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -172,11 +176,11 @@ function rarestCell(v) {
 function variableTable(ws) {
   const rows = lowestFirst(variableAgreementOf(ws.testProject));
   if (!rows.length) return '';
-  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.oneEmpty}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td>${rarestCell(v)}</tr>`).join('');
+  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : v.yesNo ? ' <span class="small">(code outside the variables)</span>' : ''}</th><td>${v.oneEmpty}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td>${rarestCell(v)}</tr>`).join('');
   return `<h3 class="unitHead" id="variableTitle">By variable, lowest alpha first</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
     <thead><tr><th scope="col">Variable</th><th scope="col">One coding has no value</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th><th scope="col">Rarest value in the sample</th></tr></thead>
     <tbody data-own>${body}</tbody></table>
-    <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unreliable: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
+    <p data-help="By variable">Each answer has one value of each variable, or no value. A code outside the variables is present or absent on each answer. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unreliable: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
 }
 
 // Design round 50 (round 15: kappa not found): the scores are always
@@ -222,10 +226,20 @@ function barResult(ws, alpha, variable = null) {
   return `<p class="small">Your smallest acceptable alpha, ${bar.alpha.toFixed(2)}, was set ${first ? 'before' : 'after'} the scores were seen. Alpha for ${variable ? `the lowest variable, “${esc(variable)}”,` : `all ${ws.testProject.codeNoun[1]}`} is ${alpha.toFixed(3)}: ${alpha >= bar.alpha ? 'at or above it' : 'below it'}.</p>`;
 }
 
+// Plan 8, part 2 (O'Connor and Joffe 2020): a good figure over all codes can
+// hide codes that were not applied alike, so they are named beside it.
+function lowCodesLine(ws, rows) {
+  const low = lowCodes(rows);
+  if (!low.length) return '';
+  const named = low.slice(0, 3).map((c) => `“${esc(c.code)}”`).join(', ');
+  return `<p class="small few">${low.length} of ${plural(rows.filter(({ alpha }) => alpha !== null).length, ...ws.testProject.codeNoun)} ${low.length === 1 ? 'is' : 'are'} under ${TENTATIVE}: ${named}${low.length > 3 ? ' and more' : ''}. Read ${low.length === 1 ? 'its definition' : 'their definitions'} again.</p>`;
+}
+
 function alphaBlock(ws) {
   const head = `<h3 class="unitHead" tabindex="-1" data-focus="scores">Agreement scores</h3>${SCORES_HELP}`;
   const a = agreementOf(ws.testProject);
-  const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
+  const codes = lowestFirst(a.codes);
+  const rows = codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.testProject.coders.sample ? ` in the ${ws.isFinalTest ? 'final test’s' : 'reliability'} sample` : '';
   const lowest = lowestFirst(variableAgreementOf(ws.testProject))[0];
   // Design round 54 (Q6): with variables, the scale and the bar judge the
@@ -239,7 +253,7 @@ function alphaBlock(ws) {
     <tbody data-own>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">${ws.testProject.words('An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code')} neither coding used on these answers, or one both applied to every answer.</p></div>`;
-  return `${head}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name, { noun: ws.testProject.codeNoun })}${lowest ? '' : alphaRowsSvg(a.codes.map((c) => ({ name: c.code, alpha: c.alpha })), ws.testProject.codeNoun)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
+  return `${head}${ws.isFinalTest ? '' : alphaScaleSvg(judged, ws.testProject.coders.bar?.alpha, lowest?.name, { noun: ws.testProject.codeNoun })}${lowest ? '' : lowCodesLine(ws, a.codes) + alphaRowsSvg(codes.map((c) => ({ name: c.code, alpha: c.alpha })), ws.testProject.codeNoun)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}${lowest ? `<details class="scoresMore"><summary class="btn small show" data-focus="byCode">Agreement for each code</summary>${byAnswer}</details>` : byAnswer}
     ${segmentTable(ws)}`;
 }
 
@@ -359,7 +373,7 @@ function scoresBefore(ws) {
 function scoresAfter(ws) {
   const rule = agreementRule(ws.testProject.method);
   if (rule.use === AGREEMENT.OFF) return `<p class="small noScores">No agreement scores in this method. ${esc(rule.why)}</p>`;
-  if (rule.use === AGREEMENT.OFFERED) return `<details class="scoresMore"${ws.scoresOpen ? ' open' : ''}><summary class="btn small show" data-focus="scoresMore">Agreement scores</summary>${alphaBlock(ws)}</details>`;
+  if (rule.use === AGREEMENT.OFFERED) return `<details class="scoresMore"${ws.scoresOpen ? ' open' : ''}><summary class="btn small show" data-focus="scoresMore">Agreement scores</summary>${rule.why ? `<p class="small">${esc(rule.why)}</p>` : ''}${alphaBlock(ws)}</details>`;
   return alphaBlock(ws);
 }
 
@@ -441,7 +455,7 @@ function finalParts(ws) {
 }
 
 export function renderCodersTab(body, ws) {
-  const step = ['intercoder', 'finalReliability'].includes(ws.routeNav.step?.tool) ? ws.routeNav.step.label : 'Second coder';
+  const step = ['intercoder', 'finalReliability'].includes(ws.routeNav.step?.tool) ? ws.routeNav.step.label : 'Coding comparison';
   const parts = ws.isFinalTest ? finalParts(ws) : alone(ws) ? `${aloneSamplePart(ws)}${againPart(ws)}${ws.testProject.coders.partner?.self ? comparePart(ws) : ws.testProject.coders.recode ? '' : LATER}` : `${sharePart(ws)}${savePart(ws)}${comparePart(ws)}`;
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${notCoveredHtml(ws)}${whoHtml(ws)}

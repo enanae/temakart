@@ -57,6 +57,8 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 22 (plan 8): coding reliability has no Theme suggestions
+//   step after its agreement test.
 // - Routes version 21 (plan 7): quantitative content analysis tests
 //   agreement again after the main coding, on a step of its own.
 // - Routes version 20 (plan 6, week 4): Mayring's inductive route has the
@@ -164,6 +166,13 @@ const ROUTES_BEFORE_VERSION_19 = {
     return now.includes('hypotheses') && at >= 0 ? [...rest.slice(0, at), 'hypotheses', ...rest.slice(at)] : null;
   },
 };
+// Version 22: Theme suggestions right after Code all answers.
+const ROUTES_BEFORE_VERSION_22 = {
+  'ta/reliability': (now) => {
+    const at = now.indexOf('readCode');
+    return at < 0 || now.includes('growTheme') ? null : [...now.slice(0, at + 1), 'growTheme', ...now.slice(at + 1)];
+  },
+};
 // Version 21: no Final reliability step.
 const ROUTES_BEFORE_VERSION_21 = { 'quant/krippendorff': without('finalReliability'), 'quant/emergent': without('finalReliability') };
 // Version 20: the second coder's check right after the coding.
@@ -198,6 +207,8 @@ const OLD_DEFAULTS_16 = {
   'phen/marton': { compare: true },
   'phen/akerlind': { compare: true },
   'abd/timmermans': { relate: false },
+  // As with version 21 below: older routes had this step.
+  'ta/reliability': { growTheme: true },
   // Version 21 came later; older routes are worked out without it here too.
   'quant/krippendorff': { finalReliability: false },
   'quant/emergent': { finalReliability: false },
@@ -248,7 +259,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 21, the newest: the final reliability test.
+  // Version 22, the newest: no Theme suggestions after the agreement test.
+  const before22 = ROUTES_BEFORE_VERSION_22[key]?.(later);
+  if (before22) {
+    if (!(routesVersion >= 22)) worked.unshift(before22);
+    later = before22;
+  }
+  // Version 21: the final reliability test.
   const before21 = ROUTES_BEFORE_VERSION_21[key]?.(later);
   if (before21) {
     if (!(routesVersion >= 21)) worked.unshift(before21);

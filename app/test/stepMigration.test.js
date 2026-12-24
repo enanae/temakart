@@ -267,3 +267,12 @@ test('routes version 21: quantitative content analysis tests the final coding, a
     assert.equal(toolAt(project), tool, `emergent step ${step}`);
   }
 });
+
+test('routes version 22: coding reliability has no Theme suggestions after its test, and saved steps keep their tool', () => {
+  // Version 21 route: deidentify familiarisation preliminaryCoding codeCards intercoder readCode growTheme categories compare report
+  for (const [step, tool] of [[4, 'intercoder'], [5, 'readCode'], [6, 'categories'], [7, 'categories'], [9, 'report']]) {
+    const project = projectWith('ta', 'reliability', step);
+    moveSavedStep(project, AFTER, 21);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
+});

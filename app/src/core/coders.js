@@ -7,14 +7,17 @@
 import { relevanceOf, wholeUnit, UNIT_LABEL, UNIT_ROLES, REASON_NAMES } from './meaningUnits.js';
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
-import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
-import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
+import { codesOfBoth } from './agreement.js';
+import { usesVariables } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, NAMES_LINE, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 import { sampleLine, sampleSet } from './codingSample.js';
 // The reliability sample and recoding it yourself live in codingSample.js
 // (code-health day, plan 2 Lane B); they are still reached through here.
 export * from './codingSample.js';
+// What the two codings score, and the same in words.
+import { scoresLine } from './agreementScores.js';
+export * from './agreementScores.js';
 import { GROUPING, groupsOf } from './groupingSideBySide.js';
 export * from './groupingSideBySide.js';
 import { judgementsSheet, patternsSheet, patternChecksSheet, surprisesSheet, memosSheet, readJudgements, readPatterns, readPatternChecks, PATTERN_CHECKS_SHEET, readSurprises, readMemos, restoreJudgements, bringInMemos, restorePatterns, takePatternsToCheck } from './teamFile.js';
@@ -49,7 +52,7 @@ export class CoderWork {
     this.tested = tested && tested.book ? tested : null;
     // Design round 43: the reliability sample, { size, ids } or null: the
     // first `size` answers of the coding step's fixed random order.
-    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}), ...(Number.isInteger(sample.of) ? { of: sample.of } : {}), ...(sample.received ? { received: true } : {}) } : null;
+    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}), ...(Array.isArray(sample.drafted?.ids) ? { drafted: { ids: sample.drafted.ids.map(String), leftOut: sample.drafted.leftOut === true } } : {}), ...(Number.isInteger(sample.of) ? { of: sample.of } : {}), ...(sample.received ? { received: true } : {}) } : null;
     // Design round 43: recoding the sample yourself (intracoder agreement,
     // Mayring 2014): { at, answers: { answerId: { whole, parts } } }, the
     // first coding of the sample, kept while the sample is coded again.
@@ -133,7 +136,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   }
   const codes = project.codeNames().length;
   const about = [
-    ['What this is', 'One coder’s coding from temakart. The other coder imports it on the Second coder step; you can also import your own again on a computer that does not keep your work.'],
+    ['What this is', 'One coder’s coding from temakart. The other coder imports it on the step where two codings are compared; you can also import your own again on a computer that does not keep your work.'],
     ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules, the answer id of each example and the category each code is grouped into.`],
     ['What it never holds', 'The answers themselves, or their embeddings. A memo or a condensed meaning unit can quote an answer.'],
     ['Judgements, patterns and memos', 'Every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, named patterns with their answer ids, and your memos with their dates.'],
@@ -183,7 +186,7 @@ export function readCodingFile(sheets) {
   // Backlog 5.6: a second coder who only checked pattern names saves a
   // file with no codes; an empty sheet does not survive the round trip.
   const sheet = sheets.find((s) => s.name === CODING_SHEET) ?? (format === CODING_FORMAT && sheets.some((s) => s.name === PATTERN_CHECKS_SHEET) ? { rows: [] } : null);
-  if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to export one on the Second coder step.');
+  if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to export one on the step where two codings are compared.');
   const fingerprints = {};
   const coding = {};
   const segments = {}; // { answerId: [{ from, to, code }] }
@@ -311,61 +314,6 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   return { both, differ };
 }
 
-// Design round 54 (expert review Q6): variables lowest alpha first, a
-// score that cannot be computed first of all, since it is the least sure.
-// Krippendorff (2019) asks for the lowest variable's alpha, not a mean.
-export const lowestFirst = (rows) => [...rows].sort((a, b) => (a.alpha ?? -Infinity) - (b.alpha ?? -Infinity));
-
-// Design round 54 (Q7): a value fewer answers in the sample than this have
-// leaves the variable's alpha unsure; add answers to the sample or merge
-// the value (Krippendorff 2019, ch. 12, on rare values).
-export const FEW_IN_SAMPLE = 5;
-// More of them than this are counted in the sentence, not named.
-const MOST_VALUES_NAMED = 5;
-
-// The agreement scores in words, for the audit trail and the methods
-// section draft, or '' when there is nothing to score (design round 43).
-// Design round 54 (Q6): with variables, the scores are by variable,
-// lowest alpha first and named, and no score over all codes.
-// Backlog 3.2: whether the coders set aside the same answers as not
-// relevant, over the answers both looked at (in the sample when there is
-// one): { both, onlyMine, onlyTheirs }, or null when neither set any aside.
-export function relevanceAgreement(project) {
-  const partner = project.coders.partner;
-  if (!partner) return null;
-  const within = sampleSet(project);
-  const ids = Object.keys(partner.mine).filter((id) => id in partner.coding && (!within || within.has(id)));
-  const mine = partner.mineRelevance ?? {};
-  const theirs = relevanceOfFile(partner.judgements);
-  const count = (test) => ids.filter(test).length;
-  const r = { both: count((id) => id in mine && id in theirs), onlyMine: count((id) => id in mine && !(id in theirs)), onlyTheirs: count((id) => !(id in mine) && id in theirs) };
-  return r.both + r.onlyMine + r.onlyTheirs ? r : null;
-}
-
-export function scoresLine(project) {
-  const r = relevanceAgreement(project);
-  const set = r ? `; answers set aside as not relevant: ${r.both} by both, ${r.onlyMine} by me only, ${r.onlyTheirs} by ${project.coders.partner?.self ? 'the first coding' : 'the partner'} only` : '';
-  const line = codeScoresLine(project);
-  return line ? `${line}${set}` : '';
-}
-
-function codeScoresLine(project) {
-  const a = agreementOf(project);
-  if (!a || !a.answers) return '';
-  const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
-  const kind = project.coders.partner?.self ? 'Intracoder agreement' : 'Intercoder agreement';
-  const variables = lowestFirst(variableAgreementOf(project));
-  if (variables.length) {
-    const each = variables.map((v) => (v.ordinal
-      ? `${v.name} (ordinal): weighted kappa (quadratic) ${n(v.kappa)}, Krippendorff’s alpha (ordinal) ${n(v.alpha)}`
-      : `${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`)).join('; ');
-    const few = variables.filter((v) => v.rarest && v.rarest.n < FEW_IN_SAMPLE).map((v) => `“${v.rarest.value}” (${v.name}) on ${v.rarest.n}`);
-    const rare = few.length > MOST_VALUES_NAMED ? `; ${few.length} of the ${variables.length} variables have a value on fewer than ${FEW_IN_SAMPLE} sample answers` : few.length ? `; values on fewer than ${FEW_IN_SAMPLE} sample answers: ${few.join(', ')}` : '';
-    return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, by variable, lowest alpha first, no value counted as a value: ${each}${rare}`;
-  }
-  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}`;
-}
-
 // Whether both codings were kept with where each code sits (partner files
 // imported since design round 7).
 export const hasPartsKept = (partner) => Boolean(partner?.parts && partner?.mineParts);
@@ -481,25 +429,6 @@ function placeCoding(project, id, placed) {
   for (const code of placed.whole) project.codeAnswer(id, code);
   for (const p of placed.parts) project.codeSegment(id, p.from, p.to, p.code);
   return without(project.codes.codesOf(id), before).map((c) => project.findCode(c) ?? c);
-}
-
-// F4: agreement on the two independent codings, or null before the
-// partner's file is in.
-export function agreementOf(project) {
-  const partner = project.coders.partner;
-  if (!partner) return null;
-  const { mine, coding } = partner;
-  return codeAgreement(mine, coding, codesOfBoth(mine, coding), sampleSet(project));
-}
-
-// Design round 48: agreement per variable in quantitative content
-// analysis, or [] where the method has no variables or none is made.
-export function variableAgreementOf(project) {
-  const partner = project.coders.partner;
-  if (!partner || !usesVariables(project.method)) return [];
-  const questionOf = project.questionOfAnswer;
-  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes, ordinal: project.categories.isOrdinal(c), applies: questionOf && questionsOfVariable(c) ? (id) => appliesTo(c, questionOf(id)) : null }));
-  return variableAgreement(partner.mine, partner.coding, variables, sampleSet(project));
 }
 
 // Design round 7: agreement on coded segments, or null when nobody coded a

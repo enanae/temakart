@@ -22,13 +22,13 @@ const ADDED_IN = {
   noCodeFits: ['dca/mayringDeductive'],
   negativeCases: ['dca/hsiehShannon', 'dca/mayringDeductive'],
   outliers: ['abd/timmermans'],
-  growTheme: ['ta/codebook', 'ta/reliability'],
+  growTheme: ['ta/codebook'],
 };
 
 const WHY = {
   deidentify: 'to replace names and other identifying words before you quote them',
   compare: 'to compare what groups of students said',
-  intercoder: 'to check your coding with a second coder',
+  intercoder: 'to compare two codings of the same answers',
   noCodeFits: 'to find gaps in your codebook',
   negativeCases: 'to look for answers that do not fit your codes',
   growTheme: 'to find answers you may have missed',

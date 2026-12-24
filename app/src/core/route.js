@@ -308,10 +308,10 @@ const VARIANT_PURPOSES = {
   'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
   // Design round 60 (H2): stage 2, testing the codes, with a second coder.
-  'hyb/fereday|Test the codes with a second coder': 'A second coder applies the codebook to a few answers on their own; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
+  'hyb/fereday|Test the reliability of the codes': 'A second coder, or you after a few days, applies the codebook to a few answers; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
   'hyb/fereday|Code with the codebook': 'Code all answers with the tested codebook, adding data-driven codes where it falls short (Fereday and Muir-Cochrane 2006).',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
-  'ta/reliability|Code all answers': 'Code the remaining answers with the codebook the two coders agreed on.',
+  'ta/reliability|Code all answers': 'Code the remaining answers with the tested codebook.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
   'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton and Booth 1997).',
   'phen/akerlind|Categories of description': 'Read each student’s answers together, as one account, and place the account in a category of description. Revise the categories where accounts fit none (Åkerlind 2005).',
@@ -325,8 +325,8 @@ const VARIANT_PURPOSES = {
   // Expert review Q11: the unit of analysis is fixed in advance (Neuendorf 2017, ch. 4).
   'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
   'quant/krippendorff|Codebook with definitions': 'Write the codebook from theory: variables with values that exclude each other, each with a definition. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
-  'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
-  'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
+  'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when agreement was tested; a changed codebook needs a new agreement test (Krippendorff 2019).',
+  'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when agreement was tested; a changed codebook needs a new agreement test (Krippendorff 2019).',
   // Plan 7: Lombard, Snyder-Duch and Bracken 2002.
   'quant/emergent|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',
   'quant/krippendorff|Final reliability': 'Test agreement again, on a random sample of the answers coded in the main coding: was the codebook still applied alike? These are the levels to report (Lombard, Snyder-Duch and Bracken 2002).',

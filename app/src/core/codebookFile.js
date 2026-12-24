@@ -149,9 +149,10 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     // Design round 53: the first sample's students (ids only), left out of
     // the reliability sample, so the partner's sample is the same.
     ...(project.coders?.sample?.skip?.length ? [[KEY.skip, project.coders.sample.skip.join(', ')]] : []),
-    // Design round 56: earlier rounds' samples (answer ids only), so the
-    // partner's next sample leaves out the same answers.
-    ...(project.coders?.earlier?.length ? [[KEY.earlier, [...new Set(project.coders.earlier.flatMap((e) => e.ids))].join(', ')]] : []),
+    // Design round 56: earlier rounds' samples and the answers the codebook
+    // was drafted on (answer ids only), so the partner's sample leaves out
+    // the same answers.
+    ...(leftOutOfSample(project).length ? [[KEY.earlier, leftOutOfSample(project).join(', ')]] : []),
     // Plan 7: the final test's sample is drawn from the answers one coder has
     // coded, so the partner cannot work it out: the answer ids are named.
     ...(project.finalCoders?.sample ? [[KEY.final, project.finalCoders.sample.ids.join(', ')]] : []),
@@ -164,6 +165,11 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
   if (deid?.sheet) sheets.push(deid.sheet);
   if (memos.length) sheets.push({ name: MEMO_SHEET, rows: [['Code', 'Date', 'Memo'], ...memos.map((m) => [m.about.ref, isoDay(m.at), m.text])] });
   return sheets;
+}
+
+function leftOutOfSample({ coders }) {
+  const drafted = coders?.sample?.drafted;
+  return [...new Set([...(coders?.earlier ?? []).flatMap((e) => e.ids), ...(drafted?.leftOut ? drafted.ids : [])])];
 }
 
 // What both files for a second coder say about names (core/partnerFile.js).

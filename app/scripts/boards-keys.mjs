@@ -146,7 +146,7 @@ async function sideBySide(browser, origin, folder) {
   await startMethod(page, 'Thematic analysis', 'Coding reliability (');
   await openStep(page, 'Preliminary coding');
   await codeAnswers(page, CODES);
-  await openStep(page, 'Two coders code a sample');
+  await openStep(page, 'Test the reliability of the codes');
   const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Export my coding file').click()]);
   const mine = path.join(folder, 'mine.xlsx');
   await download.saveAs(mine);

@@ -35,7 +35,7 @@ test('agreement per code is drawn on one scale with Krippendorff’s lines', asy
   assert.equal((svg.match(/class="hdMe"/g) || []).length, 2);
   assert.match(svg, /time 0\.720; own growth 0\.500/);
   assert.equal(alphaRowsSvg([{ name: 'one', alpha: 0.9 }]), '', 'one code: the overall scale already shows it');
-  assert.match(sourceOf('ui/coding/codersTab.js'), /alphaRowsSvg\(a\.codes/);
+  assert.match(sourceOf('ui/coding/codersTab.js'), /alphaRowsSvg\(codes/);
 });
 
 test('the cluster Help shows the two ways and the rerun as pictures, with fewer words', async () => {
