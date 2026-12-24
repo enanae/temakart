@@ -1839,3 +1839,4 @@ Quotes from all … students shown	plain: how much of the list has been on the s
 Theory around the core category	field: Glaser with Holton 2004 (core category and core variable name the same thing); the word used on the other steps (plan 8, part 1)
 Two coders coded … independently.…	field: intercoder reliability, independent coding (Neuendorf 2017); a sentence of the methods draft (plan 8, part 1)
 Strauss and Corbin 1998	field: citation for the saturation line (Basics of Qualitative Research, second edition)
+(threshold: … of … hits)	field: precision of a search term checked on a sample, threshold set in advance (Grimmer and Stewart 2013); the words of the methods draft (plan 8, part 1)

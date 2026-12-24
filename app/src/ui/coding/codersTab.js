@@ -253,7 +253,7 @@ function chips(ws, codes, shared, cardOf, where = () => '', mark = null) {
     const both = shared.some((c) => c === code);
     const definition = cardOf(code)?.definition;
     const place = where(code);
-    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both applied it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
+    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both applied it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def" data-own>${esc(definition)}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -289,7 +289,7 @@ function walker(ws, rows) {
     ${newField}
     <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
       ${anyParts ? `<p class="small walkKey"><mark class="coded">Your coded segments</mark> · <span class="theirs">${esc(ws.testProject.coders.partner?.name ? `${ws.testProject.coders.partner.name}’s` : 'your partner’s')} coded segments</span></p>` : ''}
-      <p class="t">${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
+      <p class="t" data-own>${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
     ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : ws.testProject.words('no code')}</p>` : ''}
     <div class="walkCols">
       <div><h4>${self(ws) ? 'Your second coding' : 'You, as first coded'}</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.testProject.codeCards.of(c), places ? whereIn(places.mine) : undefined, row.relevance?.mine)}</div>

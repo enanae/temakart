@@ -311,11 +311,11 @@ function sortHtml(ws) {
     const n = numbered(pile);
     const name = pile.categoryId ? project.categories.byId(pile.categoryId).name : 'No pile yet';
     const items = pile.memos.map((m, k) => `<li class="reviewCard sortRow" tabindex="0" draggable="true" data-memo-card="${esc(m.id)}" data-pile="${esc(pile.categoryId)}" data-focus="memo-${esc(m.id)}">
-      <p class="small">On ${memoLine(project, m)}</p><p data-own>${esc(project.deid.shown(m.text, null))}</p>
+      <p class="small">On <span data-own>${memoLine(project, m)}</span></p><p data-own>${esc(project.deid.shown(m.text, null))}</p>
       <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${esc(m.id)}"${k === 0 ? ' disabled' : ''}>Move up</button>
       <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${esc(m.id)}"${k === pile.memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');
     return `<section class="reviewCol sortPile" data-pile-col="${esc(pile.categoryId)}" aria-label="${esc(name)}">
-      <h4 class="small">${pile.categoryId ? `${n + 1} ` : ''}${esc(project.deid.shown(name, null))} <span class="small">· ${plural(pile.memos.length, 'memo')}</span></h4>
+      <h4 class="small">${pile.categoryId ? `${n + 1} ` : ''}<span data-own>${esc(project.deid.shown(name, null))}</span> <span class="small">· ${plural(pile.memos.length, 'memo')}</span></h4>
       <ol class="reviewList">${items}</ol></section>`;
   }).join('');
   return `${title}<p class="small">Sort your memos into piles under the categories, then into the order the theory should be told. Drag a memo to another pile, or press the pile’s number. The report reads the piles in this order.</p>

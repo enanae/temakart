@@ -186,7 +186,7 @@ function groupsHtml(ws) {
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
   if (!groups.length && !loose.length) {
-    return `${readyLineHtml(ws, `No ${called} yet. Once you have them, you choose quotes for each here.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
+    return `${readyLineHtml(ws, `No ${called} yet. You choose quotes for each here.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its ${project.codeNoun[1]}. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const writes = writesHere(ws);
