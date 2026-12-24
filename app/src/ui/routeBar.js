@@ -177,7 +177,7 @@ export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
 // written from Memos at any step, dated like every memo.
 function journalHtml(project) {
   const entries = project.memos.journal;
-  const list = entries.length ? `<ul class="memoList">${entries.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '';
+  const list = entries.length ? `<ul class="memoList">${entries.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}</span><p data-own>${esc(m.text)}</p></li>`).join('')}</ul>` : '';
   return `<h3>Reflexive journal</h3>${list}<p class="small">${entries.length ? '' : 'No entries yet. '}Write an entry at any step: open Memos and tick “Reflexive journal entry”.</p>`;
 }
 

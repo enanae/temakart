@@ -16,7 +16,7 @@ export const aboutOf = (key) => {
 
 function memoList(memos) {
   if (!memos.length) return '';
-  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}${m.discussed ? ' · discussed with a colleague' : ''}${m.reflexive ? ' · reflexive journal' : ''}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>`;
+  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}${m.discussed ? ' · discussed with a colleague' : ''}${m.reflexive ? ' · reflexive journal' : ''}</span><p data-own>${esc(m.text)}</p></li>`).join('')}</ul>`;
 }
 
 // memos: newest first. writing: { key, draft } or null.
