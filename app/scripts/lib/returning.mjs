@@ -85,12 +85,14 @@ export function questionsOf(file, ids) {
   return at < 0 ? {} : Object.fromEntries(ids.map((id) => [id, String(rows[Number(id.slice(1)) - 1]?.[at] ?? '')]));
 }
 
+const SETTLE = 500; // ms for the screen to come to rest
 // After a press on a step: whether the app asks before leaving, or opens it.
 // Waits for one of the two. Half a second was too short for WebKit on a
 // loaded machine, and the walk stayed on the step with the question open.
 export async function asksFirst(page, label) {
   await page.waitForFunction((want) => document.querySelector('#nextWarnGo')?.getClientRects().length
     || document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 5000 }).catch(() => {});
+  await sleep(SETTLE);
   return Boolean(await page.locator('#nextWarnGo').filter({ visible: true }).count());
 }
 
@@ -136,8 +138,9 @@ async function findClusters(page) {
 
 // Fills the project open in the page with a returning project, reloads,
 // and opens it again where the work was. file: the made-up file the page
-// opened. False when no answers are open.
-export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = INTERVIEWS } = {}) {
+// opened. onReload: called just before the reload, which can come half a
+// minute after the start. False when no answers are open.
+export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = INTERVIEWS, onReload = () => {} } = {}) {
   if (kind === RETURNING.PLAUSIBLE) {
     await deidentifyAll(page);
     await findClusters(page); // only where the method has the step
@@ -155,6 +158,7 @@ export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = I
     v.read = project.readAnswers; v.current = project.currentAnswer;
     localStorage.setItem(k, JSON.stringify(v));
   }, { k: key, project });
+  onReload();
   await page.reload();
   await page.waitForSelector('#stepHead, .atHome', { timeout: 30000 });
   const go = page.getByRole('button', { name: /^Continue at / }).filter({ visible: true }).first();

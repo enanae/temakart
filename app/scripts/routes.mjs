@@ -845,9 +845,9 @@ const RELOAD_GRACE = 8000; // ms after a reload in which a cut-off load is not t
 async function walkFilled(page, run, device) {
   for (const kind of [RETURNING.SKIPS, RETURNING.PLAUSIBLE]) {
     const name = kind === RETURNING.SKIPS ? 'Filled, steps skipped' : 'Filled';
-    run.reloadedAt = Date.now(); // fillReturning reloads the page
-    const filled = await fillReturning(page, { kind, file: device.madeUp ?? device.file ?? INTERVIEWS });
-    run.reloadedAt = Date.now();
+    const markReload = () => { run.reloadedAt = Date.now(); };
+    const filled = await fillReturning(page, { kind, file: device.madeUp ?? device.file ?? INTERVIEWS, onReload: markReload });
+    markReload();
     if (!filled) { run.problems.push(`${name}: no answers to fill`); return; }
     run.seen.add(`${name.toLowerCase()} project opens`);
     const numbers = new OneNumber(page);
