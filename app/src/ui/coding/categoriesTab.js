@@ -353,7 +353,7 @@ function dimensionsHtml(ws, order) {
       ${order.map((c) => `<td><textarea class="field" rows="2" data-dim="${esc(d.id)}" data-dim-cat="${esc(c.id)}" data-focus="dim-${esc(d.id)}-${esc(c.id)}" aria-label="${esc(d.name)} in “${esc(c.name)}”">${esc(d.cells[c.id] ?? '')}</textarea></td>`).join('')}</tr>`).join('');
   const table = book.dimensions.length ? `<div class="satTable dimTable"><table aria-labelledby="dimTitle"><thead><tr><th scope="col">Dimension</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '';
   return `<section class="dimensions" aria-labelledby="dimTitle"><h3 id="dimTitle">Dimensions of variation (themes of expanding awareness)</h3>
-    <p data-help="Dimensions of variation">Åkerlind (2005, 2012): aspects that run through every category, each seen more fully from the least to the most inclusive way of seeing. Name a dimension, then say in each column how that way of seeing treats it.</p>
+    <p data-help="Dimensions of variation">Aspects of meaning that run across the accounts and set the categories apart (Åkerlind 2005). Name a dimension, then say in each column how that way of seeing treats it.</p>
     ${table}
     <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" autocomplete="off" placeholder="A dimension, such as who learns">
       <button class="btn small make" type="submit" data-focus="dimAddGo">Add a dimension</button></form><p class="formError" id="dimError" role="alert"></p></section>`;

@@ -114,9 +114,13 @@ function codeList(ws, shown) {
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount && !definesEachCode(ws.project.method) ? `${plural(undefinedCount, ...ws.project.codeNoun)} without a definition. Mayring (2019) does not ask for one when categories are formed inductively.` : undefinedCount ? `${plural(undefinedCount, ...ws.project.codeNoun)} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : ws.project.words('A definition also helps find answers close to the code.')}` : ws.project.words('Every code has a definition.');
+  const note = undefinedCount && !definesEachCode(ws.project.method) ? `${plural(undefinedCount, ...ws.project.codeNoun)} without a definition. Mayring (2019) does not ask for one when categories are formed inductively.` : undefinedCount ? `${plural(undefinedCount, ...ws.project.codeNoun)} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${beforeCoding(ws) ? ws.project.words('Write them before you code: the definition decides which answers get the code.') : ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : ws.project.words('A definition also helps find answers close to the code.')}` : ws.project.words('Every code has a definition.');
   return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, ...ws.project.codeNoun)}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
+
+// Plan 9 part 2: where the codes are written first and nothing is coded yet,
+// the definitions come before the coding they decide (Mayring 2000, para. 15).
+const beforeCoding = (ws) => startsFromCodebook(ws.project.method) && !ws.project.codes.byAnswer.size;
 
 // Method review F14: template analysis does not hold coding to agreement
 // between coders (King 2012; Braun and Clarke 2021), so its codebook does

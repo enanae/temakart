@@ -445,6 +445,7 @@ Mark saturated	field: Glaser and Strauss 1967, saturation judged by the analyst
 Marton (1986)	field: citation
 Matched	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Mayring (2014)	field: citation
+Mayring (2019)	field: citation (pilot and coding guideline, FQS 20(3), plan 9 part 2)
 Mayring 2014, deductive	field: citation (Mayring 2014, deductive category application)
 Mayring 2014, inductive	field: citation (Mayring 2014, inductive category formation)
 Mayring, deductive	field: Mayring 2014, deductive category application
@@ -1630,7 +1631,7 @@ Glaser 1978	field: source citation (author and year) for "Written for" on the me
 Nelson 2020	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Charmaz 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Strauss and Corbin 1990	field: source citation (author and year) for "Written for" on the method page (design round A3)
-Mayring 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Mayring 2019	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Malterud 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Neuendorf 2017	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Krippendorff 2019	field: source citation (author and year) for "Written for" on the method page (design round A3)

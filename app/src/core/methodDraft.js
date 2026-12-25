@@ -4,6 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
+import { creditOf } from './firstSample.js';
 import { shareWords } from './share.js';
 import { count } from './counted.js';
 import { resultLines } from './resultDraft.js';
@@ -218,7 +219,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${afterSample(project, first, tries, facts)}`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${creditOf(project.method, first)}${afterSample(project, first, tries, facts)}`, [25], READ);
   const codes = project.codes.names().length;
   const terms = project.studiedWords?.length ?? 0;
   if (codes && quant) {
@@ -343,7 +344,7 @@ export function methodDraft(project, facts) {
   const line = scored ? scoresLine(project) : '';
   const scores = line && rule.why ? `${line}. ${rule.why.replace(/\.$/, '')}` : line;
   if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
-  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
+  else if (partner?.self) say(`To check intracoder agreement, I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${rule.why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);

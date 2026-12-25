@@ -1,6 +1,6 @@
 {
   "name": "temakart-app",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "temakart MVP: read interview answers beside their most similar answers and build themes, all in the browser",
   "private": true,
   "type": "module",
