@@ -9,6 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { WIDE } from './wide.js';
 import { bracketOf } from '../core/firstSample.js';
+import { REVISION } from '../core/changes.js';
 import { guidelineRevisionDue, goingThroughAgain } from '../core/revision.js';
 
 export { bracketOf };
@@ -21,7 +22,7 @@ export function bracketLabel(bracket, project) {
   const sample = project.activeSample;
   const drawn = sample ? `temakart drew ${sample.students.length} of ${sample.of} students at random` : '';
   if (!bracket.loop) return `First sample · ${drawn}`;
-  if (goingThroughAgain(project)) return `Round ${project.round} · the first answers again`;
+  if (goingThroughAgain(project)?.label === REVISION) return `Round ${project.round} · the first answers again`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
   return `Round ${project.round}${sample ? ` · ${drawn}` : after}`;
 }
