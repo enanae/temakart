@@ -5,9 +5,11 @@ import { promptName } from './scope.js';
 // Plan 5, week 3: what the student was asked, in the file's own words
 // (knowledge in the world, Norman 2013). A numbered question keeps its
 // number beside the student and has its wording under it. In the list of
-// short answers the question already heads the list.
+// short answers the Read list names it when only one question is read; when
+// all are, it stands on the answer (plan 10: "surprisingly different" can
+// answer the question about benefits or the one about drawbacks).
 export function answerHead(ws, { inList }) {
-  if (inList) return `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}`;
+  if (inList && ws.project.codingQuestion !== null) return `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}`;
   const { question } = ws.answer(ws.current);
   const name = promptName(ws, question);
   const wording = ws.corpus.questionWording(question);

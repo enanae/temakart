@@ -172,7 +172,9 @@ const SOURCE_COUNTS = {
   },
   defineCategories: (ws) => {
     const groups = groupsOf(ws.project);
-    const written = groups.filter(hasAnalysis).length;
+    // What a theme is about is written here, as its definition (plan 10: ten
+    // definitions written still counted as none); an analysis counts as well.
+    const written = groups.filter((c) => c.difference?.trim() || hasAnalysis(c)).length;
     // Tjora: one or more concepts, not one for every code group.
     if (ws.project.method?.kind === 'tjora') return groups.length ? { done: written, of: Math.max(1, written), unit: 'concept', verb: 'written' } : null;
     return groups.length ? { done: written, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;

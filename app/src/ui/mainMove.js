@@ -28,7 +28,10 @@ export const MAIN_MOVES = [
   // Coming back: continue where you stopped.
   '#homeCarryOn', '[data-carry]',
   // Working through the data, in the way you last moved.
-  '#nextInOrder.go, #mostDifferent.go', '#flagNext', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
+  '#nextInOrder.go, #mostDifferent.go', '#flagNext',
+  // Plan 10: answers to this question are waiting, so reading on comes
+  // before the next question (its button skipped 313 answers of a survey).
+  '#famGroupDone[data-unread]', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
   '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
   // The step's own things in the list of steps: the one that needs you first.
   '.railThing[data-next]',

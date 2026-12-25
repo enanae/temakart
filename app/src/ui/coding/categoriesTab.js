@@ -23,6 +23,7 @@ import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
 import { definesCodes, codesWithDefinitions, wireCodeDefinitions } from './codeDefinitions.js';
+import { codeRead, codesWithWords, codeAnswersHtml, wireCodeAnswers, withThemeAnswers, wireThemeAnswers } from './codeAnswers.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
 
 function codeCount(ws, code) {
@@ -35,7 +36,9 @@ function codeCount(ws, code) {
 // dragging: Hutchins, Hollan and Norman 1985). A code in one theme pressed
 // on its own also gets "Also here" where the kind lets a code sit in more
 // than one place. "Move here" takes it out of every theme it was in.
-let firstMove = true; // the first button takes the focus "moveTo"
+// Plan 10: the button takes the place of the tile's count, so no tile grows
+// and the pressed code stays where it was pressed; "Also here" stands on the
+// open theme, where its codes and their answers are in view.
 function moving(ws) {
   const picked = ws.pickedCodes();
   if (picked.length) return { codes: picked, holders: [] };
@@ -43,17 +46,20 @@ function moving(ws) {
   return { codes: [ws.chosenCode], holders: ws.project.categories.categoriesOf(ws.chosenCode) };
 }
 
+const holds = (m, targetId) => (targetId === 'loose' ? !m.holders.length : m.holders.some((c) => c.id === targetId));
+
 function moveHereHtml(ws, targetId) {
   const m = moving(ws);
-  if (!m) return '';
-  const loose = targetId === 'loose';
-  if (loose ? !m.holders.length : m.holders.some((c) => c.id === targetId)) return '';
-  const what = m.codes.length > 1 ? `${m.codes.length} ${ws.project.codeNoun[1]}` : `“${esc(m.codes[0])}”`;
-  const focus = () => { const f = firstMove ? 'moveTo' : `moveHere-${targetId}`; firstMove = false; return f; };
-  const move = `<button class="btn small moveHere" data-move-here="${targetId}" data-focus="${focus()}">Move ${m.codes.length > 1 ? m.codes.length : ''} here<span class="srOnly">: ${what}</span></button>`.replace('Move  here', 'Move here');
-  const also = !loose && m.holders.length && rulesFor(ws.project).parents === 'many'
-    ? ` <button class="btn small moveHere" data-also-here="${targetId}" data-focus="alsoHere-${targetId}">Also here<span class="srOnly">: ${what}</span></button>` : '';
-  return `<div class="moveHereLine">${move}${also}</div>`;
+  if (!m || holds(m, targetId)) return '';
+  const many = m.codes.length > 1;
+  const what = many ? `${m.codes.length} ${ws.project.codeNoun[1]}` : `“${esc(m.codes[0])}”`;
+  return `<button class="btn small moveHere" data-move-here="${targetId}" data-focus="moveHere-${targetId}">Move ${many ? `${m.codes.length} ` : ''}here<span class="srOnly">: ${what}</span></button>`;
+}
+
+function alsoHereHtml(ws, targetId) {
+  const m = moving(ws);
+  if (!m?.holders.length || holds(m, targetId) || rulesFor(ws.project).parents !== 'many') return '';
+  return `<button class="btn small moveHere" data-also-here="${targetId}" data-focus="alsoHere-${targetId}">Also here<span class="srOnly">: “${esc(m.codes[0])}”</span></button>`;
 }
 
 // Design round 57 (expert review D8): where the kind's rules let values
@@ -126,7 +132,7 @@ export function noCodesYet(ws) {
   return readyLineHtml(ws, ws.project.words`No codes yet. Write them in “${steps[codebook].label}” first.`, { tab: steps[codebook].home.tab });
 }
 
-function looseBox(ws) {
+function looseCodes(ws) {
   // Most students first, then by name, so the big codes are easy to find.
   // Round 6 (T11): in grounded theory, once focused codes are chosen,
   // categories are built from them (Charmaz 2014); the initial codes
@@ -139,14 +145,19 @@ function looseBox(ws) {
     .map((code) => [code, codeCount(ws, code)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
+  return { byFocus, names, loose };
+}
+
+function looseBox(ws, { byFocus, names, loose }) {
   const g = groupWords(ws.project.method);
   const notShown = ws.project.categories.loose(names).length - loose.length;
   const picked = ws.pickedCodes();
   return `<div class="loose pane" data-drop="loose">
-    <h2>${ws.project.words`Codes in no ${g.one} yet`}</h2>
-    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. ${notShown ? ` ${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown; choose more focused codes in Focused coding.` : ''}` : ''}${loose.length ? (asksConcept(ws.project.method) ? ws.project.words` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
+    <h2>${ws.project.words`Codes in no ${g.one} yet`}${loose.length ? ` <span class="small">${loose.length}</span>` : ''}</h2>
+    ${byFocus && notShown ? `<p class="small notFocused">${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown.</p>` : ''}
+    <p data-help="${ws.project.words`Codes in no ${g.one} yet`}">${byFocus ? `Your focused codes that are in no ${g.one}. Choose more of them in Focused coding. ` : ''}${asksConcept(ws.project.method) ? ws.project.words`Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words`Press the codes that belong together, then name their ${g.one}.`} ${ws.project.words`The answers of the code you pressed last show on the right.`}</p>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || (loose.length ? ws.project.words`Press codes, then Move here on a ${g.one}.` : '')}</div>
-    <div class="codes" data-arrows role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : noCodesYet(ws))}</div>
+    <div class="codes" data-arrows data-least-room="220" role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : noCodesYet(ws))}</div>
   </div>`;
 }
 
@@ -235,11 +246,13 @@ function categoryCard(ws, category) {
   const about = { kind: 'category', ref: category.id };
   const memoInView = writesMemosOnCategories(ws.project.method);
   const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
-  const work = `<div class="codes" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
-    ${category.parent ? moveHereHtml(ws, category.id) : ''}
+  // Where the memo and the definition are written on the category itself, its
+  // codes stay a short list, so those are in sight too.
+  const withWords = !definesCodes(ws) && !memoInView;
+  const meaning = category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : '';
+  const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : withWords ? codesWithWords(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
-    ${category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
       <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
@@ -249,7 +262,7 @@ function categoryCard(ws, category) {
     </details>`;
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
-    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
+    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off">${category.parent ? moveHereHtml(ws, category.id) : ''}${alsoHereHtml(ws, category.id)}</div>
     ${memoInView ? `<div class="catWork"><div class="catPlain">${work}</div>${memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO)}</div>` : work}
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
@@ -267,18 +280,22 @@ function tileHtml(ws, category, n, open) {
   const codes = codesIn(ws, category).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
-    <span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>
-    ${moveHereHtml(ws, category.id)}
+    <div class="catTileEnd">${moveHereHtml(ws, category.id) || `<span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>`}</div>
   </div>`;
 }
+
+const TILES_KEPT = 12; // this many themes stay in view while the board is scrolled; more would cover it
 
 function board(ws) {
   const { top } = ws.project.categories;
   const open = top.find((c) => c.id === ws.catFocus) ?? top[0];
-  return `<div class="catTiles" role="list" aria-label="${esc(groupWords(ws.project.method).One)}">${top.map((c, n) => tileHtml(ws, c, n, c === open)).join('')}${newCategoryTile(ws)}</div>
+  const left = looseCodes(ws);
+  const read = codeRead(ws, { loose: left.loose, inOpen: open ? codesIn(ws, open) : [] });
+  return `<div class="catTiles${top.length <= TILES_KEPT ? ' kept' : ''}" role="list" aria-label="${esc(groupWords(ws.project.method).One)}">${top.map((c, n) => tileHtml(ws, c, n, c === open)).join('')}${newCategoryTile(ws)}</div>
   <div class="boardWrap bench">
-    ${looseBox(ws)}
-    <div class="cats pane">${open ? categoryCard(ws, open) : `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
+    ${looseBox(ws, left)}
+    <div class="cats pane" data-least-room="340">${open ? categoryCard(ws, open) : `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
+    ${codeAnswersHtml(ws, read)}
   </div>`;
 }
 
@@ -288,7 +305,7 @@ function board(ws) {
 function defineRow(ws, category) {
   const g = groupWords(ws.project.method);
   const codes = codesIn(ws, category);
-  return `<div class="defineRow" style="${hlStyle(category.colour)}">
+  return `<div class="defineRow" data-define="${category.id}" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
@@ -301,7 +318,7 @@ function define(ws) {
   if (!categories.length) return notYet(ws, `Names and definitions are written for each of your ${g.many}.`);
   const written = categories.filter((c) => c.difference?.trim()).length;
   return `<p class="small" role="status" id="definedCount">${written} of ${plural(categories.length, g.one)} defined.</p>
-    <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
+    ${withThemeAnswers(ws, categories, `<div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`)}`;
 }
 
 const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
@@ -388,7 +405,6 @@ function toolTitle(ws, view) {
 }
 
 export function renderCategoriesTab(body, ws) {
-  firstMove = true;
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
   const show = { board, map, define, beside, themes: latentThemesHtml }[view];
@@ -402,6 +418,8 @@ export function renderCategoriesTab(body, ws) {
   wire(body, ws);
   wireLatentThemes(body, ws);
   wireCodeDefinitions(body, ws);
+  wireCodeAnswers(body, ws);
+  wireThemeAnswers(body, ws);
 }
 
 function wire(body, ws) {

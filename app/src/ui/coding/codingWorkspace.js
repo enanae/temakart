@@ -137,7 +137,8 @@ export class CodingWorkspace {
     this.categoryView = 'board';
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
     if (first.view) this.setView(first.tab, first.view);
-    this.chosenCode = null; // the code in a category whose "Move to" line is showing
+    this.chosenCode = null; // the code in a category that Move here would move
+    this.codeRead = null; // the code whose answers show beside the grouping board
     this.picked = []; // loose codes pressed together (design round 28)
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)

@@ -4,7 +4,8 @@
 // only from what the project already keeps, so it adds no new record:
 // where you were in your steps and your last session from the audit trail
 // (one box, design round 17), the newest memo on the project, the data as
-// one row per question with a strip of students (counts only, never interview text),
+// one row per question with a strip of students (counts only),
+// the themes with the quotes chosen for them (homeFindings.js, plan 10),
 // with the step list carrying the codebook's counts. Last,
 // folded, how the computer reads the answers (round 13): the one answer
 // it uses as its example shows only once that section is opened.
@@ -23,6 +24,7 @@ import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
 import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
+import { findingsHtml, wireFindings } from './homeFindings.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
@@ -149,8 +151,7 @@ function doneWords(session, nameOf, nouns) {
 }
 
 // Round 12 walk + Ane, 7 Dec (main job first): the note you left yourself for
-// next time sits with where you stopped. (A memo the user wrote, never an
-// answer: the overview shows no answer text.)
+// next time sits with where you stopped. (A memo the user wrote.)
 const MEMO_CUT = 280;
 function lastMemoHtml(ws) {
   const [newest] = ws.memosAbout({ kind: 'project' });
@@ -273,12 +274,13 @@ export function renderHomeTab(body, ws) {
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>
-      <div class="homeCol">${gridHtml(ws)}</div>
+      <div class="homeCol">${findingsHtml(ws)}${gridHtml(ws)}</div>
     </div>
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(continueTarget(ws).at, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
+  wireFindings(body, ws);
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
   const values = [...new Set(ws.answers.map((a) => a.question))];
   const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };

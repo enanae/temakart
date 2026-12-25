@@ -1,0 +1,158 @@
+// Plan 10, cause 1 (25 Dec 2026): codes were grouped, and themes defined,
+// from their names alone. The answers now stand beside them: on the grouping
+// board the pressed code's answers, in Names and definitions the open
+// theme's (constant comparison, Charmaz 2014: data with codes, codes with
+// categories; external cognition, Zhang and Norman 1994: what a decision
+// needs is in view, not remembered). They stay in place while other themes
+// are opened, so one code can be held against several.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { hlName } from '../highlight.js';
+import { answerLine } from './codebookTab.js';
+import { memoBlockHtml } from '../memoBlock.js';
+import { groupWords } from '../../core/methods.js';
+import { rulesFor } from '../../core/kindRules.js';
+import { sameName } from '../../core/names.js';
+import { piecesOfAnswer, quotePieces, piecesText } from '../../core/quotes.js';
+
+const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
+const SHOWN_PER_CODE = 5; // in a theme, so its first codes do not hide the rest
+
+// The code whose answers show: the one pressed last, as long as it exists;
+// before any press, the first code in no theme or in the open theme, so
+// the place is never empty and nothing moves when a code is pressed.
+export function codeRead(ws, { loose, inOpen }) {
+  const names = ws.project.codesToGroup();
+  return names.find((code) => ws.codeRead && sameName(code, ws.codeRead)) ?? loose[0] ?? inOpen[0] ?? null;
+}
+
+// The words the code stands on in one answer: the coded part, or the whole
+// answer, as they show in the project (placeholders included).
+export function codedWords(ws, id, code) {
+  const i = ws.indexById.get(id);
+  if (i === undefined) return '';
+  const answer = ws.answer(i);
+  const part = ws.project.codes.segmentWith(id, code);
+  const pieces = piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text);
+  return piecesText(part ? quotePieces(pieces, part) : pieces).trim();
+}
+
+// The answers that show best why a code was given, first: those where only a
+// part is coded (that part is what shows), then those with the fewest codes,
+// since the words of an answer with many codes may belong to another one.
+function clearestFirst(codes, code) {
+  const rank = (id) => (codes.segmentWith(id, code) ? 0 : codes.codesOf(id).length);
+  return codes.answersWith(code).map((id) => [id, rank(id)]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+}
+
+// Each code of the open theme with some words from its answers under it:
+// its example answer where one is chosen, otherwise the clearest one whose
+// words no code above it shows already, so neighbours do not repeat each other.
+export function codesWithWords(ws, codes, codeItem) {
+  const shown = new Set();
+  return codes.map((code) => {
+    const words = wordsFor(ws, code, shown);
+    shown.add(words);
+    return codeWithWords(words, codeItem(ws, code));
+  }).join('');
+}
+
+function wordsFor(ws, code, shown) {
+  const ids = clearestFirst(ws.project.codes, code);
+  const { example } = ws.project.codeCards.of(code);
+  if (ids.includes(example)) return codedWords(ws, example, code);
+  for (const id of ids) {
+    const words = codedWords(ws, id, code);
+    if (words && !shown.has(words)) return words;
+  }
+  return ids.length ? codedWords(ws, ids[0], code) : '';
+}
+
+function codeWithWords(words, chip) {
+  return `<div class="codeWithWords">${chip}${words ? `<span class="codeWords small" data-own>${esc(words)}</span>` : ''}</div>`;
+}
+
+// In Names and definitions a quote for the theme is chosen from these answers.
+function quoteButton(ws, id, code) {
+  const quoted = ws.isQuoted(id, code);
+  return `<button class="btn small" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button>`;
+}
+
+function answersHtml(ws, code, most, { quoting = false } = {}) {
+  const lines = ws.project.codes.answersWith(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
+  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${line.html}</span> <small>${esc(line.who)}</small>${quoting ? quoteButton(ws, id, code) : ''}</div>`).join('');
+}
+
+function whereHtml(ws, code, themes) {
+  const g = groupWords(ws.project.method);
+  if (!themes.length) return `In no ${g.one} yet`;
+  const names = themes.map((c) => hlName(c)).join(', ');
+  const canShare = rulesFor(ws.project).parents === 'many' && ws.chosenCode === code && ws.project.categories.ordered().length > themes.length;
+  return `In ${names}${canShare ? `. For one more ${g.one}, open it and press Also here.` : ''}`;
+}
+
+// The grouping board's third column.
+export function codeAnswersHtml(ws, code) {
+  if (!code) return '';
+  const count = ws.project.codes.answersWith(code).length;
+  const all = ws.codeReadAll === code;
+  const about = { kind: 'code', ref: code };
+  const pressed = ws.chosenCode === code || ws.pickedCodes().includes(code);
+  return `<section class="focusView codeAnswers${pressed ? ' pressed' : ''}" aria-labelledby="codeAnswersTitle">
+    <h2 id="codeAnswersTitle" data-own>${esc(code)}</h2>
+    <p class="small codeWhere">${whereHtml(ws, code, ws.project.categories.categoriesOf(code))}${ws.project.countsShown() ? ` · ${plural(count, 'answer')}` : ''}</p>
+    <div class="focusAnswers" data-least-room="240"><div class="answersRead" data-own>${answersHtml(ws, code, all ? Infinity : SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>
+    ${count > SHOWN ? `<button class="btn small show" id="codeAnswersAll" data-focus="codeAnswersAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : ''}</div>
+    ${memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: ws.project.words('Memos on this code') })}
+  </section>`;
+}
+
+export function wireCodeAnswers(body, ws) {
+  $('#codeAnswersAll', body)?.addEventListener('click', () => {
+    const code = $('#codeAnswersTitle', body).textContent;
+    ws.codeReadAll = ws.codeReadAll === code ? null : code;
+    ws.focusNext('codeAnswersAll');
+    ws.render();
+  });
+}
+
+// ---- Names and definitions: the answers behind the name being written ----
+
+function themeAnswersHtml(ws, category) {
+  const codes = ws.project.categories.allCodes(category).filter((code) => ws.project.codes.answersWith(code).length);
+  return `<h3 id="themeAnswersTitle">${hlName(category)}</h3>
+    <div class="focusAnswers" data-own>${codes.map((code) => {
+    const more = ws.project.codes.answersWith(code).length - SHOWN_PER_CODE;
+    return `<h4>${esc(code)}</h4>${answersHtml(ws, code, SHOWN_PER_CODE, { quoting: true })}${more > 0 ? `<p class="small">and ${plural(more, 'more answer')}</p>` : ''}`;
+  }).join('') || ws.project.words('<p class="small">No answer has its codes yet.</p>')}</div>`;
+}
+
+const themeDefined = (ws, categories) => categories.find((c) => c.id === ws.defineFocus) ?? categories[0];
+
+export function withThemeAnswers(ws, categories, listHtml) {
+  return `<div class="defineSplit">${listHtml}
+    <section class="focusView themeAnswers" id="themeAnswers" aria-labelledby="themeAnswersTitle">${themeAnswersHtml(ws, themeDefined(ws, categories))}</section></div>`;
+}
+
+// The answers follow the row being written in; only this panel is drawn
+// again, so the field keeps its focus and its text.
+export function wireThemeAnswers(body, ws) {
+  const panel = $('#themeAnswers', body);
+  if (!panel) return;
+  const rows = $$('.defineRow', body);
+  const mark = () => {
+    const open = themeDefined(ws, ws.project.categories.ordered());
+    for (const row of rows) row.classList.toggle('here', row.dataset.define === open.id);
+  };
+  mark();
+  panel.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-quote-answer]');
+    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, button.dataset.focus);
+  });
+  for (const row of rows) row.addEventListener('focusin', () => {
+    if (row.classList.contains('here')) return;
+    ws.defineFocus = row.dataset.define;
+    panel.innerHTML = themeAnswersHtml(ws, ws.project.categories.byId(ws.defineFocus));
+    mark();
+  });
+}

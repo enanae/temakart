@@ -239,6 +239,7 @@ export class WorkspaceCodebook {
     if (same(this.bookCode)) this.bookCode = name;
     if (same(this.challengeCode)) this.challengeCode = name;
     if (same(this.chosenCode)) this.chosenCode = name;
+    if (same(this.codeRead)) this.codeRead = name;
     this.picked = this.picked.map((c) => (same(c) ? name : c));
   }
 

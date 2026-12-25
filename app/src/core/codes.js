@@ -71,6 +71,9 @@ export class CodeBook {
   // Segments with the code, in answer and text order.
   segmentsWith(code) { return this.segmentsInOrder().filter((s) => has(s.codes, code)); }
 
+  // The answer's first coded segment with the code; null when there is none.
+  segmentWith(answerId, code) { return this.segmentsOf(answerId).find((s) => has(s.codes, code)) ?? null; }
+
   // Whether the whole answer has the code (not only part of it).
   onWhole(answerId, code) { return has(this.wholeCodesOf(answerId), code); }
 

@@ -138,6 +138,7 @@ export class WorkspaceCategories {
   }
 
   chooseCode(code) {
+    this.codeRead = code; // its answers show beside the board
     if (!this.project.categories.categoryOf(code)) {
       // A loose code: pressing picks it or lets it go, several at a time.
       this.chosenCode = null;
@@ -149,10 +150,7 @@ export class WorkspaceCategories {
     }
     this.picked = [];
     this.chosenCode = this.chosenCode === code ? null : code;
-    // With no category to move it into there is no "Move to" list, so
-    // focus stays on the code instead of falling off the page.
-    const canMove = this.project.categories.categoryOf(code) || this.project.categories.ordered().length;
-    this.focusNext(this.chosenCode && canMove ? 'moveTo' : `code-${code}`);
+    this.focusNext(`code-${code}`); // press in place: keys 1-9 move it, and Move here is on every tile
     this.render();
   }
 
@@ -224,7 +222,9 @@ export class WorkspaceCategories {
   // Where focus goes once a code leaves the list it was in: the next code.
   focusAfterLeaving(code, toId, otherwise) {
     const chip = this.container.querySelector(`[data-drag="${CSS.escape(code)}"]`);
-    const next = chip?.nextElementSibling?.dataset.focus ?? chip?.previousElementSibling?.dataset.focus;
+    const chips = [...(chip?.closest('.codes').querySelectorAll('[data-drag]') ?? [])];
+    const at = chips.indexOf(chip);
+    const next = (chips[at + 1] ?? chips[at - 1])?.dataset.focus;
     this.focusNext(this.isTileOnly(toId) && next ? next : otherwise);
   }
 

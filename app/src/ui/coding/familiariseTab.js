@@ -379,7 +379,7 @@ function groupsHtml(ws, question, order, groups, item) {
       <h4 id="famCl${n}" tabindex="-1" data-focus="famGroup${n}">${esc(g.name)}${clustered ? ` · ${plural(g.size, 'answer')}` : ''}</h4>
       ${g.words.length ? `<p class="small">Typical words: ${g.words.map(esc).join(', ')}</p>` : ''}
       <ol class="famAnswers" data-own>${g.items.map(item).join('')}</ol>
-      <div class="nav"><button class="btn go" id="famGroupDone" data-group="${n}" data-focus="famGroupDone">${nextUnread ? (clustered ? 'Next cluster' : 'Next answers') : 'Mark as read'}</button></div>
+      <div class="nav"><button class="btn go" id="famGroupDone"${done.has(n) && !nextUnread ? '' : ' data-unread'} data-group="${n}" data-focus="famGroupDone">${nextUnread ? (clustered ? 'Next cluster' : 'Next answers') : 'Mark as read'}</button></div>
     </section>`;
   // Week 3 (survey export at real size, 16 groups): the closed groups are
   // one list moved through with the arrow keys, one Tab stop and one door
