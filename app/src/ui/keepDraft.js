@@ -26,3 +26,16 @@ export function keepDraft(redraw, doc = globalThis.document) {
   if (doc.activeElement !== field) field.focus({ preventScroll: true });
   try { field.setSelectionRange(draft.start, draft.end); } catch { /* some inputs have no cursor */ }
 }
+
+// The same for a redraw the person asked for beside the answer (another view
+// in the side panel, a code opened there): what is typed at the answer and
+// how far it was read stay, while the cursor goes where the press sent it.
+export function keepAnswer(redraw, doc = globalThis.document) {
+  const fields = () => [...doc.querySelectorAll('.answer input, .answer textarea')].filter((field) => field.matches(TYPED));
+  const nameOf = (field) => field.dataset.focus || field.id;
+  const typed = new Map(fields().filter((field) => field.value).map((field) => [nameOf(field), field.value]));
+  const readTo = answerBoxes(doc).map((box) => box.scrollTop);
+  redraw();
+  for (const field of fields()) if (!field.value && typed.has(nameOf(field))) field.value = typed.get(nameOf(field));
+  answerBoxes(doc).forEach((box, i) => { if (readTo[i]) box.scrollTop = readTo[i]; });
+}

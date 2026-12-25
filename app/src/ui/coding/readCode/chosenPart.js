@@ -7,6 +7,7 @@
 import { $, $$ } from '../../dom.js';
 import { showChosenUnit } from '../meaningUnitsView.js';
 import { FIRST_CHOOSE, waitsForPart } from './unitFirst.js';
+import { showApplyTarget } from './codeBeside.js';
 import { placeWords, selectSentences, sentencesOf, snapToWords } from '../parts.js';
 
 const HIGHLIGHT = 'chosen';
@@ -66,6 +67,7 @@ function showChosen(body, ws) {
   const where = $('#partWhere', body);
   if (where) where.textContent = whereWords(ws);
   showChosenUnit(body, ws);
+  showApplyTarget(body, ws);
   const field = $('#codeField', body);
   if (!field) return;
   field.dataset.whole ??= field.placeholder;

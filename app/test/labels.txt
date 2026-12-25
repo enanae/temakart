@@ -1904,3 +1904,8 @@ Choose an …	field: Mayring 2014, coding guideline and anchor example; codebook
 New code for the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Choose an anchor example	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 … entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Apply to this answer	software: Apply (code), as on the code field; the answer it applies to
+Apply to the chosen words	software: Apply (code), as on the code field; the words chosen in the answer
+This answer has this code	plain: Code as noun, answer
+Step …: …	plain: the step's number and what is left there, as in the list of steps
+In … ·	field: the theme or category a code is in (Braun and Clarke 2006), as on the grouping board

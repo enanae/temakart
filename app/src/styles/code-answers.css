@@ -19,3 +19,10 @@
   .defineSplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
 }
 @media (max-width:1023px){.codeAnswers:not(.pressed),.themeAnswers{display:none}}
+/* A code opened beside the answer being coded (ui/coding/readCode/codeBeside.js) */
+.codeBeside{display:grid;gap:8px;justify-items:start}
+.codeBeside > *{max-width:100%}.codeBeside > .focusAnswers{width:100%}
+.codeBeside h2,.codeBeside p{margin:0;overflow-wrap:anywhere}.codeBeside h2{font-size:var(--t-title3)}
+.stillToDo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stillToDo .btn{white-space:normal;text-align:left}
+.homeBack > div:has(.stillToDo){align-items:center}

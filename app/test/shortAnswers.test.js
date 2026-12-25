@@ -42,7 +42,7 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
   // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
   // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
-  assert.match(src, /\$\{similarInRow \? ws\.project\.words`<h2>Your codes<\/h2>\$\{yourCodes\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
+  assert.match(src, /\$\{similarInRow \? `\$\{besideCode\(ws\) \? '' : ws\.project\.words\('<h2>Your codes<\/h2>'\)\}\$\{codesView\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(allCss(), /\.mineRow/);
 });

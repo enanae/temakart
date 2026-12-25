@@ -140,6 +140,7 @@ export class CodingWorkspace {
     this.chosenCode = null; // the code in a category that Move here would move
     this.codeRead = null; // the code whose answers show beside the grouping board
     this.picked = []; // loose codes pressed together (design round 28)
+    this.besideCode = null; // the code open in the side panel, beside the answer (readCode/codeBeside.js)
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
     this.unitChoice = null; // { answerId, part }: whole or part, as chosen on that answer (readCode/chosenPart.js)
@@ -390,8 +391,10 @@ export class CodingWorkspace {
     this.lastSaid = { text, at: (this.lastSaid?.at ?? 0) + 1 }; // Undo names a change by what was said after it (undo.js)
   }
 
-  changed() {
-    this.changedInPlace();
+  // carriesOn: false for a file saved or looked at (reportExports.js), which
+  // is not where the work stopped.
+  changed({ carriesOn = true } = {}) {
+    this.changedInPlace({ carriesOn });
     this.render();
   }
 
@@ -399,12 +402,14 @@ export class CodingWorkspace {
   // the same as changed(), without drawing the tab again, but the list of
   // steps and Next follow the work (Ane, 8 Dec: all clusters read and
   // named, yet Next stayed plain until the screen was opened again).
-  changedInPlace() {
-    this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
-    this.project.workStep = this.workStep;
-    const label = this.routeNav.steps[this.workStep]?.label;
+  changedInPlace({ carriesOn = true } = {}) {
+    if (carriesOn) {
+      this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
+      this.project.workStep = this.workStep;
+      this.project.noteWork(); // design round 41: work after a plan ends it
+    }
+    const { label } = this.routeNav.steps[this.routeNav.current] ?? {};
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
-    this.project.noteWork(); // design round 41: work after a plan ends it
     this.undoPoint(); // design round 69: the state before this change can come back
     this.save();
     markRail(this.container, this);
@@ -488,6 +493,7 @@ export class CodingWorkspace {
     this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
     this.nearInFull.clear();
     this.peekCode = null;
+    if (fresh) this.besideCode = null; // the next answer starts from all the codes
     this.part = null;
     this.chosen = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;

@@ -12,7 +12,7 @@ const src = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), '
 test('Pattern detection saves through changedInPlace, which marks the steps and Next', () => {
   assert.match(src('ui/coding/patternsTab.js'), /onChange: \(\) => ws\.changedInPlace\(\)/);
   const ws = sourceOf('ui/coding/codingWorkspace.js');
-  const body = ws.slice(ws.indexOf('  changedInPlace() {'), ws.indexOf('\n  }\n', ws.indexOf('  changedInPlace() {')));
+  const body = ws.slice(ws.indexOf('  changedInPlace({'), ws.indexOf('\n  }\n', ws.indexOf('  changedInPlace({')));
   assert.match(body, /this\.save\(\)/);
   assert.match(body, /markRail\(this\.container, this\)/);
 });

@@ -74,6 +74,8 @@ test('a kept project with work opens on the overview, and the step header opens 
   assert.match(main, /mountWorkspace\(startStep\(steps, project\.step\), \{ opening: true \}\)/);
   const route = fs.readFileSync(new URL('../src/ui/routeBar.js', import.meta.url), 'utf8');
   assert.match(route, /id="routeToggle"[^>]*>Overview</);
+  const exportsSource = fs.readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(exportsSource, /ws\.changed\(\)/, 'a file saved or looked at is not where the work stopped');
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.ok(!/\.text\b/.test(home), 'the data and the last session show counts, no answer text (themes: homeFindings.test.js)');
 });
@@ -106,8 +108,10 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   assert.match(book, /function groupedRows/);
   assert.match(book, /In no category yet/);
   const ws = sourceOf('ui/coding/codingWorkspace.js');
-  assert.match(ws, /changedInPlace\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
-  assert.match(ws, /changed\(\) \{\n {4}this\.changedInPlace\(\);/);
+  assert.match(ws, /changedInPlace\(\{ carriesOn = true \} = \{\}\) \{\n {4}if \(carriesOn\) \{\n {6}this\.workStep = this\.routeNav\.current;/);
+  assert.match(ws, /changed\(\{ carriesOn = true \} = \{\}\) \{\n {4}this\.changedInPlace\(\{ carriesOn \}\);/);
+  const exportsSource = fs.readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(exportsSource, /ws\.changed\(\)/, 'a file saved or looked at is not where the work stopped');
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.match(home, /at: ws\.workStep \?\? ws\.routeNav\.current, planned: false/);
   assert.match(home, /ws\.routeNav\.open\(continueTarget\(ws\)\.at, ws\)/); // design round 41: a plan may pick the step

@@ -13,9 +13,9 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { groupWords } from '../../core/methods.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { sameName } from '../../core/names.js';
-import { piecesOfAnswer, quotePieces, piecesText } from '../../core/quotes.js';
+import { piecesOfAnswer, quotePieces, piecesText, quoteText } from '../../core/quotes.js';
 
-const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
+export const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
 const SHOWN_PER_CODE = 5; // in a theme, so its first codes do not hide the rest
 
 // The code whose answers show: the one pressed last, as long as it exists;
@@ -57,6 +57,9 @@ export function codesWithWords(ws, codes, codeItem) {
   }).join('');
 }
 
+// The words that show best why the code was given: of its example, where one is chosen.
+export const clearestWords = (ws, code) => wordsFor(ws, code, new Set());
+
 function wordsFor(ws, code, shown) {
   const ids = clearestFirst(ws.project.codes, code);
   const { example } = ws.project.codeCards.of(code);
@@ -78,9 +81,18 @@ function quoteButton(ws, id, code) {
   return `<button class="btn small" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button>`;
 }
 
-function answersHtml(ws, code, most, { quoting = false } = {}) {
+// The parts of an answer that have the code, in their own words; empty when
+// the whole answer has it.
+function codedPartsHtml(ws, id, code) {
+  const { text, personId } = ws.answer(ws.indexById.get(id));
+  const parts = ws.project.codes.segmentsOf(id).filter((s) => s.codes.some((c) => sameName(c, code)));
+  return parts.map((part) => esc(quoteText(ws.project.deid, { ...part, answerId: id, personId }, text))).join(' … ');
+}
+
+// codedOnly: of an answer coded in parts, only those parts.
+export function answersHtml(ws, code, most, { quoting = false, codedOnly = false } = {}) {
   const lines = ws.project.codes.answersWith(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
-  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${line.html}</span> <small>${esc(line.who)}</small>${quoting ? quoteButton(ws, id, code) : ''}</div>`).join('');
+  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${esc(line.who)}</small>${quoting ? quoteButton(ws, id, code) : ''}</div>`).join('');
 }
 
 function whereHtml(ws, code, themes) {
