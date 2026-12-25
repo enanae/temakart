@@ -13,7 +13,7 @@ import { placesAccounts } from './accounts.js';
 import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, notOpenedLine, groupsHiddenLine, hasStep } from './draftWords.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
-import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
+import { methodById, kindOf, GROUPS, approachOf, groupWords, codebookName } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
@@ -222,7 +222,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${creditOf(project.method, first)}${afterSample(project, first, tries, facts)}`, [25], READ);
+  if (first) say(`${tries ? `The ${codebookName(project.method)} was first tried out on` : project.words('The codes were first developed on')} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${creditOf(project.method, first)}${afterSample(project, first, tries, facts)}`, [25], READ);
   const codes = project.codes.names().length;
   const terms = project.studiedWords?.length ?? 0;
   if (codes && quant) {
@@ -301,8 +301,8 @@ export function methodDraft(project, facts) {
   const wereCodes = [`${project.codeNoun[0]} was`, `${project.codeNoun[1]} were`];
   if (fileCodes.length) say(`${count(fileCodes.length, ...wereCodes)} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
   if (fromBook) {
-    const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
-    say(`${start}; ${fromData ? `${count(fromData, ...wereCodes)} added from the data while coding` : project.words('no codes were added from the data')}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
+    const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, ...project.codeNoun)})` : `${count(fromBook, ...wereCodes)} written in the ${codebookName(project.method)} before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
+    say(`${start}; ${fromData ? `${count(fromData, ...wereCodes)} added from the data while coding` : project.words('no codes were added from the data')}. [Say where the ${codebookName(project.method)} came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
   } else if (codes > fileCodes.length) say(`${fileCodes.length ? project.words('The other codes') : project.words('The codes')} were derived from the data while reading, not fixed in advance.${kind?.id === 'krippendorff' ? ' [A priori coding sets the codebook before the coding (Neuendorf 2017): say how the codes came about.]' : ''}`, [26], READ);
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what

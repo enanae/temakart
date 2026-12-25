@@ -9,7 +9,7 @@ import { readCodebook, readSearchTerms, findExampleAnswer, codebookFileSheets, c
 import { readQdc } from '../../../core/refiQda.js';
 import { writeSheets } from '../../../file/workbook.js';
 import { answerFingerprints } from '../../../core/fingerprint.js';
-import { methodById, kindOf } from '../../../core/methods.js';
+import { methodById, kindOf, exampleName } from '../../../core/methods.js';
 import { saveFile, datedName } from '../../saveFile.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../../core/sharedDeid.js';
 import { projectTexts } from '../../../core/deidentify.js';
@@ -102,7 +102,7 @@ export class WorkspaceCodebook {
     this.bookPanel = null;
     this.focusNext(focusKey);
     this.changed();
-    this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
+    this.say(`The ${exampleName(this.project.method)} for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
   }
 
   // Epic F: the fingerprint of the interview file, made once.

@@ -9,7 +9,7 @@ import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal, questionsOfVariable } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
-import { startOf, startsFromCodebook, groupWords } from '../../core/methods.js';
+import { startOf, startsFromCodebook, groupWords, codebookName, exampleName } from '../../core/methods.js';
 import { definesEachCode } from '../../core/kindRules.js';
 import { plural } from '../plural.js';
 import { waitingAttrs } from '../computerWait.js';
@@ -86,7 +86,6 @@ export function bookReportHtml(ws) {
 }
 const PANELS = {
   answers: 'See its answers',
-  example: 'Choose another example',
   merge: 'Merge with another code',
   split: 'Split: move some answers',
   versions: 'Earlier versions',
@@ -195,7 +194,7 @@ export function answerLine(ws, id, code = null) {
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
-  if (!example) return ws.project.words('<div class="example small">No example yet. Choose one of the answers that have this code.</div>');
+  if (!example) return ws.project.words`<div class="example small">No ${exampleName(ws.project.method)} yet. Choose one of the answers that have this code.</div>`;
   return `<div class="example"><span class="t">${example.html}</span> <small>${esc(example.who)}</small></div>`;
 }
 
@@ -205,7 +204,7 @@ function answerList(ws, code, mode) {
   const all = ws.project.codes.answersWith(code);
   const ids = mode === 'suggested' ? ws.project.suggested.answersFrom(code, all) : all;
   const lines = ids.map((id) => answerLine(ws, id, code)).filter(Boolean);
-  const action = mode === 'example' ? 'Use as the example' : `Open in ${coding(ws)}`;
+  const action = mode === 'example' ? `Use as the ${exampleName(ws.project.method)}` : `Open in ${coding(ws)}`;
   return `<div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
 }
@@ -285,7 +284,7 @@ function panelButton(ws, panel, code) {
   const hasExample = Boolean(ws.project.codeCards.of(code).example);
   const label = {
     answers: `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}`,
-    example: hasExample ? PANELS.example : 'Choose an example',
+    example: hasExample ? `Choose another ${exampleName(ws.project.method)}` : `Choose an ${exampleName(ws.project.method)}`,
   }[panel] ?? ws.project.words(PANELS[panel]);
   const open = ws.bookPanel === panel;
   // Look and feel review (6 Dec): the eye means show or hide. Merge and
@@ -368,7 +367,7 @@ function card(ws, code) {
     ${originLine(ws.project.codeCards.of(code).origin)}
     <label class="cardField"><span>${definesEachCode(ws.project.method) ? 'Definition' : 'Definition (optional)'}</span>
       <textarea class="field" data-card="definition" data-focus="card-definition" rows="3" placeholder="What does this code mean? When does an answer get it?">${esc(definition)}</textarea></label>
-    <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>
+    <div class="cardField"><span>${exampleName(ws.project.method) === 'example' ? 'Example' : 'Anchor example'}</span>${exampleBox(ws, code)}</div>
     <div class="nav">${panelButton(ws, 'example', code)}</div>
     ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
     ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>${isTemplate(ws.project.method) || !definesEachCode(ws.project.method) ? 'Coding rule (optional)' : 'Coding rule'}</span>
@@ -390,7 +389,7 @@ function card(ws, code) {
 function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
-    <input class="field" id="defineField" data-focus="defineField" placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words('New code for the codebook')}" aria-describedby="defineError" autocomplete="off">
+    <input class="field" id="defineField" data-focus="defineField" placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words`New code for the ${codebookName(ws.project.method)}`}" aria-describedby="defineError" autocomplete="off">
     <button class="btn small make" type="submit" data-focus="defineField">Add ${ws.project.codeNoun[0]}</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }

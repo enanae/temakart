@@ -2,7 +2,7 @@
 // forms categories and groups them into main categories; he has no codes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codeNoun, groupWords, inMethodWords, levelName, wordsFor } from '../src/core/methodWords.js';
+import { codeNoun, codebookName, exampleName, groupWords, inMethodWords, levelName, wordsFor } from '../src/core/methodWords.js';
 import { Project } from '../src/core/project.js';
 import { lastSession } from '../src/core/overview.js';
 
@@ -48,4 +48,17 @@ test('a step renamed in one method keeps its mark there, and its old name elsewh
   assert.deepEqual(of('qca', 'eloKyngas'), ['Making sense of the data']);
   assert.deepEqual(of('qca', 'graneheim'), ['Reading for a sense of the whole']);
   assert.deepEqual(of('ta', 'reflexive'), ['Familiarisation']);
+});
+
+// Phrasing check, 25 Dec: his step is called Coding guideline, but the card
+// on the coding screen, the audit trail and the methods section said codebook.
+test('Mayring’s deductive analysis says coding guideline and anchor example, other methods codebook and example', () => {
+  const mayring = { id: 'dca', kind: 'mayringDeductive' };
+  const directed = { id: 'dca', kind: 'hsiehShannon' };
+  assert.deepEqual([codebookName(mayring), exampleName(mayring)], ['coding guideline', 'anchor example']);
+  assert.deepEqual([codebookName(directed), exampleName(directed)], ['codebook', 'example']);
+  const project = new Project();
+  project.chooseMethod({ ...mayring, called: 'main categories', help: 'after', label: 'Mayring' });
+  project.defineCode('time');
+  assert.equal(project.history.entries.at(-1).text, 'Made the category “time” in the coding guideline');
 });

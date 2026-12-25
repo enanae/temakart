@@ -70,7 +70,7 @@ function afterTrialCoding(project) {
   const revised = '; the coding guideline was then revised. [Say what you changed, and why.]';
   if (decision.kept) return `${revised} The changes did not make earlier codings wrong, so these were kept, and the coding went on with the remaining answers (Mayring 2014).`;
   const { ids, left } = decision;
-  return `${revised} The changes made earlier codings wrong, so the ${counted(ids.length, 'answer')} opened by then ${ids.length === 1 ? 'was' : 'were'} gone through again from the beginning (Mayring 2014)${left ? `; ${number(left)} of them ${left === 1 ? 'is' : 'are'} still to do` : ''}.`;
+  return `${revised} The changes made earlier codings wrong, so the ${counted(ids.length, 'answer')} opened for coding by then ${ids.length === 1 ? 'was' : 'were'} listed to go through again from the beginning (Mayring 2014); ${left ? `${number(left)} of them ${left === 1 ? 'has' : 'have'} not been gone through` : 'this was done'}.`;
 }
 
 // How the coding went on after the first sample, where the method has a rule

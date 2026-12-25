@@ -36,7 +36,7 @@ function untouched(ws, step) {
   // the selection criterion (core/methodChecks.js asks for it), not codes.
   if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) return '';
   const progress = stepProgress(ws, step);
-  return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
+  return progress.share === undefined && !progress.worked ? emptyWords(step.tool, ws.project) : '';
 }
 
 // Week 4 (fresh eyes, about 11 of 18 reads): De-identify was left at 0 of
