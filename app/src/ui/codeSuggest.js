@@ -96,8 +96,9 @@ export function noAutofill(field) {
 }
 
 // Adds the list to a field. names: the codes, or a function that returns
-// them when the list opens.
-export function attachCodeSuggest(field, names, label = 'Codes you have') {
+// them when the list opens. describe: what decides whether a code fits (its
+// definition and rule), shown under the name; empty for none.
+export function attachCodeSuggest(field, names, label = 'Codes you have', describe = () => '') {
   if (!field || field.dataset.suggest) return;
   noAutofill(field);
   const listId = `codeSuggest${next++}`;
@@ -162,6 +163,12 @@ export function attachCodeSuggest(field, names, label = 'Codes you have') {
       li.id = `${listId}-${i}`;
       li.setAttribute('role', 'option');
       li.textContent = code;
+      const meaning = describe(code);
+      if (meaning) {
+        const line = document.createElement('small');
+        line.textContent = meaning;
+        li.append(line);
+      }
       if (i >= matching.length) {
         li.classList.add('closeName');
         li.insertAdjacentHTML('beforeend', '<span class="srOnly">, close to what you typed</span>');

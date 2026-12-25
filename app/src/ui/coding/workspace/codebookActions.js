@@ -97,10 +97,10 @@ export class WorkspaceCodebook {
     this.save();
   }
 
-  chooseExample(code, answerId) {
+  chooseExample(code, answerId, focusKey = 'panel-example') {
     this.project.writeCard(code, 'example', answerId);
     this.bookPanel = null;
-    this.focusNext('panel-example');
+    this.focusNext(focusKey);
     this.changed();
     this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
   }

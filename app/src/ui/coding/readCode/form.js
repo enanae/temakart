@@ -13,6 +13,7 @@ import { key } from './partsWiring.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { promptName } from './scope.js';
 import { bookButtonHtml } from './yourCodes.js';
+import { definitionHtml, guidelineHereHtml, holdsRule } from './guidelineHere.js';
 import { codeCounts, codeCountWords, countWords } from '../codeCount.js';
 
 // Pressing a code opens its small card under the codes, over the page, so
@@ -129,11 +130,12 @@ export function peekCard(ws) {
   const { definition } = ws.project.codeCards.of(code);
   const answer = ws.answer(ws.current);
   const onWhole = ws.project.codes.onWhole(answer.id, code);
-  return `<div class="peek" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
+  return `<div class="peek${holdsRule(ws) ? ' withRule' : ''}" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${codeCountWords(ws, code)}</span></div>
-    <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : ws.project.words('the code')} to write one.`}</p>
+    ${definitionHtml(ws, code) || `<p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : ws.project.words('the code')} to write one.`}</p>`}
+    ${guidelineHereHtml(ws, code, answer.id)}
     ${segmentRows(ws, answer, code, !onWhole)}
-    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : ws.project.words('Open the code')}</button><button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : ws.project.words('Open the code')}</button>${holdsRule(ws) ? '' : `<button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button>`}</div>
   </div>`;
 }
 

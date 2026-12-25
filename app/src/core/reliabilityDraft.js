@@ -61,7 +61,7 @@ function pilotTest(project, facts, say) {
     say(`The reliability sample for the pilot test, before the main coding, was ${count(sample.ids.length, 'answer')}${ofTheFile(sample.ids.length, facts)}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${apart}.${drafted ? ` ${drafted}` : ''}`, [], steps, [1, 2]);
   }
   earlierTests(earlier, 'pilot', say, steps);
-  if (partner?.self) say('One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (no second coder).', [24], steps, [3, 4]);
+  if (partner?.self) say('One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).', [24], steps, [3, 4]);
   else if (partner) say('Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.', [24], steps, [3, 4]);
   else say('[The reliability sample is drawn, but the two codings are not compared yet: report the agreement once they are.]', [], steps, []);
 }

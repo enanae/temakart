@@ -333,7 +333,7 @@ function recodeLine(ws) {
   if (!progress || !progress.done || alone(ws)) return '';
   const replaces = ws.testProject.coders.partner ? ` It replaces the comparison shown here; its scores stay in the audit trail.` : '';
   return `<div class="nav"><span class="small">Or, after a few days:</span> <button class="btn small" id="recodeSample" data-focus="recodeSample">Recode the sample yourself</button></div>
-    <p data-help="Recode the sample yourself">Intracoder agreement: code the sample again without seeing your first ${ws.testProject.codeNoun[1]}, then compare the two codings as you would with a partner. Your first coding is kept, and you can restore it.${replaces}</p>`;
+    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first ${ws.testProject.codeNoun[1]}, then compare the two codings as you would with a partner. Your first coding is kept, and you can restore it.${replaces}</p>`;
 }
 
 // Plan 2 B3 (method experts, 12 Dec): a student who codes alone checks
@@ -358,7 +358,7 @@ function againPart(ws) {
   if (ws.isFinalTest && self(ws)) return `<li class="coderPart"><h3>Recode the sample yourself, after a few days</h3>${stability}<p class="small">Done. The two codings are compared below.</p></li>`;
   return `<li class="coderPart"><h3>Recode the sample yourself, after a few days</h3>${stability}
     <div class="nav"><button class="btn small" id="recodeSample" data-focus="recodeSample"${ready ? '' : ' disabled'}>Recode the sample yourself</button></div>
-    <p data-help="Recode the sample yourself">Intracoder agreement: code the sample again without seeing your first ${ws.testProject.codeNoun[1]}, then compare the two codings. Leave some days between the two (Schreier 2012), so you code from the codebook, not from memory. Your first coding is kept, and you can restore it.</p></li>`;
+    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first ${ws.testProject.codeNoun[1]}, then compare the two codings. Leave some days between the two (Schreier 2012), so you code from the codebook, not from memory. Your first coding is kept, and you can restore it.</p></li>`;
 }
 
 function whoHtml(ws) {
