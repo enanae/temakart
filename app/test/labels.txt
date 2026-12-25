@@ -1909,3 +1909,7 @@ Apply to the chosen words	software: Apply (code), as on the code field; the word
 This answer has this code	plain: Code as noun, answer
 Step …: …	plain: the step's number and what is left there, as in the list of steps
 In … ·	field: the theme or category a code is in (Braun and Clarke 2006), as on the grouping board
+Time you have today	plain: how much time the person has today (plan 10, 25 Dec)
+No plan for today	plain: takes the plan for today away again (plan 10, 25 Dec)
+Today’s plan: about …	plain: how far the time chosen for today is likely to go (plan 10, 25 Dec)
+An estimate appears after … coded answers	plain: a pace is known only after some answers (plan 10, 25 Dec)
