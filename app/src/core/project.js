@@ -67,7 +67,7 @@ export class Project {
     this.showCounts = typeof showCounts === 'boolean' ? showCounts : null;
     this.findings = FindingBook.fromJSON(findings); // design round 55: the kind's own result, written
     this.themeReviews = themeReviewsFrom(themeReviews); // plan 5, week 4: each theme against the whole dataset
-    this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '' };
+    this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '', question: selection?.question ?? '' };
     this.selectionAt = Number.isFinite(selectionAt) ? selectionAt : null; // design round A4: when the criterion or level was last written
     this.selectionBefore = { ...selectionBefore }; // plan 6, week 4: their wording before the revision (core/revision.js)
     this.revisedAt = Number.isFinite(revisedAt) ? revisedAt : null; // when a revision was last settled

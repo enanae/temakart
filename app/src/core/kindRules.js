@@ -17,7 +17,7 @@
 //             to go back is the analyst's judgement (a reading list, no
 //             count)
 //   recodeTrial true when the answers of the first sample are coded again
-//             with the revised categories before the rest (Mayring 2014;
+//             with the revised categories before the rest (Mayring 2014, inductive;
 //             emergent coding, Neuendorf 2017)
 //   groupsIn  the screens (workspace tabs) where the students' groups show
 //             beside the answers before Compare groups: abductive analysis
@@ -70,7 +70,7 @@ export const KIND_RULES = Object.freeze({
   'phen/marton': rule({ judges: JUDGES.PART, levels: 1, ordered: true, roles: ['fits', 'borderline'] }),
   'phen/akerlind': rule({ judges: JUDGES.STUDENT, levels: 1, exclusive: true, ordered: true, roles: ['fits', 'primary', 'secondary', 'borderline'] }),
   'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'], goingBack: 'offered', newCodes: true, condense: 'off', strategy: 'code at once' }),
-  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true, recodeTrial: true }),
+  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true }),
   'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true }),
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),

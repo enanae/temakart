@@ -6,6 +6,7 @@ import { groupWords, levelName } from './methods.js';
 import { placesAccounts } from './accounts.js';
 import { lookedAt } from './coders.js';
 import { routeOf } from './route.js';
+import { guidelineDecision } from './revision.js';
 
 const number = (n) => n.toLocaleString('en-GB');
 const plural = (word) => (/y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`);
@@ -61,12 +62,23 @@ export function notOpenedLine(project, facts) {
   return left ? ` ${counted(left, 'answer')} ${left === 1 ? 'is' : 'are'} not opened for coding yet.` : '';
 }
 
+// Mayring 2014, steps D5 and D6.1: what the researcher answered below the
+// coding guideline when it was revised.
+function afterTrialCoding(project) {
+  const decision = guidelineDecision(project);
+  if (!decision) return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning, as Mayring (2014) asks when the changes make earlier codings wrong.]';
+  const revised = '; the coding guideline was then revised. [Say what you changed, and why.]';
+  if (decision.kept) return `${revised} The changes did not make earlier codings wrong, so these were kept, and the coding went on with the remaining answers (Mayring 2014).`;
+  const { ids, left } = decision;
+  return `${revised} The changes made earlier codings wrong, so the ${counted(ids.length, 'answer')} opened by then ${ids.length === 1 ? 'was' : 'were'} gone through again from the beginning (Mayring 2014)${left ? `; ${number(left)} of them ${left === 1 ? 'is' : 'are'} still to do` : ''}.`;
+}
+
 // How the coding went on after the first sample, where the method has a rule
 // for it: Mayring codes everything again with the revised guideline, Glaser
 // codes only for the core category, Strauss and Corbin choose what comes next.
 export function afterSample(project, first, tries, facts) {
   if (!first.done) return '; the remaining answers are not coded yet.';
-  if (project.method?.kind === 'mayringDeductive') return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning, as Mayring (2014) asks when the changes make earlier codings wrong.]';
+  if (project.method?.kind === 'mayringDeductive') return afterTrialCoding(project);
   if (hasStep(project, 'selectiveCoding') && project.relations.core && project.relations.related.length) return '.';
   const after = notOpened(project, facts) ? '; I then went on with the remaining answers.' : `; the remaining answers were then coded with ${tries ? 'it' : 'them'}.`;
   return project.method?.kind === 'straussian' ? `${after} [Say which answers you chose to code next, and why (theoretical sampling).]` : after;

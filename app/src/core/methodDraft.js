@@ -174,6 +174,9 @@ export function methodDraft(project, facts) {
     const variant = DRAFT_KIND[kind.id];
     const how = variant ? `, ${variant}${source ? ` (${source})` : ''}` : source ? ` as described by ${authorYear(source)}` : '';
     say(`The analysis follows ${ownNameOf(project.method) ?? `${method.name.toLowerCase()}${how}`}${term ? `, ${/^[aeiou]/.test(term) ? 'an' : 'a'} ${term} approach` : ''}.`, [10]);
+    // Mayring 2014, step D1.
+    const question = project.selection.question?.trim();
+    if (question) say(`The research question was: ${question}${/[.?!]$/.test(question) ? '' : '.'}`, [], ['codeCards']);
     // Design round 59: what the kind can claim on these data, said once.
     const claim = isShortSurvey(facts.shape) ? surveyClaim(project.method) : null;
     if (claim) say(`The data were short answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);

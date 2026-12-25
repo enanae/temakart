@@ -10,7 +10,7 @@ import { codesEveryAnswer } from '../core/readForCoding.js';
 import { codebookCounts } from '../core/overview.js';
 import { goingThroughAgain } from '../core/revision.js';
 import { groupWords } from '../core/methodWords.js';
-import { stepProgress, isFull, codingStepCount, familiarisationProgress, countOfStep, unitOf } from './stepProgress.js';
+import { stepProgress, isFull, codingStepCount, familiarisationProgress, guidelineToRevise, TO_REVISE, countOfStep, unitOf } from './stepProgress.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 
 const orNone = (n, words) => (n > 0 ? words(n) : '');
@@ -38,7 +38,7 @@ const LEFT = {
   familiarisation: (ws) => { const { done, of, unit } = familiarisationProgress(ws); return orNone(of - done, (n) => `${plural(n, unit)} to read`); },
   preliminaryCoding: codingLeft,
   readCode: codingLeft,
-  codeCards: (ws) => orNone(codebookCounts(ws.project).toDefine, (n) => `${plural(n, ...ws.project.codeNoun)} to define`),
+  codeCards: (ws, step) => (guidelineToRevise(ws, step) ? TO_REVISE : '') || orNone(codebookCounts(ws.project).toDefine, (n) => `${plural(n, ...ws.project.codeNoun)} to define`),
   categories: groupingLeft,
   // Charmaz sets no number of answers a focused code must reach, so this is
   // said as it is, not as something missing (grounded theory teacher).

@@ -18,6 +18,7 @@ import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { selectionHtml, wireSelection } from './selectionRule.js';
+import { researchQuestionHtml, wireResearchQuestion, guidelineDue, guidelineTableHtml, codeAgainHtml, wireGuidelineTable, wireBackToTable, BACK_TO_TABLE } from './guidelineRevision.js';
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 
@@ -390,7 +391,7 @@ function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
     <input class="field" id="defineField" data-focus="defineField" placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words('New code for the codebook')}" aria-describedby="defineError" autocomplete="off">
-    <button class="btn small make" type="submit" data-focus="defineField">${ws.project.words('Add code')}</button>
+    <button class="btn small make" type="submit" data-focus="defineField">Add ${ws.project.codeNoun[0]}</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }
 
@@ -421,8 +422,23 @@ function wireDefine(body, ws) {
   field.oninput = () => { line.textContent = ''; };
 }
 
+// The step is called Coding guideline, his word, so a second heading would
+// only give it another name.
+const codebookHeading = (ws) => (definesWhatFits(ws) ? '' : '<h2 class="toolHead">Codebook</h2>');
+
+// Mayring's guideline while it is revised: every category in one table.
+function renderGuidelineRevision(body, ws) {
+  body.innerHTML = `${bookReportHtml(ws)}${researchQuestionHtml(ws)}${guidelineTableHtml(ws)}${defineHtml(ws)}${codeAgainHtml(ws)}`;
+  $('#reportClose', body)?.addEventListener('click', () => ws.closeBookReport());
+  wireResearchQuestion(body, ws);
+  wireGuidelineTable(body, ws);
+  wireDefine(body, ws);
+}
+
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
+  const revising = Boolean(code) && guidelineDue(ws);
+  if (revising && !ws.entryOpen) { renderGuidelineRevision(body, ws); return; }
   if (!code) {
     // Round 4, R11: a codebook from theory starts here, so it does not send
     // the person to the coding step first.
@@ -430,23 +446,26 @@ export function renderCodebookTab(body, ws) {
     const how = fromTheory
       ? ws.project.words('Write the codes from your theory or framework in the field above, one at a time, then write what each one means.')
       : ws.project.words`Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>${ws.project.words('No codes yet.')} ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can import it.</p>
+    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${researchQuestionHtml(ws)}${defineHtml(ws)}<div class="empty">${codebookHeading(ws)}<p>${ws.project.words('No codes yet.')} ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can import it.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
     wireDefine(body, ws);
     wireSelection(body, ws);
+    wireResearchQuestion(body, ws);
     return;
   }
   const head = ws.keepsCodebook()
-    ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
+    ? `<div>${revising ? BACK_TO_TABLE : codebookHeading(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
     : ws.project.words('<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>');
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
-    ${sharePanel(ws)}${selectionHtml(ws)}${defineHtml(ws)}
+    ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${defineHtml(ws)}`}
     <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
   wireDefine(body, ws);
   wireSelection(body, ws);
+  wireResearchQuestion(body, ws);
+  wireBackToTable(body, ws);
 }
 
 export function wireBringIn(body, ws) {

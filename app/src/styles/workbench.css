@@ -307,3 +307,21 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .patternChecks p{margin:0}
 @media (min-width:1024px){.patternChecks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px 32px}.patternChecks .patternByComputer{grid-column:2;grid-row:1 / 3}.patternChecks .patternDecision{grid-column:1}}
 .patternPick{margin-top:8px}
+/* Mayring's coding guideline as his table, while it is revised (ui/coding/guidelineRevision.js). */
+.guidelineTable{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:16px;text-align:left}
+.guidelineTable :is(th,td){padding:8px 12px 8px 0;vertical-align:top}
+.guidelineTable tbody tr{border-top:1px solid var(--line)}
+.guidelineTable th:nth-child(1){width:18%}.guidelineTable th:nth-child(3){width:24%}
+.guidelineTable thead th{position:sticky;top:0;z-index:2;background:var(--paper);font-weight:600}
+.guidelineTable .btn{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.guidelineTable .field{width:100%;min-height:44px;padding:8px 12px;max-height:none}
+.guidelineTable .anchorWords{margin:8px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.guidelineTable .changedSince{display:block;font-weight:400}
+.codeAgain{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 0;background:var(--paper);border-top:1px solid var(--line)}
+.codeAgain p{margin:0}
+@media (max-width:860px){
+  .guidelineTable :is(tbody,tr,th,td){display:block;width:auto!important}
+  .guidelineTable thead{display:none}
+  .guidelineTable td::before{content:attr(data-label);display:block;font-size:var(--t-foot);color:var(--soft)}
+  .codeAgain{position:static}
+}

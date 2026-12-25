@@ -9,6 +9,8 @@
 import { $, $$, esc } from './dom.js';
 import { WIDE } from './wide.js';
 import { bracketOf } from '../core/firstSample.js';
+import { REVISION } from '../core/changes.js';
+import { guidelineRevisionDue, goingThroughAgain } from '../core/revision.js';
 
 export { bracketOf };
 
@@ -20,6 +22,7 @@ export function bracketLabel(bracket, project) {
   const sample = project.activeSample;
   const drawn = sample ? `temakart drew ${sample.students.length} of ${sample.of} students at random` : '';
   if (!bracket.loop) return `First sample · ${drawn}`;
+  if (goingThroughAgain(project)?.label === REVISION) return `Round ${project.round} · the first answers again`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
   return `Round ${project.round}${sample ? ` · ${drawn}` : after}`;
 }
@@ -57,7 +60,8 @@ export function markBracket(container, ws) {
     $('.routeStep', li).setAttribute('aria-describedby', 'bracketLabel');
   }
   rows[0].before(labelRow(bracket, ws, sample));
-  if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
+  // While Mayring's guideline is to be revised, the question below its table is the way on.
+  if (!(bracket.foot && sample && ws.codeRemaining) || guidelineRevisionDue(ws.project, ws.sampleAnswers())) { rows.at(-1).classList.add('bracketLast'); return; }
   const left = ws.answers.length - ws.sampleAnswers().length;
   const foot = document.createElement('li');
   foot.className = 'bracketFoot inBracket bracketLast';

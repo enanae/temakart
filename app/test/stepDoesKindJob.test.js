@@ -97,7 +97,7 @@ test('Mayring: the selection criterion and level of abstraction are kept, logged
   assert.ok(!project.setSelection('criterion', 'Statements about learning across disciplines'), 'no change, no entry');
   project.setSelection('abstraction', 'Concrete benefits');
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
-  assert.deepEqual(again.selection, { criterion: 'Statements about learning across disciplines', abstraction: 'Concrete benefits' });
+  assert.deepEqual(again.selection, { criterion: 'Statements about learning across disciplines', abstraction: 'Concrete benefits', question: '' });
   assert.ok(project.history.entries.some((e) => e.text === 'Wrote the selection criterion: Statements about learning across disciplines'));
   const text = methodDraft(project, { answers: 10, students: 5, groupNames: [], toolOn: () => false, version: 'test' }).map((s) => s.text).join(' ');
   assert.match(text, /selection criterion \(Statements about learning across disciplines\) and the level of abstraction \(Concrete benefits\)/);
