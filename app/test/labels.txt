@@ -1917,3 +1917,5 @@ Revise the coding guideline	field: Mayring 2014, step D5: revision of the coding
 To revise now	field: Mayring 2014, step D5
 Round … · the first answers again	field: Mayring 2014, step D6.1; “Round” as in the row “Round …”
 In …	plain: the themes a code is in, by name (plan 10, 25 Dec)
+The codes you used last	plain: heading of the codes on the overview before there are themes (plan 10, 25 Dec)
+Show answers	plain: whether answers show under the themes and codes on the overview (plan 10, 25 Dec)

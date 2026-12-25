@@ -75,7 +75,7 @@ test('a kept project with work opens on the overview, and the step header opens 
   const route = fs.readFileSync(new URL('../src/ui/routeBar.js', import.meta.url), 'utf8');
   assert.match(route, /id="routeToggle"[^>]*>Overview</);
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
-  assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
+  assert.ok(!/\.text\b/.test(home), 'the data and the last session show counts, no answer text (themes: homeFindings.test.js)');
 });
 
 test('coding can keep to one question, and the choice is kept and written in the audit trail', async () => {

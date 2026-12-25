@@ -71,6 +71,19 @@ function lastCodesUsed(codingTimes, since) {
   return [...new Set(uses.sort((a, b) => b[1] - a[1]).map(([code]) => code))].slice(0, LAST_CODES);
 }
 
+// The codes used last, newest first, each with the answer it was last put
+// on: { code, answerId }. A code taken off that answer since is left out.
+export function usedLast(project, most) {
+  const newest = new Map();
+  for (const [answerId, times] of Object.entries(project.codingTimes.byAnswer)) {
+    for (const code of project.codes.codesOf(answerId)) {
+      const at = times[code.toLocaleLowerCase()];
+      if (at !== undefined && !(newest.get(code)?.at >= at)) newest.set(code, { code, answerId, at });
+    }
+  }
+  return [...newest.values()].sort((a, b) => b.at - a.at).slice(0, most).map(({ code, answerId }) => ({ code, answerId }));
+}
+
 export const wordCount = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
 const median = (sorted) => sorted[Math.floor(sorted.length / 2)] ?? 0;

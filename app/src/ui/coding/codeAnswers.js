@@ -28,11 +28,11 @@ export function codeRead(ws, { loose, inOpen }) {
 
 // The words the code stands on in one answer: the coded part, or the whole
 // answer, as they show in the project (placeholders included).
-function codedWords(ws, id, code) {
+export function codedWords(ws, id, code) {
   const i = ws.indexById.get(id);
   if (i === undefined) return '';
   const answer = ws.answer(i);
-  const part = ws.project.codes.segmentsOf(id).find((s) => s.codes.some((c) => sameName(c, code)));
+  const part = ws.project.codes.segmentWith(id, code);
   const pieces = piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text);
   return piecesText(part ? quotePieces(pieces, part) : pieces).trim();
 }
@@ -55,9 +55,15 @@ function codeWithWords(words, chip) {
   return `<div class="codeWithWords">${chip}${words ? `<span class="codeWords small" data-own>${esc(words)}</span>` : ''}</div>`;
 }
 
-function answersHtml(ws, code, most) {
-  const lines = ws.project.codes.answersWith(code).slice(0, most).map((id) => answerLine(ws, id, code)).filter(Boolean);
-  return lines.map(({ html, who }) => `<p class="focusAnswer"><span class="t">${html}</span> <small>${esc(who)}</small></p>`).join('');
+// In Names and definitions a quote for the theme is chosen from these answers.
+function quoteButton(ws, id, code) {
+  const quoted = ws.isQuoted(id, code);
+  return `<button class="btn small" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button>`;
+}
+
+function answersHtml(ws, code, most, { quoting = false } = {}) {
+  const lines = ws.project.codes.answersWith(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
+  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${line.html}</span> <small>${esc(line.who)}</small>${quoting ? quoteButton(ws, id, code) : ''}</div>`).join('');
 }
 
 function whereHtml(ws, code, themes) {
@@ -100,7 +106,7 @@ function themeAnswersHtml(ws, category) {
   return `<h3 id="themeAnswersTitle">${hlName(category)}</h3>
     <div class="focusAnswers" data-own>${codes.map((code) => {
     const more = ws.project.codes.answersWith(code).length - SHOWN_PER_CODE;
-    return `<h4>${esc(code)}</h4>${answersHtml(ws, code, SHOWN_PER_CODE)}${more > 0 ? `<p class="small">and ${plural(more, 'more answer')}</p>` : ''}`;
+    return `<h4>${esc(code)}</h4>${answersHtml(ws, code, SHOWN_PER_CODE, { quoting: true })}${more > 0 ? `<p class="small">and ${plural(more, 'more answer')}</p>` : ''}`;
   }).join('') || ws.project.words('<p class="small">No answer has its codes yet.</p>')}</div>`;
 }
 
@@ -122,6 +128,10 @@ export function wireThemeAnswers(body, ws) {
     for (const row of rows) row.classList.toggle('here', row.dataset.define === open.id);
   };
   mark();
+  panel.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-quote-answer]');
+    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, button.dataset.focus);
+  });
   for (const row of rows) row.addEventListener('focusin', () => {
     if (row.classList.contains('here')) return;
     ws.defineFocus = row.dataset.define;

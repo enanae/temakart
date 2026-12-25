@@ -115,10 +115,30 @@ export class WorkspaceCoding {
   quotePart(segmentId) {
     const segment = this.project.codes.segmentById(segmentId);
     if (!segment) return;
-    const answer = this.answers[this.indexById.get(segment.answerId)];
-    const words = wordsIn(quoteText(this.project.deid, { ...segment, personId: answer.personId }, answer.text));
-    this.project.chooseQuote({ answerId: answer.id, personId: answer.personId, from: segment.from, to: segment.to }, { who: this.quoteWho(answer.id), words });
-    this.focusNext(`quote-${segmentId}`);
+    this.keepQuote(segment.answerId, segment, `quote-${segmentId}`);
+  }
+
+  // The words the code stands on: its coded segment, or the whole answer.
+  quotePlace(answerId, code) {
+    return this.project.codes.segmentWith(answerId, code) ?? { from: 0, to: this.answers[this.indexById.get(answerId)].text.length };
+  }
+
+  isQuoted(answerId, code) {
+    const { from, to } = this.quotePlace(answerId, code);
+    return this.project.quotes.ofAnswer(answerId).some((q) => q.from === from && q.to === to);
+  }
+
+  // Plan 10: the words a code stands on, kept as a quote from beside the
+  // theme's definition.
+  quoteAnswer(answerId, code, focus) {
+    this.keepQuote(answerId, this.quotePlace(answerId, code), focus);
+  }
+
+  keepQuote(answerId, { from, to }, focus) {
+    const answer = this.answers[this.indexById.get(answerId)];
+    const place = { answerId, personId: answer.personId, from, to };
+    this.project.chooseQuote(place, { who: this.quoteWho(answerId), words: wordsIn(quoteText(this.project.deid, place, answer.text)) });
+    this.focusNext(focus);
     this.changed();
     this.say(`Kept as a quote for the report (${this.project.quotes.size} so far). ${QUOTE_REMINDER}`);
   }
