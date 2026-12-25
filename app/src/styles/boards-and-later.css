@@ -14,16 +14,19 @@
 .reviewTile .reviewColName{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere} /* plan 4, week 1: a theme name longer than the tile ("Interdisciplinarity on paper") wraps inside it */
 .reviewTile p{margin:0;display:flex;flex-wrap:wrap;gap:0 8px}
 .reviewTile .ruler{flex-basis:100%}
-.catTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}
+.catTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:0 0 12px}
 .catTiles + .boardWrap .cats{grid-template-columns:1fr}
-.catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
+.catTile{min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
+.catTileEnd{min-width:88px;max-width:110px;display:grid;align-items:center;justify-items:end;text-align:right} /* plan 10: Move here stands where the count was, so a tile keeps its size */
 .catTile .catTileName{justify-self:start;font-weight:600;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper));border-color:var(--ink)}
 .catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18)} /* an open theme keeps its own colour */
 .catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
+@media (min-width:1200px){.catTile.newTile{grid-column:span 2}} /* beside the last theme where there is room */
+.catTile.newTile{display:block}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
-.newTile .newTheme > .field{flex:1 1 auto}
-.newTile .groupLabel{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.newTile .newTheme > .field{flex:1 1 0;min-width:0}
+.newTile .groupLabel{display:flex;flex:none;flex-wrap:nowrap;gap:6px;align-items:center;white-space:nowrap}.newTile .groupLabel select{width:8.5em}.newTile .btn{flex:none}
 .newTile .formError:empty{display:none}
 .catTile.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px}
 .reviewPanel{display:grid;gap:8px;padding:10px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper));margin-bottom:16px}
@@ -415,7 +418,26 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
    by pressing Move here on a theme card; the loose box keeps one line, so
    pressing a code moves nothing under the pointer. */
 .moveSlot{min-height:36px;display:flex;align-items:center}
-.moveHereLine{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+/* Plan 10, cause 1: the answers beside the codes (ui/coding/codeAnswers.js) */
+.cat .codes.withWords{display:grid;gap:6px}
+.codeWithWords{display:grid;gap:2px;justify-items:start}
+.codeWords{max-width:100%;padding-left:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--soft)}
+.boardWrap > .cats > .cat > .name{position:sticky;top:0;z-index:2;margin:-12px -12px 0;padding:12px 12px 4px;border-radius:var(--r) var(--r) 0 0;background:color-mix(in srgb,var(--hl,var(--line)) 26%,var(--paper))} /* the theme's name stays while its codes and memo are scrolled */
+.loose .moveSlot{min-height:44px} /* two lines, so its words can change without moving the codes */
+.answersRead{display:grid;gap:8px}.loose .notFocused{margin:0}.loose h2{font-size:var(--t-title3)}
+.codeAnswers h2{margin:0;overflow-wrap:anywhere}.codeAnswers .codeWhere{margin:0}
+.codeAnswers.pressed{border-color:var(--ink)}
+.boardWrap .catWork{grid-template-columns:minmax(0,1fr)}
+.cat .name{min-height:36px} /* Also here comes and goes beside the name */
+.themeAnswers h3{margin:0}.themeAnswers h4{margin:8px 0 0}
+.defineRow.here{border-block-color:var(--ink);border-right-color:var(--ink)} /* its left edge keeps the theme's colour */
+@media (min-width:1024px) and (min-height:640px){.catTiles.kept{position:sticky;top:0;z-index:4;background:var(--paper);padding-block:8px;margin-block:-8px 4px}} /* every place to move a code to stays in reach */
+@media (min-width:1024px){
+  .cmpTop > div:first-child:has(> .countsLine){display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+  .boardWrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr)}
+  .defineSplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+}
+@media (max-width:1023px){.codeAnswers:not(.pressed),.themeAnswers{display:none}}
 /* R16-F, over-budget screens (9 Dec): the Method sheet is a modal side sheet
    while it lies over the work (ui/modalSheet.js): a scrim under it sets the work
    back (Material 3, modal side sheet); white, as the app has no dark grounds. */
@@ -549,7 +571,7 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .ruleSeg button.on:not(:has(.tag))::after{margin-left:auto}
 /* Plan 5, week 4: a framework code with its short definition beside it */
 .codes:has(> .codeDefined){display:grid;gap:6px}
-.codeDefined{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center}
+.codeDefined{display:grid;gap:4px}
 .codeDefined .code{justify-self:start;text-align:left}
 .codeDefined .field{width:100%;min-height:32px;box-sizing:border-box;field-sizing:content;resize:vertical}
 .themeWhole{display:grid;gap:8px;padding:12px;margin-bottom:14px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 26%,var(--paper))}
@@ -560,7 +582,6 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .themeCodes{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .reviewStep > .cmpTop{margin:0}
 .reviewStep > .cmpTop > .seg{margin-left:auto}
-@media (max-width:600px){.codeDefined{grid-template-columns:minmax(0,1fr)}}
 .deidUsual{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .deidUsual h3{margin:0;font-size:var(--t-sub)}
 .deidUsual p,.deidUsual ul{margin:0}

@@ -1517,9 +1517,8 @@ Same vectors and same similar answers both ways	plain: round 16 cause B4, measur
 NO: … vs …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Bytes sent out during the measurement	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
-Move … here : …	plain: “Move here” with the number of codes pressed (design round 9 Dec, act on the thing; replaces “Move … to”)
-Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
-Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
+Move …here : …	plain: “Move here” with the number of codes pressed (design round 9 Dec, act on the thing; replaces “Move … to”)
+Also here : “…”	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
 Non-answer	field: Hsieh and Shannon 2005, text not relevant to the study; item nonresponse in survey research (design round 64)
 Non-answer: …	field: spoken name of the Non-answer button on one answer in a cluster (design round Short answers and non-answers, 9 Dec)
 Rerun without …	plain: Rerun as on the clustering settings, naming the answers set aside as non-answers (design round Short answers and non-answers)
@@ -1917,3 +1916,4 @@ Back to all categories	plain: says what it does (Mayring revision, 25 Dec)
 Revise the coding guideline	field: Mayring 2014, step D5: revision of the coding guideline
 To revise now	field: Mayring 2014, step D5
 Round … · the first answers again	field: Mayring 2014, step D6.1; “Round” as in the row “Round …”
+In …	plain: the themes a code is in, by name (plan 10, 25 Dec)

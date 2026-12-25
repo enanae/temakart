@@ -96,7 +96,6 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 @media (min-width:1024px){
   .loose .newTheme{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0} /* name a category while you pick codes further down */
   section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
-  .boardWrap{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
   .boardWrap > .cats{position:sticky;top:0;max-height:100vh;overflow:auto} /* the categories stay in sight while you pick codes */
 }
 /* Ane, 7 Dec 16:17 UTC: answers waiting below the open answer pull the eye
