@@ -418,27 +418,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
    by pressing Move here on a theme card; the loose box keeps one line, so
    pressing a code moves nothing under the pointer. */
 .moveSlot{min-height:36px;display:flex;align-items:center}
-/* Plan 10, cause 1: the answers beside the codes (ui/coding/codeAnswers.js) */
-.cat .codes.withWords{display:grid;gap:6px}
-.codeWithWords{display:grid;gap:2px;justify-items:start}
-.codeWords{max-width:100%;padding-left:10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--soft)}
-.boardWrap > .cats > .cat > .name{position:sticky;top:0;z-index:2;margin:-12px -12px 0;padding:12px 12px 4px;border-radius:var(--r) var(--r) 0 0;background:color-mix(in srgb,var(--hl,var(--line)) 26%,var(--paper))} /* the theme's name stays while its codes and memo are scrolled */
-.loose .moveSlot{min-height:44px} /* two lines, so its words can change without moving the codes */
-.answersRead{display:grid;gap:8px}.loose .notFocused{margin:0}.loose h2{font-size:var(--t-title3)}
-.codeAnswers h2{margin:0;overflow-wrap:anywhere}.codeAnswers .codeWhere{margin:0}
-.codeAnswers.pressed{border-color:var(--ink)}
-.boardWrap .catWork{grid-template-columns:minmax(0,1fr)}
-.cat .name{min-height:36px} /* Also here comes and goes beside the name */
-.themeAnswers h3{margin:0}.themeAnswers h4{margin:8px 0 0}
-.defineRow.here{border-block-color:var(--ink);border-right-color:var(--ink)} /* its left edge keeps the theme's colour */
-@media (min-width:1024px) and (min-height:640px){.catTiles.kept{position:sticky;top:0;z-index:4;background:var(--paper);padding-block:8px;margin-block:-8px 4px}} /* every place to move a code to stays in reach */
-@media (min-width:1024px){
-  .cmpTop > div:first-child:has(> .countsLine){display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
-  .boardWrap:has(> .codeAnswers){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr)} /* before the first code there is no third column */
-  .boardWrap:not(:has(> .codeAnswers)){grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
-  .defineSplit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
-}
-@media (max-width:1023px){.codeAnswers:not(.pressed),.themeAnswers{display:none}}
 /* R16-F, over-budget screens (9 Dec): the Method sheet is a modal side sheet
    while it lies over the work (ui/modalSheet.js): a scrim under it sets the work
    back (Material 3, modal side sheet); white, as the app has no dark grounds. */
