@@ -101,14 +101,15 @@ export function codeAgainFromTheBeginning(project, ids) {
 export function keepEarlierCodings(project) {
   leaveChangedCategories(project, 'the changes to the coding guideline do not make earlier codings wrong');
   project.revisedAt = Date.now();
-  project.history.add('Revised the coding guideline; its changes do not make earlier codings wrong, so they are kept', METHOD);
+  project.history.add('Revised the coding guideline; its changes do not make earlier codings wrong, so these are kept', METHOD);
   project.codeRemainingAnswers();
 }
 
 // What was decided, for the methods draft: { ids, left } when the answers
-// were listed to code again, { kept: true } when not, null before that.
+// were listed to code again (left: not gone through, also where the list
+// was left unfinished), { kept: true } when not, null before that.
 export function guidelineDecision(project) {
   if (!project.revisedAt) return null;
   const again = project.changes.made.findLast(({ what, label }) => what === CHANGE.TRIAL && label === REVISION);
-  return again ? { ids: again.ids, left: project.changes.isLeft(again.id) ? 0 : project.changes.openIds(again).length } : { kept: true };
+  return again ? { ids: again.ids, left: project.changes.openIds(again).length } : { kept: true };
 }

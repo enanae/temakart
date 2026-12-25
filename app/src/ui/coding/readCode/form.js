@@ -2,7 +2,7 @@
 // responsibility in plan 2's code-health day (Lane A, 9 Dec).
 import { codeTint, codeTintWords } from '../../highlight.js';
 import { rulerHtml } from '../../ruler.js';
-import { groupWords } from '../../../core/methods.js';
+import { groupWords, codebookName } from '../../../core/methods.js';
 import { $, esc } from '../../dom.js';
 import { plural } from '../../plural.js';
 import { memoBlockHtml } from '../../memoBlock.js';
@@ -130,12 +130,12 @@ export function peekCard(ws) {
   const { definition } = ws.project.codeCards.of(code);
   const answer = ws.answer(ws.current);
   const onWhole = ws.project.codes.onWhole(answer.id, code);
-  return `<div class="peek${holdsRule(ws) ? ' withRule' : ''}" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
+  return `<div class="peek${holdsRule(ws) ? ' withRule' : ''}" id="peekCard" role="dialog" aria-label="${codebookName(ws.project.method) === 'codebook' ? 'Codebook' : 'Coding guideline'} entry for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${codeCountWords(ws, code)}</span></div>
     ${definitionHtml(ws, code) || `<p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : ws.project.words('the code')} to write one.`}</p>`}
     ${guidelineHereHtml(ws, code, answer.id)}
     ${segmentRows(ws, answer, code, !onWhole)}
-    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : ws.project.words('Open the code')}</button>${holdsRule(ws) ? '' : `<button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button>`}</div>
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? `Open in ${codebookName(ws.project.method)}` : ws.project.words('Open the code')}</button>${holdsRule(ws) ? '' : `<button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button>`}</div>
   </div>`;
 }
 

@@ -25,8 +25,8 @@ const SOURCES = {
   // material. Elo and Kyngäs, Graneheim and Lundman and Malterud prescribe
   // no trial coding, so they start on the whole file; the Method panel can
   // still switch a first sample on, with a neutral source line.
-  'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
-  'dca/mayringDeductive': 'trial coding on part of the material (Mayring 2014: revise the coding guideline after 10 to 50% of the material)',
+  'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50 % of the material)',
+  'dca/mayringDeductive': 'trial coding on part of the material (Mayring 2014: revise the coding guideline after 10 to 50 % of the material)',
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
   hyb: 'the test of the codebook on a few answers before the remaining answers are coded (Fereday and Muir-Cochrane 2006, stage 2)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale et al. 2013)',

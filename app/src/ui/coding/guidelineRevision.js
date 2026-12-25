@@ -41,7 +41,7 @@ function changedWords(ws, code) {
 function exampleHtml(ws, code) {
   const { example } = ws.project.codeCards.of(code);
   const i = ws.indexById.get(example);
-  if (i === undefined) return `<button class="btn small" data-choose-example="${esc(code)}" data-focus="example-${esc(code)}">Choose an example</button>`;
+  if (i === undefined) return `<button class="btn small" data-choose-example="${esc(code)}" data-focus="example-${esc(code)}">Choose an anchor example</button>`;
   const { text, personId } = ws.answer(i);
   return `<p class="small anchorWords">${esc(quoteText(ws.project.deid, { answerId: example, from: 0, to: text.length, personId }, text))}</p>`;
 }

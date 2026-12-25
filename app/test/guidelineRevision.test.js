@@ -48,7 +48,7 @@ test('changes that make earlier codings wrong list every opened answer once', as
   const change = codeAgainFromTheBeginning(project, ['a1', 'a2']);
   assert.deepEqual(project.openChanges().map(({ id, ids }) => [id, ids]), [[change.id, ['a1', 'a2']]]);
   assert.equal(project.activeSample, null);
-  assert.match(draftOf(project), /the 2 answers opened by then were gone through again from the beginning \(Mayring 2014\); 2 of them are still to do\./);
+  assert.match(draftOf(project), /the 2 answers opened for coding by then were listed to go through again from the beginning \(Mayring 2014\); 2 of them have not been gone through\./);
 });
 
 test('changes that do not leave the earlier codings as they are', async () => {

@@ -123,8 +123,6 @@ Check the columns	plain: the table check, where the person confirms how the file
 Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
 Choose a method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 Choose a student	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
-Choose an example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
-Choose another example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 Choose one	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Choose the file to continue	plain: start screen and error messages, say what happened
 Choose the whole sentence these words are in	guide (coded segment; plain words for a selection)
@@ -164,7 +162,6 @@ Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's
 Codebook	guide (kept list)
 Codebook (template analysis)	field: King 2012, template analysis
 Codebook (template)	field: King 2012, template
-Codebook entry for …	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 Codebook for NVivo, ATLAS.ti or MAXQDA	software: REFI-QDA codebook (.qdc)
 Codebook from theory	field: Fereday and Muir-Cochrane 2006, a priori codebook
 Codebook versions	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
@@ -414,23 +411,7 @@ Loop	guide (kept list: Round, Steps can be revisited; plain: the method’s step
 Loosely similar	guide (Similar answers; bands of cosine similarity)
 Made	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Made the … “…”…	plain: audit trail; the method’s word (category, theme), design round 47
-Made the code “…”	baseline 2026-12-06
-Made the code “…” in the codebook	baseline 2026-12-06
-Made-up survey table (test data)	baseline 2026-12-06
-Made: …, temakart version …	baseline 2026-12-06
-Make theme	baseline 2026-12-06
-Map	baseline 2026-12-06
-Map of all answers	baseline 2026-12-06
-Map of all answers (picture)	baseline 2026-12-06
-Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	baseline 2026-12-06
-Map of all …s	baseline 2026-12-06
-Map with …, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one.	baseline 2026-12-06
-Mark saturated	baseline 2026-12-06
-Marton (1986)	baseline 2026-12-06
-Matched	baseline 2026-12-06
-Mayring (2014)	baseline 2026-12-06
 Made the code “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
-Made the code “…” in the codebook	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Made-up survey table (test data)	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Made: …, temakart version …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Make theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -491,7 +472,6 @@ Name	software: standard control word (Apple HIG, Microsoft Windows app guideline
 Names and definitions	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Negative cases	guide (kept list)
 New code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
-New code for the codebook	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 New codes	field: Guest et al. 2006, new codes per run
 New codes per … answers coded. Arrow keys move between the bars; Enter lists the answers that brought new codes.	guide (saturation curve; screen reader text)
 New memo	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -544,7 +524,6 @@ Only you	guide (Second coder; Send it to your partner, they import it)
 Only …	guide (Second coder; Send it to your partner, they import it)
 Open Grouping	field: Elo and Kyngäs 2008
 Open coding	field: Glaser 1978; Strauss and Corbin 1990
-Open in codebook	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Open in the list	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Open in …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Open the answer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -771,7 +750,6 @@ Undo all	software: standard control word (Apple HIG, Microsoft Windows app guide
 Unit of analysis	guide (kept list)
 Up	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Use as quote	software: NVivo and ATLAS.ti quotations; field: illustrative quotes (Braun and Clarke 2006)
-Use as the example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 Use both	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 Use label	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Use the light model	plain: chooses the light embedding model
@@ -1201,7 +1179,6 @@ Not in your hypotheses	plain: a table no hypothesis names (design round 53)
 Test anyway (exploratory)	field: exploratory test (Tukey 1977)
 Before reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
 While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
-The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
 The codes were first developed on	plain: methods section draft sentence (design round 42)
 Interpreting the matrix	field: Gale et al. 2013, stage 7 mapping and interpretation (design round 54)
 Choose search terms	field: search terms / keywords chosen before counting, Hsieh and Shannon 2005 (design round 54)
@@ -1906,16 +1883,24 @@ Coding rule: …	field: Mayring 2014, section 6.5 (coding rules)
 The research question was: …	field: Mayring 2014, step D1
 Add …	plain: (Add code, Add category): the method’s own word
 Research question	field: Mayring 2014, step D1
-For example: how do students describe working across disciplines?	plain: an example in plain words
-Changed · … coded before the change	plain: says what it does (Mayring revision, 25 Dec)
-Open the whole entry	plain: says what it does (Mayring revision, 25 Dec)
+For example: how do students describe working across disciplines?	plain: a made-up research question, so the person sees the form of one; no field term
+Changed · … coded before the change	plain: which codings a changed definition can make wrong, for the question below the table (Mayring 2014, step D6.1)
+Open the whole entry	guide (codebook entry: definition, anchor example, coding rule)
 Anchor example	field: Mayring 2014, anchor example (Ankerbeispiel)
 Yes, go through the … again from the beginning	field: Mayring 2014, step D6.1: work through the material again from the beginning
 No, code the remaining answers	field: Mayring 2014, step D6.1; the step list’s own button
-Back to all categories	plain: says what it does (Mayring revision, 25 Dec)
+Back to all categories	field: category, Mayring 2014; software: Back, for the way to where one came from
 Revise the coding guideline	field: Mayring 2014, step D5: revision of the coding guideline
 To revise now	field: Mayring 2014, step D5
 Round … · the first answers again	field: Mayring 2014, step D6.1; “Round” as in the row “Round …”
 In …	plain: the themes a code is in, by name (plan 10, 25 Dec)
 The codes you used last	plain: heading of the codes on the overview before there are themes (plan 10, 25 Dec)
 Show answers	plain: whether answers show under the themes and codes on the overview (plan 10, 25 Dec)
+The … was first tried out on	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Made the code “…” in the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Use as the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Choose another …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Choose an …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+New code for the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+Choose an anchor example	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
+… entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)

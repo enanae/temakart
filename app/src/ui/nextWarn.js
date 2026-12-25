@@ -6,15 +6,16 @@
 // also says what the method's source says about going on (methodSays). Nothing is gated
 // (Ane, 7 Dec). Once per step for the visit: a second press is not asked.
 import { $, esc } from './dom.js';
+import { codebookName } from '../core/methods.js';
 
 // Under half of the step's own count is "far from met".
 export const FAR = 0.5;
 
 // Round 21 re-read (fresh eyes 3 of 3): a step with no count says nothing
 // when left with nothing done (an empty codebook, no reliability run). It
-// now says that, plainly. tool: the step's tool; worked: stepProgress's.
-export function emptyWords(tool) {
-  return tool === 'codeCards' ? 'No codes in the codebook yet.' : 'Nothing done on this step yet.';
+// now says that, plainly. tool: the step's tool.
+export function emptyWords(tool, project) {
+  return tool === 'codeCards' ? project.words`No codes in the ${codebookName(project.method)} yet.` : 'Nothing done on this step yet.';
 }
 
 // The sentence, or '' when the step is near enough or has no count.
