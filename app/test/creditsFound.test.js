@@ -19,7 +19,7 @@ test('no detail we did not find in a text is credited to Åkerlind', () => {
 
 test('a sample drawn in an older version is credited in this version’s words', () => {
   const old = { source: 'trial coding on part of the material (Mayring 2014; Schreier 2012)' };
-  assert.equal(creditOf({ id: 'dca', kind: 'mayringDeductive' }, old), 'trial coding on part of the material (Mayring 2014: revise the coding guideline after 10 to 50% of the material)');
+  assert.equal(creditOf({ id: 'dca', kind: 'mayringDeductive' }, old), 'trial coding on part of the material (Mayring 2014: revise the coding guideline after 10 to 50 % of the material)');
   assert.equal(creditOf({ id: 'qca', kind: 'eloKyngas' }, { source: 'a pilot phase' }), 'a pilot phase');
 });
 

@@ -580,7 +580,7 @@ export const readsBeforeCoding = (method) => Boolean(method) && READ_BEFORE_CODI
 export const countsByDefault = (method) => !method || !COUNTS_OFF.has(`${method.id}/${method.kind}`);
 
 // A method's words for the screens every method shares (core/methodWords.js).
-export { levelName, groupWords, inMethodWords, propertiesLabel, writingWords } from './methodWords.js';
+export { levelName, groupWords, codebookName, exampleName, inMethodWords, propertiesLabel, writingWords } from './methodWords.js';
 
 // Expert review Q11: methods whose unit of analysis is the whole answer,
 // fixed in advance (quantitative content analysis; Neuendorf 2017, ch. 4).

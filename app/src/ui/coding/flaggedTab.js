@@ -13,6 +13,7 @@
 // other answer. The computer points, the person decides. Keys: Y and N
 // decide; J skips, since J moves on in every step (round 4, R10) and S
 // already opens the next similar answer.
+import { codebookName } from '../../core/methodWords.js';
 import { readyLineHtml } from './readyLine.js';
 import { FLAG_KINDS, searchAsked, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
 import { PATTERN_PREFIX, checkablePatterns, patternItems, setPatternBar, patternDecided, patternResultLine, insideWords, patternLead, patternHtml } from './patternCheckView.js';
@@ -154,7 +155,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
   const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, code));
   if (shown) return shown;
   if (!list.length) {
-    if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the codebook, or code an answer with it, first. A code's name alone says too little.</p>`;
+    if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the ${codebookName(ws.project.method)}, or code an answer with it, first. A code's name alone says too little.</p>`;
     return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is similar to the coded ones.</p>`;
   }
   const [first] = list;

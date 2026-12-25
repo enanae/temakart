@@ -8,7 +8,7 @@ import { keepQuotes, wordCount, placeQuote, unplaceQuote } from '../analysis.js'
 import { sampleSourceOf, drawSample } from '../firstSample.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
 import { sameName } from '../names.js';
-import { startsFromCodebook } from '../methods.js';
+import { startsFromCodebook, codebookName } from '../methods.js';
 import { wordKey } from '../studiedWords.js';
 import { termLabel, termCheckOf } from '../termCheck.js';
 import { CHANGE } from '../changes.js';
@@ -106,7 +106,7 @@ export class ProjectCodebook {
     if (this.findCode(typed)) throw new Error(`There is already a code called “${this.findCode(typed)}”.`);
     this.codeCards.set(typed, 'fromCodebook', true);
     this.codeCards.commit(typed);
-    this.history.add(this.words`Made the code “${typed}” in the codebook`);
+    this.history.add(this.words`Made the code “${typed}” in the ${codebookName(this.method)}`);
     this.reopenForNewCode(typed);
     return typed;
   }

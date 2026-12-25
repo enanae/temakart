@@ -24,15 +24,11 @@ const SRC = new URL('../src/', import.meta.url).pathname;
 const LIST = new URL('./labels.txt', import.meta.url).pathname;
 const SOURCE = /^(guide(?: \(\S.*\))?|field: \S.*|software: \S.*|plain: \S.*)$/;
 
-const listed = () => {
-  const rows = new Map();
-  for (const line of readFileSync(LIST, 'utf8').split('\n')) {
-    if (!line.trim() || line.startsWith('#')) continue;
-    const [label, source = ''] = line.split('\t');
-    rows.set(label, source.trim());
-  }
-  return rows;
-};
+const listedRows = () => readFileSync(LIST, 'utf8').split('\n')
+  .filter((line) => line.trim() && !line.startsWith('#'))
+  .map((line) => line.split('\t'))
+  .map(([label, source = '']) => [label, source.trim()]);
+const listed = () => new Map(listedRows());
 
 // Words the terminology guide rules out: invented metaphors, and "give"
 // for applying a code. Checked in every sentence a person can read.
@@ -140,7 +136,9 @@ test('every label in the app is in labels.txt, with a source', () => {
   const missing = [...appLabels(SRC)].filter(([label]) => !rows.has(label))
     .map(([label, files]) => `${label}\t(in ${[...files].join(', ')})`);
   assert.deepEqual(missing, [], 'New labels need a line in test/labels.txt with their source (see the top of this test).');
-  const noSource = [...rows].filter(([, source]) => !SOURCE.test(source)).map(([label]) => label);
+  // Every row, not the last one per label: 25 Dec, 15 rows with "baseline"
+  // stood unseen behind a second row for the same label.
+  const noSource = listedRows().filter(([, source]) => !SOURCE.test(source)).map(([label]) => label);
   assert.deepEqual(noSource, [], 'These rows of labels.txt have no source of a known kind (guide, field:, software:, plain:).');
 });
 

@@ -81,6 +81,13 @@ export function wordsFor(method) {
 // The noun as plural() takes it: plural(n, ...codeNoun(method)).
 export const codeNoun = (method) => (codesAreCategories(method) ? ['category', 'categories'] : ['code', 'codes']);
 
+// Mayring's deductive analysis (2014, steps D3 and D4.1) calls the codebook a
+// coding guideline and its example an anchor example; so do its step, its
+// table and its methods section (phrasing check, 25 Dec).
+const usesCodingGuideline = (method) => method?.id === 'dca' && method.kind === 'mayringDeductive';
+export const codebookName = (method) => (usesCodingGuideline(method) ? 'coding guideline' : 'codebook');
+export const exampleName = (method) => (usesCodingGuideline(method) ? 'anchor example' : 'example');
+
 // Design round 44: what a category holds. In grounded theory (not the
 // computational kind) a category has a definition and properties, each
 // with its dimension as a range (Strauss and Corbin 1990; Corbin and
