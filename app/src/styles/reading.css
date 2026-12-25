@@ -267,6 +267,9 @@ u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text
 ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none;overflow-y:auto;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .codeSuggest li{min-height:36px;padding:6px 10px;border-radius:var(--r-s);cursor:pointer;display:flex;align-items:center}
 /* Design round 65: codes close to what was typed sit under the matches, apart by a rule (Gestalt: common region) */
+/* a category with its definition and rule: what decides whether it fits */
+.codeSuggest li:has(small){display:block}
+.codeSuggest li small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--soft)}
 .codeSuggest li.closeName{color:var(--soft)}
 .codeSuggest li:not(.closeName)+li.closeName{margin-top:5px;box-shadow:0 -3px 0 -2px var(--line)}
 .codeSuggest li:hover{background:var(--hover)}.codeSuggest li[aria-selected="true"]{background:var(--shown)}

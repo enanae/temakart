@@ -271,7 +271,7 @@ export const METHODS = Object.freeze([
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', does: 'Codes from theory; a new code only for what fits none', cite: 'Hsieh and Shannon 2005', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
         steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category assignment, Mayring 2014).',
+      { id: 'mayringDeductive', called: 'main categories', name: 'Mayring, deductive', does: 'Each category has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', codingWords: { hint: 'Code with your coding guideline. New categories wait for the revision, with a reason from theory (Mayring 2014).', field: 'Category from your coding guideline' }, note: 'Each category has a definition, an anchor example and a coding rule (deductive category assignment, Mayring 2014).',
         // Routes version 23 (plan 8): the category system is settled before any
         // answer is coded, and the trial ends in a coding of all the answers.
         steps: [['Coding guideline', 'codeCards'], ['Main categories', 'categories'], ['Trial coding, then final coding', 'readCode'], ['Counts per category', 'report']],
