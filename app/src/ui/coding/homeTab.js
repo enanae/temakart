@@ -166,15 +166,18 @@ function lastMemoHtml(ws) {
 const OTHERS_SHOWN = 2;
 function stillToDoHtml(ws, at) {
   const { steps } = ws.routeNav;
-  const words = (i) => { const left = whatIsLeft(ws, steps[i]); return left && `step ${steps[i].number}: ${left}`; };
   const untouched = new Set(passedWithNothingDone(ws));
+  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? NOT_STARTED.toLowerCase() : whatIsLeft(ws, steps[i]));
   const passed = new Set(passedSteps(ws));
   const begun = (i) => { const state = stepState(ws, steps[i]); return Boolean(state?.started) && !state.met; };
-  const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i))).map((i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? `step ${steps[i].number}: ${NOT_STARTED.toLowerCase()}` : words(i))).filter(Boolean);
+  const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i)) && leftAt(i));
   const more = others.length - OTHERS_SHOWN;
-  const here = steps[at].number ? words(at) : '';
-  const all = [here && `<b>${esc(upper(here))}</b>`, ...others.slice(0, OTHERS_SHOWN).map((w) => esc(upper(w))), more > 0 ? `${plural(more, 'more step')}, under Your steps` : ''].filter(Boolean);
-  return all.length ? `<p>${all.join(' · ')}</p>` : '';
+  // The step the work stopped on is the one Continue opens; each other step
+  // is opened here.
+  const here = steps[at].number && whatIsLeft(ws, steps[at]) ? `<b>Step ${steps[at].number}: ${esc(leftAt(at))}</b>` : '';
+  const other = (i) => `<button class="btn small" data-home-step="${i}" data-focus="left-step-${i}">Step ${steps[i].number}: ${esc(leftAt(i))}</button>`;
+  if (!here && !others.length) return '';
+  return `<div class="stillToDo">${here}${others.slice(0, OTHERS_SHOWN).map(other).join('')}${more > 0 ? `<span>${plural(more, 'more step')}, under Your steps</span>` : ''}</div>`;
 }
 
 function nextStepHtml(steps, at) {

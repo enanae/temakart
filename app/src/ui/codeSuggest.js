@@ -9,6 +9,7 @@
 // does with Enter, Esc closes the list, a click takes a code.
 
 const MOST = 8; // codes shown at once; the list scrolls for more
+const EDGE = 12; // px between the list and the window's edge
 let next = 1; // for unique list ids
 
 // Codes that match what is typed: those starting with it first, then those
@@ -148,6 +149,9 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
     const box = field.getBoundingClientRect();
     const below = window.innerHeight - box.bottom;
     const up = below < 180 && box.top > below; // near the bottom of the screen, as on a phone
+    // Ends inside the window, so that no code is cut off below it.
+    const room = (up ? box.top : below) - EDGE;
+    list.style.maxHeight = `min(${MOST * 2.25}rem, ${Math.floor(room)}px)`;
     list.style.top = up ? '' : `${field.offsetTop + field.offsetHeight + 4}px`;
     list.style.bottom = up ? `${holder.clientHeight - field.offsetTop + 4}px` : '';
   };
@@ -177,7 +181,6 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
       li.addEventListener('click', () => take(code));
       list.append(li);
     });
-    list.style.maxHeight = `${MOST * 2.25}rem`;
     active = -1;
     mark();
     if (list.hidden) { hold(); place(); } // the field does not move while you type

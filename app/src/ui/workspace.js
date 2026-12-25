@@ -173,11 +173,16 @@ export class Workspace {
     target?.focus({ preventScroll: true });
   }
 
-  changed() {
-    this.project.workStep = this.routeNav?.current ?? this.project.step; // where Continue goes back to (design round 29)
-    const label = this.routeNav?.steps[this.project.workStep]?.label;
+  // carriesOn: false for a file saved or looked at (reportExports.js), which
+  // is not where the work stopped.
+  changed({ carriesOn = true } = {}) {
+    const at = this.routeNav?.current ?? this.project.step;
+    if (carriesOn) {
+      this.project.workStep = at; // where Continue goes back to (design round 29)
+      this.project.noteWork(); // design round 41: work after a plan ends it
+    }
+    const label = this.routeNav?.steps[at]?.label;
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
-    this.project.noteWork(); // design round 41: work after a plan ends it
     this.save();
     this.render();
   }

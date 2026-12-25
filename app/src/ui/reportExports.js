@@ -321,7 +321,7 @@ function save(ws, entry, context, after = () => {}) {
   const item = `export-${entry.inside ?? entry.id}`;
   ws.focusNext(item);
   ws.say(`Saved to this computer only: ${name}.`);
-  ws.changed();
+  ws.changed({ carriesOn: false });
   after(item);
 }
 
@@ -329,7 +329,7 @@ function save(ws, entry, context, after = () => {}) {
 // (design round 35: they live in the Draft and exports sheet).
 export function wireExports(body, ws, context, after = () => {}) {
   const { project } = ws;
-  const redraw = (focus, said) => { ws.focusNext(focus); if (said) ws.say(said); ws.changed(); after(focus); };
+  const redraw = (focus, said) => { ws.focusNext(focus); if (said) ws.say(said); ws.changed({ carriesOn: false }); after(focus); };
   for (const button of $$('[data-export]', body)) {
     button.onclick = () => {
       const entry = exportById(button.dataset.export);

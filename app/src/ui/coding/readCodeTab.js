@@ -9,6 +9,7 @@ import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { changeHtml, wireChange, CHANGE_SCOPE } from './changeBar.js';
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
+import { keepAnswer } from '../keepDraft.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
@@ -37,8 +38,9 @@ import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
 import { waitsForPart } from './readCode/unitFirst.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
-import { whatDecides, wireGuidelineHere } from './readCode/guidelineHere.js';
+import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
+import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
@@ -140,6 +142,14 @@ function sideView(ws) {
   return view === 'similar' && waitsToBeAsked(ws) ? 'codes' : view;
 }
 
+// Your codes (or the coding form), or the one pressed there.
+function codesView(ws) {
+  const code = besideCode(ws);
+  const form = formOn(ws);
+  if (code) return codeBesideHtml(ws, code, form ? 'Coding form' : ws.project.words('Your codes'));
+  return form ? codingForm(ws) : yourCodes(ws);
+}
+
 function sidePanel(ws) {
   const view = sideView(ws);
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
@@ -151,7 +161,7 @@ function sidePanel(ws) {
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
   const form = formOn(ws);
-  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : form ? codingForm(ws) : yourCodes(ws);
+  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : codesView(ws);
   const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', ws.project.words`Your codes <span class="n">${codes}</span>`)}`;
   return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tabs}${student}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
@@ -331,7 +341,7 @@ export function renderReadCodeTab(body, ws) {
     <div class="side pane" id="side">
       ${scopeHtml || refineLine(ws) ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}${refineLine(ws)}</div>` : ''}
       ${changedBookLine(ws)}
-      ${similarInRow ? ws.project.words`<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
+      ${similarInRow ? `${besideCode(ws) ? '' : ws.project.words('<h2>Your codes</h2>')}${codesView(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
     </div>
   </div>`;
@@ -412,7 +422,7 @@ function wire(body, ws) {
   }
 
   const field = $('#codeField', body);
-  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'), (code) => whatDecides(ws, code));
+  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'), (code) => codeMeaning(ws, code));
   // Returns whether the code was added.
   const add = (draw = true) => {
     if (outsideFixedCodebook()) return false;
@@ -537,16 +547,17 @@ function wire(body, ws) {
   // coding, where the method has it.
   $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab(ws.stepIndexWithTab('finalTest') >= 0 ? 'finalTest' : 'coders'));
   wireMachineView(body, ws);
-  for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
+  for (const b of $$('[data-code-row]', body)) b.onclick = () => openBeside(ws, b.dataset.codeRow);
+  wireBeside(body, ws);
   for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto, { inList: true });
   $('.morePairs', body)?.addEventListener('toggle', (event) => { ws.pairsOpen = event.currentTarget.open; });
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {
-      if (sideView(ws) === b.dataset.side) return;
+      if (sideView(ws) === b.dataset.side) { if (b.dataset.side === 'codes' && besideCode(ws)) closeBeside(ws); return; }
       ws.sideView = b.dataset.side;
       if (b.dataset.side === 'similar' && waitsToBeAsked(ws)) { ws.openSimilarHere('side-similar'); return; }
       ws.focusNext(`side-${b.dataset.side}`);
-      ws.render();
+      keepAnswer(() => ws.render());
     };
   }
   wireRememberOffer(body, ws.corpus.keepChoice);
@@ -565,6 +576,7 @@ function wire(body, ws) {
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
+    if (event.key === 'Escape' && $('#besideTitle', body) && !event.target.closest('input, select, textarea')) { event.preventDefault(); closeBeside(ws); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (partKey(event, body, ws)) return;
     // Design round 64: M makes the selection a meaning unit (or marks it
