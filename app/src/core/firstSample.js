@@ -26,7 +26,7 @@ const SOURCES = {
   // no trial coding, so they start on the whole file; the Method panel can
   // still switch a first sample on, with a neutral source line.
   'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
-  dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
+  dca: 'trial coding on part of the material (Schreier 2012; Mayring 2019)',
   hyb: 'the test of the codebook on a few answers before the remaining answers are coded (Fereday and Muir-Cochrane 2006, stage 2)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale et al. 2013)',
   'quant/emergent': 'drafting the codebook on a sample of the answers (Neuendorf 2017, emergent coding; Züll 2016)',
@@ -71,6 +71,11 @@ export function sampleSourceOf(method) {
   if (!method) return null;
   return SOURCES[`${method.id}/${method.kind}`] ?? SOURCES[method.id] ?? null;
 }
+
+// The credit for a sample that is drawn, in this version's words: a project
+// keeps the words it was drawn with, and a credit can be corrected since
+// (plan 9). The kept words stand where the method has none.
+export const creditOf = (method, sample) => sampleSourceOf(method) ?? sample.source;
 
 // A small seeded generator (mulberry32), so a sample can be drawn again
 // from its seed and written in the audit trail.

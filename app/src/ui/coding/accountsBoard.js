@@ -5,8 +5,8 @@
 // on the left, and first a column of the accounts not placed yet. A
 // student's account is all their answers, read whole. Drag a card to a
 // column, or press the column's number on it; 0 takes it out again. Each
-// student sits in one category: the most inclusive level their account
-// reaches (Åkerlind 2005). The category the student's own
+// student sits in one category, the one their account fits best: temakart's
+// working aid (plan 9 part 2). The category the student's own
 // codes point to is shown on the card, never placed without a press.
 import { wireBoard, travelFrom } from '../board.js';
 import { keyHandler } from '../keys.js';
@@ -109,7 +109,7 @@ export function renderAccountsBoard(body, ws) {
   body.innerHTML = `<div class="focusedStep reviewStep accountsStep">
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
-    <p data-help="">Read each student’s answers together, as one account (Åkerlind 2005), and place it in the most inclusive ${g.one} it reaches. The placing is a working aid from temakart: the ${g.many} describe the whole group of students, not types of student. Your codes stay as working notes; the line on each account says where they point. Students are counted by where their accounts are placed.</p>
+    <p data-help="">Read each student’s answers together, as one account (Åkerlind 2005), and place it in the ${g.one} it fits best. The placing is a working aid from temakart: the ${g.many} describe the whole group of students, not types of student. Your codes stay as working notes; the line on each account says where they point. Students are counted by where their accounts are placed.</p>
     ${columns.length ? `<p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, ⌫ moves it back to Not placed yet.</p>` : ''}
     ${columns.length ? batchHtml(ws) : ''}
     <div class="reviewBoard reviewTiles" role="list">

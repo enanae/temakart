@@ -257,7 +257,7 @@ export const METHODS = Object.freeze([
       // the way. Accounts are sorted into categories of description and the
       // descriptions revised against them in one step, with no coding step
       // (Åkerlind 2005, 2012); routes version 18.
-      { id: 'akerlind', profile: 'phenAccounts', name: 'Whole accounts', does: 'Each student’s answers read as one account; accounts sorted into categories of description, revised against them', cite: 'Åkerlind 2005, 2012', note: 'Each student’s answers are read together as one account; accounts are sorted into draft categories of description, and the descriptions revised against the accounts until they are stable (Åkerlind 2005, 2012).',
+      { id: 'akerlind', profile: 'phenAccounts', name: 'Whole accounts', does: 'Each student’s answers read as one account; accounts sorted into categories of description, revised against them', cite: 'Åkerlind 2005, 2012', note: 'Each student’s answers are read together as one account; accounts are sorted into draft categories of description, and the descriptions revised against the accounts (Åkerlind 2005, 2012), until they no longer change.',
         steps: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Categories of description', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Report', 'report']],
         stepsBefore18: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Report', 'report']],
         stepsBefore16: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']],
@@ -443,8 +443,8 @@ const LOOPS = {
   // Åkerlind works on the categories and the structure between them (the
   // outcome space) together, so the outcome space is inside the loop, as it
   // is for Marton.
-  'phen/akerlind': defined(2, 3, 'Sort the accounts into categories of description, draft the outcome space, and revise both against the accounts until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
-  'dca/mayringDeductive': defined(0, 2, 'Trial-code, then revise the coding guideline before the final coding.', 'The coding guideline is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
+  'phen/akerlind': defined(2, 3, 'Sort the accounts into categories of description, draft the outcome space, and revise both as you reread the accounts.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
+  'dca/mayringDeductive': defined(0, 2, 'Trial-code, then revise the coding guideline before the final coding.', 'The coding guideline is revised', EVIDENCE.CHANGES, 'Mayring (2019)'),
   'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'quant/krippendorff': defined(1, 2, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),

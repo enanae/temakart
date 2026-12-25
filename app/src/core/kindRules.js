@@ -97,7 +97,7 @@ const AGREEMENT_OF = {
   'gt/constructivist': [AGREEMENT.OFF, 'Charmaz (2014): codes are interpretations. A second reader challenges them in discussion; an agreement score would claim what the method does not.'],
   'gt/classic': [AGREEMENT.OFF, 'Glaser (1978): others respond to the emerging theory; its quality is fit, workability and relevance, not agreement between coders.'],
   'phen/marton': [AGREEMENT.OFF, 'Sandberg (1997): agreement between judges does not show that categories are valid. A second reader checks that the categories communicate, and each difference is discussed.'],
-  'phen/akerlind': [AGREEMENT.OFF, 'Åkerlind (2012): the categories are tested through dialogue and challenge, not an agreement coefficient.'],
+  'phen/akerlind': [AGREEMENT.OFF, 'Sandberg (1997): agreement between judges does not show that categories are valid. A second reader checks that the categories communicate, and each difference is discussed.'],
   'abd/timmermans': [AGREEMENT.OFF, 'Timmermans and Tavory (2022): other researchers challenge an explanation by offering another, not by a score.'],
 };
 export function agreementRule(method) {

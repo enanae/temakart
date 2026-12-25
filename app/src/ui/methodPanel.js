@@ -10,7 +10,7 @@ import { METHODS, groupWords, methodById } from '../core/methods.js';
 
 const kindCite = (method) => methodById(method?.id)?.kinds.find((k) => k.id === method.kind)?.cite ?? null;
 import { rulesFor, rulesOf, JUDGES, CHANGEABLE, parentsFixed, levelsFixed } from '../core/kindRules.js';
-import { sampleSourceOf, sampleChoiceOf } from '../core/firstSample.js';
+import { creditOf, sampleSourceOf, sampleChoiceOf } from '../core/firstSample.js';
 import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
 import { stopFrom } from '../core/computerHelp.js';
 import { computerHelpHtml } from './computerHelpView.js';
@@ -139,7 +139,7 @@ function firstSampleHtml(project) {
   const sample = project.firstSample;
   if (sample?.done) return '';
   const on = Boolean(sample);
-  const source = sample?.source ?? sampleSourceOf(project.method);
+  const source = sample ? creditOf(project.method, sample) : sampleSourceOf(project.method);
   const body = `<div class="seg ruleSeg" role="group" aria-label="Where coding starts" data-arrows>
     ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source && !SAMPLE_IS_A_STEP.has(project.method?.kind) && ownTag(project))}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source) && ownTag(project))}</div>`;
   const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students. temakart drew them at random, so your first codes do not come only from the students at the top of the file. That is temakart’s choice, not a rule of the method.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''} ${esc(sampleChoiceOf(project.method))}</p>`
