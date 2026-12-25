@@ -948,7 +948,10 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   try {
     await page.goto(origin);
     // A first visit reloads once to use several cores (isolation.js).
-    await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 10000 }).catch(() => {});
+    // The reloaded page is isolated before it has a body, so the start screen
+    // itself is waited for too (25 Dec: "createTreeWalker" on nothing).
+    await page.waitForFunction(() => crossOriginIsolated && document.querySelector('#fileInput'), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('#fileInput', { state: 'attached' });
     await measure(page, run, 'Start');
     if (device.file) {
       run.pressesToFirstCode += 1; // choosing the file in the picker
