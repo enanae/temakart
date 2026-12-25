@@ -36,13 +36,13 @@ test('the answers shown are those of the code pressed last, and stay while it ex
   assert.equal(codeRead(ws, { loose: [], inOpen: [] }), null);
 });
 
-test('a code in the open theme shows words from its answers: its example, or the first not shown above it', () => {
+test('a code in the open theme shows words from its answers: its example, or the clearest not shown above it', () => {
   const ws = workspace();
   const item = (_, code) => `<b>${code}</b>`;
   assert.match(codesWithWords(ws, ['met often', 'no time'], item), /met often<\/b>.*We met on Mondays.*no time<\/b>.*It took weeks/);
+  assert.match(codesWithWords(ws, ['no time'], item), /It took weeks/, 'the answer with no other code');
+  ws.project.codeCards.set('no time', 'example', 'a1');
   assert.match(codesWithWords(ws, ['no time'], item), /We met on Mondays/);
-  ws.project.codeCards.set('no time', 'example', 'a2');
-  assert.match(codesWithWords(ws, ['no time'], item), /It took weeks/);
   assert.doesNotMatch(codesWithWords(ws, ['not used yet'], item), /codeWords/);
 });
 

@@ -37,18 +37,35 @@ export function codedWords(ws, id, code) {
   return piecesText(part ? quotePieces(pieces, part) : pieces).trim();
 }
 
+// The answers that show best why a code was given, first: those where only a
+// part is coded (that part is what shows), then those with the fewest codes,
+// since the words of an answer with many codes may belong to another one.
+function clearestFirst(codes, code) {
+  const rank = (id) => (codes.segmentWith(id, code) ? 0 : codes.codesOf(id).length);
+  return codes.answersWith(code).map((id) => [id, rank(id)]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+}
+
 // Each code of the open theme with some words from its answers under it:
-// its example answer where one is chosen, otherwise the first that no code
-// above it shows already, so neighbours do not repeat each other.
+// its example answer where one is chosen, otherwise the clearest one whose
+// words no code above it shows already, so neighbours do not repeat each other.
 export function codesWithWords(ws, codes, codeItem) {
   const shown = new Set();
   return codes.map((code) => {
-    const ids = ws.project.codes.answersWith(code);
-    const { example } = ws.project.codeCards.of(code);
-    const id = ids.includes(example) ? example : ids.find((x) => !shown.has(x)) ?? ids[0];
-    shown.add(id);
-    return codeWithWords(id === undefined ? '' : codedWords(ws, id, code), codeItem(ws, code));
+    const words = wordsFor(ws, code, shown);
+    shown.add(words);
+    return codeWithWords(words, codeItem(ws, code));
   }).join('');
+}
+
+function wordsFor(ws, code, shown) {
+  const ids = clearestFirst(ws.project.codes, code);
+  const { example } = ws.project.codeCards.of(code);
+  if (ids.includes(example)) return codedWords(ws, example, code);
+  for (const id of ids) {
+    const words = codedWords(ws, id, code);
+    if (words && !shown.has(words)) return words;
+  }
+  return ids.length ? codedWords(ws, ids[0], code) : '';
 }
 
 function codeWithWords(words, chip) {
