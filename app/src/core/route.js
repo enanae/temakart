@@ -311,7 +311,7 @@ const VARIANT_PURPOSES = {
   'qca/eloKyngas|Making sense of the data': 'Read the material through several times, to make sense of the data and the whole. Decide on your unit of analysis, and whether you look at the manifest content only or the latent content too (Elo and Kyngäs 2008).',
   'qca/graneheim|Reading for a sense of the whole': 'Read all the answers through several times, one student or one question at a time, for a sense of the whole (Graneheim and Lundman 2004).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
-  'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2000).',
+  'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
   // Design round 60 (H2): stage 2, testing the codes, with a second coder.
   'hyb/fereday|Test the reliability of the codes': 'A second coder, or you after a few days, applies the codebook to a few answers; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
@@ -326,9 +326,9 @@ const VARIANT_PURPOSES = {
   'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
   'phen/akerlind|Test categories against the answers': 'Read each student’s answers together (Åkerlind 2005) and place the account in the draft category it fits best. Revise the categories where accounts fit none.',
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
-  'dca/mayringDeductive|Trial coding, then final coding': 'Code part of the answers with the coding guideline, and revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2019). Then code all the answers with the revised guideline, from the beginning.',
+  'dca/mayringDeductive|Trial coding, then final coding': 'Code 10 to 50 % of the answers, adding anchor examples and coding rules as you go, then revise the coding guideline. Then code the remaining answers. If your changes make earlier codings wrong, code all the answers again from the beginning (Mayring 2014).',
   'dca/mayringDeductive|Coding guideline': 'A definition, an anchor example and a coding rule for each category. Decide before you code whether a category goes on a whole answer or on a part of one (the coding unit; Mayring 2019).',
-  'dca/mayringDeductive|Main categories': 'Group the categories of the coding guideline under main categories from your theory, before you code.',
+  'dca/mayringDeductive|Main categories': 'If possible, group the categories of the coding guideline under main categories, before you code: the category system comes from theory (Mayring 2014).',
   'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
   // Expert review Q11: the unit of analysis is fixed in advance (Neuendorf 2017, ch. 4).
   'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',

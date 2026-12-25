@@ -344,7 +344,7 @@ export function methodDraft(project, facts) {
   const line = scored ? scoresLine(project) : '';
   const scores = line && rule.why ? `${line}. ${rule.why.replace(/\.$/, '')}` : line;
   if (quant && (partner || sample || project.finalCoders.sample)) quantReliability(project, facts, say);
-  else if (partner?.self) say(`To check intracoder agreement, I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
+  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${rule.why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently.${scores ? ` ${scores}.` : ''} ${[themeScoresWords(project), settledWords(project)].filter(Boolean).join(' ')}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);

@@ -444,7 +444,7 @@ const LOOPS = {
   // outcome space) together, so the outcome space is inside the loop, as it
   // is for Marton.
   'phen/akerlind': defined(2, 3, 'Sort the accounts into categories of description, draft the outcome space, and revise both as you reread the accounts.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
-  'dca/mayringDeductive': defined(0, 2, 'Trial-code, then revise the coding guideline before the final coding.', 'The coding guideline is revised', EVIDENCE.CHANGES, 'Mayring (2019)'),
+  'dca/mayringDeductive': defined(0, 2, 'Trial-code, then revise the coding guideline before the final coding.', 'The coding guideline is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'quant/krippendorff': defined(1, 2, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),

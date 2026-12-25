@@ -108,6 +108,10 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
   /* Two rows of codes keep their room, with their name beside them; three long names take a third row, still in the window at 768 px (plan 5, week 3). */
   .read2:not(.listMode) .codesSlot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;align-content:start;min-height:74px}
   .read2:not(.listMode) .codesSlot > .label{line-height:34px;margin:0}
+  /* Mayring's card with the coding rule: as wide as the coding column, from
+     the label's edge (the label's column is 177px with its gap). */
+  .read2:not(.listMode) .peek.withRule{left:-177px;width:calc(100% + 177px)}
+  .read2:not(.listMode) .peek.withRule::before{left:201px}
   .read2:not(.listMode) .codeDock.dockFoot{position:relative;box-shadow:none;border-top:1px solid var(--line);gap:10px;padding-top:10px;margin-top:0}
   .read2 .dockFoot .readBar{margin:0;padding:0;border:0}
   .read2 .dockFoot .meaningUnits{margin:0}.read2 .dockFoot .unitRow{padding-inline:0}

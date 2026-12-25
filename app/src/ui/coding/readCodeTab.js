@@ -37,6 +37,7 @@ import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
 import { waitsForPart } from './readCode/unitFirst.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
+import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
@@ -492,6 +493,7 @@ function wire(body, ws) {
       if (next) requestAnimationFrame(() => requestAnimationFrame(() => document.activeElement?.closest('.formVar')?.scrollIntoView({ block: 'nearest' })));
     });
   }
+  wireGuidelineHere(body, ws);
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   $('#peekClose', body)?.addEventListener('click', () => ws.openSuggestions(ws.peekCode));

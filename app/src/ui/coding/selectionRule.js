@@ -46,7 +46,7 @@ function settleHtml(ws) {
   if (!revisionOpen(ws.project)) return '';
   const opened = openedIds(ws).length;
   return `<div class="settleRevision" role="group" aria-labelledby="settleWhy">
-    <p class="small" id="settleWhy">Revise the categories below too. After a change, code the answers again from the beginning.</p>
+    <p class="small" id="settleWhy">Revise the categories below too. After a change, code the answers again from the beginning (Mayring 2014).</p>
     <div class="nav"><button class="btn small go" id="goAgain" data-focus="goAgain">Go through the ${plural(opened, 'opened answer')} again</button><button class="btn small" id="noChange" data-focus="noChange">Nothing to change</button></div></div>`;
 }
 

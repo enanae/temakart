@@ -66,7 +66,7 @@ export function notOpenedLine(project, facts) {
 // codes only for the core category, Strauss and Corbin choose what comes next.
 export function afterSample(project, first, tries, facts) {
   if (!first.done) return '; the remaining answers are not coded yet.';
-  if (project.method?.kind === 'mayringDeductive') return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning.]';
+  if (project.method?.kind === 'mayringDeductive') return '. [Say what you changed after the trial coding, and whether you then coded all the answers again from the beginning, as Mayring (2014) asks when the changes make earlier codings wrong.]';
   if (hasStep(project, 'selectiveCoding') && project.relations.core && project.relations.related.length) return '.';
   const after = notOpened(project, facts) ? '; I then went on with the remaining answers.' : `; the remaining answers were then coded with ${tries ? 'it' : 'them'}.`;
   return project.method?.kind === 'straussian' ? `${after} [Say which answers you chose to code next, and why (theoretical sampling).]` : after;
