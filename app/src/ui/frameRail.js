@@ -10,11 +10,12 @@ import { $, $$, esc } from './dom.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
+import { guidelineRevisionDue } from '../core/revision.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, unitOf } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, unitOf, guidelineToRevise } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -214,13 +215,17 @@ function markAfterRound(next, ws, round) {
     // Shannon 2005: revise the coding scheme), so the move does not read as
     // going back (fresh eyes, 12 Dec: "Round 2: <step 2>" read as back);
     // "round", the step list's own word for the bracket. Codes stay as they are.
-    setForward(next, `Revise in round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, { description: 'Your codes are kept' });
+    // Mayring's deductive guideline is revised within round 1; round 2 begins after it.
+    const words = guidelineRevisionDue(ws.project, ws.sampleAnswers()) ? 'Revise the coding guideline' : `Revise in round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`;
+    setForward(next, words, { description: 'Your codes are kept' });
     next.dataset.to = String(round);
     next.hidden = false;
     delete next.dataset.afterRound;
     return;
   }
-  if (afterRound(ws)) next.dataset.afterRound = ''; else delete next.dataset.afterRound;
+  // The question below the guideline's table is the way on from its revision.
+  const onRevision = matchMedia(WIDE).matches && guidelineToRevise(ws, ws.routeNav.steps[ws.routeNav.current]);
+  if (afterRound(ws) || onRevision) next.dataset.afterRound = ''; else delete next.dataset.afterRound;
 }
 
 // Round 77: the step list agrees with the slot. The row the round goes

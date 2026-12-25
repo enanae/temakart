@@ -9,7 +9,7 @@ import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
-import { sampleOf, familiarisationProgress, codingStepCount, codingVerb } from './stepProgress.js';
+import { sampleOf, familiarisationProgress, codingStepCount, codingVerb, guidelineToRevise, TO_REVISE } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -54,6 +54,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     return book.size ? plural(book.size, 'hypothesis', 'hypotheses') : book.describeOnly ? 'Describe only' : '';
   }
   if (step.tool === 'codeCards') {
+    if (guidelineToRevise(ws, step)) return TO_REVISE;
     const c = codebookCounts(ws.project);
     return c.codes ? `${plural(c.codes, ...ws.project.codeNoun)}${definesEachCode(ws.project.method) ? `, ${num(c.toDefine)} without a definition` : ''}` : '';
   }

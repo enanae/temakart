@@ -7,12 +7,14 @@
 // listed to go through again.
 import { CHANGE, REVISION } from './changes.js';
 import { METHOD } from './project/shared.js';
+import { isReadForCoding } from './readForCoding.js';
 
 export const FIRST_PART = 0.1; // of the answers, before a revision is due
 
 export const REVISION_STATE = Object.freeze({ FIRST: 'first', REVISE: 'revise', DUE: 'due', REVISED: 'revised' });
 
 const { FIRST, REVISE, DUE, REVISED } = REVISION_STATE;
+const REVISED_PARTS = 'the selection criterion, the level of abstraction and the categories';
 const revises = (method) => method?.id === 'qca' && method.kind === 'mayringInductive';
 const hasCodes = (project) => project.codes.byAnswer.size > 0;
 
@@ -49,14 +51,14 @@ export function revisionOpen(project) {
 // Lists the answers opened so far to go through again with the revised
 // categories. A list from an earlier revision that is not finished gives way
 // to this one. Returns the change (core/changes.js), or null.
-export function goThroughAgain(project, ids) {
+export function goThroughAgain(project, ids, revised = REVISED_PARTS) {
   for (const old of project.changes.made) {
     const unfinished = old.what === CHANGE.TRIAL && project.changes.openIds(old).length > 0;
     if (unfinished && !project.changes.isLeft(old.id)) project.changes.leave(old.id, 'gone through again from the beginning after a revision');
   }
   project.revisedAt = Date.now();
   const change = project.changes.madeOther(CHANGE.TRIAL, REVISION, ids, project.revisedAt);
-  project.history.add(`Revised the selection criterion, the level of abstraction and the categories; ${ids.length} ${ids.length === 1 ? 'answer is' : 'answers are'} listed to go through again from the beginning`, METHOD);
+  project.history.add(`Revised ${revised}; ${ids.length} ${ids.length === 1 ? 'answer is' : 'answers are'} listed to go through again from the beginning`, METHOD);
   return change && project.openChanges().find(({ id }) => id === change.id);
 }
 
@@ -66,5 +68,47 @@ export const goingThroughAgain = (project) => project.openChanges?.().find(({ wh
 
 export function leaveUnchanged(project) {
   project.revisedAt = Date.now();
-  project.history.add('Looked at the selection criterion, the level of abstraction and the categories after a first part of the answers, and left them as they were', METHOD);
+  project.history.add(`Looked at ${REVISED_PARTS} after a first part of the answers, and left them as they were`, METHOD);
+}
+
+// Mayring's deductive analysis: the coding guideline is revised after the
+// trial coding, and the answers are coded again from the beginning only "if
+// the changes of the coding guideline make prior category assignments false"
+// (2014, p. 98, steps D5 and D6.1). The researcher decides which it is.
+export const revisesGuideline = (method) => method?.id === 'dca' && method.kind === 'mayringDeductive';
+
+// Due once every answer of the first sample has been opened. sample: its answers.
+export function guidelineRevisionDue(project, sample) {
+  return revisesGuideline(project.method) && Boolean(project.activeSample) && hasCodes(project)
+    && sample.length > 0 && sample.every(({ id }) => isReadForCoding(project, id));
+}
+
+// The changed and the new categories' own lists give way to the researcher's one answer
+// for the whole guideline.
+function leaveChangedCategories(project, reason) {
+  for (const change of project.openChanges()) if ([CHANGE.DEFINITION, CHANGE.NEW].includes(change.what)) project.changes.leave(change.id, reason);
+}
+
+// The changes make earlier codings wrong: every opened answer is listed.
+// Returns the change (core/changes.js).
+export function codeAgainFromTheBeginning(project, ids) {
+  leaveChangedCategories(project, 'coded again from the beginning after the revision');
+  project.codeRemainingAnswers();
+  return goThroughAgain(project, ids, 'the coding guideline');
+}
+
+// Earlier codings stand: the coding goes on with the remaining answers.
+export function keepEarlierCodings(project) {
+  leaveChangedCategories(project, 'the changes to the coding guideline do not make earlier codings wrong');
+  project.revisedAt = Date.now();
+  project.history.add('Revised the coding guideline; its changes do not make earlier codings wrong, so they are kept', METHOD);
+  project.codeRemainingAnswers();
+}
+
+// What was decided, for the methods draft: { ids, left } when the answers
+// were listed to code again, { kept: true } when not, null before that.
+export function guidelineDecision(project) {
+  if (!project.revisedAt) return null;
+  const again = project.changes.made.findLast(({ what, label }) => what === CHANGE.TRIAL && label === REVISION);
+  return again ? { ids: again.ids, left: project.changes.isLeft(again.id) ? 0 : project.changes.openIds(again).length } : { kept: true };
 }

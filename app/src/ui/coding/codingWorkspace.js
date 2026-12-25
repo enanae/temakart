@@ -144,6 +144,7 @@ export class CodingWorkspace {
     this.unitChoice = null; // { answerId, part }: whole or part, as chosen on that answer (readCode/chosenPart.js)
     this.chosen = null; // the part the code field codes; null: the whole answer (readCode/chosenPart.js)
     this.bookCode = null; // the code shown in the Codebook tab
+    this.entryOpen = false; // while Mayring's guideline is revised: one category's whole entry instead of the table
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
     this.memoDrafts = {}; // memo key -> what is written in a memo field in view, not saved yet

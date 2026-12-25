@@ -6,7 +6,7 @@
 // had done.
 import { condensable } from '../core/categoryHolds.js';
 import { FINAL_TEST } from '../core/finalTest.js';
-import { goingThroughAgain } from '../core/revision.js';
+import { goingThroughAgain, guidelineRevisionDue } from '../core/revision.js';
 import { codebookCounts, medianInterviewWords } from '../core/overview.js';
 import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
@@ -29,10 +29,15 @@ import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 // projects saved before 7 Dec, once the project holds that step's work).
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
-  const open = Boolean(unmetOnStep(ws.project, step.tool));
+  const open = Boolean(unmetOnStep(ws.project, step.tool)) || guidelineToRevise(ws, step);
   if (share !== null) return { share, ...(open && { open }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
   return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
 }
+
+// The coding guideline is not finished while its revision is due, though every
+// category has a definition.
+export const TO_REVISE = 'To revise now';
+export const guidelineToRevise = (ws, step) => step.tool === 'codeCards' && guidelineRevisionDue(ws.project, sampleOf(ws) ?? []);
 
 // Answers looked at again after a change were worked on before: the step is
 // begun, also with none of them done yet.

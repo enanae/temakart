@@ -36,7 +36,6 @@ Add a code or category Choose one …	field: memo linked to a code or category (
 Add a code, in your own words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Add a form of your own, such as nynorsk “tverrfagleg”	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Add a word or phrase to check A	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
-Add code	software: New code / add a code to the codebook (NVivo, MAXQDA)
 Add form	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Add relation	software: NVivo relationships
 Add steps	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
@@ -1905,3 +1904,16 @@ No anchor example yet	field: Mayring 2014, section 6.5, step D4.1 (anchor exampl
 Category from your coding guideline	field: Mayring 2014, section 6.5 (coding guideline)
 No definition yet	field: Mayring 2014, section 6.5 (category definition)
 Coding rule: …	field: Mayring 2014, section 6.5 (coding rules)
+The research question was: …	field: Mayring 2014, step D1
+Add …	plain: (Add code, Add category): the method’s own word
+Research question	field: Mayring 2014, step D1
+For example: how do students describe working across disciplines?	plain: an example in plain words
+Changed · … coded before the change	plain: says what it does (Mayring revision, 25 Dec)
+Open the whole entry	plain: says what it does (Mayring revision, 25 Dec)
+Anchor example	field: Mayring 2014, anchor example (Ankerbeispiel)
+Yes, go through the … again from the beginning	field: Mayring 2014, step D6.1: work through the material again from the beginning
+No, code the remaining answers	field: Mayring 2014, step D6.1; the step list’s own button
+Back to all categories	plain: says what it does (Mayring revision, 25 Dec)
+Revise the coding guideline	field: Mayring 2014, step D5: revision of the coding guideline
+To revise now	field: Mayring 2014, step D5
+Round … · the first answers again	field: Mayring 2014, step D6.1; “Round” as in the row “Round …”

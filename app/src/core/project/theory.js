@@ -11,6 +11,8 @@ import { keepWording } from '../revision.js';
 import { EVIDENCE, theoryLabel, relationLabel, evidenceOf, setEvidence, forgetEvidence } from '../evidence.js';
 import { METHOD } from './shared.js';
 
+const SELECTION_NAMES = { criterion: 'the selection criterion', abstraction: 'the level of abstraction', question: 'the research question' };
+
 export class ProjectTheory {
   // The codes of selective coding: the core category's and the ones that
   // relate to it.
@@ -177,9 +179,9 @@ export class ProjectTheory {
     return true;
   }
 
-  // Design round 54: Mayring's selection criterion ('criterion') or level
-  // of abstraction ('abstraction'), in the person's words. Returns whether
-  // it changed.
+  // Design round 54: Mayring's selection criterion ('criterion'), level of
+  // abstraction ('abstraction') or research question ('question'), in the
+  // person's words. Returns whether it changed.
   setSelection(field, text) {
     const value = text.trim();
     if (!(field in this.selection) || value === this.selection[field]) return false;
@@ -187,7 +189,7 @@ export class ProjectTheory {
     if (had) keepWording(this, field);
     this.selection[field] = value;
     this.selectionAt = Date.now();
-    const what = field === 'criterion' ? 'the selection criterion' : 'the level of abstraction';
+    const what = SELECTION_NAMES[field];
     this.history.add(value ? `${had ? 'Changed' : 'Wrote'} ${what}: ${value}` : `Removed ${what}`, METHOD);
     return true;
   }
