@@ -478,9 +478,10 @@ function markLeft(container, ws) {
     // The words sit on the step's own row, after its name, so the list grows
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
-    const words = untouched.has(i) ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i < current && isOptional(steps[i]) ? OPTIONAL : '';
+    const untold = untouched.has(i) && (i !== current || steps[i].tool === 'deidentify'); // the open step is being worked on
+    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i < current && isOptional(steps[i]) ? OPTIONAL : '';
     if (!words) continue;
-    button.insertAdjacentHTML('beforeend', untouched.has(i) ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
+    button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well
   }
 }

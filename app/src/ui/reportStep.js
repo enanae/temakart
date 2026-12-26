@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { aboutCategory, aboutLabel, definitionOf, writesDefinitions } from '../core/themeTexts.js';
 import { heldBelow } from '../core/categoryHolds.js';
 import { placesAccounts } from '../core/accounts.js';
 import { dataShape } from '../core/dataShape.js';
@@ -164,7 +165,11 @@ const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // sees where in the data the dimension comes from.
 function categoryText(ws, category) {
   const { project } = ws;
-  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: <span data-own>${esc(category.difference)}</span></p>` : '';
+  if (!propertiesLabel(project.method)) {
+    const about = aboutCategory(project.method, category);
+    const missing = writesDefinitions(project.method) && !definitionOf(category) ? '<p class="small">No definition yet</p>' : '';
+    return about ? `<div class="written"><b>${aboutLabel(project.method, category)}</b><p data-own>${esc(about)}</p>${missing}</div>` : missing;
+  }
   const properties = project.categories.propertiesOf(category);
   const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
   const { byId } = answersOf(ws);

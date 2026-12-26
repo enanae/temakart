@@ -19,12 +19,9 @@ import { answerSource } from '../../map/mapSources.js';
 import { partsDecorator } from './parts.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
-import { UNNAMED } from '../../core/patterns.js';
-import { SAMPLE } from '../../core/theoreticalSampling.js';
-import { SURPRISE_SCOPE } from '../../core/theories.js';
-import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
+import { bookChangesSinceTest } from '../../core/coders.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
-import { FINAL_TEST, atLatestTest } from '../../core/finalTest.js';
+import { atLatestTest } from '../../core/finalTest.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
@@ -32,14 +29,15 @@ import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNot
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
 import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
-import { acrossLine, pageTabs, placeScopeOnPhone, questionScope, studentPages, thisStudent } from './readCode/scope.js';
+import { acrossLine, pageTabs, placeScopeOnPhone, questionScope, scopeWords, studentPages, thisStudent } from './readCode/scope.js';
 import { moreLinesHtml, scrollAnswerBox, wireAnswerBox } from './readCode/answerBox.js';
 import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
 import { waitsForPart } from './readCode/unitFirst.js';
-import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
+import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows, wireDefinitionsSwitch } from './readCode/form.js';
 import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
+import { wireDuplicates } from './possibleDuplicates.js';
 import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
@@ -412,7 +410,7 @@ function wire(body, ws) {
         return;
       }
       if (scope.value.startsWith('p:')) {
-        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${FINAL_TEST}` ? 'the final test’s sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : scope.value.startsWith(`p:${SURPRISE_SCOPE}`) ? `the answers surprising for ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        ws.readPattern(scope.value.slice(2), scopeWords(scope.value.slice(2), scope.selectedOptions[0].textContent));
         return;
       }
       const value = scope.value.slice(2);
@@ -549,8 +547,8 @@ function wire(body, ws) {
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => openBeside(ws, b.dataset.codeRow);
   wireBeside(body, ws);
-  for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto, { inList: true });
-  $('.morePairs', body)?.addEventListener('toggle', (event) => { ws.pairsOpen = event.currentTarget.open; });
+  wireDuplicates(body, ws);
+  wireDefinitionsSwitch(body, ws);
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {
       if (sideView(ws) === b.dataset.side) { if (b.dataset.side === 'codes' && besideCode(ws)) closeBeside(ws); return; }

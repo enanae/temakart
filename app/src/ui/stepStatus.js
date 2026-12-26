@@ -34,6 +34,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     if (scope) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
       if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} opened for coding in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
+      if (scope.uncondensed) return `${plural(scope.ids.length, 'answer')} not condensed`;
       if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} opened for coding in theoretical sampling for “${scope.sample.name}”`;
       return `${num(read)} opened for coding in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
     }

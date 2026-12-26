@@ -50,7 +50,8 @@ const LEFT = {
 const TO_DO = { newCodesCurve: 'not saturated', defineCategories: 'to write about', condensation: 'to condense', frameworkMatrix: 'to chart' };
 function countLeft(ws, step) {
   const count = TO_DO[step.tool] && countOfStep(ws, step);
-  return count ? orNone(count.of - count.done, (n) => `${n.toLocaleString('en-GB')} ${unitOf({ ...count, of: n })} ${TO_DO[step.tool]}`) : '';
+  const toDo = count?.verb === 'defined' ? 'to define' : TO_DO[step.tool];
+  return count ? orNone(count.of - count.done, (n) => `${n.toLocaleString('en-GB')} ${unitOf({ ...count, of: n })} ${toDo}`) : '';
 }
 
 // '' when nothing is left, or when the step has no end to reach.

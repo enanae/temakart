@@ -44,6 +44,8 @@ export class CategoryBook {
   //   Strauss 2015; Charmaz 2014). at: when it was added, so the saturation
   //   table can say when a category last gained a property.
   // parent: the id of the category it is grouped under, or null.
+  // definition: a theme's definition, apart from its central idea, which is
+  //   its difference (reflexive thematic analysis; core/themeTexts.js).
   // pairs: { "idA|idB": text }
   // order: top-level category ids, least to most inclusive (the
   // phenomenographic outcome space; Marton and Booth 1997, Åkerlind 2005).
@@ -62,11 +64,12 @@ export class CategoryBook {
   //   values are in order (Stevens 1946), else absent (nominal).
   // dimensions (design round 45): Åkerlind's dimensions of variation, rows
   // across the outcome space: [{ id, name, cells: { categoryId: text } }].
-  constructor({ categories = [], pairs = {}, next = 1, order = [], dimensions = [] } = {}) {
+  constructor({ categories = [], pairs = {}, next = 1, order = [], dimensions = [], definitionsApart = false } = {}) {
     this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}), ...(c.numbers ? { numbers: { ...c.numbers } } : {}), ...(c.analysis ? { analysis: c.analysis.map((b) => ({ ...b })) } : {}) }));
     this.pairs = { ...pairs };
     this.next = next;
     this.order = [...order];
+    this.definitionsApart = definitionsApart; // core/themeTexts.js
     this.dimensions = dimensions.filter((d) => d && typeof d.name === 'string').map((d) => ({ id: String(d.id), name: d.name, cells: { ...(d.cells ?? {}) } }));
     this.separateColours();
   }
@@ -387,6 +390,8 @@ export class CategoryBook {
 
   setDifference(category, text) { category.difference = text; }
 
+  setDefinition(category, text) { category.definition = text; }
+
   // ---- properties and dimensions (design round 44) ----
   propertiesOf(category) { return category.properties ?? []; }
 
@@ -443,5 +448,5 @@ export class CategoryBook {
     return new Set(this.allCodes(category).flatMap((code) => answersWith(code)).map(studentOf));
   }
 
-  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next, order: this.order, dimensions: this.dimensions }; }
+  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next, order: this.order, dimensions: this.dimensions, definitionsApart: this.definitionsApart }; }
 }

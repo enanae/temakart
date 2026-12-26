@@ -2,6 +2,7 @@
 // opens in Word and as a spreadsheet. Everything is written as it shows in
 // the project, with placeholders in, including the person's own words
 // (code and category names, notes). Made in the browser; nothing is sent.
+import { aboutCategory } from './themeTexts.js';
 import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { quotesByCategory } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
@@ -38,7 +39,7 @@ export function quoteRows(project, { answersById, numbers, groupNames, leaveOut 
   });
   const { groups, loose } = quotesByCategory(project);
   return [
-    ...groups.flatMap(({ category, codes, quotes }) => rowsOf(quotes, own(category.name), codes.map(own), own(category.difference), category.id)),
+    ...groups.flatMap(({ category, codes, quotes }) => rowsOf(quotes, own(category.name), codes.map(own), own(aboutCategory(project.method, category)), category.id)),
     ...rowsOf(loose, `Not under any of the ${called} yet`, [], ''),
   ];
 }
@@ -132,7 +133,7 @@ export function findingsText(project, rows, { title, groupNames, answersById = n
     if (hasAnalysis(holder)) section(own(holder.name), '', [], holder, rows);
   }
   for (const { category, codes } of quotesByCategory(project).groups) {
-    section(own(category.name), own(category.difference), codes.map(own), category, rows.filter((r) => r.categoryId === category.id));
+    section(own(category.name), own(aboutCategory(project.method, category)), codes.map(own), category, rows.filter((r) => r.categoryId === category.id));
   }
   const loose = rows.filter((r) => !r.categoryId);
   if (loose.length) section(`Not under any of the ${called} yet`, '', [], null, loose);

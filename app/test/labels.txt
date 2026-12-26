@@ -786,7 +786,6 @@ What separates them?	guide (Åkerlind 2005, critical aspects)
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
 Main categories	field: Mayring 2014, step name in inductive category formation and deductive category application ("main categories"); returning-user walk 9 Dec, cause 1
 Index with your framework, or add a code	field: Gale et al. 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
-What sets it apart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
 What this is	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 What this level adds …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -1130,7 +1129,6 @@ Empirical close coding	field: Tjora 2021 (empirinær koding, step 1 of SDI)
 Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
 Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
-Central organising concept …	field: Braun and Clarke 2019, 2021 (central organising concept)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
 Analysis	field: Braun and Clarke 2006 ("analytic narrative"); Elo and Kyngäs 2008 (description of the category); design round 53
 Analyses	plain: the step list's list of each theme's analysis (design round 53)
@@ -1913,3 +1911,15 @@ Time you have today	plain: how much time the person has today (plan 10, 25 Dec)
 No plan for today	plain: takes the plan for today away again (plan 10, 25 Dec)
 Today’s plan: about …	plain: how far the time chosen for today is likely to go (plan 10, 25 Dec)
 An estimate appears after … coded answers	plain: a pace is known only after some answers (plan 10, 25 Dec)
+Definition: …	field: Braun and Clarke 2006, phase 5, a theme’s definition, in a saved codebook (plan 10, 26 Dec)
+Central idea	field: Braun and Clarke 2019, 2021, central organising concept, in plain words (plan 10, 26 Dec)
+Central idea …	field: Braun and Clarke 2019, 2021, central organising concept, in plain words (plan 10, 26 Dec)
+Concept	field: Tjora 2021, concept
+Referential aspect	field: Marton and Booth 1997, referential aspect
+What makes it different	field: codes, categories and themes (Elo and Kyngäs 2008), as on the field it is written in
+Copy the central idea here	plain: puts the central idea in the definition, to write on from (plan 10, 26 Dec)
+Your memo, …	field: memo, with its date (plan 10, 26 Dec)
+In a few sentences, for your reader: what the theme is about, what it covers and what it does not	field: Braun and Clarke 2006, phase 5: the scope and content of a theme in a couple of sentences
+Wrote the central idea of “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action
+Cleared the central idea of “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action
+Show definitions	field: Krippendorff 2019, coding instructions: the definition of each value, shown where the value is chosen

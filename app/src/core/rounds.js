@@ -14,7 +14,7 @@ export function snapshotOf(project) {
     // Design round 58: a version also keeps what each category says (its
     // description), the order of the outcome space and the placements
     // (phenomenography, reviewing), which is what changes in some methods.
-    categories: project.categories.categories.map(({ id, name, codes, parent, difference, structural }) => ({ id, name, codes: [...codes], parent: parent ?? null, difference: difference ?? '', structural: structural ?? '' })),
+    categories: project.categories.categories.map(({ id, name, codes, parent, difference, structural, definition }) => ({ id, name, codes: [...codes], parent: parent ?? null, difference: difference ?? '', structural: structural ?? '', definition: definition ?? '' })),
     order: [...(project.categories.order ?? [])],
     placements: (project.judgements?.list ?? []).filter((j) => j.role !== 'summary').map((j) => `${JSON.stringify(j.unit)}|${j.label}|${j.role}`),
     cards: Object.fromEntries(project.codes.names().map((code) => {
@@ -48,7 +48,7 @@ export function changesSince(saved, project) {
     answersRecoded: [...answers].filter((id) => !sameSet(saved.codes[id] ?? [], now.codes[id] ?? [])).length,
     descriptionsChanged: now.categories.filter((c) => {
       const old = saved.categories.find((o) => o.id === c.id);
-      return old && old.difference !== undefined && ((old.difference ?? '') !== c.difference || (old.structural ?? '') !== c.structural);
+      return old && old.difference !== undefined && ((old.difference ?? '') !== c.difference || (old.structural ?? '') !== c.structural || (old.definition ?? '') !== c.definition);
     }).length,
     orderChanged: Boolean(saved.order) && saved.order.filter((id) => now.order.includes(id)).join() !== now.order.filter((id) => saved.order.includes(id)).join(),
     placementsChanged: saved.placements ? [...now.placements.filter((p) => !saved.placements.includes(p)), ...saved.placements.filter((p) => !now.placements.includes(p))].length : 0,

@@ -10,6 +10,7 @@ import { changeName, REVISION } from '../../../core/changes.js';
 import { codesEveryAnswer } from '../../../core/readForCoding.js';
 import { RELIABILITY } from '../../../core/coders.js';
 import { FINAL_TEST } from '../../../core/finalTest.js';
+import { UNCONDENSED, uncondensedIds } from '../../../core/meaningUnits.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
 export class WorkspaceReading {
@@ -95,12 +96,22 @@ export class WorkspaceReading {
       const known = sample.ids.filter((id) => this.indexById.has(id));
       return { pattern: null, sample, ids: known, set: new Set(known) };
     }
+    if (scope === UNCONDENSED) {
+      const known = this.uncondensed();
+      return known.length ? { pattern: null, uncondensed: true, ids: known, set: new Set(known) } : null;
+    }
     const { patterns, groups: run } = this.project.computerTools;
     const runIds = run ? this.answers.filter((a) => (run.question === null || a.question === run.question) && !run.left?.includes(a.id)).map((a) => a.id) : [];
     const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
     if (!ids) return null;
     const known = ids.filter((id) => this.indexById.has(id));
     return { pattern: scope === UNNAMED ? null : patternById(patterns, scope), ids: known, set: new Set(known) };
+  }
+
+  // The answers with a meaning unit not condensed yet, in the file's order.
+  uncondensed() {
+    const { codes, judgements } = this.project;
+    return uncondensedIds({ answers: this.answers, codes, judgements });
   }
 
   // Reads one pattern (its id, or UNNAMED). label: it in words.
@@ -177,6 +188,12 @@ export class WorkspaceReading {
       // Every one was read before; the ones not yet decided come next.
       const list = pattern.ids.map((id) => this.indexById.get(id));
       return list.find((i) => i !== from) ?? null;
+    }
+    if (pattern?.uncondensed) {
+      // The list gets shorter as units are condensed, so the next one is the
+      // next in the file, not the next place in the list.
+      const list = pattern.ids.map((id) => this.indexById.get(id)).filter((i) => i !== from);
+      return list.find((i) => i > (from ?? -1)) ?? list[0] ?? null;
     }
     if (pattern?.pattern || pattern?.sample || pattern?.surprise) {
       const list = pattern.ids.map((id) => this.indexById.get(id));

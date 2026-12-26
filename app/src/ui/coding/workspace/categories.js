@@ -1,6 +1,7 @@
 // Categories: who and which questions they hold, views, grouping codes, variables and values, properties, dimensions and the outcome space.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { hasCentralIdea } from '../../../core/themeTexts.js';
 import { rulesFor } from '../../../core/kindRules.js';
 import { isShortSurvey, questionsOf, questionsLine } from '../../../core/surveyFit.js';
 import { dataShape } from '../../../core/dataShape.js';
@@ -279,7 +280,21 @@ export class WorkspaceCategories {
     this.project.noteDescription(category, 'difference');
     const text = category.difference?.trim();
     if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
+    else if (hasCentralIdea(this.project.method)) this.project.history.add(text ? `Wrote the central idea of “${category.name}”: “${text}”` : `Cleared the central idea of “${category.name}”`);
     else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
+    this.noteWorkHere();
+    this.save();
+  }
+
+  writeDefinition(theme, text) {
+    this.project.categories.setDefinition(theme, text);
+    this.save();
+  }
+
+  noteDefinition(theme) {
+    const text = theme.definition?.trim();
+    this.project.history.add(text ? `Wrote the definition of “${theme.name}”: “${text}”` : `Cleared the definition of “${theme.name}”`);
+    this.noteWorkHere();
     this.save();
   }
 
@@ -336,6 +351,7 @@ export class WorkspaceCategories {
     const text = category[field]?.trim();
     const what = { difference: `the referential aspect of “${category.name}”`, structural: `the structural aspect of “${category.name}”`, added: `what “${category.name}” adds to the levels below` }[field];
     this.project.history.add(text ? `Wrote ${what}: “${text}”` : `Cleared ${what}`);
+    this.noteWorkHere();
     this.save();
   }
 

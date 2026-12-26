@@ -191,3 +191,11 @@ export function unitCounts({ answers, codes, judgements }) {
   }
   return counts;
 }
+
+// Backlog 12.8: the coding step's Read choice (project.codingPattern) that
+// leads back to the answers with a meaning unit left as it was written.
+export const UNCONDENSED = 'uncondensed';
+
+export function uncondensedIds({ answers, codes, judgements }) {
+  return answers.filter((answer) => unitCounts({ answers: [answer], codes, judgements }).empty > 0).map(({ id }) => id);
+}

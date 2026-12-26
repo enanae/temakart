@@ -11,7 +11,9 @@ import { shownHtml } from '../../shownText.js';
 import { partsDecorator } from '../parts.js';
 import { UNNAMED, patternsOfRun } from '../../../core/patterns.js';
 import { SAMPLE } from '../../../core/theoreticalSampling.js';
-import { TheoryBook } from '../../../core/theories.js';
+import { UNCONDENSED } from '../../../core/meaningUnits.js';
+import { rulesFor } from '../../../core/kindRules.js';
+import { SURPRISE_SCOPE, TheoryBook } from '../../../core/theories.js';
 import { RELIABILITY, sampleProgress } from '../../../core/coders.js';
 import { FINAL_TEST, atFinalTest } from '../../../core/finalTest.js';
 
@@ -19,6 +21,15 @@ import { FINAL_TEST, atFinalTest } from '../../../core/finalTest.js';
 export function promptName(ws, question) {
   const name = ws.corpus.questionName(question);
   return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : '';
+}
+
+const condensesUnits = (project) => rulesFor(project).condense === 'on';
+
+// What a choice in the Read list is called in the audit trail.
+export function scopeWords(value, label) {
+  const name = label.split(' · ')[0];
+  const fixed = { [RELIABILITY]: 'the reliability sample', [FINAL_TEST]: 'the final test’s sample', [SAMPLE]: `the theoretical sample ${name}`, [UNNAMED]: 'the unnamed clusters', [UNCONDENSED]: 'the answers not condensed' };
+  return fixed[value] ?? (value.startsWith(SURPRISE_SCOPE) ? `the answers surprising for ${name}` : `the pattern ${name}`);
 }
 
 // The same student's answers as page tabs on the answer, in file order,
@@ -45,7 +56,7 @@ export function questionScope(ws) {
   const final = sampleProgress(atFinalTest(ws.project)); // plan 7
   const changes = ws.project.openChanges(); // design round 58
   const surprising = ws.project.theories.theories.filter((t) => ws.project.theories.surprisesFor(t.id).length); // expert review A6
-  if (questions.length < 2 && !patterns.length && !sample && !check && !final && !first && !changes.length && !surprising.length) return '';
+  if (questions.length < 2 && !patterns.length && !sample && !check && !final && !first && !changes.length && !surprising.length && !condensesUnits(ws.project)) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -64,10 +75,13 @@ export function questionScope(ws) {
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} opened for coding`, pattern === RELIABILITY) : '';
   const finalOption = final ? option(`p:${FINAL_TEST}`, `the final test’s sample · ${final.done} of ${final.size} opened for coding`, pattern === FINAL_TEST) : '';
+  // Backlog 12.8: back to the meaning units passed without condensing them.
+  const left = condensesUnits(ws.project) ? ws.uncondensed().length : 0;
+  const condenseOption = left ? option(`p:${UNCONDENSED}`, `answers not condensed · ${left}`, pattern === UNCONDENSED) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${condenseOption}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
 }
 
 // Design round 59: in kinds that build themes across the questions, one

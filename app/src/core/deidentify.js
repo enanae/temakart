@@ -243,7 +243,7 @@ export function projectTexts(project, units) {
       const card = project.codeCards.of(code);
       return [...own(code, 'code name'), ...own(card.definition, 'code definition'), ...own(card.rule, 'coding rule')];
     }),
-    ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different'),
+    ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different'), ...own(c.definition, 'definition of a theme'),
       ...analysisTexts(c).flatMap((t) => own(t, 'analysis of a category')), ...own(c.condensate, 'condensate of a category'),
       ...project.categories.propertiesOf(c).flatMap((p) => [...own(p.name, 'property of a category'), ...own(p.from, 'range of a property'), ...own(p.to, 'range of a property')])]),
     ...Object.values(project.categories.pairs).flatMap((text) => own(text, 'what separates two categories')),

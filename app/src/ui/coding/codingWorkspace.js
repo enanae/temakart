@@ -403,6 +403,16 @@ export class CodingWorkspace {
   // steps and Next follow the work (Ane, 8 Dec: all clusters read and
   // named, yet Next stayed plain until the screen was opened again).
   changedInPlace({ carriesOn = true } = {}) {
+    this.noteWorkHere({ carriesOn });
+    this.undoPoint(); // design round 69: the state before this change can come back
+    this.save();
+    markRail(this.container, this);
+  }
+
+  // The open step holds work now, and Continue comes back to it. Text written
+  // in a field counts too: the step said "Not started" under a theme's
+  // written idea (blind walk, 26 Dec).
+  noteWorkHere({ carriesOn = true } = {}) {
     if (carriesOn) {
       this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
       this.project.workStep = this.workStep;
@@ -410,9 +420,6 @@ export class CodingWorkspace {
     }
     const { label } = this.routeNav.steps[this.routeNav.current] ?? {};
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
-    this.undoPoint(); // design round 69: the state before this change can come back
-    this.save();
-    markRail(this.container, this);
   }
 
   // Saves without re-drawing, for text typed into a field.

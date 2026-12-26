@@ -4,6 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
+import { isDescribed, writesDefinitions } from './themeTexts.js';
 import { creditOf } from './firstSample.js';
 import { shareWords } from './share.js';
 import { count } from './counted.js';
@@ -266,8 +267,9 @@ export function methodDraft(project, facts) {
   if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.
-    const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
-    const which = !described || kind?.id === 'tjora' ? '' : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
+    const described = project.categories.categories.filter((c) => isDescribed(method, c)).length;
+    const which = !described || kind?.id === 'tjora' ? '' : writesDefinitions(method) ? (described === categories ? ', each with a written definition' : `; ${described} of them have a written definition`)
+      : described === categories ? ', each with a written description of what sets it apart' : `; ${described} of them have a written description of what sets them apart`;
     const placedLine = accountsPlaced(project, facts.students);
     // Categories with properties were described in the sentence above.
     if (!withProperties) say(placedLine || project.words`The codes were grouped into ${groupsInWords(project)}${which}.`, [25], GROUPING);

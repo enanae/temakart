@@ -14,6 +14,7 @@
 // checked, and then only once Show answers is pressed, in this visit. Eight of
 // ten simulated users wanted the themes; the data protection officer, the
 // supervisor and the education researcher objected to answers shown unasked.
+import { aboutCategory } from '../../core/themeTexts.js';
 import { $, $$, esc } from '../dom.js';
 import { groupWords } from '../../core/methods.js';
 import { heldBelow } from '../../core/categoryHolds.js';
@@ -22,6 +23,7 @@ import { quoteText } from '../../core/quotes.js';
 import { usedLast } from '../../core/overview.js';
 import { hlStyle } from '../highlight.js';
 import { deidCount } from '../stepProgress.js';
+import { categorySize } from './categorySize.js';
 import { codedWords } from './codeAnswers.js';
 
 const CODES_SHOWN = 6;
@@ -53,9 +55,9 @@ function themeRow(ws, category, quote) {
   const { categories } = ws.project;
   const holds = [...categories.childrenOf(category).map((c) => c.name), ...category.codes].join(', ');
   const questions = ws.categoryQuestions(category).split(': ').at(-1);
-  const meaning = category.difference?.trim();
+  const meaning = aboutCategory(ws.project.method, category);
   return `<li class="findRow" style="${hlStyle(category.colour)}">
-    <p class="findHead"><button class="btn small themeName" data-home-theme="${category.id}" data-focus="homeTheme-${category.id}"><span data-own>${esc(category.name)}</span></button>${questions ? `<span class="small">${esc(questions)}</span>` : ''}</p>
+    <p class="findHead"><button class="btn small themeName" data-home-theme="${category.id}" data-focus="homeTheme-${category.id}"><span data-own>${esc(category.name)}</span></button><span class="small">${esc([categorySize(ws, category), questions].filter(Boolean).join(' · '))}</span></p>
     ${meaning ? `<p class="findMeaning" data-own>${esc(meaning)}</p>` : `<p class="small findHolds" data-own>${esc(holds || heldBelow(ws.project, category))}</p>`}
     ${answersShown(ws) ? themeQuoteHtml(ws, quote) : ''}</li>`;
 }
@@ -69,10 +71,14 @@ function codeRow(ws, { code, answerId }) {
 
 // What stands under the list: why no answer shows, or how one gets there.
 function noteHtml(ws, themes, quoted) {
-  if (!deidentified(ws)) return '<p class="small">Answers show here when every word found in De-identify is checked.</p>';
+  if (!deidentified(ws)) return '<p class="small">Answers show here when every word found in <button class="btn small go" id="homeToDeidentify" data-focus="homeToDeidentify">De-identify</button> is checked.</p>';
   if (themes.length && !quoted) return `<p class="small">Press Use as quote on an answer, and it shows under its ${groupWords(ws.project.method).one}.</p>`;
   return '';
 }
+
+// Phenomenography: the person puts the categories of description in order
+// themselves (Marton and Booth 1997), so the order is theirs, not of making.
+const ordersThem = (ws) => ws.project.method?.id === 'phen';
 
 export function findingsHtml(ws) {
   const { project } = ws;
@@ -83,7 +89,7 @@ export function findingsHtml(ws) {
   const title = themes.length ? `Your ${groupWords(project.method).many}` : project.words('The codes you used last');
   const rows = themes.length ? themes.map((c) => themeRow(ws, c, quotes.get(c.id))) : codes.map((c) => codeRow(ws, c));
   return `<section class="box homeFindings" aria-labelledby="homeFindingsTitle">
-    <div class="findTop"><h3 id="homeFindingsTitle">${title}</h3>
+    <div class="findTop"><h3 id="homeFindingsTitle">${title}${themes.length > 1 && !ordersThem(ws) ? ' <span class="small">in the order you made them</span>' : ''}</h3>
       ${deidentified(ws) && (quotes.size || codes.length) ? `<label class="toggle small"><input type="checkbox" id="homeAnswers" data-focus="homeAnswers"${ws.overviewAnswers ? ' checked' : ''}> Show answers</label>` : ''}</div>
     <ul class="findList">${rows.join('')}</ul>
     ${noteHtml(ws, themes, quotes.size)}
@@ -97,6 +103,7 @@ export function wireFindings(body, ws) {
     ws.openStepWithTab('categories');
   };
   for (const button of $$('[data-home-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.homeAnswer));
+  $('#homeToDeidentify', body)?.addEventListener('click', () => ws.routeNav.open(ws.routeNav.steps.findIndex((step) => step.tool === 'deidentify'), ws));
   $('#homeAnswers', body)?.addEventListener('change', (event) => {
     ws.overviewAnswers = event.target.checked; // for this visit only
     ws.focusNext('homeAnswers');

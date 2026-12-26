@@ -19,7 +19,7 @@ const embeddingsHtml = ({ on, dims }) => `<div class="vectorChoice"><label class
   <p class="small" id="vectorsHelp">Text can partly be rebuilt from embeddings: keep this file as safe as the answers.</p>
   <p data-help="Exports">The embedding of each answer is ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 
-const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'methods section draft': 'in the methods section draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a search term', 'condensed meaning unit': 'in a condensed meaning unit', 'analysis of a category': 'in your analysis text', 'condensate of a category': 'in a condensate' };
+const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'methods section draft': 'in the methods section draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what you wrote about a category', 'definition of a theme': 'in the definition of a theme', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a search term', 'condensed meaning unit': 'in a condensed meaning unit', 'analysis of a category': 'in your analysis text', 'condensate of a category': 'in a condensate' };
 
 function wordItemHtml({ row, where, context: c, uses }) {
   const key = esc(row.key);
@@ -59,7 +59,7 @@ function studentHtml({ personId, rows }, i, all, leftOut) {
 }
 
 // The file also holds what the person wrote, where a name can stand too.
-const OWN_TEXT = new Set(['analysis of a category', 'condensate of a category', 'what sets a category apart', 'note on a quote']);
+const OWN_TEXT = new Set(['analysis of a category', 'condensate of a category', 'what sets a category apart', 'definition of a theme', 'note on a quote']);
 
 function quotesHtml(quotes, texts, { leftOut, answers }) {
   const students = quotesByStudent(quotes);
