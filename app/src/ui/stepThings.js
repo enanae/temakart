@@ -13,6 +13,7 @@
 // end shows how far it is with the step's own ring, beside at most one
 // number in the unit its step's screen uses; nothing is said in words
 // ("Not started") that the ring already shows.
+import { isDescribed } from '../core/themeTexts.js';
 import { $, esc } from './dom.js';
 import { ringSvg } from './stepProgress.js';
 import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
@@ -27,13 +28,13 @@ import { hlName } from './highlight.js';
 function defineThings(ws) {
   if (ws.categoryView !== 'define') return [];
   return ws.project.categories.ordered().map((c) => {
-    const done = Boolean(c.difference?.trim());
+    const done = isDescribed(ws.project.method, c);
     return { id: c.id, nameHtml: hlName(c), count: '', spoken: done ? 'written' : 'not written yet', share: [done ? 1 : 0, 1], colour: c.colour, left: done ? 0 : 1, current: false };
   }).sort((a, b) => b.left - a.left);
 }
 
 function pickDefine(ws, id, container) {
-  const field = container.querySelector(`[data-diff="${CSS.escape(id)}"]`);
+  const field = container.querySelector(`[data-definition="${CSS.escape(id)}"], [data-diff="${CSS.escape(id)}"]`);
   field?.scrollIntoView({ block: 'nearest' });
   field?.focus({ preventScroll: true });
 }

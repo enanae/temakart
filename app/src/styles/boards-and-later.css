@@ -238,6 +238,8 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .writeRow{display:flex;align-items:baseline;gap:10px;padding-inline-start:calc(var(--depth,0) * 18px);min-width:0}
 .writeRow .small{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .writeAll{margin:0 0 10px}
+.written{margin:0 0 10px}.written b{font-size:var(--t-foot);font-weight:600}.written p{margin:2px 0 0;white-space:pre-wrap}
+.definitionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
 .condensate.readOnly p{margin:4px 0 0;white-space:pre-wrap}
 .interpretWrite{display:grid;gap:6px;margin-bottom:14px}
 .latentThemes{display:grid;gap:10px;margin:4px 0 14px}
@@ -386,6 +388,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .formValue:hover{background:var(--hover)}
 .formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:var(--r);border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.formValue .valueMeaning{grid-column:2 / -1;font-weight:400;padding-bottom:4px}
 .formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
 .formValue.on{background:var(--shown);font-weight:600}
 .formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -476,6 +479,9 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .codePairs li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
 .codePairs .pairInto{flex:none;color:var(--soft)}
 .codePairs .pairKeep{min-width:0;flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.loose .codePairs li{flex-wrap:wrap}
+.loose .codePairs .pairInto{flex-basis:100%}
+.loose .codePairs .pairKeep{max-width:100%;padding-inline:8px} /* the names differ by a letter, so both show whole */
 .criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .criterionLine+.criterionLine{margin-top:-4px}
 .criterionLine b{color:var(--ink);font-weight:600}

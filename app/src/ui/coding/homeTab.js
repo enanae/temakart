@@ -36,7 +36,10 @@ const num = (n) => n.toLocaleString('en-GB');
 const personWord = (ws) => (ws.isSurveyFile() ? 'student' : 'interview');
 
 function questionLabels(ws, questions) {
-  return questions.map((q, i) => ({ short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
+  // Backlog 12.7: "Q1 Question 1" said the number twice. A numbered question
+  // shows what was asked, when the file holds it; a named one shows its name.
+  const numbered = (q) => ws.corpus.questionShort(q) !== String(q);
+  return questions.map((q, i) => (numbered(q) ? { short: ws.corpus.questionShort(q), name: ws.corpus.questionWording(q) } : { short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
 }
 
 // Design round 27: the steps are the route line, as in the Method panel
@@ -229,7 +232,7 @@ function gridHtml(ws) {
   const questions = grid.totals.map((t, i) => {
     const cells = grid.rows.map((row) => cellHtml(row.cells[i], `${labels[i].short}, ${who}s ${row.from}–${row.to}`)).join('');
     return `<li class="qRow">
-      <p class="qHead"><b>${labels[i].short}</b> ${esc(labels[i].name)} <span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% opened for coding, ${share(t.coded, t.answers)}% coded</span></p>
+      <p class="qHead"><b>${labels[i].short}</b> ${labels[i].name ? `<span class="qName" data-own title="${esc(labels[i].name)}">${esc(labels[i].name)}</span> ` : ''}<span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% opened for coding, ${share(t.coded, t.answers)}% coded</span></p>
       <div class="qStrip" role="group" aria-label="${esc(`${labels[i].short} by ${who}s`)}">${cells}</div>
       <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`;
   }).join('');

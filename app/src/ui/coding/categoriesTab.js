@@ -15,6 +15,10 @@ import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
 import { writesMemosOnCategories } from '../../core/methodChecks.js';
+import { themeDefinitionHtml, wireThemeDefinitions } from './themeDefinition.js';
+import { hasCentralIdea, writesDefinitions, isDescribed } from '../../core/themeTexts.js';
+import { codesIn, studentsNote, categorySize } from './categorySize.js';
+import { duplicatesHtml, wireDuplicates } from './possibleDuplicates.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle, codeTint } from '../highlight.js';
@@ -95,11 +99,6 @@ function groupUnderHtml(ws, category) {
 }
 
 // The category's own codes that are still in the project.
-function codesIn(ws, category) {
-  const there = new Set(ws.project.codesToGroup().map((code) => code.toLocaleLowerCase()));
-  return category.codes.filter((code) => there.has(code.toLocaleLowerCase()));
-}
-
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
   return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
@@ -155,8 +154,9 @@ function looseBox(ws, { byFocus, names, loose }) {
   return `<div class="loose pane" data-drop="loose">
     <h2>${ws.project.words`Codes in no ${g.one} yet`}${loose.length ? ` <span class="small">${loose.length}</span>` : ''}</h2>
     ${byFocus && notShown ? `<p class="small notFocused">${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown.</p>` : ''}
-    <p data-help="${ws.project.words`Codes in no ${g.one} yet`}">${byFocus ? `Your focused codes that are in no ${g.one}. Choose more of them in Focused coding. ` : ''}${asksConcept(ws.project.method) ? ws.project.words`Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words`Press the codes that belong together, then name their ${g.one}.`} ${ws.project.words`The answers of the code you pressed last show on the right.`}</p>
+    <p data-help="${ws.project.words`Codes in no ${g.one} yet`}">${byFocus ? `Your focused codes that are in no ${g.one}. Choose more of them in Focused coding. ` : ''}${hasCentralIdea(ws.project.method) ? ws.project.words`Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words`Press the codes that belong together, then name their ${g.one}.`} ${ws.project.words`The answers of the code you pressed last show on the right.`}</p>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || (loose.length ? ws.project.words`Press codes, then Move here on a ${g.one}.` : '')}</div>
+    ${duplicatesHtml(ws, names.map((code) => ({ code, count: codeCount(ws, code) })), { shown: 1 })}
     <div class="codes" data-arrows data-least-room="220" role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : noCodesYet(ws))}</div>
   </div>`;
 }
@@ -189,10 +189,6 @@ function propertiesHtml(ws, category) {
     </div>`;
 }
 
-function asksConcept(method) {
-  return (method?.id === 'ta' && method.kind === 'reflexive') || method?.id === 'hyb';
-}
-
 function aspectsHtml(ws, category, otherPlaceholder) {
   if (propertiesLabel(ws.project.method)) {
     return `<label class="diff"><b>Definition</b>
@@ -208,8 +204,8 @@ function aspectsHtml(ws, category, otherPlaceholder) {
   // Method review RTA-01, H8: in reflexive and hybrid thematic analysis a
   // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),
   // so the field asks for its central organising concept.
-  if (asksConcept(ws.project.method)) {
-    return `<label class="diff"><b>Central organising concept</b>
+  if (hasCentralIdea(ws.project.method)) {
+    return `<label class="diff"><b>Central idea</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is the one idea these codes share? A shared topic is not enough.">${esc(category.difference)}</textarea></label>`;
   }
   if (!isPhen(ws)) {
@@ -240,7 +236,7 @@ function categoryCard(ws, category) {
   // Second look (9 Dec, cause A: one field, two homes): a theme's central
   // organising concept is written in Defining and naming; while grouping it
   // shows as a line once written, so the card holds codes, not forms.
-  const concept = asksConcept(ws.project.method);
+  const concept = hasCentralIdea(ws.project.method);
   const open = Boolean(propertiesLabel(ws.project.method)) || isPhen(ws);
   const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
   const about = { kind: 'category', ref: category.id };
@@ -268,19 +264,14 @@ function categoryCard(ws, category) {
   </div>`;
 }
 
-// How many students a category holds, only where the project shows student
-// counts (its Student counts setting, design round 55).
-const studentsNote = (ws, category) => (ws.project.countsShown() ? ` · ${ws.ofStudents(ws.categoryStudents(category).size)}` : '');
-
 // Plan 2, story B1 (9 Dec): every category is a tile in view (name,
 // counts, key 1-9), so no place to move a code to is off screen (Fitts
 // 1954); the category in focus shows its codes, definition and properties
 // beside the codes in no category (constant comparison, Charmaz 2014).
 function tileHtml(ws, category, n, open) {
-  const codes = codesIn(ws, category).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
     <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
-    <div class="catTileEnd">${moveHereHtml(ws, category.id) || `<span class="small">${esc(heldBelow(ws.project, category)) || plural(codes, ...ws.project.codeNoun)}${studentsNote(ws, category)}</span>`}</div>
+    <div class="catTileEnd">${moveHereHtml(ws, category.id) || `<span class="small">${esc(categorySize(ws, category))}</span>`}</div>
   </div>`;
 }
 
@@ -308,16 +299,20 @@ function defineRow(ws, category) {
   return `<div class="defineRow" data-define="${category.id}" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
-    ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
+    ${writesDefinitions(ws.project.method) ? themeDefinitionHtml(ws, category) : aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
+}
+
+function definedWords(ws) {
+  const { method, categories: { categories } } = ws.project;
+  return `${categories.filter((c) => isDescribed(method, c)).length} of ${plural(categories.length, groupWords(method).one)} defined.`;
 }
 
 function define(ws) {
   const categories = ws.project.categories.ordered();
   const g = groupWords(ws.project.method);
   if (!categories.length) return notYet(ws, `Names and definitions are written for each of your ${g.many}.`);
-  const written = categories.filter((c) => c.difference?.trim()).length;
-  return `<p class="small" role="status" id="definedCount">${written} of ${plural(categories.length, g.one)} defined.</p>
+  return `<p class="small" role="status" id="definedCount">${definedWords(ws)}</p>
     ${withThemeAnswers(ws, categories, `<div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`)}`;
 }
 
@@ -426,6 +421,7 @@ function wire(body, ws) {
   for (const button of $$('[data-view]', body)) button.onclick = () => ws.showCategoryView(button.dataset.view);
   wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
+  wireDuplicates(body, ws, { onBoard: true });
   const book = ws.project.categories;
 
   $('#newCategory', body)?.addEventListener('submit', (event) => {
@@ -459,12 +455,10 @@ function wire(body, ws) {
   for (const input of $$('[data-rename]', body)) {
     input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
   }
+  const countDefined = () => { const count = $('#definedCount', body); if (count) count.textContent = definedWords(ws); };
+  wireThemeDefinitions(body, ws, countDefined);
   for (const area of $$('[data-diff]', body)) {
-    area.oninput = () => {
-      ws.writeDifference(book.byId(area.dataset.diff), area.value);
-      const count = $('#definedCount', body);
-      if (count) count.textContent = `${book.categories.filter((c) => c.difference?.trim()).length} of ${plural(book.categories.length, groupWords(ws.project.method).one)} defined.`;
-    };
+    area.oninput = () => { ws.writeDifference(book.byId(area.dataset.diff), area.value); countDefined(); };
     // Written to the history once the person leaves the box, not per key.
     area.onchange = () => ws.noteDifference(book.byId(area.dataset.diff));
   }

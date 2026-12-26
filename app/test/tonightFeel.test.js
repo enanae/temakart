@@ -10,7 +10,8 @@ test('Merge from Possible duplicates marks the kept code in the list and keeps t
   const actions = read('../src/ui/coding/workspace/codebookActions.js');
   assert.match(actions, /cueMotion\(`\.codeRows \[data-code-row="\$\{CSS\.escape\(result\.into\)\}"\]`\)/);
   assert.match(actions, /this\.focusNext\(`codeRow-\$\{result\.into\}`\)/);
-  assert.match(sourceOf('ui/coding/readCodeTab.js'), /ws\.mergeCode\(b\.dataset\.mergeFrom, b\.dataset\.mergeInto, \{ inList: true \}\)/);
+  assert.match(sourceOf('ui/coding/readCodeTab.js'), /wireDuplicates\(body, ws\);/);
+  assert.match(sourceOf('ui/coding/possibleDuplicates.js'), /inList: !onBoard, onBoard/);
 });
 
 test('an answer placed on a property range is marked where it landed', () => {

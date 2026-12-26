@@ -6,6 +6,7 @@ import { groupWords, codebookName } from '../../../core/methods.js';
 import { $, esc } from '../../dom.js';
 import { plural } from '../../plural.js';
 import { memoBlockHtml } from '../../memoBlock.js';
+import { keepAnswer } from '../../keepDraft.js';
 import { quoteText } from '../../../core/quotes.js';
 import { partsOf, placeWords } from '../parts.js';
 import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo, valueOn } from '../../../core/variables.js';
@@ -84,6 +85,21 @@ export function formSummary(ws) {
   return `<div class="formSummary" data-arrows role="group" aria-label="Values on this answer">${items}</div>`;
 }
 
+// Backlog 12.11: what a value means could only be read once it was given. The
+// switch shows every value's definition where the value is chosen (Krippendorff
+// 2019: coders work from the written instructions, not from memory).
+const definitionOf = (ws, code) => ws.project.codeCards.of(code).definition;
+const valueMeaning = (ws, code) => (ws.valueDefinitions && definitionOf(ws, code) ? `<span class="valueMeaning small" data-own>${esc(definitionOf(ws, code))}</span>` : '');
+const definitionsSwitch = (ws, variables) => (variables.some((v) => v.codes.some((code) => definitionOf(ws, code))) ? `<label class="toggle small"><input type="checkbox" id="valueDefinitions" data-focus="valueDefinitions"${ws.valueDefinitions ? ' checked' : ''}> Show definitions</label>` : '');
+
+export function wireDefinitionsSwitch(body, ws) {
+  $('#valueDefinitions', body)?.addEventListener('change', (event) => {
+    ws.valueDefinitions = event.target.checked; // for this visit
+    ws.focusNext('valueDefinitions');
+    keepAnswer(() => ws.render());
+  });
+}
+
 export function codingForm(ws) {
   const answer = ws.answer(ws.current);
   const counts = new Map(codeCounts(ws).map((c) => [c.code.toLocaleLowerCase(), c.count]));
@@ -94,7 +110,7 @@ export function codingForm(ws) {
     const values = v.codes.map((code) => {
       const on = Boolean(chosen) && chosen.toLocaleLowerCase() === code.toLocaleLowerCase();
       const n = counts.get(code.toLocaleLowerCase()) ?? 0;
-      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${countWords(ws, n)}">${n}</span></button>`;
+      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${countWords(ws, n)}">${n}</span>${valueMeaning(ws, code)}</button>`;
     }).join('');
     const now = chosen ? `<span class="formChosen">${valueNumber(v, chosen)} ${esc(chosen)}</span>` : '<span class="formChosen none">no value</span>';
     const order = isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : '';
@@ -105,7 +121,7 @@ export function codingForm(ws) {
   const loose = [...counts].filter(([code]) => !inForm.has(code) && !variableOf(ws.project, code));
   const named = (lower) => ws.project.codeNames().find((c) => c.toLocaleLowerCase() === lower) ?? lower;
   const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${countWords(ws, n)}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
-  return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · answers with each value</p>${vars}${yesNo}</div>
+  return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · answers with each value</p>${definitionsSwitch(ws, variables)}${vars}${yesNo}</div>
     ${bookButtonHtml(ws)}`;
 }
 

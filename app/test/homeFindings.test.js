@@ -68,7 +68,7 @@ test('no answer shows while a word found in De-identify is not checked', () => {
   ws.corpus.units[1] = { ...ws.corpus.units[1], text: 'we argued with Kristoffer about words' };
   const html = findingsHtml(ws);
   assert.doesNotMatch(html, /we argued/);
-  assert.match(html, /when every word found in De-identify is checked/);
+  assert.match(html, /when every word found in <button [^>]*id="homeToDeidentify"[^>]*>De-identify<\/button> is checked/);
 });
 
 test('an empty project has nothing to show', () => {

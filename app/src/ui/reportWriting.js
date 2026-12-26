@@ -148,7 +148,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     }
     paragraph += 1;
     const label = `${words.analysis} of “${category.name}”${blocks.length > 1 ? `, paragraph ${paragraph}` : ''}`;
-    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text, least(k))}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
+    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text, least(k))}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}: what the answers show, with quotes`)}"` : ''}>${esc(block.text)}</textarea>`;
   }).join('');
   const waiting = quotes.filter((q) => !placed.has(q.id));
   const narrow = matchMedia(NARROW).matches && ws.reportFocus === category.id;

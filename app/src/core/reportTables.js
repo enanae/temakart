@@ -3,6 +3,7 @@
 // for the check before export (B3): { sheets | text, texts: [{ text,
 // where }] }. Everything the person wrote passes through De-identify's
 // placeholders too. Pure functions; the screen saves the result.
+import { writesDefinitions, ideaLabel } from './themeTexts.js';
 import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { sameName } from './names.js';
 import { studentsReadForCoding } from './readForCoding.js';
@@ -134,14 +135,15 @@ export function codebookSheets(project, { answersById, shownAnswer, leaveOutWho 
   // Design round 44: grounded theory categories have a definition and
   // properties with their ranges.
   const withProperties = book.categories.some((c) => book.propertiesOf(c).length);
-  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'),
+  const withDefinitions = writesDefinitions(project.method);
+  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'), ...(withDefinitions ? [own(c.definition, 'definition of a theme')] : []),
     ...(withProperties ? [own(book.propertiesLine(c), 'category properties')] : []), c.codes.length]);
-  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : 'What sets it apart', ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
+  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : ideaLabel(project.method), ...(withDefinitions ? ['Definition'] : []), ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
   // Design round 58: each saved round or version, category by category, so
   // a thesis can show how the analysis changed (thematic map 1, 2, 3).
-  const saved = project.rounds.flatMap((r) => r.saved.categories.map((c) => [r.n, isoDay(r.at), own(r.note ?? '', 'round note'), own(c.name, 'category name'), own(c.difference ?? '', 'what sets a category apart'), c.codes.map((code) => own(code, 'code name')).join('; ')]));
+  const saved = project.rounds.flatMap((r) => r.saved.categories.map((c) => [r.n, isoDay(r.at), own(r.note ?? '', 'round note'), own(c.name, 'category name'), own((withDefinitions && c.definition) || (c.difference ?? ''), 'what sets a category apart'), c.codes.map((code) => own(code, 'code name')).join('; ')]));
   if (saved.length) sheets.push({ name: 'Saved versions', rows: [['Version', 'Date', 'Note', 'Category', 'Description', 'Codes'], ...saved] });
   const shown = ordered.map((code) => project.codeCards.of(code).example).find((id) => id && answersById.has(id));
   const sample = shown ? { text: shownAnswer(answersById.get(shown)), who: `Example answer id: ${shown}`, without: '' } : null;

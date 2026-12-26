@@ -16,6 +16,7 @@
 // - memos as notes, linked to what they are about; the audit trail as one
 //   note on the project.
 // Every text goes out as it shows in the project, with placeholders.
+import { writesDefinitions, definitionOf } from './themeTexts.js';
 import { PLACEHOLDER_NOTE } from './deidentify.js';
 import { condensedOf, partUnit } from './meaningUnits.js';
 import { element, textElement, readXml } from '../file/xml.js';
@@ -111,7 +112,7 @@ function codeTree(project, { own, guid, noteRefs = () => [], exampleName = () =>
   const codeXml = (code, colour) => element('Code', { guid: guidOf(codeKey(code)), name: own(code, 'code name'), isCodable: 'true', color: colour },
     [textElement('Description', codeDescription(project, code, own, exampleName)), ...(withNotes ? noteRefs('code', code) : [])]);
   const categoryXml = (category) => element('Code', { guid: guidOf(`category:${category.id}`), name: own(category.name, 'category name'), isCodable: 'false', color: colourOf(category) }, [
-    textElement('Description', [own(category.difference, 'what sets a category apart'), own(book.propertiesLine(category) && `Properties: ${book.propertiesLine(category)}`, 'category properties')].filter(Boolean).join('\n')),
+    textElement('Description', [own(category.difference, 'what sets a category apart'), own(writesDefinitions(project.method) && definitionOf(category) ? `Definition: ${definitionOf(category)}` : '', 'definition of a theme'), own(book.propertiesLine(category) && `Properties: ${book.propertiesLine(category)}`, 'category properties')].filter(Boolean).join('\n')),
     ...(withNotes ? noteRefs('category', category.id) : []),
     ...book.childrenOf(category).map(categoryXml),
     ...codes.filter((code) => book.categoryOf(code) === category).map((code) => codeXml(code, colourOf(category))),

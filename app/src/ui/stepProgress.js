@@ -4,6 +4,7 @@
 // nothing. All three fresh-eyes reviewers read the old "been here" tick as
 // "done", which made a methods draft and a list of ticks claim work no one
 // had done.
+import { writesDefinitions, definitionOf } from '../core/themeTexts.js';
 import { condensable } from '../core/categoryHolds.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { goingThroughAgain, guidelineRevisionDue } from '../core/revision.js';
@@ -172,6 +173,7 @@ const SOURCE_COUNTS = {
   },
   defineCategories: (ws) => {
     const groups = groupsOf(ws.project);
+    if (writesDefinitions(ws.project.method)) return groups.length ? { done: groups.filter((c) => definitionOf(c)).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'defined' } : null;
     // What a theme is about is written here, as its definition (plan 10: ten
     // definitions written still counted as none); an analysis counts as well.
     const written = groups.filter((c) => c.difference?.trim() || hasAnalysis(c)).length;

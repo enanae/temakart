@@ -7,6 +7,7 @@ import { sampleOf } from './theoreticalSampling.js';
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
+import { splitOldTexts } from './themeTexts.js';
 import { CodeCards } from './codeCards.js';
 import { CodingTimes } from './codingTimes.js';
 import { SuggestedCodings } from './suggestedCodings.js';
@@ -130,6 +131,7 @@ export class Project {
     this.codes.keepUncoded = (segment) => keepsWithoutCode(segment, this.judgements);
     moveCondensedIn(this.codes, this.judgements);
     this.categories = CategoryBook.fromJSON(categories);
+    splitOldTexts(this.method, this.categories);
     this.ruleChanges = changesOf(ruleChanges); // design round 57: the researcher's changes to the kind's rules
     this.changes = ChangeBook.fromJSON(changes); // design round 58: changes that reopen earlier work
     // Design round 59: the question of an answer, set by the workspace that
