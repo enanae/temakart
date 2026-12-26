@@ -208,8 +208,24 @@ function outlierHtml(ws, list) {
     ${left(list.length, ws)}`;
 }
 
+const codesToCheck = (ws) => ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+
+// The pattern or code being checked: the one chosen, else the first.
+function settleChecked(ws) {
+  if (sampleMode(ws)) {
+    const patterns = checkablePatterns(ws);
+    if (!patterns.some((p) => p.id === ws.checkPattern)) ws.checkPattern = patterns[0]?.id ?? null;
+    return;
+  }
+  const codes = codesToCheck(ws);
+  if (!codes.some((c) => c.code === ws.challengeCode)) ws.challengeCode = codes[0]?.code ?? null;
+}
+
 export function renderFlaggedTab(body, ws) {
   const { shown, open } = tabsOf(ws);
+  // Before the wait below, so the list of steps marks the same line while
+  // the answers are being embedded as after (issue 517).
+  settleChecked(ws);
   const help = `<span hidden data-computer="${shown.map((k) => TOOL_OF_KIND[k]).join(' ')}"></span>`;
   if (!ws.hasMeaning) {
     body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true, rows: 6 })}`;
@@ -219,10 +235,7 @@ export function renderFlaggedTab(body, ws) {
     renderPatternCheck(body, ws, help);
     return;
   }
-  const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  if (ws.challengeCode && !codes.some((c) => c.code === ws.challengeCode)) ws.challengeCode = null;
-  const code = ws.challengeCode ?? codes[0]?.code ?? null;
-  ws.challengeCode = code;
+  const code = ws.challengeCode;
   const lists = listsOf(ws, code);
   const tabs = tabsHtml(ws, shown, open, lists);
   let panel;
@@ -235,7 +248,7 @@ export function renderFlaggedTab(body, ws) {
     const whole = lists.together.length
       ? `<p data-help="">${plural(lists.together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
       : '';
-    panel = codePicker(ws, codes, code) + whole + (open === FLAG_KINDS.SUGGESTIONS
+    panel = codePicker(ws, codesToCheck(ws), code) + whole + (open === FLAG_KINDS.SUGGESTIONS
       ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws), lists.source)
       : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws), lists.spread));
   }
@@ -261,7 +274,6 @@ function askedLine(ws, code) {
 // pattern: the second test learns from the codes that stand for it.
 function renderPatternCheck(body, ws, help) {
   const patterns = checkablePatterns(ws);
-  if (!patterns.some((p) => p.id === ws.checkPattern)) ws.checkPattern = patterns[0]?.id ?? null;
   const pattern = patterns.find((p) => p.id === ws.checkPattern) ?? null;
   const open = FLAG_KINDS.SUGGESTIONS;
   if (!pattern) {
@@ -485,14 +497,16 @@ function wire(body, ws, open, code, lists, pattern) {
 const THING_PATTERN = 'pattern:';
 const THING_CODE = 'code:';
 
+// The list is there from the start, not once the answers are embedded: it
+// needs only the coding, and arriving late it pushed the later steps down
+// under the pointer, so a press on one of them was lost (issue 517).
 export function flagThings(ws) {
-  if (!ws.hasMeaning) return [];
   const { open } = tabsOf(ws);
   if (open === FLAG_KINDS.OUTLIERS) return [];
   const book = ws.project.categories;
   const patterns = checkablePatterns(ws);
   // 9 Dec: Pattern confirmation lists its patterns only.
-  const codes = sampleMode(ws) ? [] : ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const codes = sampleMode(ws) ? [] : codesToCheck(ws);
   const onPattern = patterns.some((p) => p.id === ws.checkPattern);
   const most = Math.max(1, ...codes.map((c) => c.students));
   const patternThings = patterns.map((p) => {
