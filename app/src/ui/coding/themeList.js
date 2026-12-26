@@ -76,7 +76,7 @@ export function closedTheme(ws, category) {
   const inside = chipsHtml(ws, category, codesIn(ws, category)) + subThemesHtml(ws, category);
   return `<div class="cat closed" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(category.name)}">
     <div class="name">${themeOpenButton(ws, category)}${themeEnd(ws, category)}</div>
-    <div class="closedCodes">${inside || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
+    <div class="closedCodes"${inside ? ' data-own' : ''}>${inside || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
   </div>`;
 }
 

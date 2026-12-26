@@ -251,7 +251,7 @@ function emptyAnswers(ws, holder) {
   const subject = subjectOf(ws, holder.id);
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
-  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
+  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'Written from the memos, without coded answers.';
   if (placesAccounts(ws.project.method)) return 'No answers left to quote: each is a quote already, or no account is placed here yet.';
   return ws.project.words('No coded answers left to quote: each is a quote already, or none has its codes yet.');
 }
