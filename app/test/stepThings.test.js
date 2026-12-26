@@ -5,7 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { railThingsHtml } from '../src/ui/stepThings.js';
+import { Project } from '../src/core/project.js';
+import { renderFlaggedTab } from '../src/ui/coding/flaggedTab.js';
+import { railThingsHtml, stepThingsOf } from '../src/ui/stepThings.js';
 
 const read = (p) => fs.readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
@@ -44,4 +46,29 @@ test('the list of things is cut halfway through a thing, within the room', async
   assert.equal(cutHeight([30, 30, 30, 30], 44), 42);
   assert.equal(cutHeight([30, 30, 30, 30], 20), 42, 'never less than one thing and the top of the next');
   assert.equal(cutHeight([30], 10), 30);
+});
+
+// Issue 517: the list came only once the answers were embedded, and pushed
+// the later steps down under the pointer, so a press on one was lost.
+test('Negative cases lists the same codes, with the same one marked, before and after the answers are embedded', () => {
+  const project = new Project();
+  project.chooseMethod({ id: 'own', called: 'categories', help: 'after', label: 'own' });
+  project.codes.add('a1', 'time');
+  project.codes.add('a2', 'time');
+  project.codes.add('a2', 'cost');
+  const ws = {
+    project,
+    tab: 'challenge',
+    routeNav: { step: { tool: 'negativeCases' }, steps: [] },
+    answers: [{ id: 'a1' }, { id: 'a2' }],
+    studentOf: (id) => id,
+    meaningStatus: { slot: () => '' },
+    hasMeaning: false,
+  };
+  renderFlaggedTab({ innerHTML: '' }, ws);
+  const waiting = railThingsHtml(stepThingsOf(ws));
+  assert.match(waiting, /data-thing="code:time"[^>]*aria-current="true"/);
+  assert.match(waiting, /data-thing="code:cost"/);
+  ws.hasMeaning = true;
+  assert.equal(railThingsHtml(stepThingsOf(ws)), waiting);
 });
