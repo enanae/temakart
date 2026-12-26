@@ -1917,7 +1917,7 @@ Central idea …	field: Braun and Clarke 2019, 2021, central organising concept,
 Concept	field: Tjora 2021, concept
 Referential aspect	field: Marton and Booth 1997, referential aspect
 What makes it different	field: codes, categories and themes (Elo and Kyngäs 2008), as on the field it is written in
-Start from the central idea	plain: puts the central idea in the definition, to write on from (plan 10, 26 Dec)
+Copy the central idea here	plain: puts the central idea in the definition, to write on from (plan 10, 26 Dec)
 Your memo, …	field: memo, with its date (plan 10, 26 Dec)
 In a few sentences, for your reader: what the theme is about, what it covers and what it does not	field: Braun and Clarke 2006, phase 5: the scope and content of a theme in a couple of sentences
 Wrote the central idea of “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action

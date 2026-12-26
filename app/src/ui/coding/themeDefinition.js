@@ -8,7 +8,7 @@ import { ideaOf, definitionOf } from '../../core/themeTexts.js';
 const readHtml = (label, text) => `<div class="written"><b>${label}</b><p data-own>${esc(text)}</p></div>`;
 
 const startHtml = (theme) => (ideaOf(theme) && !definitionOf(theme)
-  ? `<button class="btn small" data-start-definition="${theme.id}" data-focus="start-${theme.id}">Start from the central idea</button>` : '');
+  ? `<button class="btn small" data-start-definition="${theme.id}" data-focus="start-${theme.id}">Copy the central idea here</button>` : '');
 
 export function themeDefinitionHtml(ws, theme) {
   const [memo] = ws.memosAbout({ kind: 'category', ref: theme.id });

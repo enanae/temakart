@@ -282,6 +282,7 @@ export class WorkspaceCategories {
     if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
     else if (hasCentralIdea(this.project.method)) this.project.history.add(text ? `Wrote the central idea of “${category.name}”: “${text}”` : `Cleared the central idea of “${category.name}”`);
     else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
+    this.noteWorkHere();
     this.save();
   }
 
@@ -293,6 +294,7 @@ export class WorkspaceCategories {
   noteDefinition(theme) {
     const text = theme.definition?.trim();
     this.project.history.add(text ? `Wrote the definition of “${theme.name}”: “${text}”` : `Cleared the definition of “${theme.name}”`);
+    this.noteWorkHere();
     this.save();
   }
 
@@ -349,6 +351,7 @@ export class WorkspaceCategories {
     const text = category[field]?.trim();
     const what = { difference: `the referential aspect of “${category.name}”`, structural: `the structural aspect of “${category.name}”`, added: `what “${category.name}” adds to the levels below` }[field];
     this.project.history.add(text ? `Wrote ${what}: “${text}”` : `Cleared ${what}`);
+    this.noteWorkHere();
     this.save();
   }
 
