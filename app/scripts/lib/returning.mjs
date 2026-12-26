@@ -86,12 +86,14 @@ export function questionsOf(file, ids) {
 }
 
 const SETTLE = 500; // ms for the screen to come to rest
+const ANSWERS = 15000; // ms at most until a press on a step shows something, as for opening a step
 // After a press on a step: whether the app asks before leaving, or opens it.
-// Waits for one of the two. Half a second was too short for WebKit on a
-// loaded machine, and the walk stayed on the step with the question open.
+// Waits for one of the two. Half a second, and once 5 seconds (26 Dec), was
+// too short for WebKit on a loaded machine, and the walk stayed on the step
+// with the question open.
 export async function asksFirst(page, label) {
   await page.waitForFunction((want) => document.querySelector('#nextWarnGo')?.getClientRects().length
-    || document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 5000 }).catch(() => {});
+    || document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: ANSWERS }).catch(() => {});
   await sleep(SETTLE);
   return Boolean(await page.locator('#nextWarnGo').filter({ visible: true }).count());
 }
