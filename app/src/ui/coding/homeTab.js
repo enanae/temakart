@@ -19,6 +19,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { leftWithTime } from '../timeToday.js';
 import { goingThroughAgain } from '../../core/revision.js';
 import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
@@ -167,7 +168,7 @@ const OTHERS_SHOWN = 2;
 function stillToDoHtml(ws, at) {
   const { steps } = ws.routeNav;
   const untouched = new Set(passedWithNothingDone(ws));
-  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? NOT_STARTED.toLowerCase() : whatIsLeft(ws, steps[i]));
+  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? NOT_STARTED.toLowerCase() : leftWithTime(ws, steps[i]));
   const passed = new Set(passedSteps(ws));
   const begun = (i) => { const state = stepState(ws, steps[i]); return Boolean(state?.started) && !state.met; };
   const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i)) && leftAt(i));

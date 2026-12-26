@@ -21,6 +21,7 @@ import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
 import { whatIsLeft } from './whatIsLeft.js';
+import { markTimeToday, fitTimeToday } from './timeToday.js';
 
 export { WIDE }; // where other screens read it
 
@@ -61,6 +62,7 @@ export function markRail(container, ws) {
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   placeLeftWords(container); // after the bracket, which makes its rows narrower
   markNext(container, ws);
+  markTimeToday(container, ws, steps[current]);
   placeProjectButtons(container);
   fitLeftWords(container);
   refitOnResize(container);
@@ -72,7 +74,7 @@ const refitted = new WeakSet();
 function refitOnResize(container) {
   if (refitted.has(container)) return;
   refitted.add(container);
-  window.addEventListener('resize', () => fitLeftWords(container));
+  window.addEventListener('resize', () => { fitLeftWords(container); fitTimeToday(container); });
 }
 
 // Where the list with its words is taller than the window, the rows stand
