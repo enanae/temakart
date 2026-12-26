@@ -112,7 +112,7 @@ export const LACKS = 'lacks';
 
 export function findingsBlocks(project, rows, { title, groupNames, answersById = new Map(), leaveOutWho = false }) {
   const own = ownWords(project, answersById, leaveOutWho);
-  const quoteBlock = (row) => ({ kind: 'quote', text: quoteLine(row, leaveOutWho), why: row.why ? `Why this quote: ${row.why}` : '', quoteId: row.quoteId, personId: row.personId });
+  const quoteBlock = (row) => ({ kind: 'quote', text: quoteLine(row, leaveOutWho), why: row.why ? `Why this quote: ${row.why}` : '', quoteId: row.quoteId });
   const headBlocks = (heading, about = '', codes = []) => [
     { kind: 'heading', text: heading.toUpperCase() },
     ...(about ? [{ kind: 'about', text: about }] : []),

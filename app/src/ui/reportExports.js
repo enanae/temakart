@@ -21,7 +21,7 @@ import { shownUnits } from './reportMain.js';
 import { mapOn } from '../map/readingMap.js';
 import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
 import { projectQdpx, codebookQdc } from '../core/refiQda.js';
-import { inMethodWords } from '../core/methods.js';
+import { groupWords, inMethodWords } from '../core/methods.js';
 import { bindChoicePick } from './choicePick.js';
 import { namedIn, LEAVES_OUT } from './leaveOutWho.js';
 import { exportCheckHtml, checkTitle, watchShown, READING } from './exportCheckView.js';
@@ -259,7 +259,7 @@ export function openCheckHtml(ws, context) {
   const entry = chosenOf(ws, formats);
   return exportCheckHtml({
     entry, formats, context,
-    found: checkOf(ws, entry, context), reading: ws.reportReading,
+    found: checkOf(ws, entry, context), reading: ws.reportReading, g: groupWords(ws.project.method),
     sample: sampleOf(ws, entry, context),
     leftOut: leavesOutWho(ws, entry),
     embeddings: entry.id === 'answers' && context.vectors ? { on: ws.reportVectors, dims: ws.corpus.vectors[0]?.length ?? 0 } : null,
@@ -373,7 +373,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       const { checkOut: id } = button.dataset;
       const { answerId } = project.quotes.byId(id);
       project.removeQuote(id, ws.quoteWho?.(answerId) ?? `answer ${answerId}`);
-      redraw('checkQuotes', 'Removed the quote from the report and from this file. You can choose it again from the answer.');
+      redraw($('#checkFile', body) ? 'checkFile' : 'checkQuotes', 'Removed the quote from the report and from this file. You can choose it again from the answer.');
     };
   }
   bindChoicePick(body, 'check-reading', (value, focus) => { ws.reportReading = value; redraw(focus); });

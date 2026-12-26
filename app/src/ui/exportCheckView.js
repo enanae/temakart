@@ -43,8 +43,8 @@ function groupItemHtml({ key, students, quotes }) {
 // What is still to decide, and in the same breath what temakart cannot find:
 // on their own, the words "nothing left to check" were read as "the file is
 // safe" (3 of 19).
-function leftHtml({ words, groups }) {
-  const cannot = `miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.`;
+function leftHtml({ words, groups, quotes, blocks }) {
+  const cannot = `miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.${blocks && quotes.length ? ' Quotes by student puts each student’s words together.' : ''}`;
   const left = words.length + groups.length;
   if (!left) return `<p class="small">temakart has no more words to ask about in this file. It can ${cannot}</p>`;
   return `<p class="small">${plural(left, 'thing')} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
@@ -54,12 +54,12 @@ function leftHtml({ words, groups }) {
 
 // One student's quotes, together: small details can point to one person
 // (jigsaw identification; Saunders, Kitzinger and Kitzinger 2015).
-function studentHtml({ personId, rows }, i, all, leftOut) {
+function studentHtml({ rows }, i, all, leftOut) {
   const [first] = rows;
   const who = leftOut ? `${esc(first.student)} <span class="notInFile">(not in the file)</span>` : esc(cite(first));
   return `<section class="checkStudent"><h4><span data-own>${who}</span> <span class="small">${rows.length > 1 ? `${rows.length} quotes · ` : ''}${i + 1} of ${all.length}</span></h4>
-    ${rows.map((row) => `<div class="checkQuote" data-quote-shown="${esc(row.quoteId)}" data-student="${esc(personId)}"><blockquote data-own>“${esc(row.quote)}”</blockquote>
-      <button class="btn small away" data-arrow-cell data-check-out="${esc(row.quoteId)}" data-focus="checkOut-${esc(row.quoteId)}">Remove from the report</button></div>`).join('')}</section>`;
+    ${rows.map((row) => `<div class="checkQuote" data-quote-shown="${esc(row.quoteId)}"><blockquote data-own>“${esc(row.quote)}”</blockquote>
+      ${takeOutHtml(row.quoteId)}</div>`).join('')}</section>`;
 }
 
 // The file also holds what the person wrote, where a name can stand too.
@@ -70,18 +70,20 @@ export const READING = Object.freeze({ FILE: 'file', STUDENTS: 'students' });
 
 const inWords = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}` : parts[0]);
 
-function blockHtml({ kind, text, why, quoteId, personId, categoryId, parts }) {
+const takeOutHtml = (quoteId) => `<button class="btn small away" data-arrow-cell data-check-out="${esc(quoteId)}" data-focus="checkOut-${esc(quoteId)}">Remove from the report</button>`;
+
+function blockHtml({ kind, text, why, quoteId, categoryId, parts }) {
   if (kind === LACKS) return `<button class="btn small lacks" data-arrow-cell data-lacks="${esc(categoryId)}" data-focus="lacks-${esc(categoryId)}">No ${inWords(parts)} yet</button>`;
   if (kind === 'title') return `<h4 class="fileTitle" data-own>${esc(text)}</h4>`;
   if (kind === 'heading') return `<h5 class="fileHeading" data-own>${esc(text)}</h5>`;
-  if (kind === 'quote') return `<p class="fileQuote" data-own data-quote-shown="${esc(quoteId)}" data-student="${esc(personId)}">${esc(text)}${why ? `<br>${esc(why)}` : ''}</p>`;
+  if (kind === 'quote') return `<div class="checkQuote" data-quote-shown="${esc(quoteId)}"><p data-own>${esc(text)}${why ? `<br>${esc(why)}` : ''}</p>${takeOutHtml(quoteId)}</div>`;
   return `<p class="file-${kind}" data-own>${esc(text)}</p>`;
 }
 
-function fileHtml(blocks) {
-  const lacking = blocks.some(({ kind }) => kind === LACKS);
+function fileHtml(blocks, g) {
+  const { length: lacking } = blocks.filter(({ kind }) => kind === LACKS);
   return `<h3 id="checkFile" tabindex="-1" data-focus="checkFile">The file as it will be saved</h3>
-    <p class="small">${lacking ? 'The buttons are notes for you and not in the file. Press one to write what is missing.' : 'This is all the text in it.'}</p>
+    <p class="small">${lacking ? `${plural(lacking, g.one, g.many)} with something missing. The button under each says what, and takes you there. The buttons are not in the file.` : 'This is all the text in it.'}</p>
     <div class="checkRead filePage" tabindex="0" role="region" aria-label="The file as it will be saved" data-arrows>${blocks.map(blockHtml).join('')}</div>`;
 }
 
@@ -92,7 +94,7 @@ function readingHtml({ blocks, quotes, texts }, reading, how) {
   const items = [{ value: READING.FILE, text: 'The file', on: !byStudent }, { value: READING.STUDENTS, text: 'Quotes by student', on: byStudent }];
   return `<section class="checkQuotes" aria-labelledby="${byStudent ? 'checkQuotes' : 'checkFile'}">
     ${students ? choicePickHtml({ label: 'Show', attr: 'check-reading', items }) : ''}
-    ${byStudent ? quotesHtml(quotes, [], how) : fileHtml(blocks)}</section>`;
+    ${byStudent ? quotesHtml(quotes, [], how) : fileHtml(blocks, how.g)}</section>`;
 }
 
 function quotesHtml(quotes, texts, { leftOut, answers }) {
@@ -109,9 +111,10 @@ function quotesHtml(quotes, texts, { leftOut, answers }) {
 // formats: the item's files that can be made now, the first the item. With
 // several, the format is chosen first and the check reads that file (select,
 // then act). found: { words, groups, quotes, texts, blocks } in the file as it
-// will be saved; reading: which of READING the person has open; sample: a quote as the file names it, or null; leftOut: whether the
+// will be saved; reading: which of READING the person has open;
+// g: the method's word for a category; sample: a quote as the file names it, or null; leftOut: whether the
 // file leaves out who said what; embeddings: { on, dims } or null.
-export function exportCheckHtml({ entry, formats, context, found, reading, sample, leftOut, embeddings }) {
+export function exportCheckHtml({ entry, formats, context, found, reading, sample, leftOut, embeddings, g }) {
   const { words, quotes, blocks } = found;
   const { answers, groupNames } = context;
   return `<div class="exportCheck${quotes.length || blocks ? ' checkWide' : ''}" role="region" aria-label="Check before saving">
@@ -120,12 +123,12 @@ export function exportCheckHtml({ entry, formats, context, found, reading, sampl
     ${embeddings ? embeddingsHtml(embeddings) : ''}
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample: quotes.length ? null : sample, groupNames, on: leftOut, answers }) : ''}
     ${leftHtml(found)}</div>
-    ${quotes.length || blocks ? readingHtml(found, reading, { leftOut, answers }) : ''}
+    ${quotes.length || blocks ? readingHtml(found, reading, { leftOut, answers, g }) : ''}
     <div class="nav checkFoot">${quotes.length ? '<p class="small" id="checkShown"></p>' : ''}<button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
 
-// Beside Save: how many students' quotes have not been on the screen yet. Save
+// Beside Save: how many quotes have not been on the screen yet. Save
 // stands in view from the start, and the student easiest to recognise can be
 // the last one (round 26: 9 of 18 saved after one window). It says so and
 // blocks nothing. shown: a set of quote ids, kept while the check is open.
@@ -133,12 +136,11 @@ export function watchShown(box, shown) {
   const line = box.querySelector('#checkShown');
   if (!line) return;
   const quotes = [...box.querySelectorAll('[data-quote-shown]')];
-  const studentsOf = (list) => new Set(list.map((q) => q.dataset.student)).size;
-  const all = studentsOf(quotes);
+  const ids = [...new Set(quotes.map((q) => q.dataset.quoteShown))]; // one quote can stand under two categories
   const say = () => {
-    const left = studentsOf(quotes.filter((q) => !shown.has(q.dataset.quoteShown)));
+    const left = ids.filter((id) => !shown.has(id)).length;
     line.classList.toggle('unshown', left > 0);
-    line.textContent = left ? `Quotes from ${left} of ${all} students not shown yet` : `Quotes from all ${all} students shown`;
+    line.textContent = left ? `${left} of ${plural(ids.length, 'quote')} not shown yet` : `${ids.length === 1 ? 'The quote' : `All ${ids.length} quotes`} shown`;
   };
   const watcher = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target } of entries) {

@@ -19,3 +19,7 @@
 @media (max-width:860px){.closedCodes{display:none}.boardWrap > .cats{order:-1}}
 .cat.closed .moveHere{min-height:32px;padding-block:2px}
 @media (max-width:860px){.newThemeRow .newTheme{flex-wrap:wrap}.newThemeRow .newTheme > .field{flex:1 1 100%}}
+.themeNames{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 10px}
+.themeNames .btn{min-height:26px;padding:1px 8px;font-size:var(--t-foot);font-weight:500}
+.themeNames .btn.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+@media (max-width:1023px){.themeNames{display:none}} /* there the list is the names */

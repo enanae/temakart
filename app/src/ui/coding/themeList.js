@@ -47,6 +47,23 @@ export function themeOpenButton(ws, category) {
 // Move here stands where the size was, so a press moves nothing.
 export const themeEnd = (ws, category) => `<span class="themeEnd">${moveHereHtml(ws, category.id) || `<span class="small">${esc(categorySize(ws, category))}</span>`}</span>`;
 
+// Every name in view over the list, whatever is scrolled to (blind walk, 26
+// Dec: 7 of 12 missed them; overview first, then detail, Shneiderman 1996).
+// A name brings its theme into view, and a code can be dropped on it.
+const FITS = 3; // so few themes are in view without it
+export function themeNames(ws) {
+  const { top } = ws.project.categories;
+  if (top.length <= FITS) return '';
+  return `<nav class="themeNames" data-arrows aria-label="Go to a ${groupWords(ws.project.method).one}">${top.map((c) => `<button class="btn small themeName" style="${hlStyle(c.colour)}" data-theme-go="${c.id}" data-drop="${c.id}" data-focus="themeGo-${c.id}">${esc(c.name)}</button>`).join('')}</nav>`;
+}
+
+function goToTheme(body, id) {
+  const card = $(`.cats > [data-drop="${CSS.escape(id)}"]`, body);
+  const list = card.parentElement;
+  list.scrollTop += card.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  $('.themeOpen', card).focus({ preventScroll: true });
+}
+
 const chipsHtml = (ws, category, codes) => (codes.length ? `<div class="codes" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code, category)).join('')}</div>` : '');
 
 function subThemeHtml(ws, category) {
@@ -74,5 +91,6 @@ function bringIntoView(body, ws) {
 
 export function wireThemeList(body, ws) {
   for (const button of $$('[data-theme-open]', body)) button.onclick = () => ws.toggleTheme(button.dataset.themeOpen, button.dataset.focus);
+  for (const button of $$('[data-theme-go]', body)) button.onclick = () => goToTheme(body, button.dataset.themeGo);
   bringIntoView(body, ws);
 }

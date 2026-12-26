@@ -19,7 +19,7 @@ import { themeDefinitionHtml, wireThemeDefinitions } from './themeDefinition.js'
 import { hasCentralIdea, writesDefinitions, isDescribed } from '../../core/themeTexts.js';
 import { codesIn, studentsNote } from './categorySize.js';
 import { codeCount, codeItem, moveHereHtml, alsoHereHtml } from './boardCodes.js';
-import { closedTheme, indent, newThemeRow, themeEnd, themeOpenButton, wireThemeList } from './themeList.js';
+import { closedTheme, indent, newThemeRow, themeEnd, themeNames, themeOpenButton, wireThemeList } from './themeList.js';
 import { duplicatesHtml, wireDuplicates } from './possibleDuplicates.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
@@ -208,7 +208,7 @@ function board(ws) {
   const { top } = ws.project.categories;
   const left = looseCodes(ws);
   const read = codeRead(ws, { loose: left.loose, inThemes: top.flatMap((c) => codesIn(ws, c)) });
-  return `${newThemeRow(ws)}
+  return `${newThemeRow(ws)}${themeNames(ws)}
   <div class="boardWrap bench">
     ${looseBox(ws, left)}
     <div class="cats pane" data-least-room="340" data-list-key="themes">${top.map((c) => (ws.isThemeOpen(c.id) ? categoryCard(ws, c) : closedTheme(ws, c))).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
