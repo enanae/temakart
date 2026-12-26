@@ -127,7 +127,7 @@ test('the findings show as the file that is saved, with what is missing as a but
   const file = check(READING.FILE);
   assert.match(file, /What I found\./);
   assert.match(file, /data-lacks="c1"[^>]*>No definition or quote yet</);
-  assert.match(file, /1 theme with something missing/);
+  assert.match(file, /Under 1 theme, a button says what is not done yet/);
   assert.doesNotMatch(file, /Quotes by student/, 'no choice without quotes');
   const quotes = [{ quoteId: 'q1', quote: 'Jeg sa det.', student: 'Student 001', personId: 'p1', groups: [], answer: { id: 'a1' } }];
   assert.match(check(READING.STUDENTS, quotes), /Jeg sa det\./);

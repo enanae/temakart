@@ -72,7 +72,7 @@ function codeRow(ws, { code, answerId }) {
 // What stands under the list: why no answer shows, or how one gets there.
 function noteHtml(ws, themes, quoted) {
   if (!deidentified(ws)) return '<p class="small">Answers show here when every word found in <button class="btn small go" id="homeToDeidentify" data-focus="homeToDeidentify">De-identify</button> is checked.</p>';
-  if (themes.length && !quoted) return `<p class="small">Press Use as quote on an answer, and it shows under its ${groupWords(ws.project.method).one}.</p>`;
+  if (themes.length && !quoted) return `<p class="small">Press Use as quote on an answer, then Show answers here: the quote shows under its ${groupWords(ws.project.method).one}.</p>`;
   return '';
 }
 

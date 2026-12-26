@@ -112,6 +112,14 @@ const NEVER = [
   [/\btravels? with\b/i, 'say "is saved in" (no metaphor)'],
   [/\b(categories|ones) that are thin\b/i, 'say "that need further development" (Strauss and Corbin 1990)'],
   [/… of … read in the … sample|sample (·|again:) … of … read\b/, 'say "opened for coding" (guide: How far coding is)'],
+  // Daily phrasing check, 26 Dec: "has this code" on a button for the done
+  // state; "chosen words", which are the search terms in summative content
+  // analysis; work not done yet called missing; answers called not condensed
+  // when some of their meaning units are.
+  [/\bthis answer has this (code|category)\b/i, 'say "Coded “X”" (guide: Applying a code)'],
+  [/\bto the chosen words\b/i, 'say "the chosen part" (guide: What the code field codes)'],
+  [/\bwith something missing\b/i, 'say what is not done yet (guide: Work the method asks for that was not done)'],
+  [/\banswers? not condensed\b/i, 'say "meaning units not condensed" (Graneheim and Lundman 2004)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

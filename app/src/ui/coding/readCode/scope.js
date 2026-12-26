@@ -28,7 +28,7 @@ const condensesUnits = (project) => rulesFor(project).condense === 'on';
 // What a choice in the Read list is called in the audit trail.
 export function scopeWords(value, label) {
   const name = label.split(' · ')[0];
-  const fixed = { [RELIABILITY]: 'the reliability sample', [FINAL_TEST]: 'the final test’s sample', [SAMPLE]: `the theoretical sample ${name}`, [UNNAMED]: 'the unnamed clusters', [UNCONDENSED]: 'the answers not condensed' };
+  const fixed = { [RELIABILITY]: 'the reliability sample', [FINAL_TEST]: 'the final test’s sample', [SAMPLE]: `the theoretical sample ${name}`, [UNNAMED]: 'the unnamed clusters', [UNCONDENSED]: 'the answers with meaning units not condensed' };
   return fixed[value] ?? (value.startsWith(SURPRISE_SCOPE) ? `the answers surprising for ${name}` : `the pattern ${name}`);
 }
 
@@ -77,7 +77,7 @@ export function questionScope(ws) {
   const finalOption = final ? option(`p:${FINAL_TEST}`, `the final test’s sample · ${final.done} of ${final.size} opened for coding`, pattern === FINAL_TEST) : '';
   // Backlog 12.8: back to the meaning units passed without condensing them.
   const left = condensesUnits(ws.project) ? ws.uncondensed().length : 0;
-  const condenseOption = left ? option(`p:${UNCONDENSED}`, `answers not condensed · ${left}`, pattern === UNCONDENSED) : '';
+  const condenseOption = left ? option(`p:${UNCONDENSED}`, `meaning units not condensed · ${plural(left, 'answer')}`, pattern === UNCONDENSED) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';

@@ -43,8 +43,8 @@ function shortened(words) {
 // What the button would code: the words chosen in the answer, or the whole
 // answer. Off once there is nothing to apply, so a second press does nothing.
 function applyState(ws, code) {
-  if (ws.chosen) return { label: 'Apply to the chosen words', ready: true };
-  if (ws.project.codes.hasCode(ws.answer(ws.current).id, code)) return { label: ws.project.words('This answer has this code'), ready: false };
+  if (ws.chosen) return { label: 'Apply to the chosen part', ready: true };
+  if (ws.project.codes.hasCode(ws.answer(ws.current).id, code)) return { label: `Coded “${code}”`, ready: false };
   if (waitsForPart(ws)) return { label: FIRST_CHOOSE, ready: false };
   return { label: 'Apply to this answer', ready: true };
 }
@@ -80,7 +80,7 @@ export function codeBesideHtml(ws, code, back) {
     <h2 id="besideTitle" tabindex="-1" data-focus="besideTitle" data-own>${esc(code)}</h2>
     <p class="small">${themes.length ? `In ${themes.map((c) => hlName(c)).join(', ')} · ` : ''}${codeCountWords(ws, code)}</p>
     ${meaningHtml(ws, code)}
-    <div class="nav"><button class="btn small make" id="besideApply" data-focus="besideApply"${ready ? '' : ' disabled'}>${label}</button><button class="btn small go" id="besideOpen" data-focus="besideOpen">${open}</button></div>
+    <div class="nav"><button class="btn small make" id="besideApply" data-focus="besideApply"${ready ? '' : ' disabled'}>${esc(label)}</button><button class="btn small go" id="besideOpen" data-focus="besideOpen">${open}</button></div>
     ${answersBesideHtml(ws, code)}
   </section>`;
 }

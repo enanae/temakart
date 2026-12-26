@@ -68,7 +68,7 @@ function planOn(ws, step, work) {
 
 // The step counts an answer as it is opened, so the last one is still to do.
 const LAST_ONE = 'Last one in today’s plan. Your place is kept.';
-const NO_NUMBER_YET = `An estimate appears after ${PACE_FROM} coded answers`;
+const NO_NUMBER_YET = `An estimate appears after about ${PACE_FROM} coded answers`;
 
 function planWords(plan, { done, unit }) {
   if (plan.until === null) return NO_NUMBER_YET;
