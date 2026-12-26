@@ -55,8 +55,8 @@ test('the reliability sample hides earlier answers in every method', () => {
 test('the button says what it codes, and is off when there is nothing to apply', () => {
   const ws = workspace(REFLEXIVE);
   assert.match(beside(ws), />Apply to this answer</);
-  assert.match(beside({ ...ws, chosen: { answerId: 'a3', from: 0, to: 4 } }), />Apply to the chosen words</);
-  assert.match(beside({ ...ws, current: 1 }), /disabled>This answer has this code</);
+  assert.match(beside({ ...ws, chosen: { answerId: 'a3', from: 0, to: 4 } }), />Apply to the chosen part</);
+  assert.match(beside({ ...ws, current: 1 }), /disabled>Coded “no time”</);
 });
 
 test('the list under the code field gives the definition, otherwise words in quotation marks', () => {

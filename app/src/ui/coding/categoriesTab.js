@@ -144,7 +144,7 @@ function aspectsHtml(ws, category, otherPlaceholder) {
   // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),
   // so the field asks for its central organising concept.
   if (hasCentralIdea(ws.project.method)) {
-    return `<label class="diff"><b>Central idea</b>
+    return `<label class="diff"><b>Central idea (central organising concept)</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is the one idea these codes share? A shared topic is not enough.">${esc(category.difference)}</textarea></label>`;
   }
   if (!isPhen(ws)) {

@@ -51,6 +51,21 @@ test('categories are said to have descriptions only when they do', () => {
   assert.match(draft(p), /each with a written description/);
 });
 
+test('reflexive analysis: the draft says themes are defined only when their definitions are written', () => {
+  const p = project('ta', 'reflexive', 'themes');
+  const theme = p.categories.create('Language');
+  p.categories.setDifference(theme, 'No shared words');
+  assert.doesNotMatch(draft(p), /written/, 'a central idea is not a definition');
+  p.categories.setDefinition(theme, 'About terms and jargon.');
+  assert.match(draft(p), /each with a written definition/);
+});
+
+test('hybrid analysis: what the person wrote is called a central idea', () => {
+  const p = project('hyb', undefined, 'themes');
+  p.categories.setDifference(p.categories.create('Language'), 'No shared words');
+  assert.match(draft(p), /each with a written central idea/);
+});
+
 test('grounded theory on a fixed file says what theoretical sampling could be', () => {
   assert.match(draft(project('gt', 'constructivist')), /fixed set of answers, so theoretical sampling meant choosing which answers to read next/);
   assert.doesNotMatch(draft(project('gt', 'computational')), /theoretical sampling meant/);

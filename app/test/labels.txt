@@ -1901,23 +1901,22 @@ Choose an …	field: Mayring 2014, coding guideline and anchor example; codebook
 New code for the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Choose an anchor example	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 … entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
-Apply to this answer	software: Apply (code), as on the code field; the answer it applies to
-Apply to the chosen words	software: Apply (code), as on the code field; the words chosen in the answer
-This answer has this code	plain: Code as noun, answer
+Apply to this answer	guide (Applying a code; ATLAS.ti "Apply codes")
+Apply to the chosen part	guide (What the code field codes: Part of the answer; Applying a code; phrasing check, 26 Dec)
 Step …: …	plain: the step's number and what is left there, as in the list of steps
-In … ·	field: the theme or category a code is in (Braun and Clarke 2006), as on the grouping board
+In … ·	plain: the theme or category a code is in, by name, as on the grouping step
 Time you have today	plain: how much time the person has today (plan 10, 25 Dec)
 No plan for today	plain: takes the plan for today away again (plan 10, 25 Dec)
 Today’s plan: about …	plain: how far the time chosen for today is likely to go (plan 10, 25 Dec)
-An estimate appears after … coded answers	plain: a pace is known only after some answers (plan 10, 25 Dec)
+An estimate appears after about … coded answers	plain: a pace is known only after some answers coded without a long break (plan 10, 25 Dec; phrasing check, 26 Dec)
 Definition: …	field: Braun and Clarke 2006, phase 5, a theme’s definition, in a saved codebook (plan 10, 26 Dec)
 Central idea	field: Braun and Clarke 2019, 2021, central organising concept, in plain words (plan 10, 26 Dec)
-Central idea …	field: Braun and Clarke 2019, 2021, central organising concept, in plain words (plan 10, 26 Dec)
+Central idea (central organising concept) …	field: Braun and Clarke 2019, 2021, central organising concept, with the plain words first (guide rule 3; phrasing check, 26 Dec)
 Concept	field: Tjora 2021, concept
 Referential aspect	field: Marton and Booth 1997, referential aspect
-What makes it different	field: codes, categories and themes (Elo and Kyngäs 2008), as on the field it is written in
+What makes it different	plain: name of the text on what separates a category from the others, as on the field it is written in
 Copy the central idea here	plain: puts the central idea in the definition, to write on from (plan 10, 26 Dec)
-Your memo, …	field: memo, with its date (plan 10, 26 Dec)
+Your memo, …	field: memo writing (Charmaz 2014; Braun and Clarke 2006, familiarisation notes), with its date
 In a few sentences, for your reader: what the theme is about, what it covers and what it does not	field: Braun and Clarke 2006, phase 5: the scope and content of a theme in a couple of sentences
 Wrote the central idea of “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action
 Cleared the central idea of “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action

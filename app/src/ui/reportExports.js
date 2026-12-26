@@ -83,7 +83,7 @@ const EXPORTS = [
     format: 'Text for Word (.txt)',
     button: 'Read and save',
     short: 'Each category with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
-    about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group unless you leave them out. Opens in Word.',
+    about: 'Each category with what you wrote about it, its analysis with the quotes in place, and the quotes not placed yet, each with student and group unless you leave them out. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
       const blocks = findingsBlocks(ws.project, rows, { ...context, title: titleOfFindings(ws.project) });
@@ -119,7 +119,7 @@ const EXPORTS = [
     leaves: 'codebook',
     label: 'Codebook',
     short: 'Definitions, rules and examples, for an appendix.',
-    about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
+    about: 'Codes with their category, definition, coding rule and example answer, the categories with what you wrote about them, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
     format: 'Excel (.xlsx)',
     make(ws, context) {
       const { sheets, texts, sample } = codebookSheets(ws.project, context);

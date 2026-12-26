@@ -83,7 +83,7 @@ function blockHtml({ kind, text, why, quoteId, categoryId, parts }) {
 function fileHtml(blocks, g) {
   const { length: lacking } = blocks.filter(({ kind }) => kind === LACKS);
   return `<h3 id="checkFile" tabindex="-1" data-focus="checkFile">The file as it will be saved</h3>
-    <p class="small">${lacking ? `${plural(lacking, g.one, g.many)} with something missing. The button under each says what, and takes you there. The buttons are not in the file.` : 'This is all the text in it.'}</p>
+    <p class="small">${lacking ? `Under ${plural(lacking, g.one, g.many)}, a button says what is not done yet and takes you there. The buttons are not in the file.` : 'This is all the text in it.'}</p>
     <div class="checkRead filePage" tabindex="0" role="region" aria-label="The file as it will be saved" data-arrows>${blocks.map(blockHtml).join('')}</div>`;
 }
 
