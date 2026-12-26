@@ -120,6 +120,13 @@ test('what a theme has not got yet is noted for the person, and never in the fil
   assert.doesNotMatch(findingsText(blocks), /undefined|analysis text/);
 });
 
+test('the check before saving also reads what is written about a theme without quotes', () => {
+  const { p, theme } = project();
+  theme.difference = 'What the group agreed on.';
+  const texts = findingsFileTexts(p, quoteRows(p, context)).map((t) => t.text);
+  for (const text of [theme.name, theme.difference, ...theme.codes]) assert.ok(texts.includes(text), text);
+});
+
 test('the report counts the themes that have analysis text', () => {
   const { p, theme } = project();
   const before = analysisCount(p);

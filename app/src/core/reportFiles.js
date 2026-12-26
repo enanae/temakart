@@ -178,7 +178,14 @@ export function findingsText(blocks) {
 export function findingsFileTexts(project, rows) {
   const texts = quoteFileTexts(rows);
   const own = (text) => project.deid.shown(text, null);
+  const known = new Set(texts.map(({ text }) => text));
+  const add = (text, where) => { if (text && !known.has(text)) { known.add(text); texts.push({ text, where }); } };
   for (const category of project.categories.categories) {
+    // A category without quotes has no row, but its name, codes and what it is
+    // about stand in the file as well.
+    add(own(category.name), 'category name');
+    add(own(aboutCategory(project.method, category)), 'what sets a category apart');
+    for (const code of category.codes) add(own(code), 'code name');
     for (const text of analysisTexts(category)) texts.push({ text: own(text), where: 'analysis of a category' });
     if (category.condensate?.trim()) texts.push({ text: own(category.condensate), where: 'condensate of a category' });
   }
