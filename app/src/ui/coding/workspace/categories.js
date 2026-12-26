@@ -9,7 +9,13 @@ import { studentsOutOf } from '../../readBase.js';
 import { cueMotion } from '../../motion.js';
 import { sideBySide, groupingKey, recordGrouping } from '../../../core/coders.js';
 import { groupWords, propertiesLabel } from '../../../core/methods.js';
+import { writesMemosOnCategories } from '../../../core/methodChecks.js';
 import { dropPlacements } from '../../../core/propertyAnswers.js';
+
+const FEW = 3; // categories: these fit under an open one
+
+// Whether a category's own card holds something to write in this step.
+const writtenOnCard = (method) => ['phen', 'fw'].includes(method?.id) || Boolean(propertiesLabel(method)) || writesMemosOnCategories(method);
 
 export class WorkspaceCategories {
   // ---- categories ----
@@ -81,6 +87,7 @@ export class WorkspaceCategories {
     for (const code of codes) this.project.categories.move(code, category.id);
     this.picked = [];
     const parent = this.project.categories.parentOf(category);
+    this.themeToShow = { id: this.project.categories.topOf(category).id, benchOnly: true };
     const what = codes.length ? ` with the ${codes.length === 1 ? 'code' : 'codes'} ${codes.map((c) => `“${c}”`).join(', ')}` : '';
     this.project.history.add(`Made the ${groupWords(this.project.method).one} “${category.name}”${parent ? ` under “${parent.name}”` : ''}${what}`);
     this.focusNext('categoryField');
@@ -138,20 +145,21 @@ export class WorkspaceCategories {
     this.changed();
   }
 
-  chooseCode(code) {
+  // focus: which of its places was pressed, where it sits in several categories.
+  chooseCode(code, focus = `code-${code}`) {
     this.codeRead = code; // its answers show beside the board
     if (!this.project.categories.categoryOf(code)) {
       // A loose code: pressing picks it or lets it go, several at a time.
       this.chosenCode = null;
       const picked = this.pickedCodes();
       this.picked = picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code];
-      this.focusNext(`code-${code}`);
+      this.focusNext(focus);
       this.render();
       return;
     }
     this.picked = [];
     this.chosenCode = this.chosenCode === code ? null : code;
-    this.focusNext(`code-${code}`); // press in place: keys 1-9 move it, and Move here is on every tile
+    this.focusNext(focus); // press in place: keys 1-9 move it, and Move here is on every category
     this.render();
   }
 
@@ -209,15 +217,43 @@ export class WorkspaceCategories {
   // fromId: the category the code is moved out of, where it sits in several.
   // Lane D: codes moved on the grouping board travel to where they land.
   // travel false: dropped where it lands (round 67), so only marked there.
-  // Plan 2 B1: a code moved to a category that is only a tile marks the tile.
+  // On a phone a closed category shows no codes: its size is marked instead.
   cueCodes(codes, { travel = true, toId = null } = {}) {
-    const at = (code) => (this.isTileOnly(toId) ? `.catTile[data-drop="${CSS.escape(toId)}"] .small` : `[data-drag="${CSS.escape(code)}"]`);
+    const box = `[data-drop="${CSS.escape(toId ?? 'loose')}"]`;
+    const hidden = toId && this.container.querySelector(`${box} > .closedCodes`)?.getClientRects().length === 0;
+    const at = (code) => (hidden ? `${box} .themeEnd` : `[data-drag="${CSS.escape(code)}"]`);
     cueMotion(codes.map(at), { from: travel ? codes.map((code) => this.container.querySelector(`[data-drag="${CSS.escape(code)}"]`)) : null });
   }
 
-  isTileOnly(toId) {
+  // ---- the list of categories on the grouping board (themeList.js) ----
+  // Where a category is written on its own card (properties, a memo in view),
+  // the first one opens by itself while there are few, so what there is to
+  // write is seen; with many, all of them side by side come first.
+  openThemeIds() {
     const { top } = this.project.categories;
-    return Boolean(toId) && top.some((c) => c.id === toId) && toId !== (top.find((c) => c.id === this.catFocus) ?? top[0])?.id;
+    if (!this.openThemes && top.length) this.openThemes = new Set(top.length <= FEW && writtenOnCard(this.project.method) ? [top[0].id] : []);
+    return this.openThemes ?? new Set();
+  }
+
+  isThemeOpen(id) { return this.openThemeIds().has(id); }
+
+  openTheme(id) {
+    this.openThemeIds().add(id);
+    this.themeToShow = { id };
+  }
+
+  toggleTheme(id, focus) {
+    const open = this.openThemeIds();
+    if (!open.delete(id)) open.add(id);
+    else this.themeToShow = { id }; // its name may have stood over codes that are gone now
+    this.focusNext(focus);
+    this.render();
+  }
+
+  takeThemeToShow() {
+    const asked = this.themeToShow;
+    this.themeToShow = null;
+    return asked;
   }
 
   // Where focus goes once a code leaves the list it was in: the next code.
@@ -226,7 +262,7 @@ export class WorkspaceCategories {
     const chips = [...(chip?.closest('.codes').querySelectorAll('[data-drag]') ?? [])];
     const at = chips.indexOf(chip);
     const next = (chips[at + 1] ?? chips[at - 1])?.dataset.focus;
-    this.focusNext(this.isTileOnly(toId) && next ? next : otherwise);
+    this.focusNext(toId && next ? next : otherwise);
   }
 
   moveCode(code, toId, fromId = null, { travel = true } = {}) {

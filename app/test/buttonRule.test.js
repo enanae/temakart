@@ -27,7 +27,8 @@ test('green says finished and nothing else: no button, choice or open thing wear
 });
 
 test('an open theme keeps its own colour', () => {
-  assert.match(rule('.catTile .catTileName[aria-pressed="true"]'), /var\(--hl/);
+  assert.match(rule('.reviewColName[aria-pressed="true"]'), /var\(--hl/);
+  assert.match(rule('.cat > .name > .themeOpen[aria-expanded="true"]'), /var\(--hl/);
 });
 
 test('coding the sample is the main move only while it is not finished', () => {

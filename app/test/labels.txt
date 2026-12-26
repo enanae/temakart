@@ -1923,3 +1923,8 @@ In a few sentences, for your reader: what the theme is about, what it covers and
 Wrote the central idea of “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action
 Cleared the central idea of “…”	field: audit trail line (Lincoln and Guba 1985; Braun and Clarke 2021), past tense of the action
 Show definitions	field: Krippendorff 2019, coding instructions: the definition of each value, shown where the value is chosen
+No … yet	plain: a note under a category in the check before saving on what it has not got (backlog 12.4)
+The file as it will be saved	plain: heading over the text of the file in the check before saving (backlog 12.4); software: print preview
+The file	plain: the text that will be saved, beside Quotes by student (backlog 12.4)
+Quotes by student	plain: the quotes of the file, one student at a time (plan 7, part 2); field: jigsaw identification (Saunders, Kitzinger and Kitzinger 2015)
+Read and save	plain: opens the text of the file, with Save beside it (backlog 12.4)

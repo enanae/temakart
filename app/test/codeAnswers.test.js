@@ -26,14 +26,14 @@ function workspace(method = { id: 'ta', kind: 'reflexive', called: 'themes', hel
 
 test('the answers shown are those of the code pressed last, and stay while it exists', () => {
   const ws = workspace();
-  const lists = { loose: ['met often'], inOpen: ['no time'] };
+  const lists = { loose: ['met often'], inThemes: ['no time'] };
   assert.equal(codeRead(ws, lists), 'met often', 'before any press: the first code in no theme');
-  assert.equal(codeRead(ws, { loose: [], inOpen: ['no time'] }), 'no time', 'or the first in the open theme');
+  assert.equal(codeRead(ws, { loose: [], inThemes: ['no time'] }), 'no time', 'or the first in a theme');
   ws.codeRead = 'no time';
   assert.equal(codeRead(ws, lists), 'no time');
   ws.codeRead = 'a code merged away';
   assert.equal(codeRead(ws, lists), 'met often');
-  assert.equal(codeRead(ws, { loose: [], inOpen: [] }), null);
+  assert.equal(codeRead(ws, { loose: [], inThemes: [] }), null);
 });
 
 test('a code in the open theme shows words from its answers: its example, or the clearest not shown above it', () => {

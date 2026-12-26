@@ -14,21 +14,13 @@
 .reviewTile .reviewColName{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere} /* plan 4, week 1: a theme name longer than the tile ("Interdisciplinarity on paper") wraps inside it */
 .reviewTile p{margin:0;display:flex;flex-wrap:wrap;gap:0 8px}
 .reviewTile .ruler{flex-basis:100%}
-.catTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:0 0 12px}
-.catTiles + .boardWrap .cats{grid-template-columns:1fr}
-.catTile{min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
-.catTileEnd{min-width:88px;max-width:110px;display:grid;align-items:center;justify-items:end;text-align:right} /* plan 10: Move here stands where the count was, so a tile keeps its size */
-.catTile .catTileName{justify-self:start;font-weight:600;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper));border-color:var(--ink)}
-.catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18)} /* an open theme keeps its own colour */
-.catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
-@media (min-width:1200px){.catTile.newTile{grid-column:span 2}} /* beside the last theme where there is room */
-.catTile.newTile{display:block}
+.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper));border-color:var(--ink)}
+.reviewTile.open{outline:1.5px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.18)} /* an open theme keeps its own colour */
+.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
 .newTile .newTheme > .field{flex:1 1 0;min-width:0}
 .newTile .groupLabel{display:flex;flex:none;flex-wrap:nowrap;gap:6px;align-items:center;white-space:nowrap}.newTile .groupLabel select{width:8.5em}.newTile .btn{flex:none}
 .newTile .formError:empty{display:none}
-.catTile.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px}
 .reviewPanel{display:grid;gap:8px;padding:10px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper));margin-bottom:16px}
 .accountsStep .reviewPanel .reviewList{grid-template-columns:1fr}
 .reviewPanel .reviewList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;align-items:start}

@@ -17,11 +17,13 @@ import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
 import { writesMemosOnCategories } from '../../core/methodChecks.js';
 import { themeDefinitionHtml, wireThemeDefinitions } from './themeDefinition.js';
 import { hasCentralIdea, writesDefinitions, isDescribed } from '../../core/themeTexts.js';
-import { codesIn, studentsNote, categorySize } from './categorySize.js';
+import { codesIn, studentsNote } from './categorySize.js';
+import { codeCount, codeItem, moveHereHtml, alsoHereHtml } from './boardCodes.js';
+import { closedTheme, indent, newThemeRow, themeEnd, themeOpenButton, wireThemeList } from './themeList.js';
 import { duplicatesHtml, wireDuplicates } from './possibleDuplicates.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
-import { hlName, hlStyle, codeTint } from '../highlight.js';
+import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
@@ -29,42 +31,6 @@ import { sideBySide } from '../../core/coders.js';
 import { definesCodes, codesWithDefinitions, wireCodeDefinitions } from './codeDefinitions.js';
 import { codeRead, codesWithWords, codeAnswersHtml, wireCodeAnswers, withThemeAnswers, wireThemeAnswers } from './codeAnswers.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
-
-function codeCount(ws, code) {
-  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
-}
-
-// Design round 9 Dec ("act on the thing, not a form", 12 of 18): once codes
-// are pressed, each theme says "Move here" itself, instead of a menu that
-// names the themes beside it (direct manipulation with a path that needs no
-// dragging: Hutchins, Hollan and Norman 1985). A code in one theme pressed
-// on its own also gets "Also here" where the kind lets a code sit in more
-// than one place. "Move here" takes it out of every theme it was in.
-// Plan 10: the button takes the place of the tile's count, so no tile grows
-// and the pressed code stays where it was pressed; "Also here" stands on the
-// open theme, where its codes and their answers are in view.
-function moving(ws) {
-  const picked = ws.pickedCodes();
-  if (picked.length) return { codes: picked, holders: [] };
-  if (!ws.chosenCode) return null;
-  return { codes: [ws.chosenCode], holders: ws.project.categories.categoriesOf(ws.chosenCode) };
-}
-
-const holds = (m, targetId) => (targetId === 'loose' ? !m.holders.length : m.holders.some((c) => c.id === targetId));
-
-function moveHereHtml(ws, targetId) {
-  const m = moving(ws);
-  if (!m || holds(m, targetId)) return '';
-  const many = m.codes.length > 1;
-  const what = many ? `${m.codes.length} ${ws.project.codeNoun[1]}` : `“${esc(m.codes[0])}”`;
-  return `<button class="btn small moveHere" data-move-here="${targetId}" data-focus="moveHere-${targetId}">Move ${many ? `${m.codes.length} ` : ''}here<span class="srOnly">: ${what}</span></button>`;
-}
-
-function alsoHereHtml(ws, targetId) {
-  const m = moving(ws);
-  if (!m?.holders.length || holds(m, targetId) || rulesFor(ws.project).parents !== 'many') return '';
-  return `<button class="btn small moveHere" data-also-here="${targetId}" data-focus="alsoHere-${targetId}">Also here<span class="srOnly">: “${esc(m.codes[0])}”</span></button>`;
-}
 
 // Design round 57 (expert review D8): where the kind's rules let values
 // exclude each other but not every category is a variable (Mayring's
@@ -74,9 +40,6 @@ function scaleLine(ws, category) {
   if (!rulesFor(ws.project).exclusive || usesVariables(ws.project.method) || placesAccounts(ws.project.method)) return '';
   return `<label class="toggle small scaleLine"><input type="checkbox" data-exclusive="${category.id}" data-focus="exclusive-${category.id}"${category.exclusive ? ' checked' : ''}> One value per answer (scaling)</label>`;
 }
-
-// Options show their level by a dash per level, so the tree reads in a list.
-const indent = (book, category) => '– '.repeat(book.depthOf(category));
 
 // The level name in the method's words (main category, subtheme), shown
 // once the tree of this category has more than one level.
@@ -96,30 +59,6 @@ function groupUnderHtml(ws, category) {
       <option value=""${category.parent ? '' : ' selected'}>(top level)</option>
       ${places.map((c) => `<option value="${c.id}"${category.parent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}
     </select></label>`;
-}
-
-// The category's own codes that are still in the project.
-function codeItem(ws, code) {
-  const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
-  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
-}
-
-// The new-category field stays in view however many codes there are (Ane,
-// 2026-12-04): since plan 2 B1 it is the last tile, beside the categories.
-function newCategoryTile(ws) {
-  const book = ws.project.categories;
-  const under = book.ordered().filter((c) => book.depthOf(c) + 1 < book.maxLevels());
-  const g = groupWords(ws.project.method);
-  const picked = ws.pickedCodes();
-  return `<div class="catTile newTile" role="listitem">
-    <form class="newTheme" id="newCategory">
-      <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
-      ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
-        <option value="">(top level)</option>${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
-      <button class="btn small make" type="submit" data-focus="categoryField">New ${g.one}${picked.length ? ` with ${plural(picked.length, ...ws.project.codeNoun)}` : ''}</button>
-      <p class="formError" id="categoryError" role="alert"></p>
-    </form>
-  </div>`;
 }
 
 // Where the codebook is a step before this one, the codes are written there and
@@ -245,8 +184,9 @@ function categoryCard(ws, category) {
   // Where the memo and the definition are written on the category itself, its
   // codes stay a short list, so those are in sight too.
   const withWords = !definesCodes(ws) && !memoInView;
+  const item = (_, code) => codeItem(ws, code, category);
   const meaning = category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : '';
-  const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : withWords ? codesWithWords(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
+  const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, item) : withWords ? codesWithWords(ws, codes, item) : codes.map((code) => item(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
@@ -258,34 +198,20 @@ function categoryCard(ws, category) {
     </details>`;
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
-    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off">${category.parent ? moveHereHtml(ws, category.id) : ''}${alsoHereHtml(ws, category.id)}</div>
+    <div class="name">${category.parent ? '' : themeOpenButton(ws, category)}<input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off">${alsoHereHtml(ws, category.id)}${category.parent ? moveHereHtml(ws, category.id) : themeEnd(ws, category)}</div>
     ${memoInView ? `<div class="catWork"><div class="catPlain">${work}</div>${memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO)}</div>` : work}
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }
 
-// Plan 2, story B1 (9 Dec): every category is a tile in view (name,
-// counts, key 1-9), so no place to move a code to is off screen (Fitts
-// 1954); the category in focus shows its codes, definition and properties
-// beside the codes in no category (constant comparison, Charmaz 2014).
-function tileHtml(ws, category, n, open) {
-  return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
-    <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
-    <div class="catTileEnd">${moveHereHtml(ws, category.id) || `<span class="small">${esc(categorySize(ws, category))}</span>`}</div>
-  </div>`;
-}
-
-const TILES_KEPT = 12; // this many themes stay in view while the board is scrolled; more would cover it
-
 function board(ws) {
   const { top } = ws.project.categories;
-  const open = top.find((c) => c.id === ws.catFocus) ?? top[0];
   const left = looseCodes(ws);
-  const read = codeRead(ws, { loose: left.loose, inOpen: open ? codesIn(ws, open) : [] });
-  return `<div class="catTiles${top.length <= TILES_KEPT ? ' kept' : ''}" role="list" aria-label="${esc(groupWords(ws.project.method).One)}">${top.map((c, n) => tileHtml(ws, c, n, c === open)).join('')}${newCategoryTile(ws)}</div>
+  const read = codeRead(ws, { loose: left.loose, inThemes: top.flatMap((c) => codesIn(ws, c)) });
+  return `${newThemeRow(ws)}
   <div class="boardWrap bench">
     ${looseBox(ws, left)}
-    <div class="cats pane" data-least-room="340">${open ? categoryCard(ws, open) : `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
+    <div class="cats pane" data-least-room="340" data-list-key="themes">${top.map((c) => (ws.isThemeOpen(c.id) ? categoryCard(ws, c) : closedTheme(ws, c))).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
     ${codeAnswersHtml(ws, read)}
   </div>`;
 }
@@ -435,9 +361,9 @@ function wire(body, ws) {
       $('#categoryField', body).focus();
     }
   });
-  for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
-  for (const button of $$('[data-cat-focus]', body)) button.onclick = () => { ws.catFocus = button.dataset.catFocus; ws.focusNext(button.dataset.focus); ws.render(); };
-  // Keys 1-9 on a code move it (or the pressed codes) to that tile's category.
+  for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag, chip.dataset.focus);
+  wireThemeList(body, ws);
+  // Keys 1-9 on a code move it (or the pressed codes) to that category.
   for (const chip of $$('.loose [data-drag], .cats [data-drag]', body)) chip.addEventListener('keydown', (event) => {
     const target = book.top[Number(event.key) - 1];
     if (!target || event.metaKey || event.ctrlKey || event.altKey) return;

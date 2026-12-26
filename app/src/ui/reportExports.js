@@ -10,7 +10,7 @@ import { withUncheckedCovered, wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
-import { quoteRows, quoteFileTexts, sampleQuote, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
+import { quoteRows, quoteFileTexts, sampleQuote, findingsBlocks, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
@@ -24,7 +24,8 @@ import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { inMethodWords } from '../core/methods.js';
 import { bindChoicePick } from './choicePick.js';
 import { namedIn, LEAVES_OUT } from './leaveOutWho.js';
-import { exportCheckHtml, checkTitle, watchShown } from './exportCheckView.js';
+import { exportCheckHtml, checkTitle, watchShown, READING } from './exportCheckView.js';
+import { goToWrite } from './goToWrite.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -40,7 +41,8 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const titleOfFindings = (project) => productName(project).replace(/,? (?:and|beside) the memos by date$/, '');
 
 // Each export: make(ws, context) returns { files: [{ name, bytes, type }],
-// texts (what the check reads), quoted (answers named beside a group),
+// texts (what the check reads), blocks (what the file says, where the check
+// shows it as it is), quoted (answers named beside a group),
 // held (a few words for the audit trail), sample (a quote as the file
 // names it) }. leaves: a file for readers, which can leave out who said
 // what (LEAVES_OUT); the others are for further work and need the number.
@@ -79,12 +81,13 @@ const EXPORTS = [
     leaves: 'quotes',
     label: 'Findings as text',
     format: 'Text for Word (.txt)',
+    button: 'Read and save',
     short: 'Each category with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
     about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group unless you leave them out. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      const text = findingsText(ws.project, rows, { ...context, title: titleOfFindings(ws.project) });
-      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, sample: sampleQuote(rows), held: plural(rows.length, 'quote') };
+      const blocks = findingsBlocks(ws.project, rows, { ...context, title: titleOfFindings(ws.project) });
+      return { files: [{ name: textName('findings'), bytes: encode(findingsText(blocks)), type: TEXT_TYPE }], blocks, texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), quotes: rows, sample: sampleQuote(rows), held: plural(rows.length, 'quote') };
     },
   },
   {
@@ -240,7 +243,7 @@ function checkOf(ws, entry, context) {
   const groups = leavesOutWho(ws, entry) ? [] : smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
   // What the file quotes and what the person wrote in it, as it will be saved.
   const saved = made.quotes ? fileOf(ws, entry, context) : null;
-  return { words, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [] };
+  return { words, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [], blocks: saved?.blocks ?? null };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
@@ -256,7 +259,7 @@ export function openCheckHtml(ws, context) {
   const entry = chosenOf(ws, formats);
   return exportCheckHtml({
     entry, formats, context,
-    found: checkOf(ws, entry, context),
+    found: checkOf(ws, entry, context), reading: ws.reportReading,
     sample: sampleOf(ws, entry, context),
     leftOut: leavesOutWho(ws, entry),
     embeddings: entry.id === 'answers' && context.vectors ? { on: ws.reportVectors, dims: ws.corpus.vectors[0]?.length ?? 0 } : null,
@@ -275,7 +278,7 @@ export function exportsHtml(ws, context) {
   // check's save buttons (select, then act), not as one door each.
   const buttonHtml = (entry, formats) => {
     const disabled = (entry.id === 'map' && !ws.reportLayout) || formats.every((f) => f.disabled?.(ws));
-    const label = formats.length > 1 ? 'Save' : entry.button ?? 'Save';
+    const label = entry.button ?? 'Save';
     return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
   };
   const items = shown.filter((entry) => !entry.inside).map((entry) => {
@@ -344,6 +347,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       if (!words.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
       ws.reportShown = new Set();
+      ws.reportReading = READING.FILE;
       const left = words.length + groups.length;
       redraw('checkTitle', left ? `${left} things to look at before saving.` : formats.length > 1 ? 'Choose the format to save.' : 'Check before saving.');
     };
@@ -372,6 +376,8 @@ export function wireExports(body, ws, context, after = () => {}) {
       redraw('checkQuotes', 'Removed the quote from the report and from this file. You can choose it again from the answer.');
     };
   }
+  bindChoicePick(body, 'check-reading', (value, focus) => { ws.reportReading = value; redraw(focus); });
+  for (const button of $$('[data-lacks]', body)) button.onclick = () => goToWrite(ws, button.dataset.lacks);
   watchShown(body, ws.reportShown ?? new Set());
   const who = $('#leaveOutWho', body);
   if (who) who.onchange = () => { ws.reportLeaveOutWho = who.checked; redraw('leaveOutWho'); };

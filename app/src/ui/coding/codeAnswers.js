@@ -19,11 +19,11 @@ export const SHOWN = 20; // answers drawn at once: a code of a large project can
 const SHOWN_PER_CODE = 5; // in a theme, so its first codes do not hide the rest
 
 // The code whose answers show: the one pressed last, as long as it exists;
-// before any press, the first code in no theme or in the open theme, so
+// before any press, the first code in no theme or in a theme, so
 // the place is never empty and nothing moves when a code is pressed.
-export function codeRead(ws, { loose, inOpen }) {
+export function codeRead(ws, { loose, inThemes }) {
   const names = ws.project.codesToGroup();
-  return names.find((code) => ws.codeRead && sameName(code, ws.codeRead)) ?? loose[0] ?? inOpen[0] ?? null;
+  return names.find((code) => ws.codeRead && sameName(code, ws.codeRead)) ?? loose[0] ?? inThemes[0] ?? null;
 }
 
 // The words the code stands on in one answer: the coded part, or the whole
