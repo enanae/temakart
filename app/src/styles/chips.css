@@ -8,6 +8,9 @@
 button:is(.code,.chip,.lineChip,.formJump,.formApart){border-color:var(--chipEdge,var(--pencil));cursor:pointer}
 button:is(.code,.chip,.lineChip,.formJump,.formApart):hover{filter:brightness(.96)}
 button:is(.code,.chip,.lineChip,.formJump,.formApart):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Smaller in a list of all themes, so several themes stand in one window (ui/coding/themeList.js). */
+button:is(.cat.closed .code){font-weight:500;font-size:var(--t-foot);min-height:24px;padding:0 5px;border-color:color-mix(in srgb,var(--chipEdge,var(--pencil)) 40%,transparent)}
+button:is(.cat.closed .code.chosen){border-color:var(--ink)}
 /* A code wears the highlighter of the theme holding it wherever it is shown; a code in two
    themes is split in their two colours. */
 .code[data-tint]{--chip:color-mix(in srgb,var(--hl) 40%,var(--paper));--chipEdge:color-mix(in srgb,var(--hl) 60%,var(--ink))}

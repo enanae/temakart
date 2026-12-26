@@ -5,6 +5,7 @@
 // visibility of system status). In the design walk a number without its unit
 // was misread by 15 of 18 simulated users, so the unit always stands.
 import { plural } from './plural.js';
+import { analysisCount } from '../core/report.js';
 import { unmetOnStep } from '../core/methodChecks.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
 import { codebookCounts } from '../core/overview.js';
@@ -40,11 +41,19 @@ const LEFT = {
   readCode: codingLeft,
   codeCards: (ws, step) => (guidelineToRevise(ws, step) ? TO_REVISE : '') || orNone(codebookCounts(ws.project).toDefine, (n) => `${plural(n, ...ws.project.codeNoun)} to define`),
   categories: groupingLeft,
+  report: reportLeft,
   // Charmaz sets no number of answers a focused code must reach, so this is
   // said as it is, not as something missing (grounded theory teacher).
   focusedCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `${plural(n, 'answer')} with no focused code`) : ''; },
   selectiveCoding: (ws, step) => { const count = countOfStep(ws, step); return count ? orNone(count.of - count.done, (n) => `${plural(n, 'answer')} not coded for the core`) : ''; },
 };
+
+// Said once the writing has begun: before that the report is simply ahead.
+function reportLeft(ws) {
+  const count = analysisCount(ws.project);
+  const g = groupWords(ws.project.method);
+  return count?.done ? orNone(count.of - count.done, (n) => `${plural(n, g.one, g.many)} without analysis text`) : '';
+}
 
 // A step counted by its source: "1,063 cells to chart".
 const TO_DO = { newCodesCurve: 'not saturated', defineCategories: 'to write about', condensation: 'to condense', frameworkMatrix: 'to chart' };

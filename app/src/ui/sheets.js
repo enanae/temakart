@@ -24,6 +24,9 @@ export const sheetOverWork = () => sheetsAtSide() && !sheetBeside();
 
 let open = null; // { close, sheet }: the sheet open now and how to close it
 
+// Closes the sheet open now, when what was pressed in it leads elsewhere.
+export const closeSheet = () => open?.close();
+
 const forget = () => {
   open = null;
   globalThis.document?.body.classList.remove('sheetOpen');

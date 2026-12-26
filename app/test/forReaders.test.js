@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { recognisable, DATA } from './lib/recognisable.js';
 import { lettersFor, quotesNote, whoWords, withoutWho } from '../src/core/forReaders.js';
-import { quoteRows, quotesSheet, findingsText, sampleQuote } from '../src/core/reportFiles.js';
+import { quoteRows, quotesSheet, findingsBlocks, findingsText, sampleQuote } from '../src/core/reportFiles.js';
 import { matrixWorkbook } from '../src/core/frameworkMatrix.js';
 import { studiedWordTables, studiedWordsWorkbook } from '../src/core/studiedWords.js';
 import { codebookSheets, trailText } from '../src/core/reportTables.js';
@@ -32,7 +32,7 @@ function filesForReaders(leaveOutWho) {
   project.matrix.set('REC-05', code, 'Explains terms at work, like Student 4');
   const matrix = matrixWorkbook(project, with_);
   return {
-    findings: findingsText(project, rows, { ...with_, title: 'Themes' }),
+    findings: findingsText(findingsBlocks(project, rows, { ...with_, title: 'Themes' })),
     quotes: flat([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames, leaveOutWho) }]),
     matrix: flat(matrix.sheets),
     words: flat(studiedWordsWorkbook(project, tables, with_).sheets),

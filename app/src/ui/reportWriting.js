@@ -16,7 +16,7 @@ import { plural } from './plural.js';
 import { hlName, hlStyle } from './highlight.js';
 import { memoWhen } from './memoBlock.js';
 import { writingWords, groupWords, levelName } from '../core/methods.js';
-import { mainOf, MAIN } from '../core/report.js';
+import { writesAnalysis } from '../core/report.js';
 import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../core/analysis.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { sameName } from '../core/names.js';
@@ -52,7 +52,7 @@ export function writesHere(ws) {
   const { project } = ws;
   if (condensing(ws)) return project.categories.categories.length > 0;
   if (findingSubjects(project).length) return true;
-  return Boolean(project.method && writingWords(project.method) && mainOf(project) !== MAIN.WORDS && project.categories.categories.length);
+  return writesAnalysis(project) && project.categories.categories.length > 0;
 }
 
 // Malterud's step 3 (Condensation): the same page shows only the
@@ -251,7 +251,7 @@ function emptyAnswers(ws, holder) {
   const subject = subjectOf(ws, holder.id);
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
-  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
+  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'Written from the memos, without coded answers.';
   if (placesAccounts(ws.project.method)) return 'No answers left to quote: each is a quote already, or no account is placed here yet.';
   return ws.project.words('No coded answers left to quote: each is a quote already, or none has its codes yet.');
 }
@@ -444,16 +444,17 @@ function wireSide(side, ws, known, openAnswer) {
 
 // The step list under Writing up (design guidelines IV): each theme with
 // how much of its analysis is written; the first with none is the main move.
+// A number of words and no tick: a few words are not a finished text (12.4).
 export function writingThings(ws) {
   if (!writesHere(ws)) return [];
   const findings = condensing(ws) ? [] : findingHolders(ws).map(({ holder }) => {
     const words = wordCount(holder);
-    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
+    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: words ? null : [0, 1], colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
   });
   const groups = condensing(ws) ? condensable(ws.project) : ws.project.categories.ordered();
   return [...findings, ...groups.map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
-    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
+    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: words ? null : [0, 1], colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   })];
 }
 

@@ -127,7 +127,10 @@ export function countScreen() {
   // folds are one door learnt once, not one per category (8 on a real-size
   // project). Folds and menus outside such a list each still count.
   const closedFolds = stops(summaries);
-  const closedMenus = stops(menus);
+  // The grouping board's themes are such a list too (backlog 12.3): nine
+  // closed themes are one door. What is folded inside a theme still counts.
+  const themeDoors = menus.filter((el) => el.matches('.themeOpen'));
+  const closedMenus = stops(menus.filter((el) => !themeDoors.includes(el))) + Math.min(themeDoors.length, 1);
 
   return {
     wordsInView,

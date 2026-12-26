@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { analysisOf, hasAnalysis, setText, placeQuote, unplaceQuote, addParagraph, placedQuotes, wordCount } from '../src/core/analysis.js';
-import { quoteRows, findingsText, findingsFileTexts } from '../src/core/reportFiles.js';
+import { quoteRows, findingsBlocks, findingsText, findingsFileTexts, LACKS } from '../src/core/reportFiles.js';
+import { analysisCount } from '../src/core/report.js';
 import { projectTexts } from '../src/core/deidentify.js';
 import { writingWords } from '../src/core/methods.js';
 import { buildParagraphUnits } from '../src/core/units.js';
@@ -98,7 +99,7 @@ test('findings as text: the analysis with quotes in place, cited; quotes not pla
   placeQuote(theme, q1.id);
   setText(theme, 2, 'This held across faculties.');
   const rows = quoteRows(p, context);
-  const text = findingsText(p, rows, { title: 'Themes with quotes', groupNames: ['Fakultet'] });
+  const text = findingsText(findingsBlocks(p, rows, { title: 'Themes with quotes', groupNames: ['Fakultet'] }));
   assert.match(text, /SHARED WORDS TAKE TIME\r\nCodes: shared words\r\n\r\nStudents describe the first weeks as spent agreeing on words\.\r\n\r\n“Vi manglet et felles vokabular\.” \(Student \d+, s1, Fakultet: HF\)\r\n\r\nThis held across faculties\.\r\n\r\nQuotes not in the analysis text:\r\n\r\n“Kari forklarte/);
   assert.ok(findingsFileTexts(p, rows).some((t) => t.where === 'analysis of a category'));
 });
@@ -106,8 +107,32 @@ test('findings as text: the analysis with quotes in place, cited; quotes not pla
 test('a theme with an analysis and no quotes is still in the findings', () => {
   const { p, theme } = project();
   setText(theme, 0, 'Only words of my own.');
-  const text = findingsText(p, quoteRows(p, context), { title: 'Themes', groupNames: [] });
+  const text = findingsText(findingsBlocks(p, quoteRows(p, context), { title: 'Themes', groupNames: [] }));
   assert.match(text, /SHARED WORDS TAKE TIME[\s\S]*Only words of my own\./);
+});
+
+test('what a theme has not got yet is noted for the person, and never in the file', () => {
+  const { p, theme } = project();
+  const blocks = findingsBlocks(p, quoteRows(p, context), { title: 'Themes', groupNames: [] });
+  const [note] = blocks.filter((b) => b.kind === LACKS);
+  assert.equal(note.categoryId, theme.id);
+  assert.ok(note.parts.includes('analysis text') && note.parts.includes('quote'));
+  assert.doesNotMatch(findingsText(blocks), /undefined|analysis text/);
+});
+
+test('the check before saving also reads what is written about a theme without quotes', () => {
+  const { p, theme } = project();
+  theme.difference = 'What the group agreed on.';
+  const texts = findingsFileTexts(p, quoteRows(p, context)).map((t) => t.text);
+  for (const text of [theme.name, theme.difference, ...theme.codes]) assert.ok(texts.includes(text), text);
+});
+
+test('the report counts the themes that have analysis text', () => {
+  const { p, theme } = project();
+  const before = analysisCount(p);
+  assert.equal(before.done, 0);
+  setText(theme, 0, 'Something.');
+  assert.deepEqual(analysisCount(p), { done: 1, of: before.of });
 });
 
 test('methods that write an analysis per theme, and Malterud\'s condensate where a kind asks for it', () => {

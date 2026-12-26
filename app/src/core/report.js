@@ -5,7 +5,8 @@
 // copied, quotes are drawn from the answers when shown.
 import { sameName } from './names.js';
 import { placesAccounts } from './accounts.js';
-import { methodById, kindOf } from './methods.js';
+import { methodById, kindOf, writingWords } from './methods.js';
+import { analysisTexts } from './analysis.js';
 
 // The product each method ends in, as its authors name it (epic D0). The
 // key is the method's profile (a kind of thematic analysis has its own); a
@@ -82,6 +83,17 @@ const LEADS = { gt: ['relations'], abd: ['surprises', 'explanations'], gtComputa
 const KIND_LEADS = { mayringDeductive: ['counts'] };
 export const leadOf = (project) => KIND_LEADS[project.method?.kind] ?? LEADS[profileOf(project)] ?? [];
 export const mainOf = (project) => MAINS[profileOf(project)] ?? MAIN.GROUPS;
+
+// Whether the report has an analysis text for each of its categories.
+export const writesAnalysis = (project) => Boolean(project.method && writingWords(project.method)) && mainOf(project) !== MAIN.WORDS;
+
+// How many categories have analysis text: { done, of }, or null where the
+// method writes none. A fact to go by, never a judgement that it is enough.
+export function analysisCount(project) {
+  const { categories } = project.categories;
+  if (!writesAnalysis(project) || !categories.length) return null;
+  return { done: categories.filter((c) => analysisTexts(c).length).length, of: categories.length };
+}
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 

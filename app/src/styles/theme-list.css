@@ -1,0 +1,25 @@
+/* Every theme with all its codes in one list (ui/coding/themeList.js) */
+.newThemeRow{margin:0 0 12px}
+@media (min-width:1024px){.newThemeRow{position:sticky;top:0;z-index:4;background:var(--paper);padding-block:4px;margin-block:-4px 8px}} /* name a theme while the board is scrolled */
+.cat.closed{border-color:color-mix(in srgb,var(--hl,var(--line)) 60%,var(--ink) 15%);padding:6px 10px 8px;gap:4px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
+.boardWrap > .cats > .cat.closed > .name{margin:-6px -10px 0;padding:4px 10px 2px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
+.themeOpen{flex:0 1 auto;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;font-weight:600}
+.themeOpen::before{content:"▸" / "";margin-right:6px;font-size:12px}
+.cat > .name > .themeOpen[aria-expanded="true"]{flex:none;background:color-mix(in srgb,var(--hl,var(--lblue)) 60%,var(--paper))} /* an open theme keeps its own colour */
+.themeOpen[aria-expanded="true"]::before{content:"▾" / "";margin-right:0}
+.themeOpen[aria-expanded="true"]::after{content:none}
+.themeOpen kbd{margin:0 6px 0 0}.themeOpen[aria-expanded="true"] kbd{margin:0 0 0 6px}
+.themeEnd{flex:none;margin-left:auto;min-width:88px;min-height:32px;display:grid;align-items:center;justify-items:end;text-align:right;font-weight:400} /* Move here stands where the size was, so nothing moves */
+.cat.closed .codes{gap:2px 3px}
+.cat.closed .themeOpen{min-height:30px;padding-block:2px}
+.closedCodes{display:grid;gap:6px}
+.closedSub{display:grid;gap:4px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--hl,var(--line)) 60%,var(--paper))}
+.closedSub.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+/* On a phone the themes come first and closed ones are their names only: the places to move a code to, in reach. */
+@media (max-width:860px){.closedCodes{display:none}.boardWrap > .cats{order:-1}}
+.cat.closed .moveHere{min-height:32px;padding-block:2px}
+@media (max-width:860px){.newThemeRow .newTheme{flex-wrap:wrap}.newThemeRow .newTheme > .field{flex:1 1 100%}}
+.themeNames{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 10px}
+.themeNames .btn{min-height:26px;padding:1px 8px;font-size:var(--t-foot);font-weight:500}
+.themeNames .btn.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+@media (max-width:1023px){.themeNames{display:none}} /* there the list is the names */

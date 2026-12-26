@@ -110,7 +110,8 @@ const SLACK = 8; // px: content this little taller than the room is not worth a 
 const kept = new Map(); // where each list was scrolled to, so a redraw keeps the place
 const seen = new WeakSet();
 // The same list drawn again (same step, same first row) keeps its place; another group of answers starts at its top.
-const keyOf = (list) => `${location.hash}|${LONG_LIST_SELECTORS.find((s) => list.matches(s))}|${(list.firstElementChild?.textContent ?? '').slice(0, 60)}`;
+// A list whose first row changes as it is worked on names itself (data-list-key).
+const keyOf = (list) => `${location.hash}|${LONG_LIST_SELECTORS.find((s) => list.matches(s))}|${list.dataset.listKey ?? (list.firstElementChild?.textContent ?? '').slice(0, 60)}`;
 
 // Only what sits under the list in its column needs room; a sibling
 // beside it (the codebook's entry next to its list) does not (round 13).

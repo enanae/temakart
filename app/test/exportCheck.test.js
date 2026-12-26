@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { wordsLeft, smallGroups, quotesByStudent, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
-import { exportCheckHtml, checkTitle } from '../src/ui/exportCheckView.js';
+import { exportCheckHtml, checkTitle, READING } from '../src/ui/exportCheckView.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../src/core/reportFiles.js';
 import { findWords, projectTexts } from '../src/core/deidentify.js';
 import { buildParagraphUnits } from '../src/core/units.js';
@@ -116,4 +116,19 @@ test('no file promises that every identifying detail is a placeholder', () => {
   const files = ['reportFiles', 'reportTables', 'refiQda', 'frameworkMatrix'].map((f) => readFileSync(new URL(`../src/core/${f}.js`, import.meta.url), 'utf8'));
   for (const source of files) assert.doesNotMatch(source, /details that could identify a student are shown/);
   assert.match(quotesText(quoteRows(project(), context), { title: 'T', groupNames: [] }), /it does not look for details that together point to one student/);
+});
+
+test('the findings show as the file that is saved, with what is missing as a button on the side of the person', () => {
+  const blocks = [{ kind: 'title', text: 'Themes' }, { kind: 'heading', text: 'TIME' }, { kind: 'text', text: 'What I found.' }, { kind: 'lacks', categoryId: 'c1', parts: ['definition', 'quote'] }];
+  const check = (reading, quotes = []) => exportCheckHtml({
+    entry: { id: 'quotesText', format: 'Text' }, formats: [{ id: 'quotesText', format: 'Text' }], context: { answers: [], groupNames: [] },
+    found: { words: [], groups: [], quotes, texts: [], blocks }, reading, sample: null, leftOut: false, embeddings: null, g: { one: 'theme', many: 'themes' },
+  });
+  const file = check(READING.FILE);
+  assert.match(file, /What I found\./);
+  assert.match(file, /data-lacks="c1"[^>]*>No definition or quote yet</);
+  assert.match(file, /1 theme with something missing/);
+  assert.doesNotMatch(file, /Quotes by student/, 'no choice without quotes');
+  const quotes = [{ quoteId: 'q1', quote: 'Jeg sa det.', student: 'Student 001', personId: 'p1', groups: [], answer: { id: 'a1' } }];
+  assert.match(check(READING.STUDENTS, quotes), /Jeg sa det\./);
 });

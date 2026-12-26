@@ -11,6 +11,9 @@ import { FINAL_TEST } from '../core/finalTest.js';
 import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
 import { guidelineRevisionDue } from '../core/revision.js';
+import { groupWords } from '../core/methodWords.js';
+import { analysisCount } from '../core/report.js';
+import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
@@ -297,6 +300,13 @@ function sampleLeft(ws) {
   return done < of ? `first sample: ${done} of ${of}` : '';
 }
 
+// The report's own count, instead of the count of the step before it (backlog
+// 12.4). No tick at the end: having text does not make a report finished.
+function writtenLine(method, { done, of }) {
+  const g = groupWords(method);
+  return `<span class="srBar" aria-hidden="true"><span style="width:${((done / of) * 100).toFixed(1)}%"></span></span><b>${done} of ${plural(of, g.one, g.many)} ${of === 1 ? 'has' : 'have'} analysis text</b>`;
+}
+
 function markStepRule(container, ws, step, input = -1) {
   const head = $('#stepHead', container);
   let line = $('#stepRule', container);
@@ -315,7 +325,8 @@ function markStepRule(container, ws, step, input = -1) {
   } catch { /* counts not ready yet */ }
   const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) : '';
   let rule = stepRule(ws.project.method, count) || firstFew;
-  if (!rule || !head) { line?.remove(); return; }
+  const written = step.tool === 'report' && matchMedia(WIDE).matches ? analysisCount(ws.project) : null;
+  if (!(rule || written) || !head) { line?.remove(); return; }
   // On a later step the line gives the earlier step's count only: its rule
   // is on that step, and the step list shows it left behind (plan 4 week 2
   // walk: a rule about step 6 on the Report read as the Report's own).
@@ -327,6 +338,7 @@ function markStepRule(container, ws, step, input = -1) {
     line.className = 'stepRule small';
     $('.stepMoves', head).append(line);
   }
+  if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
   if (firstFew) { line.textContent = firstFew; line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
@@ -430,6 +442,7 @@ export function watchWidth(redraw) {
 export function markRailThings(container, ws) {
   const row = $(`.routeStep[data-step="${ws.routeNav.current}"]`, container)?.parentElement;
   if (row?.querySelector('.railThings')) markThings(container, ws, row);
+  if (ws.routeNav.step?.tool === 'report') markStepRule(container, ws, ws.routeNav.step); // its count follows the writing
 }
 
 // Plan 4, week 2 (19 users, week 1: a skipped step showed only as a missing

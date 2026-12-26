@@ -98,7 +98,7 @@ export function findingsHtml(ws) {
 
 export function wireFindings(body, ws) {
   for (const button of $$('[data-home-theme]', body)) button.onclick = () => {
-    ws.catFocus = button.dataset.homeTheme;
+    ws.openTheme(button.dataset.homeTheme);
     ws.categoryView = 'board';
     ws.openStepWithTab('categories');
   };
