@@ -64,10 +64,12 @@ test('the route check fails a screen with more than one main move', () => {
 // Round 14: an empty memo field without a placeholder took the fill from
 // Next interview on Familiarisation.
 test('an empty field never makes its submit button the main move', () => {
-  const field = (value) => ({ type: 'textarea', value });
-  const submit = (value) => ({ disabled: false, closest: () => null, getClientRects: () => [1], form: { querySelectorAll: () => [field(value)] } });
+  const field = (value, sent) => ({ type: 'textarea', value, dataset: { sent } });
+  const submit = (value, sent) => ({ disabled: false, closest: () => null, getClientRects: () => [1], form: { querySelectorAll: () => [field(value, sent)] } });
   const next = { disabled: false, closest: () => null, getClientRects: () => [1] };
-  const root = (value) => ({ querySelectorAll: (sel) => (sel === TYPED ? [submit(value)] : sel === '#famNext' ? [next] : []) });
+  const root = (value, sent) => ({ querySelectorAll: (sel) => (sel === TYPED ? [submit(value, sent)] : sel === '#famNext' ? [next] : []) });
   assert.equal(pickMainMove(root('')), next);
   assert.notEqual(pickMainMove(root('a first idea')), next);
+  assert.equal(pickMainMove(root('a search', 'a search')), next, 'text that has been sent is no longer the next move');
+  assert.notEqual(pickMainMove(root('another search', 'a search')), next);
 });

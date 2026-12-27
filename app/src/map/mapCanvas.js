@@ -60,27 +60,33 @@ export function prepare(canvas) {
   return { g, width, height };
 }
 
-// look(i): { kind: 'unread' | 'read' | 'marked' | 'faint', fill? }.
+const MARK = 1.8; // times the radius of a plain dot
+const SMALL_MARK = 1.35;
+
+// look(i): { kind: 'unread' | 'read' | 'marked' | 'faint' | 'outside', fill?, small? }.
 // 'marked' dots are bigger, filled with fill (a theme's colour or the
 // highlighter) and edged in ink; 'faint' dots are the other groups in a
-// small multiple (view B).
+// small multiple (view B), or the answers outside the set that is shown.
+// 'outside' dots were not searched: a faint ring, so that they are not taken
+// for answers the search passed over.
+// small: a marked dot that is no bigger than it has to be, where many are.
 export function drawDots(g, dots, look, { radius = 2.6 } = {}) {
   const ink = cssVar('--ink');
   const pencil = cssVar('--pencil');
   const faint = cssVar('--line');
   const marked = [];
   dots.forEach((d, i) => {
-    const { kind, fill } = look(i);
-    if (kind === 'marked') { marked.push([d, fill]); return; }
+    const { kind, fill, small } = look(i);
+    if (kind === 'marked') { marked.push([d, fill, small ? SMALL_MARK : MARK]); return; }
     g.beginPath();
     g.arc(d.x, d.y, radius, 0, Math.PI * 2);
-    if (kind === 'unread') { g.strokeStyle = pencil; g.lineWidth = 1; g.stroke(); }
+    if (kind === 'unread' || kind === 'outside') { g.strokeStyle = kind === 'unread' ? pencil : faint; g.lineWidth = 1; g.stroke(); }
     else { g.fillStyle = kind === 'faint' ? faint : ink; g.fill(); }
   });
   // Marked dots go on top, so a theme is never hidden under other dots.
-  for (const [d, fill] of marked) {
+  for (const [d, fill, size] of marked) {
     g.beginPath();
-    g.arc(d.x, d.y, radius * 1.8, 0, Math.PI * 2);
+    g.arc(d.x, d.y, radius * size, 0, Math.PI * 2);
     g.fillStyle = fill;
     g.fill();
     g.strokeStyle = ink;

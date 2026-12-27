@@ -5,12 +5,12 @@
 .viewSlot .keyHint{margin-left:6px}
 .wholeMap{display:grid;gap:10px}
 .mapMain{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
-.mapBox{position:relative;height:min(68vh,600px);min-height:300px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.mapBox{position:relative;height:min(64vh,600px);min-height:300px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
 .mapBox canvas{display:block;width:100%;height:100%;border-radius:var(--r);cursor:pointer}
 .mapBox canvas:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #mapState{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:20px;text-align:center;pointer-events:none}
 #mapState:empty{display:none}
-.mapSide{height:min(68vh,600px);min-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--panel);display:grid;align-content:start;gap:10px}
+.mapSide{height:min(64vh,600px);min-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--panel);display:grid;align-content:start;gap:10px}
 .mapSide h3{font-size:var(--t-body);margin:6px 0 0}
 .mapPicked{display:grid;gap:8px}
 .mapPicked .t{margin:0;line-height:1.5}
@@ -42,3 +42,24 @@
 .mapAreaList li{display:grid;gap:2px}
 /* Round 5, S11: on narrow screens the list of clusters grows with its content instead of scrolling inside a box */
 @media (max-width:860px){.areaMap .mapSide{height:auto;max-height:none;overflow:visible}}
+/* Design round of 27 Dec: a search, and the person's own themes and codes, beside the map. */
+.mapSide{position:relative}
+.mapSide p,.mapSide h3,.mapHonest{margin:0}
+.mapWays{display:grid;gap:10px;justify-items:start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.mapSearch{display:flex;gap:8px;width:100%}
+.mapSearch .field{flex:1 1 0;min-width:0}
+.mapSearch .btn{min-height:44px}
+.mapSetChips{display:flex;flex-wrap:wrap;gap:6px}
+.mapSetChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--pencil);border-radius:var(--r);background:var(--paper);color:var(--ink);font:600 var(--t-sub)/1.25 "Figtree",system-ui,sans-serif;text-align:left;cursor:pointer}
+.mapSetChip:hover{border-color:var(--ink);background:var(--hover)}
+.mapSetChip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mapSetChip.on{background:var(--shown);border-color:var(--ink)}
+.mapSetChip i{flex:none;width:12px;height:12px;border:1px solid var(--ink);border-radius:var(--round);background:var(--hl,var(--yellow))}
+.mapSide .n{color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
+.mapLoose summary{cursor:pointer;font-weight:600;font-size:var(--t-sub);margin-bottom:8px}
+.mapSide > .btn.small{justify-self:start}
+.mapNearList li{display:grid;gap:6px;justify-items:start}
+.mapNear.whole{grid-template-columns:minmax(0,1fr)}
+.mapNear.whole .t{display:block}
+.mapSide .error:empty{display:none}
+@media (pointer:coarse){.mapSetChip{min-height:44px}}

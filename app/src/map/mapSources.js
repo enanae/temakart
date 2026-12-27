@@ -9,6 +9,8 @@
 //   closest(i)     the model's 5 closest [[index, similarity]], or null
 //                  when they are hidden (coding blind)
 //   open(i)        read this one in the list
+//   sets           whether the panel offers a search and the person's own
+//                  themes and codes (mapSets.js)
 import { cssVar } from '../ui/dom.js';
 import { shownHtml } from '../ui/shownText.js';
 import { markedHtml } from '../ui/coding/parts.js';
@@ -37,6 +39,7 @@ export function paragraphSource(ws, metaLine) {
     meta: (i) => metaLine(ws, corpus.unit(i)),
     closest: (i) => corpus.neighboursOf(i, { count: CLOSEST }),
     open: (i) => ws.go(i),
+    sets: false,
   };
 }
 
@@ -51,7 +54,7 @@ export function answerSource(ws) {
     count: ws.answers.length,
     current: ws.current,
     look(i) {
-      if (ws.project.codes.codesOf(ws.answers[i].id).length) return { kind: 'marked', fill: cssVar('--yellow') };
+      if (ws.project.codes.codesOf(ws.answers[i].id).length) return { kind: 'marked', fill: cssVar('--yellow'), small: true };
       return { kind: ws.isRead(i) ? 'read' : 'unread' };
     },
     legend: 'coded',
@@ -60,5 +63,6 @@ export function answerSource(ws) {
     meta: (i) => [ws.studentName(i), ws.corpus.questionName(ws.answers[i].question)].filter(Boolean).join(' · '),
     closest: (i) => (blind() ? null : ws.similarTo(i).slice(0, CLOSEST)),
     open: (i) => ws.go(i),
+    sets: !ws.sampleBlind, // the reliability sample is coded from the codebook alone
   };
 }
