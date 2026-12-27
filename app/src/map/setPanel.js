@@ -68,10 +68,18 @@ export function codesHtml(ws, i, set) {
   return `<span class="small mapCoded">${codes.length > 1 ? 'Codes' : 'Code'}: ${words.join(', ')}</span>`;
 }
 
+// Under each found answer, so that it says which answer gets the code (blind
+// comparison, 27 Dec 2026: “Use this code” above them all was read as coding
+// every one).
+function applyWords(ws, code, i) {
+  if (!code) return ws.project.words('Apply code');
+  return ws.project.codes.hasCode(ws.answers[i].id, code) ? `Coded “${code}”` : ws.project.words`Apply code “${code}”`;
+}
+
 function rowHtml(ws, source, set, i, k) {
-  const has = set.code && ws.project.codes.hasCode(ws.answers[i].id, set.code);
-  const apply = set.code && !has
-    ? ws.project.words`<button type="button" class="btn small apply" data-set-apply="${i}" data-focus="set-apply-${k}">Apply code “${esc(set.code)}”</button>`
+  const idle = !set.code || ws.project.codes.hasCode(ws.answers[i].id, set.code);
+  const apply = set.kind === 'search'
+    ? `<button type="button" class="btn small apply" data-set-apply="${i}" data-focus="set-apply-${k}"${idle ? ' disabled' : ''}>${esc(applyWords(ws, set.code, i))}</button>`
     : '';
   return `<li data-dot="${i}"><button type="button" class="mapNear whole" data-pick="${i}" data-focus="set-row-${k}"><span><span class="t">${set.kind === 'search' ? foundTextHtml(ws, ws.search, i) : source.textHtml(i)}</span>
       <span class="small">${esc(source.meta(i))}</span>${codesHtml(ws, i, set)}</span></button>${apply}</li>`;
@@ -103,8 +111,7 @@ function ownSetHtml(ws, source, set) {
 }
 
 function codeFieldHtml(ws, set) {
-  return `<form class="answerSearch" id="mapCodeForm"><input class="field" id="mapCodeField" data-focus="mapCodeField" type="text" aria-label="${ws.project.words('Code to apply')}" placeholder="${ws.project.words('Code to apply')}" value="${esc(set.code ?? '')}" data-sent="${esc(set.code ?? '')}">
-      <button class="btn small" type="submit">Use this code</button></form><p class="small error" id="mapCodeError" role="alert"></p>`;
+  return `<form class="answerSearch" id="mapCodeForm"><input class="field" id="mapCodeField" data-focus="mapCodeField" type="text" aria-label="${ws.project.words('Code to apply')}" placeholder="${ws.project.words('Code to apply')}" value="${esc(set.code ?? '')}"></form><p class="small error" id="mapCodeError" role="alert"></p>`;
 }
 
 function searchSetHtml(ws, source, set) {
@@ -162,6 +169,18 @@ function wireCodeField(side, ws, redraw) {
   if (!form) return;
   const field = $('#mapCodeField', form);
   attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'));
+  // The buttons under the answers follow what is typed; Enter goes to the first.
+  field.oninput = () => {
+    const typed = field.value.trim();
+    const code = asksBeforeAdding(ws, typed) ? null : ws.project.findCode(typed) ?? (typed || null);
+    ws.mapSet.code = code;
+    $('#mapCodeError', side).textContent = '';
+    for (const button of $$('[data-set-apply]', side)) {
+      const i = Number(button.dataset.setApply);
+      button.disabled = !code || ws.project.codes.hasCode(ws.answers[i].id, code);
+      button.textContent = applyWords(ws, code, i);
+    }
+  };
   form.onsubmit = (event) => {
     event.preventDefault();
     const typed = field.value.trim();
@@ -169,12 +188,7 @@ function wireCodeField(side, ws, redraw) {
       $('#mapCodeError', side).textContent = `“${typed}” is not in the codebook. Choose a code that is.`;
       return;
     }
-    ws.mapSet.code = typed ? ws.project.findCode(typed) ?? typed : null;
-    redraw('mapCodeField');
-    if (!typed) return;
-    $('[data-set-apply]', side)?.focus({ preventScroll: true });
-    const left = ws.mapSet.found.filter((i) => !ws.project.codes.hasCode(ws.answers[i].id, ws.mapSet.code)).length;
-    ws.say(`${left} of the ${ws.mapSet.found.length} answers do not have “${ws.mapSet.code}”.`);
+    if (typed) $('[data-set-apply]:not(:disabled)', side)?.focus({ preventScroll: true });
   };
 }
 

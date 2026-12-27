@@ -142,8 +142,8 @@ function codePicker(ws, codes, code, patterns = [], pattern = null) {
 
 // What the list is, in one line above the answer.
 function sourceLine(ws, code, source) {
-  if (source.kind === 'search') return `<p class="small">Answers without “${esc(code)}”, most similar to ${searchedWith(true, source.coded)} first.</p>`;
-  return '';
+  const order = source.kind === 'search' ? `, most similar to ${searchedWith(true, source.coded)} first` : '';
+  return `<p class="small">Answers without “${esc(code)}”${order}, among ${ws.includedAnswers({ wholeFile: true })}.</p>`;
 }
 
 function suggestionHtml(ws, code, list, hidden, source) {

@@ -83,10 +83,12 @@ const LEGEND_DOT = {
 // What the dots mean now: a set and all other answers, or how far the
 // person has come.
 function legendHtml(source, set) {
-  if (!set) return `${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}`;
+  const all = `All ${plural(source.count, source.unit)}:`;
+  const sampled = Array.from({ length: source.count }, (_, i) => i).some(source.outside);
+  if (!set) return `${all} ${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}${sampled ? ` ${LEGEND_DOT.outside} not in the first sample` : ''}`;
   const shown = set.kind === 'search' ? 'found by your search' : esc(set.name);
   const outside = set.searched ? ` ${LEGEND_DOT.outside} not in the first sample, so not searched` : '';
-  return `${LEGEND_DOT.marked(set.colour)} ${shown} ${LEGEND_DOT.other} other answers${outside}`;
+  return `${all} ${LEGEND_DOT.marked(set.colour)} ${shown} ${LEGEND_DOT.other} other answers${outside}`;
 }
 
 // G6: what the map can and cannot show, with this file's own figure. The
@@ -114,7 +116,7 @@ function closestList(ws, source, picked, positions) {
       <span class="small">${closenessLabel(similarity)} · ${esc(source.meta(j))}</span>
       ${far ? '<span class="tag far">far apart on the map</span>' : ''}</span></button></li>`;
   }).join('');
-  return `<h3>The ${closest.length} most similar from other students</h3><ol class="mapNearList">${items}</ol>`;
+  return `<h3>The ${closest.length} most similar from other students</h3>${source.among ? `<p class="small">Among ${source.among}.</p>` : ''}<ol class="mapNearList">${items}</ol>`;
 }
 
 function answerPanel(ws, source, positions, set) {

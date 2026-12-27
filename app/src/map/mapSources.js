@@ -8,6 +8,8 @@
 //   meta(i)        who and which question
 //   closest(i)     the model's 5 closest [[index, similarity]], or null
 //                  when they are hidden (coding blind)
+//   among          which answers those come from, in words, or null
+//   outside(i)     whether dot i is not among them (a first sample)
 //   open(i)        read this one in the list
 //   sets           whether the panel offers a search and the person's own
 //                  themes and codes (mapSets.js)
@@ -38,6 +40,8 @@ export function paragraphSource(ws, metaLine) {
     textHtml: (i) => shownHtml(ws.project, corpus.unit(i)),
     meta: (i) => metaLine(ws, corpus.unit(i)),
     closest: (i) => corpus.neighboursOf(i, { count: CLOSEST }),
+    among: null,
+    outside: () => false,
     open: (i) => ws.go(i),
     sets: false,
   };
@@ -47,6 +51,7 @@ export function paragraphSource(ws, metaLine) {
 // with the highlighter. While coding blind, the closest answers stay hidden
 // here too, as beside the answer.
 export function answerSource(ws) {
+  const outside = (i) => !ws.inSample(ws.answers[i].personId);
   const blind = () => ws.sampleBlind || (ws.project.help !== HELP.WHILE && !ws.project.similarOpen);
   return {
     request: () => answerMapRequest(ws.corpus, ws.answers, ws.vectors),
@@ -55,13 +60,16 @@ export function answerSource(ws) {
     current: ws.current,
     look(i) {
       if (ws.project.codes.codesOf(ws.answers[i].id).length) return { kind: 'marked', fill: cssVar('--yellow'), small: true };
-      return { kind: ws.isRead(i) ? 'read' : 'unread' };
+      if (ws.isRead(i)) return { kind: 'read' };
+      return { kind: outside(i) ? 'outside' : 'unread' };
     },
     legend: 'coded',
     legendFill: '--yellow',
     textHtml: (i) => markedHtml(ws, ws.answers[i]),
     meta: (i) => [ws.studentName(i), ws.corpus.questionName(ws.answers[i].question)].filter(Boolean).join(' · '),
     closest: (i) => (blind() ? null : ws.similarTo(i).slice(0, CLOSEST)),
+    among: ws.includedAnswers(),
+    outside,
     open: (i) => ws.go(i),
     sets: !ws.sampleBlind, // the reliability sample is coded from the codebook alone
   };
