@@ -62,7 +62,7 @@ test('comparing opens the most used code with all its answers, and Next code goe
   assert.equal($('#underTitle').textContent, 'useful');
   press($('#nextCode'));
   assert.equal($('#underTitle').textContent, 'learning');
-  assert.match($('#lookFor').textContent, /On one answer so far/);
+  assert.match($('#lookFor').textContent, /^If another code holds the same idea/);
   assert.ok($('#nextCode').disabled, 'the last code of the list');
 });
 

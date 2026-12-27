@@ -89,15 +89,15 @@ function rowHtml(ws, code, id, k, ticked) {
   if (others.length) notes.push(`also coded “${others.join('”, “')}”`);
   if (example === id) notes.push(exampleName(ws.project.method));
   if (ws.project.suggested.unseen(id, code)) notes.push('applied from a suggestion, not opened since');
-  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t">${line.html}</span> <small>${esc(notes.filter(Boolean).join(' · '))}</small></span></label>`;
+  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${esc(notes.filter(Boolean).join(' · '))}</small></span></label>`;
 }
 
 // What to look for, where the buttons for ticked answers come: readers who
 // were only shown the answers read past a name that fits almost anything
 // (first comparison, 27 Dec 2026).
 const lookFor = (ws, answers) => ws.project.words(answers === 1
-  ? 'On one answer so far, which is not a mistake. If another code holds the same idea, merge the two.'
-  : 'Do these answers belong under one code? Tick those that say something else, to move them to another code or a new one. If the name would fit almost any answer, change it to what these share.');
+  ? 'If another code holds the same idea, merge the two.'
+  : 'Do these answers belong under one code? Tick those that say something else, to move them. If the name would fit almost any answer, change it to what these share.');
 
 function actionsHtml(ws, count, answers) {
   const action = (id, label, ready, style = '') => `<button type="button" class="btn small${style}" data-under="${id}" data-focus="under-${id}"${ready ? '' : ' disabled'}>${label}</button>`;
