@@ -14,6 +14,7 @@
 //
 // The choice is kept in this browser (it holds no interview data).
 import { isNorwegian } from '../core/norwegian.js';
+import { hasCoresToSpare } from './threads.js';
 
 export const MODELS = Object.freeze([
   {
@@ -45,7 +46,7 @@ export const MODELS = Object.freeze([
     maxPieces: 512,
     name: 'Norwegian model',
     technical: 'nb-sbert-v2-base (National Library of Norway, NbAiLab), 8-bit, Apache-2.0',
-    reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (model bench, 4 Dec 2026). Used for short files in Norwegian until you choose a model yourself.',
+    reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (model bench, 4 Dec 2026). Used for short files in Norwegian until you choose a model yourself, except on a slow computer.',
     memory: 'While it starts, this tab uses about 1 GB of memory (measured in Chrome).',
     speed: '3 to 4 times slower than the full model: the 200 made-up interviews took about 4 minutes instead of 1 on a computer with 2 cores.',
     needsGb: 8,
@@ -73,7 +74,8 @@ export const chosenModel = () => modelById(choice());
 // The Norwegian model reads 3 to 4 times slower, so it takes over only where
 // the whole file is still soon read. The made-up survey (626 answers, 67,000
 // characters) took it 21 s and the full model 7 s on 4 cores; the made-up
-// interviews have 188,000 characters.
+// interviews have 188,000 characters. A slowed laptop with 2 cores waited 88 s
+// for the survey instead of 29 s, so a weak one keeps the full model.
 const SOON_READ = 100_000;
 
 const reportedMemory = () => globalThis.navigator?.deviceMemory ?? null; // only Chromium browsers say
@@ -83,12 +85,12 @@ const reportedMemory = () => globalThis.navigator?.deviceMemory ?? null; // only
 // clusters and similar answers stay as they were; the one that suits the
 // answers. On the made-up survey 48 % of the similar answers shared an idea
 // with the open answer with the Norwegian model, 34 % with the full one.
-export function modelFor(texts, { readWith = null, memory = reportedMemory() } = {}) {
+export function modelFor(texts, { readWith = null, memory = reportedMemory(), isFast = hasCoresToSpare() } = {}) {
   if (choice()) return chosenModel();
   const before = MODELS.find((m) => m.modelId === readWith);
   if (before) return before;
   const norwegian = modelById('nb');
-  const fits = memory === null || memory >= norwegian.needsGb;
+  const fits = isFast && (memory === null || memory >= norwegian.needsGb);
   const length = texts.reduce((sum, text) => sum + text.length, 0);
   return fits && length <= SOON_READ && isNorwegian(texts) ? norwegian : modelById(DEFAULT_MODEL);
 }
