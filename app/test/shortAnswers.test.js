@@ -21,7 +21,7 @@ test('a framework cell counts a short answer as the student’s own words', () =
 
 test('one-sentence answers get no underline and no sentence-keys line', () => {
   const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /const near = hasSentences\(item\.text\) \? closestSentence/);
+  assert.match(src, /if \(!hasSentences\(item\.text\)\) return null;\s*const closest = closestSentence/);
   assert.match(src, /\$\{sentences \? ws\.project\.words`<p class="small" id="partKeys">/);
 });
 
@@ -42,7 +42,7 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
   // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
   // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
-  assert.match(src, /\$\{similarInRow \? `\$\{besideCode\(ws\) \? '' : ws\.project\.words\('<h2>Your codes<\/h2>'\)\}\$\{codesView\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
+  assert.match(src, /similarInRow \? `\$\{besideCode\(ws\) \? '' : ws\.project\.words\('<h2>Your codes<\/h2>'\)\}\$\{codesView\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{searchOpen\(ws\) \? '' : varietyBar\(ws\)\}/);
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(allCss(), /\.mineRow/);
 });
@@ -221,7 +221,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
   const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
-  assert.match(src, /<div class="sideRead">\$\{scopeHtml\}(\$\{acrossLine\(ws\)\})?(\$\{refineLine\(ws\)\})?<\/div>/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
+  assert.match(src, /<div class="side pane" id="side">\s*\$\{sideReadHtml\(ws\)\}/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
   assert.match(src, /<div class="readBar">\s*<div class="nav moveBar">/, 'only the moves sit over the answer');
   assert.match(src, /<div class="codesSlot\$\{coded \? '' : ' noCodes'\}">/, 'no empty codes block before the first code');
 });

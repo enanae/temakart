@@ -163,6 +163,7 @@ export class WorkspaceMemosSimilar {
     this.similarCode = code ? this.project.findCode(code) ?? code : null;
     this.peekCode = null;
     this.sideView = 'similar';
+    this.searchOpen = false;
     if (code && !this.similarVisible) this.openedHere = this.current;
     this.project.history.add(code ? `Showed answers close to “${this.similarCode}”` : `Showed answers similar to ${this.studentName(this.current).toLowerCase()}`);
     this.focusNext(code ? 'centre-1' : 'centre-0');

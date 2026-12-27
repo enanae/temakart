@@ -72,7 +72,7 @@ export const MISLEADS = Object.freeze({
 export const COMPUTER_DID = Object.freeze({
   similar: ['Similar answers', 'Found on this computer by the embedding model, which turns each answer into numbers (its embedding), so that answers about the same thing get similar numbers. These are the answers most similar to this one. The underline marks the words they share with it.'],
   wholeMap: ['Map of all answers', 'Every answer placed by the embedding model, so that similar answers lie near each other.'],
-  answerSearch: ['Search the answers', 'Your sentence is turned into numbers by the embedding model, as each answer is, and the answers with the most similar numbers are listed. It finds similar wording and topics, so answers that say the opposite can be among them.'],
+  answerSearch: ['Search the answers', 'Your sentence is turned into numbers by the embedding model, as each answer is, and the answers with the most similar numbers are listed. It finds similar wording and topics, so answers that say the opposite can be among them. In each answer, the sentence most similar to what you typed is underlined.'],
   growTheme: ['Suggestions', 'Answers close to the ones with a code, but without it yet.'],
   negativeCases: ['Least typical', 'Coded answers least like the rest of their code, by their embeddings. Only you can judge whether one contradicts the code, which makes it a negative case.'],
   outliers: ['Outliers', 'Answers with no close neighbour among other students’ answers, by their embeddings.'],

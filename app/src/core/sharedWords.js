@@ -11,6 +11,7 @@ like liksom kanskje egentlig faktisk gang ganger`.split(/\s+/));
 
 const MIN_LENGTH = 4;
 const MAX_SHARE = 0.08; // words in more than 8% of units are too common to count
+const FEWEST_SHARING = 2; // in a small file a word that two answers share is never too common
 const MAX_SHOWN = 3;
 
 export function contentWords(text) {
@@ -25,7 +26,14 @@ export class SharedWords {
     for (const words of this.wordSets) {
       for (const w of words) this.documentCount.set(w, (this.documentCount.get(w) ?? 0) + 1);
     }
-    this.limit = texts.length * MAX_SHARE;
+    this.limit = Math.max(FEWEST_SHARING, texts.length * MAX_SHARE);
+  }
+
+  // How much a shared word says: more the fewer answers have it (inverse
+  // document frequency), nothing for a word that is too common to count.
+  weight(word) {
+    const count = this.documentCount.get(word) ?? 0;
+    return count && count <= this.limit ? Math.log(this.wordSets.length / count) : 0;
   }
 
   between(i, j) {

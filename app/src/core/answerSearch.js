@@ -4,6 +4,7 @@
 // same method finds the right theme for about half of the first 20 answers
 // from a definition and for a quarter from a single word (closeToCode.js),
 // so the list has an end, says what it can miss, and every answer is read.
+import { dot } from './neighbours.js';
 import { closestAnswers, searchVector } from './closeToCode.js';
 
 const MOST_FOUND = 20;
@@ -25,3 +26,21 @@ export function searchAnswers(vectors, sentence, mayFind = () => true) {
   const searched = vectors.length - skip.size;
   return closestAnswers(vectors, searchVector(sentence, []), skip).slice(0, searchSize(searched)).map(({ index }) => index);
 }
+
+// The one of the ranges whose vector is most similar to the sentence, and
+// how similar it is.
+export function mostSimilarRange(ranges, vectors, sentence) {
+  const scores = vectors.map((vector) => dot(vector, sentence));
+  const similarity = Math.max(...scores);
+  return { range: ranges[scores.indexOf(similarity)], similarity };
+}
+
+// Whether the found answers are so unlike the sentence that the answers may
+// not mention it at all. similarities: of each found answer's most similar
+// sentence. Measured on the made-up interviews (27 Dec 2026): the best was
+// 0.45 to 0.79 for 26 sentences on what they talk about and 0.31 to 0.35 for
+// 3 on something else. It says nothing about one answer: under the line, a
+// third still fitted. The Norwegian model has another scale, not measured.
+const LEAST_SIMILAR = 0.4;
+const NOT_MEASURED = 'nb';
+export const mayNotBeMentioned = (similarities, modelId) => modelId !== NOT_MEASURED && similarities.length > 0 && Math.max(...similarities) < LEAST_SIMILAR;

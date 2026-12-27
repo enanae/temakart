@@ -37,13 +37,15 @@ function trimmed(text, start, end) {
 
 // { start, end, shared }: the range in `text` of the sentence sharing the
 // most content words with `other`, the first one on a tie. shared is that
-// count; 0 means no sentence shares a word and the first one is given.
-export function closestSentence(text, other) {
+// count, or the sum of what each word weighs (weigh: SharedWords.weight,
+// so that filler many answers have does not count); 0 means no sentence
+// shares a word that counts, and the first one is given.
+export function closestSentence(text, other, weigh = () => 1) {
   const theirs = contentWords(other);
   let best = null;
   for (const range of sentenceRanges(text)) {
     let shared = 0;
-    for (const word of contentWords(text.slice(range.start, range.end))) if (theirs.has(word)) shared++;
+    for (const word of contentWords(text.slice(range.start, range.end))) if (theirs.has(word)) shared += weigh(word);
     if (!best || shared > best.shared) best = { ...range, shared };
   }
   return best ?? { start: 0, end: text.length, shared: 0 };

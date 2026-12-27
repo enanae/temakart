@@ -52,9 +52,18 @@ export function hiddenHelpHtml(ws) {
 // coded segments marked. A one-sentence answer is shown whole, with no
 // underline: there is no sentence to pick out (short answers, round 11).
 function nearHtml(ws, item, here) {
-  const near = hasSentences(item.text) ? closestSentence(item.text, here) : null;
-  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near });
+  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near: sentenceInCommon(ws, item, here) });
   return shownHtml(ws.project, item, decorate);
+}
+
+// The sentence with the rarest words in common, or null when the answer has
+// one sentence or shares only words that many answers have: "a good
+// question" was underlined as the reason (27 Dec 2026; on the made-up
+// interviews such filler fell from 207 to 62 of 4,168 similar answers).
+function sentenceInCommon(ws, item, here) {
+  if (!hasSentences(item.text)) return null;
+  const closest = closestSentence(item.text, here, (word) => ws.sharedWords.weight(word));
+  return closest.shared > 0 ? closest : null;
 }
 
 // True when a text has two or more sentences, so picking one out means
@@ -103,7 +112,7 @@ export function similarBox(ws, inPanel = false) {
   const underlines = list.some(([j]) => hasSentences(ws.answer(j).text));
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.
-  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)}${sampleHint(ws)} <span class="nearUnder${underlines ? '' : ' none'}">Underlined: the sentence with most words in common.</span></p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
+  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)}${sampleHint(ws)} <span class="nearUnder${underlines ? '' : ' none'}">Underlined: the sentence that shares the most unusual words.</span></p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel

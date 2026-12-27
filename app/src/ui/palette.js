@@ -18,6 +18,9 @@ const GROUPS = [['actions', 'On this screen'], ['keys', 'Keys on this screen'], 
 const sources = new Map(); // name -> () => [{ name, key, run }]
 // A screen that knows more than its buttons (the codes of a project) adds them.
 export function registerSource(name, list) { sources.set(name, list); }
+// What to do with words that name nothing here: text -> { name, run }, or null.
+let otherwise = () => null;
+export function registerOtherwise(offer) { otherwise = offer; }
 
 const visible = (el) => el.getClientRects().length > 0;
 const nameOf = (el) => {
@@ -105,6 +108,9 @@ let returnTo = null;
 
 function draw(query) {
   const found = matching(paletteLines(document), query);
+  const nothing = Object.values(found).every((lines) => !lines.length);
+  const offer = nothing && query.trim() ? otherwise(query.trim()) : null;
+  if (offer) found.actions = [{ key: '', ...offer }];
   const flat = [];
   const html = GROUPS.map(([group, label]) => {
     const lines = found[group];
@@ -116,7 +122,7 @@ function draw(query) {
     return `<div role="group" aria-labelledby="paletteGroup-${group}"><div class="paletteGroup" id="paletteGroup-${group}" role="presentation">${label}</div>${options}</div>`;
   }).join('');
   dialog.querySelector('#paletteList').innerHTML = html;
-  dialog.querySelector('#paletteCount').textContent = flat.length ? `${flat.length} found` : 'Nothing found';
+  dialog.querySelector('#paletteCount').textContent = nothing ? 'Nothing found' : `${flat.length} found`;
   dialog.lines = flat;
   activate(flat.length ? 0 : -1);
 }
