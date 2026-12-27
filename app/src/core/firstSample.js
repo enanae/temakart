@@ -50,7 +50,7 @@ const SAMPLE_RULES = {
   hyb: 'Fereday and Muir-Cochrane 2006: try the codebook on the first sample, then revise it',
   fw: 'Gale et al. 2013: code the first sample, then write the framework',
   'quant/emergent': 'Neuendorf 2017: draft the codebook on the first sample',
-  'ta/codebook': 'King 2012: code the first sample, then revise the template',
+  'ta/codebook': 'King 2012: code the first sample, then make the first template',
   'gt/constructivist': 'Charmaz 2014: initial coding on the first sample, then focused coding',
   'gt/classic': 'Glaser and Holton 2004: code openly until you have a core category',
   'gt/straussian': 'Strauss and Corbin 1990: code the first sample openly, then choose what to code next',

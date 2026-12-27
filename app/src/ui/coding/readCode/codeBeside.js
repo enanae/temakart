@@ -23,7 +23,7 @@ export const besideCode = (ws) => (ws.besideCode && ws.project.codeNames().find(
 
 // Where coders are held to agreement, the codebook decides and not how
 // the answers before were coded (Krippendorff 2019; Neuendorf 2017).
-const codebookDecides = (ws) => agreementRule(ws.project.method).use === AGREEMENT.ON || ws.sampleBlind;
+export const codebookDecides = (ws) => agreementRule(ws.project.method).use === AGREEMENT.ON || ws.sampleBlind;
 
 // What a code means in one line, for the list under the code field: its
 // definition, otherwise words from an answer that has it, in quotation marks.
@@ -68,6 +68,22 @@ function answersBesideHtml(ws, code) {
   const all = ws.besideAll;
   const more = count > SHOWN ? `<button class="btn small show" id="besideAll" data-focus="besideAll" aria-expanded="${Boolean(all)}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : '';
   return `<div class="focusAnswers" data-least-room="240"><div class="answersRead" data-own>${answersHtml(ws, code, all ? Infinity : SHOWN, { codedOnly: true }) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>${more}</div>`;
+}
+
+// Design round of 27 Dec 2026: a code used again in the first sample shows
+// the first answers that got it, under the answer that has it now, so a
+// change of meaning is seen when it happens (constant comparison, Glaser and
+// Strauss 1967: compare an incident with the ones coded before it).
+const REUSED_SHOWN = 2;
+export function alsoCodedHtml(ws) {
+  const reused = ws.reusedCode;
+  const { id } = ws.answer(ws.current);
+  if (reused?.answerId !== id || !ws.project.activeSample || codebookDecides(ws) || !ws.project.codes.hasCode(id, reused.code)) return '';
+  const others = ws.project.codes.answersWith(reused.code).filter((other) => other !== id);
+  if (!others.length) return '';
+  const lines = others.slice(0, REUSED_SHOWN).map((other) => `<q data-own>${esc(shortened(codedWords(ws, other, reused.code)))}</q>`).join('');
+  const all = others.length > REUSED_SHOWN ? `<button type="button" class="btn small show" id="alsoCodedAll" data-focus="alsoCodedAll">All ${others.length}</button>` : '';
+  return `<div class="alsoCoded small"><span>Also coded “${esc(reused.code)}”</span>${lines}${all}</div>`;
 }
 
 // back: the name of the list it came from.

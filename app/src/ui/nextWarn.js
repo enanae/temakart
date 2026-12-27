@@ -94,6 +94,7 @@ export function warnBeforeNext(container, next, current, go) {
   if (fix) $('#nextWarnFix', box).onclick = (event) => {
     closeWarn(container);
     if (fix.at !== current) go(event, fix.at);
+    if (fix.press) { $(`#${fix.press}`, container)?.click(); return; }
     $(`#${fix.focus}`, container)?.focus();
   };
   $('#nextWarnStay', box).onclick = () => { closeWarn(container); next.focus(); };

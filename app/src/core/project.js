@@ -51,7 +51,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '', comparedCodes = false } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -169,6 +169,7 @@ export class Project {
     // step, such as Indexing (core/codingPasses.js).
     this.laterAnswers = new Set(laterAnswers);
     this.onLaterCoding = () => false; // set by the workspace, never saved
+    this.comparedCodes = Boolean(comparedCodes); // the answers were read code by code, since the last coding round began
     this.leftAtStop = leftAtStop; // what the last step with work still had left, for the project card
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
@@ -331,6 +332,7 @@ export class Project {
       judgedAnswers: [...this.judgedAnswers],
       laterAnswers: [...this.laterAnswers],
       leftAtStop: this.leftAtStop,
+      comparedCodes: this.comparedCodes,
       currentAnswer: this.currentAnswer,
       readingWays: this.readingWays.toJSON(),
       codingQuestion: this.codingQuestion,

@@ -18,7 +18,7 @@ import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, unitOf, guidelineToRevise } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -347,10 +347,13 @@ function markStepRule(container, ws, step, input = -1) {
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
   const withCode = saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
   const sample = ofSample ? 'First sample: ' : '';
+  // Where the codes are compared here first, "now make the first template"
+  // sent people past it (second comparison, 27 Dec 2026).
+  if (full && ofSample && ruleAfterSample(rule) !== rule) rule = ws.keepsCodebook() ? ruleAfterSample(rule) : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>${withCode}`
-    + `${full ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `${full && !ofSample ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   line.classList.toggle('full', full);
 }
 
@@ -367,9 +370,10 @@ function noteFinished(container, ws, full) {
   if (!full || !was || was.step !== step || was.full) return;
   setTimeout(() => {
     mark($('.routeStep[aria-current] .railRing', container));
-    mark($('#nextStep', container));
+    const compare = $('#compareCodes', container);
+    mark(compare ?? $('#nextStep', container));
     const said = $('#announce', container);
-    const next = $('#nextStep', container)?.dataset.label ?? '';
+    const next = compare?.textContent ?? $('#nextStep', container)?.dataset.label ?? '';
     if (said) said.textContent = `${said.textContent.trim()} That was the last of this step.${next ? ` ${next}.` : ''}`.trim();
   }, 0);
 }

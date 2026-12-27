@@ -20,7 +20,7 @@ import { triedOn } from '../core/explanations.js';
 import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
-import { codingStepProgress, laterCodingRule, PART } from '../core/codingPasses.js';
+import { codingStepProgress, isLaterCoding, laterCodingRule, PART } from '../core/codingPasses.js';
 import { definesEachCode } from '../core/kindRules.js';
 import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 
@@ -31,8 +31,22 @@ import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool)) || guidelineToRevise(ws, step);
-  if (share !== null) return { share, ...(open && { open }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
+  if (share !== null) return { share, ...(open && { open }), ...(countsSample(ws, step) && { sample: true }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
   return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
+}
+
+// Design round of 27 Dec 2026: 62 of 62 answers of a first sample coded says
+// nothing about the codes, and its green tick was read as approval of them by
+// 8 of 8 simulated users. The sample's ring closes, without the tick.
+const SAMPLED = new Set(['familiarisation', 'readCode', 'preliminaryCoding']);
+const countsSample = (ws, step) => SAMPLED.has(step.tool) && sampleOf(ws) !== null;
+
+// While the first sample is open, a second coding step has none of its own
+// answers yet: the sample's count belongs to the first.
+function waitsForSample(ws, step) {
+  const steps = ws.routeNav?.steps ?? [];
+  const at = steps.indexOf(step);
+  return at >= 0 && isLaterCoding(steps, at) && sampleOf(ws) !== null && !ws.project.laterAnswers.size;
 }
 
 // The coding guideline is not finished while its revision is due, though every
@@ -83,6 +97,7 @@ function shareOf(ws, step) {
     }
     case 'readCode':
     case 'preliminaryCoding': {
+      if (waitsForSample(ws, step)) return null;
       const again = againOn(ws, step);
       if (again) return of(again.all - again.ids.length, again.all);
       const { decided, coded, of: answers, open: noTotal } = codingStepCount(ws, step);
@@ -220,7 +235,7 @@ export function stepCount(ws, step) {
     return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
-  if (readsPart(project)) return null;
+  if (readsPart(project) || waitsForSample(ws, step)) return null;
   const inSample = sampleOf(ws);
   const { done, coded, of, part, open, inPatterns } = codingStepCount(ws, step);
   if (!of || open) return null;
@@ -251,6 +266,11 @@ export const unitOf = (count) => (count.of === 1 ? count.unit : count.units ?? `
 // 9 part 2, blind check: without it people coded on; the words are the step's
 // own note in core/methods.js).
 export const openCodingRule = (ws, step) => (isCoding(step.tool) && codingStepCount(ws, step).open ? 'Code the first few students’ answers, then go on to the codebook' : '');
+
+// Once the sample is coded, its rule says only what comes now: "King 2012:
+// code the first sample, then make the first template" -> "King 2012: now make
+// the first template".
+export const ruleAfterSample = (rule) => rule.replace(/^([^:]+: )?.*, then /, (_, source = '') => `${source}now `);
 
 export function stepRule(method, count) {
   if (!count) return '';
@@ -326,7 +346,7 @@ export function ringSvg(progress, number) {
   const r = 10;
   const c = 2 * Math.PI * r;
   const label = `<text x="12" y="16" text-anchor="middle">${number}</text>`;
-  if (isFull(progress)) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
+  if (isFull(progress) && !progress.sample) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
     const most = progress.open ? 0.9 : 1; // something is missing: the arc never closes
@@ -338,7 +358,7 @@ export function ringSvg(progress, number) {
 
 // What a screen reader hears after the step's name.
 export function progressWords(progress) {
-  if (isFull(progress)) return 'finished';
+  if (isFull(progress)) return progress.sample ? 'first sample gone through' : 'finished';
   if (progress.open && progress.share >= 1) return 'partly done';
   if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;
   if (progress.worked) return 'started';

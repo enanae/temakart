@@ -248,20 +248,16 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .cardField > span{font:600 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif}
 .codeCard textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .example{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--panel);font-size:var(--t-body);line-height:1.45;max-height:calc(5 * 1.45em + 20px);overflow-y:auto}
-.example small,.bookAnswer small,.pickAnswer small{color:var(--soft);font-weight:600;font-size:var(--t-foot)}
+.example small,.pickAnswer small{color:var(--soft);font-weight:600;font-size:var(--t-foot)}
 .cardActs{border-top:1px solid var(--line);padding-top:10px}
 /* Round 20 walk: "Find answers close to this code in “Code suggestions”" names a step and can be longer than its box: its words wrap inside the button. */
 .btn#bookClose,.btn#peekClose{white-space:normal;text-align:start;line-height:1.25;padding-block:6px}
 .bookForm{display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .sharePanel{margin-bottom:16px;max-width:var(--w-text)}
 .sharePanel h3,.sharePanel p{margin:0}
-.bookAnswers{display:grid;gap:6px;max-height:360px;overflow:auto}
-.bookAnswer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
-.bookAnswer p{margin:0;font-size:var(--t-body);line-height:1.45}
 .pickAnswer{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:var(--t-body);line-height:1.45;cursor:pointer}
 .pickAnswer input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink);flex:none}
 @media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.bookAnswer{grid-template-columns:minmax(0,1fr)}}
 /* codebook versions (epic A2) */
 .changeLine{display:grid;gap:6px}
 .version{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}

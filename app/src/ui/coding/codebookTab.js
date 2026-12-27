@@ -8,6 +8,7 @@ import { CHANGE } from '../../core/changes.js';
 import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal, questionsOfVariable } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
+import { afterPress } from '../afterPress.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { startOf, startsFromCodebook, groupWords, codebookName, exampleName } from '../../core/methods.js';
 import { definesEachCode } from '../../core/kindRules.js';
@@ -21,6 +22,8 @@ import { selectionHtml, wireSelection } from './selectionRule.js';
 import { researchQuestionHtml, wireResearchQuestion, guidelineDue, guidelineTableHtml, codeAgainHtml, wireGuidelineTable, wireBackToTable, BACK_TO_TABLE } from './guidelineRevision.js';
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
+import { answersHtml } from './codeAnswers.js';
+import { answersUnderHtml, inKeptOrder, wireAnswersUnder, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -85,9 +88,7 @@ export function bookReportHtml(ws) {
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }
 const PANELS = {
-  answers: 'See its answers',
   merge: 'Merge with another code',
-  split: 'Split: move some answers',
   versions: 'Earlier versions',
 };
 
@@ -102,7 +103,7 @@ function codeList(ws, shown) {
   // new codes; Fereday and Muir-Cochrane: a priori and data-driven codes).
   const origin = startsFromCodebook(ws.project.method);
   const fromBook = (code) => ws.project.codeCards.of(code).fromCodebook;
-  const counts = codeCounts(ws, ws.project.codeNames());
+  const counts = inKeptOrder(ws, codeCounts(ws, ws.project.codeNames()));
   // Six-week plan week 3: the origin is said only where the list mixes
   // both kinds; at real size, 91 rows of “added from the answers” told
   // nothing apart. Code names are the person's own (data-own, screenLoad).
@@ -113,9 +114,10 @@ function codeList(ws, shown) {
       <b data-own>${esc(code)}</b><span class="small">${countWords(ws, count)}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
+  const inPlace = openedWhileCoding(ws) && !ws.keepsCodebook(); // compared, not defined
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount && !definesEachCode(ws.project.method) ? `${plural(undefinedCount, ...ws.project.codeNoun)} without a definition. Mayring (2019) does not ask for one when categories are formed inductively.` : undefinedCount ? `${plural(undefinedCount, ...ws.project.codeNoun)} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${beforeCoding(ws) ? ws.project.words('Write them before you code: the definition decides which answers get the code.') : definesWhatFits(ws) ? ws.project.words('The definition decides which answers get the code.') : ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : ws.project.words('A definition also helps find answers close to the code.')}` : ws.project.words('Every code has a definition.');
-  return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, ...ws.project.codeNoun)}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+  return `<div class="bookList pane" data-list-key="codes" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, ...ws.project.codeNoun)}</h2>${inPlace ? '' : `<p class="small" id="bookNote">${note}</p>`}${rows}</div>`;
 }
 
 // Plan 9 part 2: where the codes are written first and nothing is coded yet,
@@ -138,6 +140,7 @@ function isTemplate(method) {
 function originRows(counts, row, fromBook) {
   const book = counts.filter(({ code }) => fromBook(code));
   const data = counts.filter(({ code }) => !fromBook(code));
+  if (!book.length || !data.length) return counts.map(row).join('');
   const part = (title, list) => (list.length ? `<h3 class="bookOrigin small">${title} · ${list.length}</h3>${list.map(row).join('')}` : '');
   return part('From your codebook', book) + part('Added from the answers', data);
 }
@@ -194,31 +197,19 @@ export function answerLine(ws, id, code = null) {
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
-  if (!example) return ws.project.words`<div class="example small">No ${exampleName(ws.project.method)} yet. Choose one of the answers that have this code.</div>`;
+  if (!example) return ws.project.words`<div class="example small">No ${exampleName(ws.project.method)} yet. Tick one of the answers with this code to use it.</div>`;
   return `<div class="example"><span class="t">${example.html}</span> <small>${esc(example.who)}</small></div>`;
 }
 
-// The code's answers, each with one button: open it, or use it as the
-// example.
-function answerList(ws, code, mode) {
-  const all = ws.project.codes.answersWith(code);
-  const ids = mode === 'suggested' ? ws.project.suggested.answersFrom(code, all) : all;
-  const lines = ids.map((id) => answerLine(ws, id, code)).filter(Boolean);
-  const action = mode === 'example' ? `Use as the ${exampleName(ws.project.method)}` : `Open in ${coding(ws)}`;
-  return `<div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
-      <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
-}
-
 // Design round 30: how many answers got the code from a computer
-// suggestion, with a way to see them and to take them all back.
+// suggestion, with a way to take them all back. The answers under the code
+// say which ones nobody has opened since.
 function suggestedLine(ws, code) {
   const all = ws.project.codes.answersWith(code);
   const from = ws.project.suggested.answersFrom(code, all).length;
   if (!from) return '';
-  const open = ws.bookPanel === 'suggested';
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}: ${all.length - from} coded by you, ${from} applied from suggestions</p>
-    <div class="nav"><button class="btn small show showHide${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
-    ${open ? answerList(ws, code, 'suggested') : ''}`;
+    <div class="nav"><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>`;
 }
 
 // A2: when the definition or rule last changed, and which answers were
@@ -232,7 +223,7 @@ function changeLine(ws, code) {
   const status = open ? `${plural(open.ids.length, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
   const buttons = [
     open ? `<button class="btn small go" data-recheck data-focus="recheck">Look at ${plural(open.ids.length, 'answer')} again</button>` : '',
-    earlier ? panelButton(ws, 'versions', code) : '',
+    earlier ? panelButton(ws, 'versions') : '',
   ].join('');
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
 }
@@ -245,52 +236,39 @@ function versionList(ws, code) {
   return `<div class="bookForm"><p class="small">Earlier versions, newest first.</p>${rows}</div>`;
 }
 
+// Two codes that may be one are judged by their answers: the open code's
+// stand in the list, the other's here.
+const MERGE_SHOWN = 5;
+const mergeAnswersHtml = (ws, code) => (showsAnswersUnder(ws) ? answersHtml(ws, code, MERGE_SHOWN) : '');
+
 function mergePanel(ws, code) {
   const others = codeCounts(ws, ws.project.codeNames().filter((c) => c !== code));
   if (!others.length) return ws.project.words('<p class="small">There is no other code to merge with yet.</p>');
   const answers = ws.project.codes.answersWith(code).length;
   return `<form class="bookForm" id="mergeForm">
     <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
-    <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${countWords(ws, c.count)})</option>`).join('')}</select>
-    <div class="nav"><button class="btn small make" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
+    <select class="field" id="mergeInto" data-focus="mergeInto"><option value="">${ws.project.words('Choose a code')}</option>${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${countWords(ws, c.count)})</option>`).join('')}</select>
+    <div class="nav"><button class="btn small make" type="submit" id="mergeGo" data-focus="mergeGo" disabled>Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
+    <div class="mergeAnswers" id="mergeAnswers"></div>
     <p data-help="Merge">The ${ws.project.codeNoun[0]} you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
-  </form>`;
-}
-
-function splitPanel(ws, code) {
-  const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id, code)]).filter(([, line]) => line);
-  return `<form class="bookForm" id="splitForm">
-    <p class="small">Tick the answers that belong to a new or another ${ws.project.codeNoun[0]}.</p>
-    <div class="bookAnswers">${lines.map(([id, { html, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${html}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
-    <label class="small label" for="splitTo">Move to</label>
-    <input class="field" id="splitTo" data-focus="splitTo" placeholder="${ws.project.words('A new code, or one you have')}" autocomplete="off">
-    <p class="formError" id="splitError" role="alert"></p>
-    <div class="nav"><button class="btn small make" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn small" type="button" id="splitCancel">Cancel</button></div>
   </form>`;
 }
 
 function panelBody(ws, code) {
   switch (ws.bookPanel) {
-    case 'answers': return answerList(ws, code, 'answers');
-    case 'example': return answerList(ws, code, 'example');
     case 'merge': return mergePanel(ws, code);
-    case 'split': return splitPanel(ws, code);
     case 'versions': return versionList(ws, code);
     default: return '';
   }
 }
 
-function panelButton(ws, panel, code) {
-  const hasExample = Boolean(ws.project.codeCards.of(code).example);
-  const label = {
-    answers: `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}`,
-    example: hasExample ? `Choose another ${exampleName(ws.project.method)}` : `Choose an ${exampleName(ws.project.method)}`,
-  }[panel] ?? ws.project.words(PANELS[panel]);
+function panelButton(ws, panel) {
+  const label = ws.project.words(PANELS[panel]);
   const open = ws.bookPanel === panel;
-  // Look and feel review (6 Dec): the eye means show or hide. Merge and
-  // Split open a small form whose own button does the change, so they are
-  // plain buttons; the change inside keeps its colour.
-  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show showHide';
+  // Look and feel review (6 Dec): the eye means show or hide. Merge opens a
+  // small form whose own button does the change, so it is a plain button;
+  // the change inside keeps its colour.
+  const style = panel === 'merge' ? 'plain' : 'show showHide';
   return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
@@ -364,12 +342,12 @@ function card(ws, code) {
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
+    <div class="nav">${panelButton(ws, 'merge')}</div>
+    ${ws.bookPanel === 'merge' ? panelBody(ws, code) : ''}
     ${originLine(ws.project.codeCards.of(code).origin)}
     <label class="cardField"><span>${definesEachCode(ws.project.method) ? 'Definition' : 'Definition (optional)'}</span>
       <textarea class="field" data-card="definition" data-focus="card-definition" rows="3" placeholder="What does this code mean? When does an answer get it?">${esc(definition)}</textarea></label>
     <div class="cardField"><span>${exampleName(ws.project.method) === 'example' ? 'Example' : 'Anchor example'}</span>${exampleBox(ws, code)}</div>
-    <div class="nav">${panelButton(ws, 'example', code)}</div>
-    ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
     ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>${isTemplate(ws.project.method) || !definesEachCode(ws.project.method) ? 'Coding rule (optional)' : 'Coding rule'}</span>
       <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>` : ''}
     ${codingWordsGroup(ws) !== 'inductive' || source ? `<label class="cardField"><span>Source</span>
@@ -377,8 +355,7 @@ function card(ws, code) {
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
-    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
-    ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
+    <div class="cardActs nav"><button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
     ${categoryLine(ws, code)}
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}
   </div>`;
@@ -454,13 +431,17 @@ export function renderCodebookTab(body, ws) {
     wireResearchQuestion(body, ws);
     return;
   }
+  const whileCoding = openedWhileCoding(ws);
+  const back = whileCoding ? '<button class="btn small back" id="backToCoding" data-focus="backToCoding"><span aria-hidden="true">←</span> Back to coding</button>' : '';
   const head = ws.keepsCodebook()
-    ? `<div>${revising ? BACK_TO_TABLE : codebookHeading(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : ws.project.words('<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>');
+    ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
+    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2><p data-help="Your codes">Read the answers with one code together. Move those that belong with another code, or tick those that hold an idea of their own and move them to a new one. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
-    ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${defineHtml(ws)}`}
-    <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;
+    ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${whileCoding && !ws.keepsCodebook() ? '' : defineHtml(ws)}`}
+    <div class="book bench${showsAnswersUnder(ws) ? ' withAnswers' : ''}">${codeList(ws, code)}${showsAnswersUnder(ws) ? answersUnderHtml(ws, code) : ''}${card(ws, code)}</div>`;
+  $('#backToCoding', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
   wire(body, ws, code);
+  wireAnswersUnder(body, ws, code);
   wireDefine(body, ws);
   wireSelection(body, ws);
   wireResearchQuestion(body, ws);
@@ -490,7 +471,7 @@ function wire(body, ws, code) {
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', versions: 'panel-versions', suggested: 'suggested-0' }[panel];
+    const firstFocus = { merge: 'mergeInto', versions: 'panel-versions' }[panel];
     button.onclick = () => {
       ws.showBookPanel(panel, firstFocus);
     };
@@ -508,14 +489,14 @@ function wire(body, ws, code) {
   for (const box of $$('[data-applies]', body)) box.onchange = () => ws.setVariableQuestion(code, box.dataset.applies, box.checked, box.dataset.focus);
   for (const button of $$('[data-move-value]', body)) button.onclick = () => ws.moveValue(code, Number(button.dataset.moveValue), button.dataset.focus);
   const name = $('#cardCodeField', body);
-  name.onchange = () => {
+  name.onchange = afterPress(() => {
     const error = ws.renameCodeTo(code, name.value);
-    if (error) {
-      $('#nameError', body).textContent = error;
-      name.value = code;
-      name.focus();
-    }
-  };
+    if (!error) return;
+    if (!name.isConnected) { ws.say(error); return; } // the press opened another code
+    $('#nameError', body).textContent = error;
+    name.value = code;
+    name.focus();
+  });
   name.onkeydown = (event) => {
     if (event.key === 'Enter') { event.preventDefault(); name.blur(); }
     if (event.key === 'Escape') { name.value = code; name.blur(); }
@@ -526,8 +507,6 @@ function wire(body, ws, code) {
     area.onchange = () => ws.noteCard(code, area.dataset.card);
   }
 
-  for (const button of $$('[data-example]', body)) button.onclick = () => ws.chooseExample(code, ws.answer(Number(button.dataset.example)).id);
-  for (const button of $$('[data-go]', body)) button.onclick = () => ws.go(Number(button.dataset.go));
   const recheck = $('[data-recheck]', body);
   if (recheck) recheck.onclick = () => {
     const open = ws.project.openChanges().find((c) => c.what === CHANGE.DEFINITION && c.label === code);
@@ -538,20 +517,9 @@ function wire(body, ws, code) {
     event.preventDefault();
     ws.mergeCode(code, $('#mergeInto', body).value);
   });
+  $('#mergeInto', body)?.addEventListener('change', (event) => { 
+    $('#mergeAnswers', body).innerHTML = event.target.value ? mergeAnswersHtml(ws, event.target.value) : '';
+    $('#mergeGo', body).disabled = !event.target.value;
+  });
   $('#mergeCancel', body)?.addEventListener('click', () => ws.showBookPanel('merge'));
-
-  const split = $('#splitForm', body);
-  if (split) {
-    const ticked = () => $$('input[type=checkbox]:checked', split).map((box) => box.value);
-    const count = () => { $('#splitGo', body).textContent = `Move ${plural(ticked().length, 'answer')}`; };
-    for (const box of $$('input[type=checkbox]', split)) box.onchange = count;
-    split.onsubmit = (event) => {
-      event.preventDefault();
-      const error = ws.splitCode(code, ticked(), $('#splitTo', body).value);
-      if (error) $('#splitError', body).textContent = error;
-    };
-    attachCodeSuggest($('#splitTo', body), () => ws.project.codeNames().filter((n) => n !== code));
-    $('#splitTo', body).oninput = () => { $('#splitError', body).textContent = ''; };
-    $('#splitCancel', body).onclick = () => ws.showBookPanel('split');
-  }
 }

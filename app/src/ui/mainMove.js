@@ -19,6 +19,9 @@ export const MAIN_MOVES = [
   // "Back to step N" (design round "Moving on early") is never the main
   // move: round 19 fresh eyes, 3 of 3, read a filled Back beside a washed
   // Next as the app telling them to go backwards. Next keeps the fill.
+  // The answers are coded: their codes are read before the next step, once,
+  // then code by code (design round of 27 Dec 2026).
+  '#compareCodes:not([data-seen])', '#nextCode',
   // Design round 42: a step whose own count is full (all of its answers,
   // or its first sample's): the next step is the move.
   '#nextStep[data-step-done]',

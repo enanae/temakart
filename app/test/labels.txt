@@ -459,7 +459,6 @@ Next most different	field: Patton 2015, maximum variation sampling; guide (Next 
 Next most different …	plain: the things in the data file (answer, student, question); interview only on transcript files
 Most similar answers	guide (Similar answers)
 Most used words	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
-Move 0 answers	plain: counts and short list texts beside an item
 Move down	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Move to	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Move up	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -624,8 +623,6 @@ Save note	software: standard control word (Apple HIG, Microsoft Windows app guid
 Save the file…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Saved … (…) to this computer	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Search terms	guide
-See its answers	plain: counts and short list texts beside an item
-See its …	plain: counts and short list texts beside an item
 Selected words	guide (coded segment; plain words for a selection)
 Selective coding	field: Glaser 1978; Strauss and Corbin 1990
 Selective coding: “…” relates to the core category	field: Glaser 1978 (audit trail line)
@@ -663,7 +660,6 @@ Something else: I’ll choose the tools myself	plain: for a method not listed
 Source …	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
 Sources	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
 Split “…”: moved … to … “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
-Split: move some answers	field: splitting a code (Saldaña 2021, recoding)
 Start	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Start from a codebook, theory or words	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 Start from the answers	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
@@ -947,7 +943,6 @@ Most typical of “…”	field: most typical (prototypical) answer of a code, a
 Outlier	field: outlier (one of the Outliers)
 Closest other answer	plain: the most similar answer from another student
 Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30
-Show the …	plain: show the answers counted just before (design round 30)
 Remove the …	software: Remove, as on every other code button here; undo all suggested codings (Schroeder et al. 2025)
 Removed the name “…” from …	field: Nelson 2020 (naming patterns); guide: Remove
 Named … “…” (…), a pattern to read	field: Nelson 2020 (pattern detection: the researcher interprets and names patterns)
@@ -1898,8 +1893,6 @@ Show answers	plain: whether answers show under the themes and codes on the overv
 The … was first tried out on	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Made the code “…” in the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Use as the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
-Choose another …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
-Choose an …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 New code for the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Choose an anchor example	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 … entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
@@ -1942,3 +1935,10 @@ Search the answers …	software: standard control word (GitHub, Gmail); with its
 Search the answers for “…”	software: standard control word (Gmail: "Search mail for …"); offered when the search of steps and codes finds nothing
 All …:	plain: which answers the map's dots are, before what each colour means (backlog 13.3)
 No clear match between two sentences	plain: over the similar answers where no two sentences share enough words (backlog 13.2; blind comparison, 27 Dec 2026)
+Compare answers by code	field: constant comparison (Glaser and Strauss 1967; Charmaz 2014: compare data with data within a code)
+Next code	plain: opens the next code of the list; as Next answer beside the answer being coded
+Move to another code	field: splitting a code (Saldaña 2021, recoding); software: Move to (Apple HIG)
+Remove from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); as Remove from this answer on the coding screen
+The ticked answers	plain: read-aloud name of what the four buttons over the list act on
+← Back to coding	plain: from a code opened while coding to the answer being coded
+Choose a code	plain: first line of the list of codes to merge into, before one is chosen

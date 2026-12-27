@@ -13,7 +13,8 @@ const firstSimilar = (ws) => ws.answers[ws.similarTo(0)[0][0]].id;
 
 // Six answers, each more unlike the first than the one before it, with the
 // first one open. before(ws): what the project holds already.
-async function similarScreen({ codes = [], before = () => {} } = {}) {
+// inSample: while the first sample is coded.
+async function similarScreen({ codes = [], before = () => {}, inSample = false } = {}) {
   const answers = Array.from({ length: 6 }, (_, i) => ({ text: `Svar ${i}: det tok tid. Vi ble enige til slutt.` }));
   const screen = await codingScreen({ method: { id: 'ta', kind: 'codebook' }, answers, step: 'readCode' });
   const { ws, $$ } = screen;
@@ -22,6 +23,7 @@ async function similarScreen({ codes = [], before = () => {} } = {}) {
   ws.similarReady = () => true;
   ws.project.similarOpen = true;
   ws.sideView = 'similar';
+  if (!inSample) ws.project.firstSample = null;
   ws.go(0);
   before(ws);
   for (const code of codes) ws.addCode(code);
@@ -75,4 +77,10 @@ test('of many codes four show, and one press shows the rest', async () => {
   assert.equal(offered(), 4);
   press(row().querySelector('[data-more-codes]'));
   assert.equal(offered(), 8);
+});
+
+test('in the first sample no code is applied from the list: every answer is opened and coded in turn', async () => {
+  const { row } = await similarScreen({ codes: ['takes time'], inSample: true, before: codeFirstSimilar('takes time') });
+  assert.equal(row().querySelectorAll('[data-apply]').length, 0);
+  assert.match(row().textContent, /takes time/, 'the codes it has still show');
 });

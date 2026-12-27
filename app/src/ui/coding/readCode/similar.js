@@ -123,7 +123,7 @@ export function similarBox(ws, inPanel = false) {
     const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
-    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesToApplyHtml(ws, j, `apply-${k}`) });
+    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesOpenedInTurn(ws) ? codesOnHtml(ws, j) : codesToApplyHtml(ws, j, `apply-${k}`) });
     return `${starts ? sentenceHead(ws, about, match, k) : ''}${card}`;
   }).join('');
   const blind = ws.project.help !== HELP.WHILE;
@@ -196,7 +196,13 @@ const includedHint = (ws) => `Among ${ws.includedAnswers()}.`;
 // An answer with a matching sentence shows what it is similar in instead.
 const degreeWords = (ws, similarity, match) => { if (match) return ''; const label = ws.corpus.closenessLabel(similarity); return label === 'Similar' ? '' : `${label} · `; };
 
+// In a first sample every answer is opened and coded in turn, so its codes
+// are given there: of the codes pressed onto unopened answers, 39 in 100 did
+// not fit (simulated users, 27 Dec 2026).
+const codesOpenedInTurn = (ws) => Boolean(ws.project.activeSample);
+
 function helpOnPress(ws) {
+  if (codesOpenedInTurn(ws)) return 'Press a similar answer to open and code it. In the first sample every answer is opened and coded in turn, so no code is applied from this list.';
   const codes = codesToApply(ws).length;
   const fits = ws.project.words`press + on each code of the open answer that fits it too, and ✓ to remove a code you just applied`;
   if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${codes ? `${fits}, or open it to apply another` : 'open it to code it'}.`;

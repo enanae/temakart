@@ -5,6 +5,7 @@
 import { unmetOnLeaving } from '../core/methodChecks.js';
 import { deidCount, stepProgress, isView, stepCount, stepRule } from './stepProgress.js';
 import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
+import { notCompared } from './coding/answersUnderCode.js';
 
 // { words, says, go }, or null when nothing is said.
 export function leavingSays(ws, step) {
@@ -13,6 +14,8 @@ export function leavingSays(ws, step) {
   if (far) return { words: far, ...methodSays(ws.project.method, situationOf(step, far)) };
   const unmet = unmetOnLeaving(ws.project, step.tool);
   if (unmet) return unmet;
+  const open = notCompared(ws);
+  if (open) return open;
   const words = count ? '' : untouched(ws, step);
   return words ? { words, ...methodSays(ws.project.method, situationOf(step, words)) } : null;
 }

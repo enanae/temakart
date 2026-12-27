@@ -38,7 +38,8 @@ import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard
 import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { wireDuplicates } from './possibleDuplicates.js';
-import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
+import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
+import { compareHere, compareButton } from './answersUnderCode.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
@@ -257,11 +258,13 @@ export function renderReadCodeTab(body, ws) {
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
   const keyText = inList ? ws.project.words('Enter applies the code · Shift+Enter, or ↓ in an empty field, opens the next answer') : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer · Esc leaves the field');
+  // Every answer of the step is coded: no unread answer is left to be most
+  // different, and the codes are next to be read (compareHere).
   const moves = `<div class="readBar">
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${key('D')}</button>
+        ${compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${key('D')}</button>`}
       </div>
     </div>`;
   const reading = `${answerHead(ws, { inList })}
@@ -276,7 +279,7 @@ export function renderReadCodeTab(body, ws) {
       </form>`;
   const codesSlot = ws.project.words`<div class="codesSlot${coded ? '' : ' noCodes'}">
         <div class="small label" id="codesLabel">Codes for this answer</div>
-        <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
+        <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>${alsoCodedHtml(ws)}
       </div>`;
   const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
       ${sentences ? ws.project.words`<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
@@ -384,7 +387,8 @@ function wire(body, ws) {
     if (!$('#codeField', body) || !matchMedia('(pointer: fine)').matches) return;
     ws.focusNext(condenses(ws) ? 'condensed-whole' : 'codeField');
   };
-  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => {
+  $('#compareCodes', body)?.addEventListener('click', () => ws.compareByCode());
+  for (const [id, act] of Object.entries(actions)) if ($(`#${id}`, body)) $(`#${id}`, body).onclick = () => {
     toCodeField();
     act();
     if (waitsForPart(ws)) $('.quote', ws.container)?.focus({ preventScroll: true }); // ↓ chooses its first sentence
@@ -536,6 +540,7 @@ function wire(body, ws) {
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => openBeside(ws, b.dataset.codeRow);
   wireBeside(body, ws);
+  $('#alsoCodedAll', body)?.addEventListener('click', () => { ws.sideView = 'codes'; ws.searchOpen = false; openBeside(ws, ws.reusedCode.code); });
   wireDuplicates(body, ws);
   wireDefinitionsSwitch(body, ws);
   wireSearchBeside(body, ws);
