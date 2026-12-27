@@ -47,6 +47,7 @@ test('each code of the open answer can be applied to a similar answer, and none 
 test('a code just applied by mistake is removed with the same button', async () => {
   const { ws, id, button } = await similarScreen({ codes: ['takes time'] });
   press(button('takes time'));
+  assert.equal(button('takes time').title, 'Remove “takes time”');
   press(button('takes time'));
   assert.deepEqual(ws.project.codes.codesOf(id), []);
   assert.match(lastEntry(ws), /^Removed “takes time” from a similar answer/);

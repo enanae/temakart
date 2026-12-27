@@ -70,7 +70,7 @@ export const MISLEADS = Object.freeze({
 // mislead, for those outputs only, instead of a general text about all of
 // them. Name and one line of what it did, in plain words.
 export const COMPUTER_DID = Object.freeze({
-  similar: ['Similar answers', 'Found on this computer by the embedding model, which turns each answer into numbers (its embedding), so that answers about the same thing get similar numbers. These are the answers most similar to this one. The underline marks the words they share with it.'],
+  similar: ['Similar answers', 'Found on this computer by the embedding model, which turns each answer into numbers (its embedding), so that answers about the same thing get similar numbers. These are the answers most similar to this one.'],
   wholeMap: ['Map of all answers', 'Every answer placed by the embedding model, so that similar answers lie near each other.'],
   answerSearch: ['Search the answers', 'Your sentence is turned into numbers by the embedding model, as each answer is, and the answers with the most similar numbers are listed. It finds similar wording and topics, so answers that say the opposite can be among them. In each answer, the sentence most similar to what you typed is underlined.'],
   growTheme: ['Suggestions', 'Answers close to the ones with a code, but without it yet.'],

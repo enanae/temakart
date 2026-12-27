@@ -13,6 +13,7 @@ import { shownSet } from './mapSets.js';
 import { codesHtml, setHtml, waysInHtml, wireSetPanel } from './setPanel.js';
 import { recordMap } from './wholeMap.js';
 import { toolOn } from '../core/route.js';
+import { groupWords } from '../core/methods.js';
 import { placeDots, dotAt, dotTowards, prepare, drawDots, drawPicked, drawHover } from './mapCanvas.js';
 
 const PAD = 18;
@@ -107,7 +108,7 @@ export function captionHtml(unit, count, kept) {
 function closestList(ws, source, picked, positions) {
   const closest = source.closest(picked);
   if (closest === null) {
-    return '<p class="small">The closest answers are hidden while you code blind, as they are beside the answer. Show them there first if you want the lines.</p>';
+    return '<p class="small">The most similar answers are hidden while you code blind, as they are beside the answer. Show them there first if you want the lines.</p>';
   }
   const items = closest.map(([j, similarity], k) => {
     const far = farOnMap(positions, picked, j);
@@ -121,15 +122,18 @@ function closestList(ws, source, picked, positions) {
 
 function answerPanel(ws, source, positions, set) {
   const picked = ws.mapPicked;
-  const back = set ? '<button type="button" class="btn small go back" id="mapToSet" data-focus="mapToSet">Back to the list</button>' : '';
+  // Not "the list": on this panel that is the List view.
+  const from = set?.kind === 'search' ? 'your search' : `“${set?.name}”`;
+  const back = set ? `<button type="button" class="btn small go back" id="mapToSet" data-focus="mapToSet">Back to ${esc(from)}</button>` : '';
   return `${back}<div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
       <p class="t">${source.textHtml(picked)}</p>${source.sets ? codesHtml(ws, picked, set) : ''}
       <button class="btn go" id="mapOpen" data-focus="mapOpen">Open in the list</button></div>
     ${closestList(ws, source, picked, positions)}`;
 }
 
-function helpHtml(source) {
-  const sets = source.sets ? ' An answer can belong to several themes, and one that is spread over the map is no weaker than one that is close together.' : '';
+function helpHtml(ws, source) {
+  const group = groupWords(ws.project.method);
+  const sets = source.sets ? ws.project.words` An answer can have codes in several ${group.many}, and a ${group.one} whose answers are spread over the map is no weaker than one whose answers lie close together.` : '';
   return `<p data-help="Map">A picked dot shows lines to the ${source.unit}s the embedding model finds most similar.${sets} Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
 }
 
@@ -137,9 +141,9 @@ function helpHtml(source) {
 // in above the answer being read.
 function sidePanel(ws, source, positions, set) {
   const picked = ws.mapPicked !== null;
-  if (set && !picked) return setHtml(ws, source, set) + helpHtml(source);
+  if (set && !picked) return setHtml(ws, source, set) + helpHtml(ws, source);
   const ways = source.sets && !set ? waysInHtml(ws) : '';
-  return ways + answerPanel(ws, source, positions, set) + helpHtml(source);
+  return ways + answerPanel(ws, source, positions, set) + helpHtml(ws, source);
 }
 
 function waitingHtml(text) {
