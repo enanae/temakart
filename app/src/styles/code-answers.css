@@ -40,3 +40,4 @@
 @media (min-width:1280px){.book.withAnswers{grid-template-columns:minmax(0,.62fr) minmax(0,1.45fr) minmax(0,1fr);gap:20px}.book.withAnswers > .bookList{grid-row:auto}}
 .book.withAnswers .bookRow{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0}.book.withAnswers .bookRow b{overflow-wrap:anywhere;line-height:1.25}
 .underTop #lookFor{color:var(--ink)}
+#compareCodes{white-space:normal;line-height:1.2}

@@ -42,8 +42,8 @@ export const compareButton = (ws) => `<button class="btn go" id="compareCodes" d
 export function notCompared(ws) {
   if (ws.project.comparedCodes || !compareHere(ws)) return null;
   return {
-    words: 'The answers under each code are not compared yet.',
-    says: 'They show whether a code mixes several ideas, or says the same as another code.',
+    words: 'You have not opened the answers code by code yet.',
+    says: 'Reading them together lets you see if a code mixes several ideas, or is the same as another code.',
     go: 'Go on, come back later',
     fix: { label: 'Compare answers by code', tool: ws.routeNav.step.tool, press: 'compareCodes' },
   };
@@ -97,7 +97,7 @@ function rowHtml(ws, code, id, k, ticked) {
 // (first comparison, 27 Dec 2026).
 const lookFor = (ws, answers) => ws.project.words(answers === 1
   ? 'On one answer so far, which is not a mistake. If another code holds the same idea, merge the two.'
-  : 'Do these answers share one idea? Tick those that hold another one, to move them. If the name would fit almost any answer, change it to what these share.');
+  : 'Do these answers belong under one code? Tick those that say something else, to move them to another code or a new one. If the name would fit almost any answer, change it to what these share.');
 
 function actionsHtml(ws, count, answers) {
   const action = (id, label, ready, style = '') => `<button type="button" class="btn small${style}" data-under="${id}" data-focus="under-${id}"${ready ? '' : ' disabled'}>${label}</button>`;
@@ -153,9 +153,11 @@ function placeInList(body) {
 
 // The open code's row stays in view in the list; once the lists have their
 // height (bench.js, on the next frame).
-function showRow(body) {
+const showRow = (body) => bringIntoList(() => $('.bookRow.on', body));
+
+function bringIntoList(find) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const row = $('.bookRow.on', body);
+    const row = find();
     const list = row?.closest('.boundList');
     if (!list) return;
     const [r, l] = [row.getBoundingClientRect(), list.getBoundingClientRect()];
@@ -177,6 +179,7 @@ function wireMoveForm(body, ws, code, ticks) {
   if (!form) return;
   const field = $('#moveTo', body);
   const error = $('#moveError', body);
+  bringIntoList(() => $('.underAnswers input:checked', body)?.closest('.pickAnswer')); // the form took room above it
   attachCodeSuggest(field, () => ws.project.codeNames().filter((name) => name !== code));
   field.oninput = () => { error.textContent = ''; };
   form.onsubmit = (event) => {

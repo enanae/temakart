@@ -68,7 +68,7 @@ test('comparing opens the most used code with all its answers, and Next code goe
 
 test('going on without comparing is asked about once, with the way there', async () => {
   const { ws, $ } = await coded();
-  assert.match(notCompared(ws).words, /not compared yet/);
+  assert.match(notCompared(ws).words, /not opened the answers code by code yet/);
   press($('#compareCodes'));
   ws.showTab('code');
   assert.equal(notCompared(ws), null);
@@ -93,7 +93,7 @@ test('the screen says what to look for until an answer is ticked, then what can 
   const screen = await coded();
   const { $ } = screen;
   press($('#compareCodes'));
-  assert.match($('#lookFor').textContent, /share one idea/);
+  assert.match($('#lookFor').textContent, /belong under one code/);
   assert.ok($('#underActs').hidden);
   tick(screen, 0);
   assert.ok($('#lookFor').hidden);
