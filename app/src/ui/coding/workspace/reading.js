@@ -1,6 +1,7 @@
 // Which answers to read, and in what order: the first sample, a pattern, a change, a question; Next answer and Most different.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../core/theoreticalSampling.js';
@@ -26,6 +27,16 @@ export class WorkspaceReading {
   // The answers of the first sample, or all answers when there is none.
   sampleAnswers() {
     return this.project.activeSample ? this.answers.filter((a) => this.inSample(a.personId)) : this.answers;
+  }
+
+  // Which answers the embedding model's lists are made from, in words: the
+  // same on the coding step, in a search, on the map and in Suggestions
+  // (backlog 13.3). wholeFile: the list does not keep to a first sample.
+  includedAnswers({ wholeFile = false } = {}) {
+    const setAside = this.nonAnswerIndexes();
+    const sampled = Boolean(this.project.activeSample) && !wholeFile;
+    const included = this.answers.filter((a, i) => !setAside.has(i) && (!sampled || this.inSample(a.personId)));
+    return includedWords({ count: included.length, of: this.answers.length, which: sampled ? FIRST_SAMPLE : null, nonAnswers: sampled ? 0 : setAside.size });
   }
 
   // Design round 42: from the first sample to the remaining answers, on

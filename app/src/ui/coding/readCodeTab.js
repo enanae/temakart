@@ -13,7 +13,7 @@ import { keepAnswer } from '../keepDraft.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
-import { whyState, whyCentre, wireWhy, renderInPlace } from './whyThese.js';
+import { whyState, wireWhy, renderInPlace } from './whyThese.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { partsDecorator } from './parts.js';
@@ -42,7 +42,7 @@ import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireB
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
-import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
+import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, listedSimilar, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
 // coded sits in the list of every answer to its question, so reading
@@ -563,7 +563,7 @@ function wire(body, ws) {
     renderInPlace(ws, event.currentTarget);
     ws.say(why.open ? 'Similarity and shared words shown.' : 'Similarity and shared words hidden.');
   });
-  if (ws.similarReady() && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));
+  if (ws.similarReady() && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, listedSimilar(ws).entries.map(({ j, similarity }) => [j, similarity]));
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }

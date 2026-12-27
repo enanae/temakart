@@ -41,5 +41,4 @@ test('the Replace preview swaps two copies in one grid cell by visibility', () =
 test('the switch over the similar answers stays on one row, however long the code', () => {
   const css = fs.readFileSync(new URL('../src/styles/reading.css', import.meta.url), 'utf8');
   assert.match(css, /\.centreSwitch \.seg\{[^}]*flex-wrap:nowrap/);
-  assert.match(css, /\.nearUnder\.none\{visibility:hidden\}/);
 });

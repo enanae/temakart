@@ -32,6 +32,7 @@ import { sameText } from '../../core/challenge.js';
 import { carryPatterns, namePattern, patternOf } from '../../core/patterns.js';
 import { runJob } from './workerJob.js';
 import { groupHtml } from './groupView.js';
+import { includedWords } from '../../core/included.js';
 
 // Design round 32 (focus group, 7 Dec 2026): each method says what it does
 // to your answers first, its established name in brackets (terminology
@@ -348,6 +349,16 @@ function barsHtml(sweep, shownK, noun, live = false, allKs = []) {
 
 const mapsDrawn = new WeakMap();
 
+// Which answers a run was made from, in the words every screen uses.
+function includedInRun(corpus, run, { items }) {
+  const answersOf = (some) => new Set(some.map(({ answerId }) => answerId)).size;
+  return includedWords({
+    count: answersOf(items),
+    of: answersOf(corpus.units),
+    which: run.question === null || run.question === undefined ? null : `the answers to ${questionLabel(corpus, run.question)}`,
+  });
+}
+
 function showRun(part, options, visit, run) {
   const { project, corpus } = options;
   const what = itemsOfQuestion(itemsFor(corpus, project, run.unit), run.question, run.left);
@@ -374,7 +385,7 @@ function showRun(part, options, visit, run) {
   box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}
     <div class="ctGroupsAndMap">
       <div>
-        <p class="famProgress"><b>${esc(readLine(run))}</b> · ${read} of ${plural(total, what.unit)}</p>
+        <p class="famProgress"><b>${esc(readLine(run))}</b> · among ${esc(includedInRun(corpus, run, what))}</p>
         <progress class="famDone" max="${total}" value="${read}" aria-label="${noun}s read">${read} of ${total}</progress>
         <div class="famGroups">${groups.map((g, n) => groupHtml(ctx, g, n, n === at)).join('')}</div>
       </div>

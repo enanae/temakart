@@ -1939,3 +1939,5 @@ Search the answers	software: standard control word; semantic search, as "Find an
 Search the answers with a sentence	software: standard control word; semantic search with a sentence of the person's own
 Search the answers …	software: standard control word (GitHub, Gmail); with its key, / , shown on the button
 Search the answers for “…”	software: standard control word (Gmail: "Search mail for …"); offered when the search of steps and codes finds nothing
+All …:	plain: which answers the map's dots are, before what each colour means (backlog 13.3)
+No clear match between two sentences	plain: over the similar answers where no two sentences share enough words (backlog 13.2; blind comparison, 27 Dec 2026)

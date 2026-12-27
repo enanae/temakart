@@ -21,7 +21,7 @@ test('a framework cell counts a short answer as the student’s own words', () =
 
 test('one-sentence answers get no underline and no sentence-keys line', () => {
   const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /if \(!hasSentences\(item\.text\)\) return null;\s*const closest = closestSentence/);
+  assert.match(src, /match && hasSentences\(item\.text\) \? match\.there : null/);
   assert.match(src, /\$\{sentences \? ws\.project\.words`<p class="small" id="partKeys">/);
 });
 

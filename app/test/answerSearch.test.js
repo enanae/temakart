@@ -5,8 +5,7 @@ import assert from 'node:assert/strict';
 import { isFewWords, mayNotBeMentioned, mostSimilarRange, searchAnswers, searchSize } from '../src/core/answerSearch.js';
 import { setChoices, shownSet } from '../src/map/mapSets.js';
 import { runSearch, searchLineHtml } from '../src/ui/coding/answerSearch.js';
-import { SharedWords } from '../src/core/sharedWords.js';
-import { closestSentence } from '../src/core/closestSentence.js';
+import { WorkspaceReading } from '../src/ui/coding/workspace/reading.js';
 import { Project } from '../src/core/project.js';
 
 const unit = (degrees) => Float32Array.of(Math.cos(degrees * Math.PI / 180), Math.sin(degrees * Math.PI / 180));
@@ -21,6 +20,7 @@ function workspace({ count = 40, inSample = () => true, setAside = [] } = {}) {
     indexesWith: (code) => project.codes.answersWith(code).map((id) => indexById.get(id)),
     nonAnswerIndexes: () => new Set(setAside),
     inSample,
+    includedAnswers: WorkspaceReading.prototype.includedAnswers,
     readOne: async () => unit(0),
     say() {}, save() {},
   };
@@ -45,12 +45,13 @@ test('one or two words are few, a sentence is not', () => {
 
 test('a search stays in the first sample, leaves non-answers out and is in the audit trail', async () => {
   const ws = workspace({ inSample: (person) => person < 30, setAside: [0] });
+  Object.defineProperty(ws.project, 'activeSample', { value: { students: 30 } });
   const states = [];
   await runSearch(ws, 'no common language', () => states.push(ws.search.state));
   assert.deepEqual(states, ['reading', 'ready']);
   ws.mapSet = ws.search;
   assert.deepEqual(shownSet(ws).indexes, [1, 2, 3]);
-  assert.equal(ws.search.of, 29);
+  assert.equal(ws.search.among, 'the first sample (29 of 40 answers)');
   assert.match(ws.project.history.entries.at(-1).text, /Searched the answers for “no common language”: the 3 most similar were listed/);
 });
 
@@ -116,13 +117,4 @@ test('a search for something the answers do not mention says so', async () => {
   assert.match(searchLineHtml(ws.search), /The answers may not mention it\./);
   await runSearch(ws, 'the groups', () => {});
   assert.doesNotMatch(searchLineHtml(ws.search), /may not mention/);
-});
-
-test('words that many answers share are no reason for a similar answer', () => {
-  const filler = 'Det er et godt spørsmål.';
-  const texts = [...Array.from({ length: 28 }, (_, i) => `${filler} Noe annet${'x'.repeat(i)}.`), `${filler} Ordliste hadde hjulpet.`, `${filler} Vi laget en ordliste.`];
-  const words = new SharedWords(texts);
-  const closest = closestSentence(texts[28], texts[29], (word) => words.weight(word));
-  assert.equal(texts[28].slice(closest.start, closest.end), 'Ordliste hadde hjulpet.');
-  assert.equal(closestSentence(texts[0], texts[29], (word) => words.weight(word)).shared, 0);
 });

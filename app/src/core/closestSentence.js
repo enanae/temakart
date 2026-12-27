@@ -1,8 +1,5 @@
-// The sentence of a similar answer that has the most words in common with
-// the answer being coded. Shown in the coding step, so a similar answer
-// can be cut to one line of sight without losing the whole answer
-// (coding screen walk, 2026-12-06). Plain word overlap, not the model:
-// people can check it by eye, and it costs nothing on a weak laptop.
+// An answer's sentences and its content words, for showing which sentence of
+// a similar answer matches (matchingSentences.js) and for coding a sentence.
 import { STOP_WORDS } from './stopWords.js';
 
 const STOP = new Set(STOP_WORDS);
@@ -33,20 +30,4 @@ function trimmed(text, start, end) {
   while (start < end && /\s/.test(text[start])) start++;
   while (end > start && /\s/.test(text[end - 1])) end--;
   return { start, end };
-}
-
-// { start, end, shared }: the range in `text` of the sentence sharing the
-// most content words with `other`, the first one on a tie. shared is that
-// count, or the sum of what each word weighs (weigh: SharedWords.weight,
-// so that filler many answers have does not count); 0 means no sentence
-// shares a word that counts, and the first one is given.
-export function closestSentence(text, other, weigh = () => 1) {
-  const theirs = contentWords(other);
-  let best = null;
-  for (const range of sentenceRanges(text)) {
-    let shared = 0;
-    for (const word of contentWords(text.slice(range.start, range.end))) if (theirs.has(word)) shared += weigh(word);
-    if (!best || shared > best.shared) best = { ...range, shared };
-  }
-  return best ?? { start: 0, end: text.length, shared: 0 };
 }

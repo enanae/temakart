@@ -79,7 +79,7 @@ test('where answers are read before coding, a similar answer has no buttons unti
   const ws = workspaceWithVectors(null);
   const card = (inFull) => {
     if (inFull) ws.nearInFull.add(1);
-    return nearCardHtml(ws, { j: 1, k: 0, focus: 'similar-0', here: '', meta: '', decisions: '<button data-apply="1"></button>' });
+    return nearCardHtml(ws, { j: 1, k: 0, focus: 'similar-0', match: null, meta: '', decisions: '<button data-apply="1"></button>' });
   };
   const cut = card(false);
   assert.match(cut, /aria-expanded="false"/);

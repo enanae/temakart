@@ -1,8 +1,8 @@
 // Searching the answers with a sentence of the person's own: one search,
 // shown beside the answer being coded (readCode/searchBeside.js) and on the
 // map (map/setPanel.js). Changing between List and Map keeps it. ws.search:
-//   { kind: 'search', text, state, found, of, sample, near, far, error, code, shown }
-// found: indexes, most similar first; of: how many answers were searched;
+//   { kind: 'search', text, state, found, among, near, far, error, code, shown }
+// found: indexes, most similar first; among: which answers were searched, in words;
 // near: index -> the sentence to underline; far: the answers may not mention
 // it at all; code: the code applied on the map.
 import { $, esc } from '../dom.js';
@@ -18,14 +18,13 @@ export const FOUND_AS = 'an answer found by a search';
 // search has started, and again when it is done or has failed, unless
 // another search has replaced it.
 export async function runSearch(ws, text, onChange) {
-  const search = { kind: 'search', text, state: 'reading', found: [], of: 0, sample: Boolean(ws.project.activeSample), near: new Map(), far: false, error: null, code: ws.search?.code ?? null, shown: FOUND_PAGE };
+  const search = { kind: 'search', text, state: 'reading', found: [], among: ws.includedAnswers(), near: new Map(), far: false, error: null, code: ws.search?.code ?? null, shown: FOUND_PAGE };
   ws.search = search;
   onChange();
   try {
     const sentence = await ws.readOne(text, () => ws.say('Starting the embedding model for the search.'));
     const setAside = ws.nonAnswerIndexes();
     const mayFind = (i) => !setAside.has(i) && ws.inSample(ws.answers[i].personId);
-    search.of = ws.answers.filter((_, i) => mayFind(i)).length;
     search.found = searchAnswers(ws.vectors, sentence, mayFind);
     const nearest = await nearestSentences(ws, search.found, sentence);
     search.near = new Map(nearest.filter(({ only }) => !only).map(({ i, range }) => [i, range]));
@@ -71,11 +70,10 @@ export function searchLineHtml(search, more = '') {
   if (search.state === 'reading') return '<p class="small" role="status">Searching the answers…</p>';
   if (search.state === 'failed') return `<p class="small" role="alert">The search stopped: ${esc(search.error)}. Press Search to try again.</p>`;
   if (!search.found.length) return '<p class="small">No answers to search.</p>';
-  const from = search.sample ? ' in the first sample' : '';
   const hint = isFewWords(search.text) ? ' A full sentence finds more that fit.' : '';
-  const underlined = search.near.size ? ', with the most similar sentence underlined' : '';
+  const underlined = search.near.size ? '. The most similar sentence is underlined' : '';
   const far = search.far ? '<b>No answer is very similar to what you typed. The answers may not mention it.</b> ' : '';
-  return `<p class="small">${far}The ${search.found.length} of ${search.of.toLocaleString('en')} answers${from} most similar to what you typed${underlined}. Some will not fit, and others that fit may not be listed.${hint}${more}</p>`;
+  return `<p class="small">${far}The ${search.found.length} most similar to what you typed, among ${search.among}${underlined}. Some will not fit, and others that fit may not be listed.${hint}${more}</p>`;
 }
 
 // The button for the next found answers, or nothing.

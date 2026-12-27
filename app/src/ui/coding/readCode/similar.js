@@ -7,11 +7,13 @@ import { methodById, HELPS, readsBeforeCoding, startsFromCodebook } from '../../
 import { $, $$, esc } from '../../dom.js';
 import { rememberOfferHtml } from '../../rememberChoice.js';
 import { waitingAttrs } from '../../computerWait.js';
-import { closenessLabel } from '../../../core/closeness.js';
+import { SIMILAR, VERY_SIMILAR, closenessLabel } from '../../../core/closeness.js';
 import { varietyWords } from '../../../core/variety.js';
-import { shownHtml } from '../../shownText.js';
+import { piecesHtml, shownHtml } from '../../shownText.js';
+import { piecesOfAnswer, quotePieces } from '../../../core/quotes.js';
 import { whyState, whyCentre, whyHtml, sharedLine } from '../whyThese.js';
-import { closestSentence, sentenceRanges } from '../../../core/closestSentence.js';
+import { sentenceRanges } from '../../../core/closestSentence.js';
+import { bySentence, matchingSentences } from '../../../core/matchingSentences.js';
 import { drawNearMap } from '../../localMap.js';
 import { partsDecorator } from '../parts.js';
 import { codeNeighbours } from '../codeSuggestions.js';
@@ -48,22 +50,37 @@ export function hiddenHelpHtml(ws) {
 }
 
 // A similar answer as it shows in the project (placeholders and all),
-// with the sentence closest to the answer being coded underlined and its
-// coded segments marked. A one-sentence answer is shown whole, with no
-// underline: there is no sentence to pick out (short answers, round 11).
-function nearHtml(ws, item, here) {
-  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near: sentenceInCommon(ws, item, here) });
-  return shownHtml(ws.project, item, decorate);
+// with the sentence that matches the open answer underlined and its coded
+// segments marked. A one-sentence answer is shown whole, with no underline:
+// there is no sentence to pick out (short answers, round 11).
+function nearHtml(ws, item, match) {
+  const near = match && hasSentences(item.text) ? match.there : null;
+  return shownHtml(ws.project, item, partsDecorator(ws, item, { open: null, sentences: false, near }));
 }
 
-// The sentence with the rarest words in common, or null when the answer has
-// one sentence or shares only words that many answers have: "a good
-// question" was underlined as the reason (27 Dec 2026; on the made-up
-// interviews such filler fell from 207 to 62 of 4,168 similar answers).
-function sentenceInCommon(ws, item, here) {
-  if (!hasSentences(item.text)) return null;
-  const closest = closestSentence(item.text, here, (word) => ws.sharedWords.weight(word));
-  return closest.shared > 0 ? closest : null;
+const matchOf = (ws, text, other) => matchingSentences(text, other, (word) => ws.sharedWords.weight(word));
+
+// The answer the list is about, and its similar answers in the order they
+// are listed: [{ j, similarity, match }]. An answer that says several things
+// has the ones that match the same sentence together (19-user walk, 27 Dec
+// 2026: 11 of 15 who code chose this over a mark in the open answer, which
+// would steer the reading of it).
+export function listedSimilar(ws) {
+  const centre = whyState(ws).open ? whyCentre(ws) : ws.current;
+  const { text } = ws.answer(centre);
+  const entries = ws.similarTo(centre).map(([j, similarity]) => ({ j, similarity, match: matchOf(ws, text, ws.answer(j).text) }));
+  return { centre, entries: hasSentences(text) ? bySentence(entries) : entries };
+}
+
+// The sentence of the open answer over the similar answers that match it,
+// so that the two are read together. In the open answer itself nothing is
+// marked. Where no two sentences clearly match, that is said.
+function sentenceHead(ws, centre, match, k) {
+  const answer = ws.answer(centre);
+  const words = match
+    ? `<u class="near">${piecesHtml(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), { from: match.here.start, to: match.here.end }))}</u>`
+    : 'No clear match between two sentences';
+  return `<p class="nearSentence${match ? '' : ' small'}" id="nearSentence-${k}">${words}</p>`;
 }
 
 // True when a text has two or more sentences, so picking one out means
@@ -95,24 +112,26 @@ export function similarBox(ws, inPanel = false) {
   // Design round 50: "Why these?" explains them in place (whyThese.js);
   // centred on a similar answer, the list is that answer's own.
   const why = whyState(ws);
-  const list = ws.similarTo(why.open ? whyCentre(ws) : ws.current);
-  const here = ws.answer(why.open ? whyCentre(ws) : ws.current).text;
+  const { centre: about, entries } = listedSimilar(ws);
+  const list = entries.map(({ j, similarity }) => [j, similarity]);
   const apply = codeToApply(ws);
-  const cards = list.map(([j, similarity], k) => {
-    const meta = `${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
-    return nearCardHtml(ws, { j, k, focus: `similar-${k}`, here, meta, decisions: applyHtml(ws, apply, j, k) });
+  const underSentences = hasSentences(ws.answer(about).text);
+  let head = null;
+  const cards = entries.map(({ j, similarity, match }, k) => {
+    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(similarity)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
+    const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
+    if (starts) head = k;
+    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: applyHtml(ws, apply, j, k) });
+    return `${starts ? sentenceHead(ws, about, match, k) : ''}${card}`;
   }).join('');
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
     ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
-  // Last, and its room is kept when nothing is underlined (one-sentence
-  // answers), so the list stays still from one answer to the next.
-  const underlines = list.some(([j]) => hasSentences(ws.answer(j).text));
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.
-  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)}${sampleHint(ws)} <span class="nearUnder${underlines ? '' : ' none'}">Underlined: the sentence that shares the most unusual words.</span></p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
+  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)} ${includedHint(ws)}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
@@ -120,7 +139,7 @@ export function similarBox(ws, inPanel = false) {
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
   const centre = centreSwitch(ws);
-  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws, apply)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws, apply)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares. Underlined: the two sentences that match best, by the unusual words they share or by almost the same spelling. Sharing words is not the same as sharing an idea: that is for you to judge.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -145,16 +164,16 @@ function centreSwitch(ws) {
 // an answer is decided once it is shown in full.
 function nearCodeBox(ws, { code, source, items }) {
   const hasDefinition = Boolean(ws.project.codeCards.of(code).definition.trim());
-  const how = `Not coded yet, closest first to ${esc(searchedWith(hasDefinition, source.coded))}. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'}${sampleHint(ws)}`;
+  const how = `Not coded yet, closest first to ${esc(searchedWith(hasDefinition, source.coded))}. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'} ${includedHint(ws)}`;
   const head = `<div class="similarOpen">${centreSwitch(ws)}<div class="nearTop"><div class="sideHead inPanel"><p class="small nearNote">${how}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p></div><div class="nearMap" id="nearMap"></div></div></div>`;
   if (source.state && source.state !== 'ready') return `${head}<p class="small">${source.error ? `The search stopped: ${esc(source.error)}` : `Finding answers close to “${esc(code)}”…`}</p>`;
   if (!items.length) return `${head}<p class="small">Every answer close to “${esc(code)}” is coded or set aside with Not this.</p>`;
   const card = (item, k) => {
     const others = (item.same?.length ?? 1) - 1;
-    const here = item.nearest !== undefined ? ws.answer(item.nearest).text : '';
+    const match = item.nearest !== undefined ? matchOf(ws, ws.answer(item.nearest).text, ws.answer(item.index).text) : null;
     const meta = [item.similarity !== undefined ? closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
     const decisions = ws.project.words`<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
-    return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, here, meta, decisions });
+    return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, match, meta, decisions });
   };
   return `${head}<div class="cards" data-arrows role="group" aria-label="Answers close to “${esc(code)}”">${items.map(card).join('')}</div>`;
 }
@@ -168,21 +187,26 @@ const readsInPlace = (ws) => readsBeforeCoding(ws.project.method);
 const pressHint = (ws) => (readsInPlace(ws) ? 'Press one to read it in full.' : 'Press one to open it.');
 
 // During a first sample the list holds the sample's answers only
-// (codingWorkspace.js, similarTo), and says so.
-const sampleHint = (ws) => (ws.project.activeSample ? ' From the first sample.' : '');
+// (codingWorkspace.js, similarTo).
+const includedHint = (ws) => `Among ${ws.includedAnswers()}.`;
+
+// “Similar” only repeats the name of the list; the other two say something.
+const degreeWords = (similarity) => (similarity >= SIMILAR && similarity < VERY_SIMILAR ? '' : `${closenessLabel(similarity)} · `);
 
 function helpOnPress(ws, code) {
   if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${code ? `apply ${ws.project.codeNoun[0]} “${esc(code)}” to it, or open it to apply another` : 'open it to code it'}.`;
   return `Press a similar answer to open it${code ? `, or apply ${ws.project.codeNoun[0]} “${esc(code)}” to it` : ''}.`;
 }
 
-// One similar answer in either list. decisions: its buttons, as HTML.
-export function nearCardHtml(ws, { j, k, focus, here, meta, decisions }) {
+// One similar answer in either list. match: from matchingSentences, or null.
+// head: the number of the sentence it stands under, if any. decisions: its
+// buttons, as HTML.
+export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta, decisions }) {
   const inPlace = readsInPlace(ws);
   const inFull = inPlace && ws.nearInFull.has(j);
   const press = inPlace ? `data-near-full="${j}" aria-expanded="${inFull}"` : `data-go="${j}" data-from-similar`;
-  const card = `<button class="card plain" ${press} data-focus="${focus}">
-      <span class="t${inFull ? '' : ' clip'}">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>`;
+  const card = `<button class="card plain" ${press} data-focus="${focus}"${head === null ? '' : ` aria-describedby="nearSentence-${head}"`}>
+      <span class="t${inFull ? '' : ' clip'}">${nearHtml(ws, ws.answer(j), match)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>`;
   const open = inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
   const buttons = inPlace && !inFull ? '' : `${decisions}${open}`;
   return `<div class="nearCard" data-arrow-item>${card}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
@@ -224,10 +248,10 @@ export function drawNear(body, ws, onPick) {
     });
     return;
   }
-  const centre = whyState(ws).open ? whyCentre(ws) : ws.current;
+  const { centre, entries } = listedSimilar(ws);
   drawNearMap(box, {
     centre: ws.vectorOf(centre),
-    near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectorOf(j) })),
+    near: entries.map(({ j }) => ({ i: j, vector: ws.vectorOf(j) })),
     onPick,
   });
 }

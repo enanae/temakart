@@ -3,8 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { codingScreen, press, settle } from './lib/screen.js';
+import { runSearch } from '../src/ui/coding/answerSearch.js';
 import { openPalette } from '../src/ui/palette.js';
 import { showMap } from '../src/map/readingMap.js';
+import { setHtml, wireSetPanel } from '../src/map/setPanel.js';
+import { shownSet } from '../src/map/mapSets.js';
 
 const unit = (degrees) => Float32Array.of(Math.cos(degrees * Math.PI / 180), Math.sin(degrees * Math.PI / 180));
 
@@ -32,7 +35,7 @@ test('the found answers stand beside the answer being coded, and open one after 
   const before = ws.current;
   press($('#searchOpen'));
   await searchFor($, 'the groups lacked a common language');
-  assert.match($('.searchBeside').textContent, /The 3 of 24 answers most similar to what you typed/);
+  assert.match($('.searchBeside').textContent, /The 3 most similar to what you typed, among all 24 answers/);
   assert.equal(ws.current, before, 'the answer being coded stays');
   assert.equal($$('.sideTabs [aria-selected="true"]').length, 0);
   assert.ok($('.foundAnswers u.near'), 'the most similar sentence is underlined');
@@ -108,4 +111,29 @@ test('no search while the reliability sample is coded', async () => {
   ws.project.coders.sample = { ids: ws.answers.map((a) => a.id) };
   ws.render();
   assert.equal($('#searchOpen'), null);
+});
+
+test('on the map each found answer has its own Apply code, and only that answer gets the code', async () => {
+  const { ws, screen } = await searchScreen();
+  await runSearch(ws, 'common language', () => {});
+  ws.mapSet = ws.search;
+  const side = screen.appendChild(document.createElement('div'));
+  const draw = () => {
+    side.innerHTML = setHtml(ws, { meta: () => 'Student' }, shownSet(ws));
+    wireSetPanel(side, ws, { choose() {}, redraw: draw, ring() {} });
+  };
+  draw();
+  const applies = () => [...side.querySelectorAll('[data-set-apply]')];
+  assert.equal(applies().length, ws.search.found.length);
+  assert.ok(applies().every((button) => button.hasAttribute('disabled') && button.textContent === 'Apply code'), 'nothing to apply before a code is typed');
+
+  const field = side.querySelector('#mapCodeField');
+  field.value = 'no common language';
+  field.oninput();
+  assert.ok(applies().every((button) => button.textContent === 'Apply code “no common language”'));
+
+  const first = ws.answers[Number(applies()[0].dataset.setApply)].id;
+  press(applies()[0]);
+  assert.deepEqual(ws.project.codes.answersWith('no common language'), [first]);
+  assert.deepEqual(applies().map((button) => button.textContent), ['Coded “no common language”', ...ws.search.found.slice(1).map(() => 'Apply code “no common language”')]);
 });
