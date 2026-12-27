@@ -10,6 +10,18 @@
 .sideRead select{flex:1 1 auto;min-width:0;max-width:100%}
 .sideRead{margin-bottom:12px}
 .answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
+/* The search of the answers (27 Dec): its button beside Read, its list in the side panel. */
+.readRow{display:flex;gap:8px;align-items:end}
+.readRow .questionScope{flex:1 1 0;min-width:0;flex-wrap:nowrap}
+.readRow > .btn{flex:none;margin-left:auto;min-height:40px}
+.answerSearch{display:flex;gap:8px;width:100%}
+.answerSearch .field{flex:1 1 0;min-width:0}
+.answerSearch .btn{min-height:44px}
+.searchBeside{display:grid;gap:12px}
+.searchBeside p{margin:0}
+.foundAnswers ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foundAnswers li:not(.studentAnswer){display:grid;gap:6px;justify-items:start}
+.foundAnswers > .btn{margin-top:8px}
 .sideTabs{display:flex;flex-wrap:wrap;width:100%}
 .sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}

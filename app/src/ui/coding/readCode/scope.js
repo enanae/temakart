@@ -16,6 +16,7 @@ import { rulesFor } from '../../../core/kindRules.js';
 import { SURPRISE_SCOPE, TheoryBook } from '../../../core/theories.js';
 import { RELIABILITY, sampleProgress } from '../../../core/coders.js';
 import { FINAL_TEST, atFinalTest } from '../../../core/finalTest.js';
+import { searchButtonHtml } from './searchBeside.js';
 
 // "advantages" -> "Advantages"; ordinary files say "Question 3".
 export function promptName(ws, question) {
@@ -82,6 +83,25 @@ export function questionScope(ws) {
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';
   return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${condenseOption}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
+}
+
+// The top of the side panel: which answers to read, and the search of them.
+export function sideReadHtml(ws) {
+  const row = `${questionScope(ws)}${searchButtonHtml(ws)}`;
+  const refine = refineLine(ws);
+  if (!row && !refine) return '';
+  return `<div class="sideRead"><div class="readRow">${row}</div>${acrossLine(ws)}${refine}</div>`;
+}
+
+// Expert review F11 (Nelson): Pattern refinement reads a named pattern.
+// The first time it opens on all answers, it reads the first named pattern;
+// with none named, one line says where patterns are named.
+export const refining = (ws) => ws.project.method?.kind === 'computational' && ws.routeNav?.steps?.[ws.routeNav.current]?.label === 'Pattern refinement';
+
+function refineLine(ws) {
+  if (!refining(ws) || ws.project.computerTools.patterns.length) return '';
+  const at = ws.routeNav.steps.findIndex((s) => s.label === 'Pattern detection');
+  return `<p class="small refineLine">No pattern is named yet, so this reads all answers. ${at >= 0 ? `<button class="btn small back" data-ready-step="${at}" id="toDetection" data-focus="toDetection">Name a pattern in Pattern detection</button>` : ''}</p>`;
 }
 
 // Design round 59: in kinds that build themes across the questions, one

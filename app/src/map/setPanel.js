@@ -12,12 +12,10 @@ import { asksBeforeAdding } from '../ui/coding/newCodeQuestion.js';
 import { sameName } from '../core/names.js';
 import { HELP } from '../core/project.js';
 import { groupWords } from '../core/methods.js';
-import { isFewWords } from '../core/answerSearch.js';
-import { runSearch, setChoices } from './mapSets.js';
+import { FOUND_AS, FOUND_PAGE, foundTextHtml, foundWords, moreFoundHtml, runSearch, searchFormHtml, searchLineHtml, wireSearchForm } from '../ui/coding/answerSearch.js';
+import { setChoices } from './mapSets.js';
 
-const PAGE = 10; // answers of a set shown at once
 const CODES_SHOWN = 4; // codes of a theme shown before Show all
-const FOUND_AS = 'an answer found by a search';
 
 // ---- the ways in ----
 
@@ -26,11 +24,8 @@ const FOUND_AS = 'an answer found by a search';
 function searchHtml(ws, text = '') {
   if (!ws.readOne) return '';
   const open = ws.project.help === HELP.WHILE || ws.mapSearchOpen || text;
-  if (!open) return '<button type="button" class="btn small show" id="mapSearchOpen" data-focus="mapSearchOpen">Search the answers</button>';
-  return `<form class="mapSearch" id="mapSearch" role="search" data-computer="answerSearch">
-      <input class="field" id="mapSearchText" data-focus="mapSearchText" type="text" autocomplete="off" aria-label="Search the answers with a sentence" placeholder="Describe an idea in a sentence" value="${esc(text)}" data-sent="${esc(text)}">
-      <button class="btn small" type="submit">Search</button>
-    </form>`;
+  if (!open) return '<button type="button" class="btn small show" id="mapSearchOpen" data-search-open data-focus="mapSearchOpen">Search the answers</button>';
+  return searchFormHtml(text);
 }
 
 const chipHtml = (attrs, name, count, colour) =>
@@ -78,15 +73,13 @@ function rowHtml(ws, source, set, i, k) {
   const apply = set.code && !has
     ? ws.project.words`<button type="button" class="btn small apply" data-set-apply="${i}" data-focus="set-apply-${k}">Apply code “${esc(set.code)}”</button>`
     : '';
-  return `<li data-dot="${i}"><button type="button" class="mapNear whole" data-pick="${i}" data-focus="set-row-${k}"><span><span class="t">${source.textHtml(i)}</span>
+  return `<li data-dot="${i}"><button type="button" class="mapNear whole" data-pick="${i}" data-focus="set-row-${k}"><span><span class="t">${set.kind === 'search' ? foundTextHtml(ws, ws.search, i) : source.textHtml(i)}</span>
       <span class="small">${esc(source.meta(i))}</span>${codesHtml(ws, i, set)}</span></button>${apply}</li>`;
 }
 
 function rowsHtml(ws, source, set) {
-  const shown = ws.mapSet.shown ?? PAGE;
-  const left = set.indexes.length - shown;
-  const more = left > 0 ? `<button type="button" class="btn small show" id="mapMore" data-focus="mapMore">Show ${Math.min(PAGE, left)} more</button>` : '';
-  return `<ol class="mapNearList">${set.indexes.slice(0, shown).map((i, k) => rowHtml(ws, source, set, i, k)).join('')}</ol>${more}`;
+  const shown = ws.mapSet.shown ?? FOUND_PAGE;
+  return `<ol class="mapNearList">${set.indexes.slice(0, shown).map((i, k) => rowHtml(ws, source, set, i, k)).join('')}</ol>${moreFoundHtml({ found: set.indexes, shown })}`;
 }
 
 // The codes of the theme that is shown, most answers first; pressing one
@@ -110,18 +103,15 @@ function ownSetHtml(ws, source, set) {
 }
 
 function codeFieldHtml(ws, set) {
-  return `<form class="mapSearch" id="mapCodeForm"><input class="field" id="mapCodeField" data-focus="mapCodeField" type="text" aria-label="${ws.project.words('Code to apply')}" placeholder="${ws.project.words('Code to apply')}" value="${esc(set.code ?? '')}" data-sent="${esc(set.code ?? '')}">
+  return `<form class="answerSearch" id="mapCodeForm"><input class="field" id="mapCodeField" data-focus="mapCodeField" type="text" aria-label="${ws.project.words('Code to apply')}" placeholder="${ws.project.words('Code to apply')}" value="${esc(set.code ?? '')}" data-sent="${esc(set.code ?? '')}">
       <button class="btn small" type="submit">Use this code</button></form><p class="small error" id="mapCodeError" role="alert"></p>`;
 }
 
 function searchSetHtml(ws, source, set) {
   const top = `<button type="button" class="btn small go back" id="mapSetClose" data-focus="mapSetClose">Back to all answers</button>${searchHtml(ws, set.name)}`;
-  if (set.state === 'reading') return `${top}<p class="small" role="status">Searching the answers…</p>`;
-  if (set.state === 'failed') return `${top}<p class="small" role="alert">The search stopped: ${esc(set.error)}. Press Search to try again.</p>`;
-  if (!set.indexes.length) return `${top}<p class="small">No answers to search.</p>`;
-  const from = ws.project.activeSample ? ', from the first sample' : '';
-  const hint = isFewWords(set.name) ? ' A full sentence finds more that fit.' : '';
-  return `${top}<p class="small">The ${set.indexes.length} answers most similar to your words${from}. Some will not fit, and others are missing. Read each.${hint}</p>
+  const line = searchLineHtml(ws.search);
+  if (!set.indexes.length) return `${top}${line}`;
+  return `${top}${line}
     ${codeFieldHtml(ws, set)}${rowsHtml(ws, source, set)}`;
 }
 
@@ -138,18 +128,18 @@ export function wireSetPanel(side, ws, { choose, redraw, ring }) {
   onPress('[data-set-code]', ({ dataset }) => choose({ kind: 'code', name: dataset.setCode }, 'mapSetTitle'));
   onPress('[data-narrow]', ({ dataset }) => {
     const code = ws.mapSet.code === dataset.narrow ? null : dataset.narrow;
-    choose({ ...ws.mapSet, code, shown: PAGE }, `narrow-${dataset.narrow}`);
+    choose({ ...ws.mapSet, code, shown: FOUND_PAGE }, `narrow-${dataset.narrow}`);
   });
   onPress('#mapSetClose', () => choose(null));
-  onPress('#mapSearchOpen', () => { ws.mapSearchOpen = true; redraw('mapSearchText'); });
+  onPress('#mapSearchOpen', () => { ws.mapSearchOpen = true; redraw('answerSearchText'); });
   onPress('#mapAllThemes, #mapAllLoose, #mapAllCodes', ({ id }) => {
     ws.mapAllSets ??= new Set();
     if (!ws.mapAllSets.delete(id)) ws.mapAllSets.add(id);
     redraw(id);
   });
-  onPress('#mapMore', () => {
-    const from = ws.mapSet.shown ?? PAGE;
-    ws.mapSet.shown = from + PAGE;
+  onPress('#moreFound', () => {
+    const from = ws.mapSet.shown ?? FOUND_PAGE;
+    ws.mapSet.shown = from + FOUND_PAGE;
     redraw(`set-row-${from}`);
   });
   onPress('[data-set-apply]', (button) => applyFound(ws, Number(button.dataset.setApply), button, redraw));
@@ -159,22 +149,12 @@ export function wireSetPanel(side, ws, { choose, redraw, ring }) {
     row.onpointerleave = () => ring(-1);
     row.addEventListener('focusin', () => ring(dot));
   }
-  wireSearch(side, ws, choose);
+  wireSearchForm(side, (text) => runSearch(ws, text, () => {
+    if (ws.search.state !== 'reading' && ws.mapSet?.kind !== 'search') return; // left meanwhile
+    choose(ws.search, 'answerSearchText');
+    if (ws.search.state === 'ready') ws.say(foundWords(ws.search));
+  }));
   wireCodeField(side, ws, redraw);
-}
-
-function wireSearch(side, ws, choose) {
-  const form = $('#mapSearch', side);
-  if (!form) return;
-  form.onsubmit = (event) => {
-    event.preventDefault();
-    const text = $('#mapSearchText', form).value.trim();
-    if (!text) return;
-    runSearch(ws, text, () => {
-      choose(ws.mapSet, 'mapSearchText');
-      if (ws.mapSet.state === 'ready') ws.say(`${plural(ws.mapSet.found.length, 'answer')} listed, most similar first.`);
-    });
-  };
 }
 
 function wireCodeField(side, ws, redraw) {

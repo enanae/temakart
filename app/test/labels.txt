@@ -1932,8 +1932,10 @@ All … quotes	plain: how much of the list has been on the screen (Nielsen: visi
 Back to all answers	plain: from one theme or a search on the map to all answers (design round of 27 Dec 2026)
 Back to the list	plain: from one answer to the list it was opened from (design round of 27 Dec 2026)
 Code to apply	guide (Applying a code; ATLAS.ti Apply codes)
-Describe an idea in a sentence	plain: placeholder of the search field; a sentence is what the search needs (design round of 27 Dec 2026)
+Something an answer might say	plain: placeholder of the search field; a sentence worded as an answer finds most that fit (measured 6 and 27 Dec 2026), and an idea to describe was read as a memo or a chatbot by simulated users
 Its …	plain: screen reader name of a theme's codes on the map, in the method's own word
 Search	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Search the answers	software: standard control word; semantic search, as "Find answers close to this code" (design round of 27 Dec 2026)
 Search the answers with a sentence	software: standard control word; semantic search with a sentence of the person's own
+Search the answers …	software: standard control word (GitHub, Gmail); with its key, / , shown on the button
+Search the answers for “…”	software: standard control word (Gmail: "Search mail for …"); offered when the search of steps and codes finds nothing

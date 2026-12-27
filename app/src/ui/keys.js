@@ -16,6 +16,7 @@ export const MEANINGS = {
   y: 'yes', n: 'no', b: 'borderline',
   x: 'negativeCase', 0: 'nonAnswer', r: 'replace',
   m: 'meaningUnit', c: 'codeField', w: 'memo',
+  '/': 'search',
   Delete: 'remove', Backspace: 'remove',
   ' ': 'tick', Enter: 'open',
 };
@@ -77,6 +78,8 @@ export function keyHandler(actions) {
 // Keys that work the same on every screen, so no screen wires them:
 // W writes a memo where a "Write a memo" button is in view.
 const MEMO = '[data-memo-open][aria-expanded="false"], #famMemoOpen[aria-expanded="false"]';
+// / opens the search of the answers, or goes to its field (GitHub, Gmail).
+const SEARCH = '#answerSearchText, [data-search-open]:not(:disabled)';
 const shown = (el) => el.getClientRects().length > 0;
 // With single-letter keys off, a letter, digit or symbol pressed outside a
 // text field reaches no screen's own key handler: one gate for all of them,
@@ -93,6 +96,12 @@ export function watchAppKeys(doc = document) {
       const button = [...doc.querySelectorAll(MEMO)].find(shown);
       if (!button) return false;
       button.click();
+    },
+    search: () => {
+      const found = [...doc.querySelectorAll(SEARCH)].filter(shown);
+      const field = found.find((el) => el.matches('input'));
+      if (field) { field.focus(); field.select(); } else if (found.length) found[0].click();
+      else return false;
     },
   }));
 }

@@ -2,8 +2,11 @@
 // the person's own themes and codes, one set at a time, on the map.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isFewWords, searchAnswers, searchSize } from '../src/core/answerSearch.js';
-import { runSearch, setChoices, shownSet } from '../src/map/mapSets.js';
+import { isFewWords, mayNotBeMentioned, mostSimilarRange, searchAnswers, searchSize } from '../src/core/answerSearch.js';
+import { setChoices, shownSet } from '../src/map/mapSets.js';
+import { runSearch, searchLineHtml } from '../src/ui/coding/answerSearch.js';
+import { SharedWords } from '../src/core/sharedWords.js';
+import { closestSentence } from '../src/core/closestSentence.js';
 import { Project } from '../src/core/project.js';
 
 const unit = (degrees) => Float32Array.of(Math.cos(degrees * Math.PI / 180), Math.sin(degrees * Math.PI / 180));
@@ -43,9 +46,11 @@ test('one or two words are few, a sentence is not', () => {
 test('a search stays in the first sample, leaves non-answers out and is in the audit trail', async () => {
   const ws = workspace({ inSample: (person) => person < 30, setAside: [0] });
   const states = [];
-  await runSearch(ws, 'no common language', () => states.push(ws.mapSet.state));
+  await runSearch(ws, 'no common language', () => states.push(ws.search.state));
   assert.deepEqual(states, ['reading', 'ready']);
+  ws.mapSet = ws.search;
   assert.deepEqual(shownSet(ws).indexes, [1, 2, 3]);
+  assert.equal(ws.search.of, 29);
   assert.match(ws.project.history.entries.at(-1).text, /Searched the answers for “no common language”: the 3 most similar were listed/);
 });
 
@@ -53,12 +58,12 @@ test('a search that fails says so, and one that is replaced does not draw', asyn
   const ws = workspace();
   ws.readOne = async () => { throw new Error('no model'); };
   await runSearch(ws, 'x', () => {});
-  assert.equal(shownSet(ws).state, 'failed');
-  assert.equal(shownSet(ws).error, 'no model');
+  assert.equal(ws.search.state, 'failed');
+  assert.equal(ws.search.error, 'no model');
 
   let drawn = 0;
   const running = runSearch(ws, 'y', () => { drawn += 1; });
-  ws.mapSet = null;
+  ws.search = null;
   await running;
   assert.equal(drawn, 1);
 });
@@ -88,4 +93,36 @@ test('a set whose theme or code is gone is no set', () => {
   assert.equal(shownSet(ws), null);
   ws.mapSet = { kind: 'code', name: 'gone' };
   assert.equal(shownSet(ws), null);
+});
+
+test('the sentence most similar to the search is the one underlined', async () => {
+  const ranges = [{ start: 0, end: 3 }, { start: 4, end: 9 }];
+  assert.equal(mostSimilarRange(ranges, [unit(80), unit(5)], unit(0)).range, ranges[1]);
+  const ws = workspace({ count: 10 });
+  ws.answers[0].text = 'A filler. The reason.';
+  ws.readOne = async (text) => unit(text === 'A filler.' ? 90 : 0);
+  await runSearch(ws, 'why', () => {});
+  assert.deepEqual(ws.search.near.get(0), { start: 10, end: 21 });
+});
+
+test('a search for something the answers do not mention says so', async () => {
+  assert.equal(mayNotBeMentioned([0.2, 0.35]), true);
+  assert.equal(mayNotBeMentioned([0.2, 0.45]), false, 'one answer near enough');
+  assert.equal(mayNotBeMentioned([0.2], 'nb'), false, 'the Norwegian model has another scale');
+  assert.equal(mayNotBeMentioned([]), false);
+  const ws = workspace({ count: 10 });
+  ws.readOne = async (text) => unit(text === 'the canteen' ? 0 : 85);
+  await runSearch(ws, 'the canteen', () => {});
+  assert.match(searchLineHtml(ws.search), /The answers may not mention it\./);
+  await runSearch(ws, 'the groups', () => {});
+  assert.doesNotMatch(searchLineHtml(ws.search), /may not mention/);
+});
+
+test('words that many answers share are no reason for a similar answer', () => {
+  const filler = 'Det er et godt spørsmål.';
+  const texts = [...Array.from({ length: 28 }, (_, i) => `${filler} Noe annet${'x'.repeat(i)}.`), `${filler} Ordliste hadde hjulpet.`, `${filler} Vi laget en ordliste.`];
+  const words = new SharedWords(texts);
+  const closest = closestSentence(texts[28], texts[29], (word) => words.weight(word));
+  assert.equal(texts[28].slice(closest.start, closest.end), 'Ordliste hadde hjulpet.');
+  assert.equal(closestSentence(texts[0], texts[29], (word) => words.weight(word)).shared, 0);
 });

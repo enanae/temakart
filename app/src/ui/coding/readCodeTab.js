@@ -29,7 +29,7 @@ import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNot
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
 import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
-import { acrossLine, pageTabs, placeScopeOnPhone, questionScope, scopeWords, studentPages, thisStudent } from './readCode/scope.js';
+import { pageTabs, placeScopeOnPhone, refining, scopeWords, sideReadHtml, studentPages, thisStudent } from './readCode/scope.js';
 import { moreLinesHtml, scrollAnswerBox, wireAnswerBox } from './readCode/answerBox.js';
 import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
@@ -41,6 +41,7 @@ import { wireDuplicates } from './possibleDuplicates.js';
 import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
+import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
 import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -149,7 +150,8 @@ function codesView(ws) {
 }
 
 function sidePanel(ws) {
-  const view = sideView(ws);
+  const searching = searchOpen(ws);
+  const view = searching ? null : sideView(ws); // while searching, no view's tab is on
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
   // While the panel shows your codes, the other tab carries the same thin bar
   // as the greyed tools until its answers are found, so you can see when.
@@ -159,10 +161,10 @@ function sidePanel(ws) {
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
   const form = formOn(ws);
-  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : codesView(ws);
+  const shown = searching ? searchBesideHtml(ws) : view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : codesView(ws);
   const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', ws.project.words`Your codes <span class="n">${codes}</span>`)}`;
   return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tabs}${student}</div>
-    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
+    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="${searching ? 'searchOpen' : `side-${view}`}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
 }
 
 // Design round 54 (expert review Q4): on a coding step after the agreement
@@ -213,17 +215,6 @@ function wireMachineSwitch(ws) {
       ws.render();
     };
   }
-}
-
-// Expert review F11 (Nelson): Pattern refinement reads a named pattern.
-// The first time it opens on all answers, it reads the first named pattern;
-// with none named, one line says where patterns are named.
-const refining = (ws) => ws.project.method?.kind === 'computational' && ws.routeNav?.steps?.[ws.routeNav.current]?.label === 'Pattern refinement';
-
-function refineLine(ws) {
-  if (!refining(ws) || ws.project.computerTools.patterns.length) return '';
-  const at = ws.routeNav.steps.findIndex((s) => s.label === 'Pattern detection');
-  return `<p class="small refineLine">No pattern is named yet, so this reads all answers. ${at >= 0 ? `<button class="btn small back" data-ready-step="${at}" id="toDetection" data-focus="toDetection">Name a pattern in Pattern detection</button>` : ''}</p>`;
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -330,17 +321,16 @@ export function renderReadCodeTab(body, ws) {
   // column and nothing about choosing what to read sits above it). On a
   // phone the moves sit in the bottom bar and the Read list beside List
   // and Map, as before.
-  const scopeHtml = questionScope(ws);
   const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
     <div class="answer pane">
       ${inList ? moves : ''}
       ${work}
     </div>
     <div class="side pane" id="side">
-      ${scopeHtml || refineLine(ws) ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}${refineLine(ws)}</div>` : ''}
+      ${sideReadHtml(ws)}
       ${changedBookLine(ws)}
-      ${similarInRow ? `${besideCode(ws) ? '' : ws.project.words('<h2>Your codes</h2>')}${codesView(ws)}` : sidePanel(ws)}
-      ${varietyBar(ws)}
+      ${similarInRow && searchOpen(ws) ? searchBesideHtml(ws) : similarInRow ? `${besideCode(ws) ? '' : ws.project.words('<h2>Your codes</h2>')}${codesView(ws)}` : sidePanel(ws)}
+      ${searchOpen(ws) ? '' : varietyBar(ws)}
     </div>
   </div>`;
   body.innerHTML = html;
@@ -549,9 +539,12 @@ function wire(body, ws) {
   wireBeside(body, ws);
   wireDuplicates(body, ws);
   wireDefinitionsSwitch(body, ws);
+  wireSearchBeside(body, ws);
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {
-      if (sideView(ws) === b.dataset.side) { if (b.dataset.side === 'codes' && besideCode(ws)) closeBeside(ws); return; }
+      const searching = searchOpen(ws);
+      ws.searchOpen = false;
+      if (!searching && sideView(ws) === b.dataset.side) { if (b.dataset.side === 'codes' && besideCode(ws)) closeBeside(ws); return; }
       ws.sideView = b.dataset.side;
       if (b.dataset.side === 'similar' && waitsToBeAsked(ws)) { ws.openSimilarHere('side-similar'); return; }
       ws.focusNext(`side-${b.dataset.side}`);

@@ -42,6 +42,10 @@ function install() {
   proto.getBoundingClientRect ??= () => ({ x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 });
   proto.getClientRects ??= () => [];
   for (const Field of [window.HTMLInputElement, window.HTMLTextAreaElement]) if (Field) Field.prototype.setSelectionRange ??= function (from, to) { this.selectionStart = from; this.selectionEnd = to; };
+  // linkedom's select has a value to read, not to set.
+  const select = Object.getPrototypeOf(document.createElement('select'));
+  const { get } = Object.getOwnPropertyDescriptor(select, 'value') ?? {};
+  if (get) Object.defineProperty(select, 'value', { configurable: true, get, set(value) { for (const option of this.querySelectorAll('option')) option.toggleAttribute('selected', option.getAttribute('value') === String(value)); } });
   proto.scrollIntoView ??= () => {}; proto.scrollTo ??= () => {}; let active = null;
   Object.defineProperty(document, 'activeElement', { configurable: true, get: () => (active?.isConnected ? active : document.body), set: (el) => { active = el; } });
   proto.focus = function () { active = this; };

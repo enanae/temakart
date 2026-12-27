@@ -36,10 +36,18 @@ function viewSwitchHtml(ws) {
     </div>`;
 }
 
+// One search in both views: the one open beside the answer shows on the
+// map, and the one on the map beside the answer.
+function carrySearch(ws, toMap) {
+  if (toMap && ws.search && (ws.searchOpen || ws.mapSet?.kind === 'search')) ws.mapSet = ws.search;
+  if (!toMap) ws.searchOpen = ws.mapSet?.kind === 'search';
+}
+
 // The switch sits in the line above the step, beside the progress, so it
 // stays in the same place in both views (press in place).
 export function showMap(ws, on) {
   ws.mapView = on;
+  carrySearch(ws, on);
   if (on) ws.mapPicked = undefined; // the map opens on the answer being read, or on the set shown last
   ws.render();
   $(`[data-mapview="${on ? 'map' : 'list'}"]`, ws.container)?.focus({ preventScroll: true });
@@ -325,6 +333,7 @@ class ReadingMap {
   open() {
     const i = this.ws.mapPicked;
     this.ws.mapView = false;
+    carrySearch(this.ws, false);
     this.source.open(i);
   }
 

@@ -4,9 +4,8 @@
 // always means one thing. ws.mapSet remembers the choice:
 //   { kind: 'category', id, code }  code: only this code of it, or null
 //   { kind: 'code', name }
-//   { kind: 'search', text, state, found, error, code }
+//   { kind: 'search', … }  the search itself, ws.search (ui/coding/answerSearch.js)
 import { sameName } from '../core/names.js';
-import { searchAnswers } from '../core/answerSearch.js';
 
 const SEARCH_COLOUR = '--lblue';
 const NO_THEME_COLOUR = '--yellow';
@@ -58,24 +57,4 @@ export function setChoices(ws) {
     .map((name) => ({ name, count: ws.indexesWith(name).length }))
     .filter(({ count }) => count);
   return { themes, loose };
-}
-
-// Searches the answers with the person's own words. onChange: called when
-// the search has started, and again when it is done or has failed.
-export async function runSearch(ws, text, onChange) {
-  const search = { kind: 'search', text, state: 'reading', found: [], error: null, code: ws.mapSet?.code ?? null };
-  ws.mapSet = search;
-  onChange();
-  try {
-    const sentence = await ws.readOne(text, () => ws.say('Starting the embedding model for the search.'));
-    const setAside = ws.nonAnswerIndexes();
-    search.found = searchAnswers(ws.vectors, sentence, (i) => !setAside.has(i) && ws.inSample(ws.answers[i].personId));
-    search.state = 'ready';
-    ws.project.history.add(`Searched the answers for “${text}”: the ${search.found.length} most similar were listed`);
-    ws.save();
-  } catch (error) {
-    search.state = 'failed';
-    search.error = error?.message ?? String(error);
-  }
-  if (ws.mapSet === search) onChange();
 }
