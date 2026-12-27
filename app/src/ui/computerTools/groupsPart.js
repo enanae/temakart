@@ -23,7 +23,7 @@ import { wordRule } from '../../core/wordList.js';
 import { lexiconFor, lexiconWhenReady } from '../lexicon.js';
 import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
 import { GROUP_KINDS, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, stableLine, stayedOf, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
-import { MODELS, chosenModel } from '../../embed/modelChoice.js';
+import { MODELS, modelById } from '../../embed/modelChoice.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor, itemsOfQuestion } from './items.js';
@@ -122,11 +122,10 @@ const multiParagraph = (corpus) => Boolean(corpus?.units?.length) && new Set(cor
 
 // Design round 32: the model's short name ("Full model"); its technical
 // name is shown where it is chosen, and in the audit trail.
-function modelNameOf(project) {
+function modelNameOf(project, reading) {
   const id = project.computerTools.model?.id;
-  const chosen = chosenModel();
-  if (!id || chosen.technical.startsWith(id)) return chosen.name;
-  return MODELS.find((m) => m.technical.startsWith(id))?.name ?? id;
+  if (!id) return modelById(reading).name;
+  return MODELS.find((m) => m.modelId === id)?.name ?? id;
 }
 
 const questionLabel = (corpus, q) => corpus.questionName(q) || `Question ${q}`;
@@ -164,7 +163,7 @@ export function groupsPartHtml(options) {
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>
     <div data-help="Clusters and topic models">${rerunSvg()}<p>${esc(HELP.number)}</p></div>`;
-  const sentence = `${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
+  const sentence = `${sentenceHtml(project, visit, modelNameOf(project, options.reading), Boolean(visit.modelOpen), options.corpus)}
     ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}`;
   const nav = `<div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : (options.waiting ?? `<span class="small">${WAITS}.</span>`)}</div>
     ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}`;

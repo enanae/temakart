@@ -7,7 +7,6 @@
 // every answer is in the list too (screen reader users stay in List).
 import { $, $$, esc, cssVar } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
-import { closenessLabel } from '../core/closeness.js';
 import { farOnMap, settingsLine } from '../core/wholeLayout.js';
 import { shownSet } from './mapSets.js';
 import { codesHtml, setHtml, waysInHtml, wireSetPanel } from './setPanel.js';
@@ -113,7 +112,7 @@ function closestList(ws, source, picked, positions) {
     const far = farOnMap(positions, picked, j);
     return `<li><button class="mapNear" data-pick="${j}" data-focus="near-${k}"><b>${k + 1}</b>
       <span><span class="t">${source.textHtml(j)}</span>
-      <span class="small">${closenessLabel(similarity)} · ${esc(source.meta(j))}</span>
+      <span class="small">${ws.corpus.closenessLabel(similarity)} · ${esc(source.meta(j))}</span>
       ${far ? '<span class="tag far">far apart on the map</span>' : ''}</span></button></li>`;
   }).join('');
   return `<h3>The ${closest.length} most similar from other students</h3>${source.among ? `<p class="small">Among ${source.among}.</p>` : ''}<ol class="mapNearList">${items}</ol>`;

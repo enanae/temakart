@@ -2,7 +2,6 @@
 // They are easy to miss when you follow similar answers.
 import { pendingRowsHtml } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
-import { closenessLabel } from '../core/closeness.js';
 import { metaLine } from './readTab.js';
 import { shownHtml } from './shownText.js';
 
@@ -42,5 +41,5 @@ function card(ws, { i, best }, seen) {
   const surprising = ws.project?.theories?.surprisedBy(unit.answerId) ?? [];
   const surprise = surprising.length ? ` · <b>Surprising for ${esc(surprising.map((t) => t.name).join(', '))}</b>` : '';
   return `<button class="card${seen ? ' isRead' : ''}" data-i="${i}" data-focus="quote"><span class="num" aria-hidden="true">${seen ? '✓' : ''}</span><span><span class="t">${shownHtml(ws.project, unit)}</span>
-    <small><b>${seen ? 'Read' : 'Not read yet'}</b>${surprise} · ${metaLine(ws, unit)} · closest other answer is only ${closenessLabel(best).toLowerCase()}</small></span></button>`;
+    <small><b>${seen ? 'Read' : 'Not read yet'}</b>${surprise} · ${metaLine(ws, unit)} · closest other answer is only ${ws.corpus.closenessLabel(best).toLowerCase()}</small></span></button>`;
 }

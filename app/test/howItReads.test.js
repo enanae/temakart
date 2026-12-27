@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neverSimilar, MISSES } from '../src/core/howItReads.js';
+import { measuredPairs, neverSimilar } from '../src/core/howItReads.js';
 
 const unit = (x, y) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
 
@@ -17,7 +17,10 @@ test('answers by the same student never count as each other\'s similar answers',
 });
 
 test('every measured pair says whether the model works or misses, with its score', () => {
-  for (const m of MISSES) {
+  const norwegian = measuredPairs('nb-sbert-v2-base').pairs;
+  const full = measuredPairs('paraphrase-multilingual-MiniLM-L12-v2').pairs;
+  assert.notDeepEqual(norwegian, full, 'each model has scores of its own');
+  for (const m of [...norwegian, ...full]) {
     assert.equal(typeof m.works, 'boolean');
     assert.ok(m.score > -1 && m.score < 1);
     assert.ok(m.what.endsWith('.'));

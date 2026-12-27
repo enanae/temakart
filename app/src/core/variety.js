@@ -3,12 +3,13 @@
 // read. The next most different answer is the unread one furthest from
 // everything read so far (farthest-first order).
 import { dot } from './neighbours.js';
-import { SIMILAR } from './closeness.js';
 
 export class VarietyTracker {
   // vectors: one unit-length vector per answer. readIndexes: answers read.
-  constructor(vectors, readIndexes = []) {
+  // similar: the similarity from which two answers look alike (closeness.js).
+  constructor(vectors, readIndexes, similar) {
     this.vectors = vectors;
+    this.similar = similar;
     this.nearestRead = new Float32Array(vectors.length).fill(-1);
     this.read = new Set();
     for (const i of readIndexes) this.markRead(i);
@@ -42,7 +43,7 @@ export class VarietyTracker {
     if (!unread) return 1;
     let like = 0;
     for (let j = 0; j < this.vectors.length; j++) {
-      if (!this.read.has(j) && this.nearestRead[j] >= SIMILAR) like++;
+      if (!this.read.has(j) && this.nearestRead[j] >= this.similar) like++;
     }
     return like / unread;
   }

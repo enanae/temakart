@@ -3,7 +3,8 @@
 // setting; people who never want it never meet it). One thing stays here,
 // because it matters before the first file is read: on a computer with
 // little memory the light model is offered in one press (Ane, 2026-12-04:
-// people decide which model; the full model stays the default).
+// people decide which model). Until they do, the file decides (modelFor
+// in embed/modelChoice.js).
 import { $ } from './dom.js';
 import { chosenModel } from '../embed/modelChoice.js';
 

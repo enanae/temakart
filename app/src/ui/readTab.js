@@ -5,7 +5,6 @@
 import { $, $$, esc } from './dom.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { partsDecorator } from './coding/parts.js'; // marks the coded segments
-import { closenessLabel } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
@@ -58,7 +57,7 @@ function neighbourCards(ws) {
     return `<button class="card${read ? ' isRead' : ''}" data-i="${j}" data-k="${k}" data-focus="quote">
       <span class="num">${k + 1}</span>
       <span><span class="t">${shownHtml(ws.project, unit, (text) => highlightShared(text, shared))}</span>
-      <small>${closenessLabel(similarity)} · ${metaLine(ws, unit)}${read ? ' · read' : ''}</small></span></button>`;
+      <small>${ws.corpus.closenessLabel(similarity)} · ${metaLine(ws, unit)}${read ? ' · read' : ''}</small></span></button>`;
   }).join('');
 }
 

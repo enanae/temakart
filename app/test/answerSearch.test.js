@@ -2,6 +2,7 @@
 // the person's own themes and codes, one set at a time, on the map.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { scaleOf } from '../src/core/closeness.js';
 import { isFewWords, mayNotBeMentioned, mostSimilarRange, searchAnswers, searchSize } from '../src/core/answerSearch.js';
 import { setChoices, shownSet } from '../src/map/mapSets.js';
 import { runSearch, searchLineHtml } from '../src/ui/coding/answerSearch.js';
@@ -17,6 +18,7 @@ function workspace({ count = 40, inSample = () => true, setAside = [] } = {}) {
   return {
     project, answers, mapSet: null,
     vectors: answers.map((_, i) => unit(i)),
+    corpus: { scale: scaleOf(null) },
     indexesWith: (code) => project.codes.answersWith(code).map((id) => indexById.get(id)),
     nonAnswerIndexes: () => new Set(setAside),
     inSample,
@@ -107,10 +109,11 @@ test('the sentence most similar to the search is the one underlined', async () =
 });
 
 test('a search for something the answers do not mention says so', async () => {
-  assert.equal(mayNotBeMentioned([0.2, 0.35]), true);
-  assert.equal(mayNotBeMentioned([0.2, 0.45]), false, 'one answer near enough');
-  assert.equal(mayNotBeMentioned([0.2], 'nb'), false, 'the Norwegian model has another scale');
-  assert.equal(mayNotBeMentioned([]), false);
+  const scale = scaleOf('any multilingual model');
+  assert.equal(mayNotBeMentioned([0.2, 0.35], scale), true);
+  assert.equal(mayNotBeMentioned([0.2, 0.42], scale), false, 'one answer near enough');
+  assert.equal(mayNotBeMentioned([0.2, 0.42], scaleOf('nb-sbert-v2-base')), true, 'the Norwegian model has another scale');
+  assert.equal(mayNotBeMentioned([], scale), false);
   const ws = workspace({ count: 10 });
   ws.readOne = async (text) => unit(text === 'the canteen' ? 0 : 85);
   await runSearch(ws, 'the canteen', () => {});

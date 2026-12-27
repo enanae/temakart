@@ -28,7 +28,7 @@ export async function runSearch(ws, text, onChange) {
     search.found = searchAnswers(ws.vectors, sentence, mayFind);
     const nearest = await nearestSentences(ws, search.found, sentence);
     search.near = new Map(nearest.filter(({ only }) => !only).map(({ i, range }) => [i, range]));
-    search.far = mayNotBeMentioned(nearest.map(({ similarity }) => similarity), ws.modelInUse?.());
+    search.far = mayNotBeMentioned(nearest.map(({ similarity }) => similarity), ws.corpus.scale);
     search.state = 'ready';
     ws.project.history.add(`Searched the answers for “${text}”: the ${search.found.length} most similar were listed`);
     ws.save();

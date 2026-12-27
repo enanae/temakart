@@ -43,7 +43,7 @@ import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
 import { wireCodesToApply } from './readCode/codesToApply.js';
-import { bringDecisionsIntoView, drawNear, hasSentences, hiddenHelpHtml, listedSimilar, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
+import { bringDecisionsIntoView, cutLongNear, drawNear, hasSentences, hiddenHelpHtml, listedSimilar, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
 // coded sits in the list of every answer to its question, so reading
@@ -511,13 +511,14 @@ function wire(body, ws) {
   if (!searchOpen(ws)) wireCodesToApply(body, ws, (j) => ws.nearFoundAs(j, 'a similar answer'));
   const cardOf = (j) => $(`[data-near-full="${j}"]`, body);
   const showInFull = (j) => {
-    const card = cardOf(j);
+    const card = $(`[data-near-more="${j}"]`, body)?.previousElementSibling ?? cardOf(j);
     ws.toggleNearInFull(j);
     ws.focusNext(card.dataset.focus);
     renderInPlace(ws, card);
     bringDecisionsIntoView(j);
   };
   for (const card of $$('[data-near-full]', body)) card.onclick = () => showInFull(Number(card.dataset.nearFull));
+  for (const more of $$('[data-near-more]', body)) more.onclick = () => showInFull(Number(more.dataset.nearMore));
   drawNear(body, ws, (j) => (cardOf(j) ? showInFull(j) : ws.go(j, { fromSimilar: true })));
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   // The answer being coded is in view in the student's list (design round 39).
@@ -527,7 +528,7 @@ function wire(body, ws) {
     const off = here.getBoundingClientRect().top - pane.getBoundingClientRect().top;
     if (off > pane.clientHeight - 80) pane.scrollTop += off - 120;
   }
-  showNearSentences(body);
+  cutLongNear(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   // Plan 7: once coding is under way, the next test is the one on the final
   // coding, where the method has it.

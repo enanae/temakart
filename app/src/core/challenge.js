@@ -3,15 +3,15 @@
 // ones, but not coded) and coded answers that may not fit (unlike the rest
 // of the code). It never gives an agreement score: it points, she decides.
 import { dot } from './neighbours.js';
-import { SIMILAR } from './closeness.js';
 const MIN_CODED = 3; // "unlike the others" needs others to compare with
 const UNLIKE_MARGIN = 0.1; // this far below the code's typical closeness
 
 // vectors: one unit-length vector per answer. coded: indexes of answers
-// with the code. skip: indexes already decided ("Not this").
+// with the code. similar: the similarity from which two answers look alike
+// (closeness.js). skip: indexes already decided ("Not this").
 // Returns [{ index, nearest, similarity }] best first, where nearest is the
 // closest coded answer, for the shared-word evidence.
-export function closeButNotCoded(vectors, coded, skip = new Set()) {
+export function closeButNotCoded(vectors, coded, similar, skip = new Set()) {
   const codedSet = new Set(coded);
   const found = [];
   for (let i = 0; i < vectors.length; i++) {
@@ -21,7 +21,7 @@ export function closeButNotCoded(vectors, coded, skip = new Set()) {
       const similarity = dot(vectors[i], vectors[j]);
       if (!best || similarity > best.similarity) best = { nearest: j, similarity };
     }
-    if (best && best.similarity >= SIMILAR) found.push({ index: i, ...best });
+    if (best && best.similarity >= similar) found.push({ index: i, ...best });
   }
   return found.sort((a, b) => b.similarity - a.similarity);
 }
@@ -56,15 +56,15 @@ export function closenessWithin(vectors, coded) {
 }
 
 // The other code whose answers sit closest to one answer, as a "maybe".
-// codeIndexes: Map(code -> [answer indexes]).
-export function closestOtherCode(vectors, index, codeIndexes, except) {
+// codeIndexes: Map(code -> [answer indexes]). similar: as above.
+export function closestOtherCode(vectors, index, codeIndexes, except, similar) {
   let best = null;
   for (const [code, indexes] of codeIndexes) {
     if (code === except || !indexes.length || indexes.includes(index)) continue;
     const mean = indexes.reduce((sum, j) => sum + dot(vectors[index], vectors[j]), 0) / indexes.length;
     if (!best || mean > best.mean) best = { code, mean };
   }
-  return best && best.mean >= SIMILAR ? best.code : null;
+  return best && best.mean >= similar ? best.code : null;
 }
 
 // Codes from a KODER column belong to a whole student, so they sit on all
