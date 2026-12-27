@@ -40,7 +40,7 @@ export function mostSimilarRange(ranges, vectors, sentence) {
 // sentence. Measured on the made-up interviews (27 Dec 2026): the best was
 // 0.45 to 0.79 for 26 sentences on what they talk about and 0.31 to 0.35 for
 // 3 on something else. It says nothing about one answer: under the line, a
-// third still fitted. The Norwegian model has another scale, not measured.
-const LEAST_SIMILAR = 0.4;
-const NOT_MEASURED = 'nb';
-export const mayNotBeMentioned = (similarities, modelId) => modelId !== NOT_MEASURED && similarities.length > 0 && Math.max(...similarities) < LEAST_SIMILAR;
+// third still fitted. The Norwegian model on the made-up survey: 0.49 to
+// 0.95 for 12 sentences and 0.22 to 0.41 for 8 on something else.
+// scale: the model's (closeness.js).
+export const mayNotBeMentioned = (similarities, scale) => similarities.length > 0 && Math.max(...similarities) < scale.mentioned;

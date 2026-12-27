@@ -5,7 +5,7 @@ import { nearestOf, findAllNeighbours } from '../src/core/neighbours.js';
 import { SharedWords } from '../src/core/sharedWords.js';
 import { localLayout } from '../src/core/localLayout.js';
 import { unusualUnits } from '../src/core/unusual.js';
-import { closenessLabel } from '../src/core/closeness.js';
+import { closenessLabel, scaleOf } from '../src/core/closeness.js';
 
 const unitVector = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
 
@@ -61,9 +61,11 @@ test('unusual answers are the loneliest, short ones included', () => {
 });
 
 test('closeness labels', () => {
-  assert.equal(closenessLabel(0.9), 'Very similar');
-  assert.equal(closenessLabel(0.75), 'Similar');
-  assert.equal(closenessLabel(0.4), 'Loosely similar');
+  const multilingual = scaleOf('paraphrase-multilingual-MiniLM-L12-v2');
+  assert.equal(closenessLabel(0.9, multilingual), 'Very similar');
+  assert.equal(closenessLabel(0.75, multilingual), 'Similar');
+  assert.equal(closenessLabel(0.65, multilingual), 'Loosely similar');
+  assert.equal(closenessLabel(0.65, scaleOf('nb-sbert-v2-base')), 'Similar', 'the Norwegian model gives lower numbers for answers as similar');
 });
 
 test('an answer that repeats a sentence from another person is not unusual', () => {

@@ -76,7 +76,7 @@ test('blind numbers are stable and do not follow the file order', () => {
 
 test('next most different is the unread answer furthest from everything read', () => {
   const at = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-  const tracker = new VarietyTracker([at(0), at(10), at(90), at(45)], [0]);
+  const tracker = new VarietyTracker([at(0), at(10), at(90), at(45)], [0], 0.7);
   assert.equal(tracker.mostDifferent(), 2);
   tracker.markRead(2);
   assert.equal(tracker.mostDifferent(), 3);
@@ -152,10 +152,10 @@ test('challenge: close but not coded, and coded but unlike the others', async ()
   const at = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
   const vectors = [at(0), at(5), at(10), at(80), at(12), at(90)];
   // 0, 1, 2 and 3 have the code; 3 is far from the rest.
-  const close = closeButNotCoded(vectors, [0, 1, 2, 3], new Set());
+  const close = closeButNotCoded(vectors, [0, 1, 2, 3], 0.7, new Set());
   assert.deepEqual(close.map((c) => c.index), [4, 5]);
   assert.equal(close[0].nearest, 2);
-  assert.deepEqual(closeButNotCoded(vectors, [0, 1, 2, 3], new Set([4, 5])), []);
+  assert.deepEqual(closeButNotCoded(vectors, [0, 1, 2, 3], 0.7, new Set([4, 5])), []);
   assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3]).map((c) => c.index), [3]);
   assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], new Set([3])), []);
   assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 5]).map((c) => c.index), [5], 'a short answer far from the rest is flagged like any other');

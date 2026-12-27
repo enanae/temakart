@@ -23,7 +23,7 @@ test('with no hand-coded answers, each student is matched against the others', (
 test('the student\'s other answer is never offered as "close but not coded"', () => {
   const vectors = [unit(1, 0), unit(0, 1), unit(0.99, 0.05), unit(0.02, 1)];
   // Example 0, its student's other answer 1 is coded too and must be skipped.
-  const found = closeButNotCoded(vectors, [0], new Set([0, 1]));
+  const found = closeButNotCoded(vectors, [0], 0.7, new Set([0, 1]));
   assert.deepEqual(found.map((f) => f.index), [2]);
 });
 

@@ -3,6 +3,7 @@
 // neighbours. People can start reading before the meaning is ready.
 import { SharedWords } from './sharedWords.js';
 import { unusualUnits } from './unusual.js';
+import { closenessLabel, scaleOf } from './closeness.js';
 
 export class Corpus {
   // units: paragraph units. vectors: one per unit; neighbours: [[index,
@@ -19,6 +20,7 @@ export class Corpus {
     this.found = units.map(() => null); // each paragraph's embedding as it is found, before all are
     this.neighbours = units.map(() => []);
     this.unusual = [];
+    this.scale = scaleOf(null); // of the model that reads the file, set before the first embedding
     if (vectors && neighbours) this.addMeaning(vectors, neighbours);
   }
 
@@ -30,6 +32,9 @@ export class Corpus {
   }
 
   get hasMeaning() { return this.vectors !== null; }
+
+  // “Similar” and so on, on the scale of the model that read the file.
+  closenessLabel(similarity) { return closenessLabel(similarity, this.scale); }
 
   get size() { return this.units.length; }
 

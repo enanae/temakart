@@ -22,7 +22,6 @@ import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { keyHandler } from '../keys.js';
 import { plural } from '../plural.js';
-import { closenessLabel } from '../../core/closeness.js';
 import { typicalOrder } from '../../core/groupRuns.js';
 import { toolOn } from '../../core/route.js';
 import { misleadLine } from '../../core/computerHelp.js';
@@ -159,7 +158,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
     return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is similar to the coded ones.</p>`;
   }
   const [first] = list;
-  const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}`;
+  const how = first.nearest === null ? 'close to the definition' : `${ws.corpus.closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}`;
   const compared = first.nearest === null
     ? `<div class="flagSide"><h3 class="small">Definition of “${esc(code)}”</h3><p>${esc(ws.project.codeCards.of(code).definition)}</p></div>`
     : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)));
@@ -202,7 +201,7 @@ function outlierHtml(ws, list) {
   const [closest] = ws.similarTo(i);
   return `<div class="flagPair">
       ${side('Outlier', ws, i, null, `${esc(ws.studentName(i))}${question}${surprise}`)}
-      ${closest ? side('Closest other answer', ws, closest[0], null, `only ${closenessLabel(best).toLowerCase()} · ${esc(ws.studentName(closest[0]))}`) : ''}
+      ${closest ? side('Closest other answer', ws, closest[0], null, `only ${ws.corpus.closenessLabel(best).toLowerCase()} · ${esc(ws.studentName(closest[0]))}`) : ''}
     </div>
     ${decisionsHtml(OUTLIER_DECISIONS(ws))}
     ${left(list.length, ws)}`;
@@ -361,7 +360,7 @@ function wire(body, ws, open, code, lists, pattern) {
     let box;
     let text;
     if (open === FLAG_KINDS.SUGGESTIONS) {
-      const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`;
+      const how = first.nearest === null ? 'close to the definition' : `${ws.corpus.closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`;
       text = `The computer found it ${how}.`;
       answer = side(decision ? `Coded “${esc(code)}”` : 'Not coded', ws, first.index, code, sameNote(ws, first));
       box = first.nearest === null

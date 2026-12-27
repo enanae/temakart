@@ -9,7 +9,6 @@
 // reports is shown but cannot be chosen, with the reason.
 import { $, $$, esc, formatBytes } from '../dom.js';
 import { keptModel } from '../../embed/modelStore.js';
-import { chosenModel } from '../../embed/modelChoice.js';
 import { modelThreads } from '../../embed/threads.js';
 import { notOfferedHtml } from './notOffered.js';
 
@@ -73,12 +72,12 @@ export function modelPartHtml({ project, inUse }) {
   </div>`;
 }
 
-export async function wireModelPart(part, { models, inUse, onSwitchModel }) {
+export async function wireModelPart(part, { models, inUse, reading, onSwitchModel }) {
   const list = await models.catch(() => []);
   const box = $('#ctModels', part);
   if (!box?.isConnected) return;
   const kept = await Promise.all(list.map(({ manifest }) => keptModel(manifest).then((k) => k.kept, () => false)));
-  let chosen = inUse ?? chosenModel().id; // while the file is read: the model reading it
+  let chosen = inUse ?? reading; // while the file is read: the model reading it
   box.innerHTML = `<legend class="srOnly">Embedding model</legend>${list.map((entry, i) => optionHtml(entry, { chosen, inUse, kept: kept[i] })).join('')}`;
   const run = $('#ctModelRun', part);
   const help = $('#ctModelHelp', part);

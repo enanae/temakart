@@ -19,10 +19,11 @@ test('the same student\'s answers are page tabs, not full texts', () => {
   assert.doesNotMatch(src, /Same person, \$\{/);
 });
 
-test('similar answers are clipped around an underlined sentence', () => {
+test('a long similar answer is cut, with a button for the rest', () => {
   assert.match(src, /' clip'\}">\$\{nearHtml\(/);
   assert.match(src, /shownHtml\(ws\.project, item, partsDecorator\(/, 'placeholders still apply in the cut text');
-  assert.match(css, /\.card \.clip\{[^}]*max-height/);
+  assert.match(css, /\.nearCard \.clip\.cut\{[^}]*max-height/);
+  assert.match(src, /data-near-more=/);
 });
 
 test('only the move used last is filled', () => {

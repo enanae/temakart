@@ -19,6 +19,8 @@
 //   ONLY=ta/codebook  method kinds to walk (as in routes.mjs); the default
 //                  shows similar answers while reading, so nothing waits
 //                  on a press
+//   FILE=file.xlsx a file of your own instead of the made-up interviews,
+//                  such as ../test-data/survey-autumn/survey-autumn-test.xlsx
 //   DIST=folder    another build to measure (default: dist)
 //   OUT=file.json  the rows, for a before-and-after comparison
 import fs from 'node:fs';
@@ -32,6 +34,7 @@ const playwright = createRequire(import.meta.url)('playwright');
 const RATE = Number(process.env.RATE ?? 4);
 const CORES = process.env.CORES ?? '2';
 const ONLY = (process.env.ONLY ?? 'ta/codebook').split(',');
+const { FILE } = process.env;
 const WAIT_MS = 30 * 60 * 1000;
 const PROBE_EVERY_MS = 50;
 const VIEWPORT = { width: 1366, height: 768 };
@@ -102,7 +105,7 @@ async function toCoding(page) {
     const next = page.locator('#nextStep').filter({ visible: true });
     if (!(await next.count())) return false;
     await next.click();
-    const goOn = visible(page, 'Go on anyway');
+    const goOn = page.locator('#nextWarnGo').filter({ visible: true });
     if (await goOn.waitFor({ timeout: 600 }).then(() => true, () => false)) await goOn.click();
   }
   const tab = page.getByRole('tab', { name: 'Similar answers' }).filter({ visible: true }).first();
@@ -125,10 +128,10 @@ async function walk(variant, origin) {
   try {
     await page.goto(origin);
     await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 20000 }).catch(() => {});
-    await visible(page, 'Try it with 200 made-up student interviews').click();
+    if (FILE) await page.setInputFiles('#fileInput', FILE);
+    else await visible(page, 'Try it with 200 made-up student interviews').click();
     const t0 = Date.now();
-    await page.waitForSelector('#go', { timeout: 120000 });
-    await visible(page, 'Read the answers').click();
+    await visible(page, 'Read the answers').click({ timeout: 120000 });
     await chooseMethod(page, variant);
     row.codingScreen = Date.now() - t0;
     if (!(await toCoding(page))) throw new Error('no coding step reached');

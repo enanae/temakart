@@ -82,7 +82,7 @@ test('a kept project with work opens on the overview, and the step header opens 
 
 test('coding can keep to one question, and the choice is kept and written in the audit trail', async () => {
   const { VarietyTracker } = await import('../src/core/variety.js');
-  const tracker = new VarietyTracker([[1, 0], [0, 1], [-1, 0]], [0]);
+  const tracker = new VarietyTracker([[1, 0], [0, 1], [-1, 0]], [0], 0.7);
   assert.equal(tracker.mostDifferent(), 2);
   assert.equal(tracker.mostDifferent((j) => j === 1), 1, 'only the allowed answers');
   const project = new Project();

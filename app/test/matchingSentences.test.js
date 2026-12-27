@@ -3,7 +3,7 @@
 // and every screen says in the same words which answers are included.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bySentence, matchingSentences } from '../src/core/matchingSentences.js';
+import { bySentence, matchingSentences, mostMatch } from '../src/core/matchingSentences.js';
 import { includedWords } from '../src/core/included.js';
 import { listedSimilar } from '../src/ui/coding/readCode/similar.js';
 import { codingScreen } from './lib/screen.js';
@@ -80,6 +80,15 @@ test('each similar answer stands under the sentence it matches, and nothing is m
   assert.equal($$('.nearCard .card')[1].getAttribute('aria-describedby'), 'nearSentence-1');
   assert.equal(screen.querySelectorAll('.near').length, 4, 'only in the list');
   assert.match($('.nearNote').textContent, /Among the first sample \(\d+ of 12 answers\)\./);
+});
+
+test('where few similar answers match a sentence, they keep to the order of similarity', async () => {
+  const { ws, $$ } = await similarScreen('Oppgaven var kort. Gruppene mangler felles språk.');
+  assert.deepEqual(listedSimilar(ws).entries.map(({ j }) => j), [1, 2, 3]);
+  assert.equal($$('.nearSentence').length, 0);
+  assert.deepEqual($$('.nearCard .near').map((u) => u.textContent.trim()), ['Gruppene mangler felles språk.'], 'the sentence that matches is still underlined');
+  assert.ok(mostMatch([{ match: {} }, { match: {} }, { match: null }]));
+  assert.ok(!mostMatch([{ match: {} }, { match: null }]));
 });
 
 test('an answer of one sentence gets no sentence over its similar answers', async () => {

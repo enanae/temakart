@@ -23,6 +23,7 @@ import { forgetResultsOwnedBy } from './core/keptResults.js';
 import { answersFromUnits, placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { lookThroughAhead } from './core/deidentify.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
+import { MODELS, modelFor } from './embed/modelChoice.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { computerMeter } from './ui/computerMeter.js';
 import { renderStartScreen } from './ui/startScreen.js';
@@ -89,6 +90,9 @@ function showStart(reopen = null, newOf = null) {
   renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id), reopen, newOf });
 }
 
+// Whether this browser keeps the embeddings of these answers, by any model.
+const isRememberedHere = (answers) => isRemembered(MODELS.map((m) => m.modelId), answers);
+
 // Lets the page answer clicks before the next piece of work.
 const aTurn = () => new Promise((resolve) => { setTimeout(resolve, 1); });
 
@@ -120,7 +124,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   // embeddings may be only partly found yet (kept batch by batch since
   // design round 40), so they are used and kept, not forgotten.
   const isKept = Boolean(await keptFile(sessionKey));
-  const remembered = async (answers) => isKept || isRemembered(model, answers);
+  const remembered = async (answers) => isKept || isRememberedHere(answers);
   const file = { fileName, buffer, sessionKey, cameBack: true };
   if (setup?.kind === 'columns') {
     let sheet = sheets.find((s) => s.name === setup.sheetName);
@@ -177,7 +181,7 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
     sheetCount: sheets.length,
     onBack: showStart,
     onColumns: () => showColumns({ sheets, fileName, key, buffer, onTable: () => showTable({ sheets, fileName, key, buffer, layout, codesLayout }) }),
-    isRemembered: (answers) => isRemembered(model, answers),
+    isRemembered: isRememberedHere,
     onConfirm: ({ answers, names, remembering, bringCodes }) => {
       rememberSetup(sessionKey, { kind: 'table', sheetName: layout.sheetName, names });
       read({
@@ -203,7 +207,7 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes 
     sheets,
     onBack: showStart,
     onTable,
-    isRemembered: (answers) => isRemembered(model, answers),
+    isRemembered: isRememberedHere,
     onConfirm: ({ sheet, mapping, background, shown, remembering }) => {
       rememberSetup(columnsSessionKey(key, mapping), { kind: 'columns', sheetName: sheet.name, headerRow: sheet.headerRow, mapping, shown });
       read({
@@ -234,7 +238,7 @@ function read(file) {
     return;
   }
   atTop();
-  const reading = beginReading(file); // plan 4 week 5: the wait runs while the person chooses
+  const reading = beginReading(file, session); // plan 4 week 5: the wait runs while the person chooses
   lookThroughAhead(answersFromUnits(reading.corpus.units).map((a) => a.text), () => new Promise((go) => { setTimeout(go); }));
   renderMethodScreen(screen, {
     // Design round 42: shown on the column check; only files that skipped it get it here.
@@ -302,11 +306,13 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // Starts finding the similar answers of a file. Returns what startReading
 // needs to show them: done resolves as findMeaning does; keep() says there is
 // saved work now, so what the person ticked to remember may be written.
-function beginReading({ answers, questionTexts: texts, questionPrefix, remembering, fileName, buffer, sessionKey, cameBack = false }) {
+// session: the saved work, which knows the model it was read with before.
+function beginReading({ answers, questionTexts: texts, questionPrefix, remembering, fileName, buffer, sessionKey, cameBack = false }, session) {
   const mine = ++opened;
   const onForget = () => Promise.all([forgetFile(sessionKey), forgetResultsOwnedBy(sessionKey)]);
   if (remembering === false) onForget();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
+  model.use(modelFor(corpus.units.map((u) => u.text), { readWith: session.project.computerTools.model?.id }));
   corpus.maps = maps;
   corpus.keepChoice = new KeepChoice({ offered: cameBack && !remembering });
   const progress = fanOut(meter); // design round 34: the meter in the top bar listens from the start
@@ -324,7 +330,7 @@ function beginReading({ answers, questionTexts: texts, questionPrefix, rememberi
 // Every method, "I'll choose the tools myself" too, starts at step 1,
 // De-identify; Computer tools are one press away in the Method panel
 // (round 5, S14: it opened on the technical settings before any work).
-async function startReading(file, session, reading = beginReading(file)) {
+async function startReading(file, session, reading = beginReading(file, session)) {
   const { shown, fileName, sessionKey, consent = null } = file;
   const { mine, corpus, progress, first } = reading;
   places.newFile(mine, sessionKey);
@@ -493,6 +499,7 @@ async function startReading(file, session, reading = beginReading(file)) {
       project,
       models: model.allModelFiles(),
       inUse: modelInUse,
+      reading: model.choice().id,
       onSwitchModel: (id) => {
         if (workspace) workspace.save();
         else save();

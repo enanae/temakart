@@ -81,3 +81,7 @@ export function bySentence(entries) {
   groups.delete(null);
   return [...groups.values()].flat().concat(unmatched);
 }
+
+// Whether most similar answers match a sentence, so that the sentences can
+// order the list.
+export const mostMatch = (entries) => entries.filter(({ match }) => match).length > entries.length / 2;

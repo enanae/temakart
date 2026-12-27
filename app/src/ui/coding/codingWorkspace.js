@@ -172,7 +172,7 @@ export class CodingWorkspace {
   useMeaning() {
     this.vectors = answerVectors(this.answers, this.corpus.vectors);
     const read = [...this.project.readAnswers].map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
-    this.variety = new VarietyTracker(this.vectors, read);
+    this.variety = new VarietyTracker(this.vectors, read, this.corpus.scale.similar);
   }
 
   get hasMeaning() { return this.variety !== null; }

@@ -255,8 +255,12 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .chosenPart{background-color:var(--shown);text-decoration:underline 2px var(--ink)}
 .prompt{display:inline-block;font:600 var(--t-foot)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
 /* The same student's answers as page tabs on the answer (coding screen walk, 2026-12-06). */
-/* A similar answer is cut to three lines around the sentence it shares most words with. */
-.card .clip{display:block;max-height:calc(1.45em * 3);overflow:hidden;position:relative}
+/* A long similar answer is cut (cutLongNear in readCode/similar.js) and fades where it goes on. */
+.nearCard .clip{display:block;position:relative}
+.nearCard .clip.cut{max-height:calc(1.45em * 6);overflow:hidden;--above:0px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--above),#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 var(--above),#000 calc(100% - 28px),transparent)}
+.nearCard .clip.cutAbove{--above:28px} /* it starts before what shows too */
+.nearMore{justify-self:end;margin:-42px 12px 6px 0} /* on the row of the student, where the cut text ends */
+.nearCard:has(> .nearMore:not([hidden])) .card small{min-height:32px;padding-right:160px}
 p.nearNote{margin:0}
 /* Design round 50: "Why these?" in place. */
 .whyThese{display:grid;gap:6px;margin:4px 0 8px}

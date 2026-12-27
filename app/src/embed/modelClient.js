@@ -2,13 +2,13 @@
 // background worker (modelWorker.js), so the page keeps responding to
 // clicks, scrolling and the reload button while the model starts and reads.
 // The model is loaded once per visit and reused for the next file, until
-// the person chooses the other model.
+// the person or the file asks for another one.
 //
 // The page forms the batches (batches.js) and keeps two with the worker: the
 // one it reads and the next, so the worker never waits for a busy page (plan 4
 // week 5), and a newer read can still start after at most two batches. The worker's model
 // uses several processor cores where the page allows it (threads.js).
-import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
+import { DEFAULT_MODEL, MODELS, chosenModel, chooseModel, modelById } from './modelChoice.js';
 import { modelVersion } from '../core/computerTools.js';
 import { batchesOf, batchWork } from './batches.js';
 
@@ -101,9 +101,15 @@ export class ModelClient {
     this.progress = { bytes: () => {}, starting: () => {} };
   }
 
-  // The chosen model's list of files (a small file), fetched once.
+  // The list of files (a small file) of the model in use, fetched once. A
+  // build that does not ship that model uses the default one.
   modelFiles() {
-    this.manifest ??= fetch(new URL(this.choice().manifest, document.baseURI)).then((r) => r.json());
+    const listOf = (model) => fetch(new URL(model.manifest, document.baseURI));
+    this.manifest ??= listOf(this.choice()).then((response) => {
+      if (response.ok) return response.json();
+      this.using = modelById(DEFAULT_MODEL);
+      return listOf(this.using).then((r) => r.json());
+    });
     return this.manifest;
   }
 
@@ -118,23 +124,29 @@ export class ModelClient {
     return this.allManifests;
   }
 
-  // The model in use: the chosen one, fixed once it starts loading.
+  // The model in use: the chosen one until a file asks for another.
   choice() {
     this.using ??= chosenModel();
     return this.using;
   }
 
-  // Switches to another model: the running one is stopped and let go, and
-  // the new one is loaded the next time something is read.
+  // The person chose this model, for every file from now on.
   switchTo(id) {
     chooseModel(id);
-    if (chosenModel().id === this.using?.id) return;
+    this.use(chosenModel());
+  }
+
+  // Uses this model (modelChoice.js, modelFor): another one that is running
+  // is stopped and let go, and this one is loaded the next time something is
+  // read.
+  use(model) {
+    if (model.id === this.using?.id) return;
     this.stop();
     this.worker?.terminate();
     this.worker = null;
     this.loading = null;
     this.manifest = null;
-    this.using = null;
+    this.using = model;
   }
 
   // The model's name, from that list.

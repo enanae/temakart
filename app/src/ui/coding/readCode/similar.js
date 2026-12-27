@@ -5,15 +5,15 @@ import { readyLineHtml } from '../readyLine.js';
 import { HELP } from '../../../core/project.js';
 import { methodById, HELPS, readsBeforeCoding, startsFromCodebook } from '../../../core/methods.js';
 import { $, $$, esc } from '../../dom.js';
+import { plural } from '../../plural.js';
 import { rememberOfferHtml } from '../../rememberChoice.js';
 import { waitingAttrs } from '../../computerWait.js';
-import { SIMILAR, VERY_SIMILAR, closenessLabel } from '../../../core/closeness.js';
 import { varietyWords } from '../../../core/variety.js';
 import { piecesHtml, shownHtml } from '../../shownText.js';
 import { piecesOfAnswer, quotePieces } from '../../../core/quotes.js';
 import { whyState, whyCentre, whyHtml, sharedLine } from '../whyThese.js';
 import { sentenceRanges } from '../../../core/closestSentence.js';
-import { bySentence, matchingSentences } from '../../../core/matchingSentences.js';
+import { bySentence, matchingSentences, mostMatch } from '../../../core/matchingSentences.js';
 import { drawNearMap } from '../../localMap.js';
 import { partsDecorator } from '../parts.js';
 import { codeNeighbours } from '../codeSuggestions.js';
@@ -65,12 +65,15 @@ const matchOf = (ws, text, other) => matchingSentences(text, other, (word) => ws
 // are listed: [{ j, similarity, match }]. An answer that says several things
 // has the ones that match the same sentence together (19-user walk, 27 Dec
 // 2026: 11 of 15 who code chose this over a mark in the open answer, which
-// would steer the reading of it).
+// would steer the reading of it). underSentences: whether they are listed so.
+// Among short survey answers few match a sentence, and those are not the ones
+// that fit best, so there the list keeps to the order of similarity.
 export function listedSimilar(ws) {
   const centre = whyState(ws).open ? whyCentre(ws) : ws.current;
   const { text } = ws.answer(centre);
   const entries = ws.similarTo(centre).map(([j, similarity]) => ({ j, similarity, match: matchOf(ws, text, ws.answer(j).text) }));
-  return { centre, entries: hasSentences(text) ? bySentence(entries) : entries };
+  const underSentences = hasSentences(text) && mostMatch(entries);
+  return { centre, entries: underSentences ? bySentence(entries) : entries, underSentences };
 }
 
 // The sentence of the open answer over the similar answers that match it,
@@ -113,12 +116,11 @@ export function similarBox(ws, inPanel = false) {
   // Design round 50: "Why these?" explains them in place (whyThese.js);
   // centred on a similar answer, the list is that answer's own.
   const why = whyState(ws);
-  const { centre: about, entries } = listedSimilar(ws);
+  const { centre: about, entries, underSentences } = listedSimilar(ws);
   const list = entries.map(({ j, similarity }) => [j, similarity]);
-  const underSentences = hasSentences(ws.answer(about).text);
   let head = null;
   const cards = entries.map(({ j, similarity, match }, k) => {
-    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(similarity)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
+    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
     const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesToApplyHtml(ws, j, `apply-${k}`) });
@@ -131,7 +133,7 @@ export function similarBox(ws, inPanel = false) {
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.
-  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)} ${includedHint(ws)}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
+  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)} ${includedHint(ws)} ${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
@@ -165,13 +167,13 @@ function centreSwitch(ws) {
 function nearCodeBox(ws, { code, source, items }) {
   const hasDefinition = Boolean(ws.project.codeCards.of(code).definition.trim());
   const how = `Not coded yet, most similar to ${esc(searchedWith(hasDefinition, source.coded))} first. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'} ${includedHint(ws)}`;
-  const head = `<div class="similarOpen">${centreSwitch(ws)}<div class="nearTop"><div class="sideHead inPanel"><p class="small nearNote">${how}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p></div><div class="nearMap" id="nearMap"></div></div></div>`;
+  const head = `<div class="similarOpen">${centreSwitch(ws)}<div class="nearTop"><div class="sideHead inPanel"><p class="small nearNote">${how} ${esc(misleadLine('similar'))}</p></div><div class="nearMap" id="nearMap"></div></div></div>`;
   if (source.state && source.state !== 'ready') return `${head}<p class="small">${source.error ? `The search stopped: ${esc(source.error)}` : `Finding answers close to “${esc(code)}”…`}</p>`;
   if (!items.length) return `${head}<p class="small">Every answer close to “${esc(code)}” is coded or set aside with Not this.</p>`;
   const card = (item, k) => {
     const others = (item.same?.length ?? 1) - 1;
     const match = item.nearest !== undefined ? matchOf(ws, ws.answer(item.nearest).text, ws.answer(item.index).text) : null;
-    const meta = [item.similarity !== undefined ? closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
+    const meta = [item.similarity !== undefined ? ws.corpus.closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
     const decisions = codesOnHtml(ws, item.index) + ws.project.words`<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
     return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, match, meta, decisions });
   };
@@ -191,7 +193,8 @@ const pressHint = (ws) => (readsInPlace(ws) ? 'Press one to read it in full.' : 
 const includedHint = (ws) => `Among ${ws.includedAnswers()}.`;
 
 // “Similar” only repeats the name of the list; the other two say something.
-const degreeWords = (similarity) => (similarity >= SIMILAR && similarity < VERY_SIMILAR ? '' : `${closenessLabel(similarity)} · `);
+// An answer with a matching sentence shows what it is similar in instead.
+const degreeWords = (ws, similarity, match) => { if (match) return ''; const label = ws.corpus.closenessLabel(similarity); return label === 'Similar' ? '' : `${label} · `; };
 
 function helpOnPress(ws) {
   const codes = codesToApply(ws).length;
@@ -205,13 +208,14 @@ function helpOnPress(ws) {
 // buttons, as HTML.
 export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta, decisions }) {
   const inPlace = readsInPlace(ws);
-  const inFull = inPlace && ws.nearInFull.has(j);
+  const inFull = ws.nearInFull.has(j);
   const press = inPlace ? `data-near-full="${j}" aria-expanded="${inFull}"` : `data-go="${j}" data-from-similar`;
   const card = `<button class="card plain" ${press} data-focus="${focus}"${head === null ? '' : ` aria-describedby="nearSentence-${head}"`}>
       <span class="t${inFull ? '' : ' clip'}">${nearHtml(ws, ws.answer(j), match)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>`;
-  const open = inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
+  const more = inFull ? '' : `<button class="btn small show nearMore" data-near-more="${j}" data-focus="more-${focus}" hidden></button>`;
+  const open = inPlace && inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
   const buttons = inPlace && !inFull ? '' : `${decisions}${open}`;
-  return `<div class="nearCard" data-arrow-item>${card}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
+  return `<div class="nearCard" data-arrow-item>${card}${more}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
 }
 
 // An answer shown in full can push its decisions below the window; the page
@@ -244,12 +248,25 @@ export function drawNear(body, ws, onPick) {
   });
 }
 
-// Each similar answer is cut to a few lines; scroll its text so the
-// underlined sentence is in sight.
-export function showNearSentences(body) {
-  for (const clip of $$('.clip', body)) {
-    const near = $('.near', clip);
-    if (near) clip.scrollTop = Math.max(0, near.offsetTop - 2);
+const MOST_LINES = 6; // of a similar answer in the list; most survey answers fit
+const FADE = 28; // px, as in reading.css
+
+// Similar answers show whole, so that people judge what they say and not how
+// they begin. One much longer than the rest is cut round its matching
+// sentence, fades where it goes on, and has a button for the rest (backlog
+// 13.7; visibility of system status, Nielsen 1994).
+export function cutLongNear(body) {
+  for (const text of $$('.nearCard .clip', body)) {
+    const lines = Math.round(text.scrollHeight / parseFloat(getComputedStyle(text).lineHeight));
+    if (!(lines > MOST_LINES + 1)) continue; // the button is no shorter than one line
+    text.classList.add('cut');
+    const more = $('.nearMore', text.closest('.nearCard'));
+    more.hidden = false;
+    more.textContent = `Show ${plural(lines - MOST_LINES, 'more line')}`;
+    const near = $('.near', text);
+    if (near && near.offsetTop + near.offsetHeight > text.clientHeight - FADE) {
+      text.scrollTop = near.offsetTop - FADE;
+      text.classList.add('cutAbove');
+    }
   }
 }
-

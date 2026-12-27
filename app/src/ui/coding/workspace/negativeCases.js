@@ -43,7 +43,7 @@ export class WorkspaceNegativeCases {
     const texts = this.answers.map((a) => a.text);
     const skip = new Set([...asIndexes(decisions.notThis), ...coded, ...left]);
     return {
-      close: groupSameText(closeButNotCoded(this.vectors, examples, skip), texts),
+      close: groupSameText(closeButNotCoded(this.vectors, examples, this.corpus.scale.similar, skip), texts),
       unlike: codedButUnlike(this.vectors, examples, new Set(asIndexes(decisions.kept))),
       spread: closenessWithin(this.vectors, examples),
       codedCount: examples.length,
@@ -53,7 +53,7 @@ export class WorkspaceNegativeCases {
 
   maybeOtherCode(index, code) {
     const byCode = new Map(this.project.codes.names().map((name) => [name, this.indexesWith(name)]));
-    return closestOtherCode(this.vectors, index, byCode, code);
+    return closestOtherCode(this.vectors, index, byCode, code, this.corpus.scale.similar);
   }
 
   // belongs: "Apply the code" (true) or "Not this" (false), for the first

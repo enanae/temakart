@@ -10,6 +10,7 @@ import { KeepChoice } from './keepChoice.js';
 import { paragraphKeys, recallParagraphs, rememberParagraphs, forgetParagraphs } from './rememberedReadings.js';
 import { recallNeighbours, rememberNeighbours } from './keptResults.js';
 import { FirstUnits } from './firstUnits.js';
+import { scaleOf } from './closeness.js';
 
 const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still has some
 const NEIGHBOURS_VERSION = 1; // change when the way closest paragraphs are found changes
@@ -78,7 +79,9 @@ const BROWSER_READINGS = { recall: recallParagraphs, remember: rememberParagraph
 
 export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true, onKeep = () => {}, readings = BROWSER_READINGS, first = new FirstUnits(), mayKeep = Promise.resolve(), onForget = () => {}, choice = new KeepChoice() }, progress) {
   const texts = corpus.units.map((u) => u.text);
-  const keys = await paragraphKeys(await model.modelId(), texts);
+  const modelId = await model.modelId();
+  corpus.scale = scaleOf(modelId);
+  const keys = await paragraphKeys(modelId, texts);
   if (remembering === false) await readings.forget(keys, owner);
   const vectors = remembering === false ? texts.map(() => null) : await readings.recall(keys);
   const missing = texts.map((_, i) => i).filter((i) => !vectors[i]);
@@ -129,14 +132,18 @@ export async function findMeaning(corpus, { model, remembering, owner, stillWant
     if (key) await rememberNeighbours(key, neighbours, owner);
   }
   corpus.addMeaning(vectors, neighbours);
-  corpus.modelId = await model.modelId(); // the whole map (epic G) is kept per model
+  corpus.modelId = modelId; // the whole map (epic G) is kept per model
   corpus.keptBy = keep ? owner : null; // and remembered only with the readings
   return true;
 }
 
-// Is this file's reading remembered on this computer (at least most of it)?
-export async function isRemembered(model, answers) {
+// Is this file's reading remembered on this computer (at least most of it),
+// by any of the embedding models? modelIds: as in their lists of files.
+export async function isRemembered(modelIds, answers) {
   const texts = buildParagraphUnits(answers).map((u) => u.text);
-  const found = await recallParagraphs(await paragraphKeys(await model.modelId(), texts));
-  return found.filter(Boolean).length > texts.length / 2;
+  for (const modelId of modelIds) {
+    const found = await recallParagraphs(await paragraphKeys(modelId, texts));
+    if (found.filter(Boolean).length > texts.length / 2) return true;
+  }
+  return false;
 }

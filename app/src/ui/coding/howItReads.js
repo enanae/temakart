@@ -12,8 +12,7 @@ import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
-import { SIMILAR, VERY_SIMILAR } from '../../core/closeness.js';
-import { MISSES, MEASURED_WITH, neverSimilar } from '../../core/howItReads.js';
+import { measuredPairs, neverSimilar } from '../../core/howItReads.js';
 
 let openNext = false;
 
@@ -38,8 +37,9 @@ function exampleHtml(ws, modelName) {
       <p class="small">Split into ${plural(paragraphs, 'paragraph')}. ${esc(modelName)}, on this computer, turns each paragraph into a list of numbers (an embedding). The answer’s numbers are the average of its paragraphs’. No single number means anything on its own; together they act like a direction, pointing towards what the answer is about.</p></div>`;
 }
 
-function closenessHtml() {
-  const how = `Similarity is measured as cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${VERY_SIMILAR.toFixed(2)} and above is “Very similar”, ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five closest answers from other students. “Why these?” beside them shows each one’s similarity and the words it shares.`;
+function closenessHtml(ws) {
+  const { similar, verySimilar } = ws.corpus.scale;
+  const how = `Similarity is measured as cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${verySimilar.toFixed(2)} and above is “Very similar”, ${similar.toFixed(2)} to ${verySimilar.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five closest answers from other students. “Why these?” beside them shows each one’s similarity and the words it shares.`;
   return `<div class="readStep"><h4>2. Similarity</h4><p class="small">${how}</p></div>`;
 }
 
@@ -51,10 +51,10 @@ function neverHtml(ws) {
 }
 
 function missesHtml(modelName) {
-  const rows = MISSES.map((m) => `<tr><td lang="no">${esc(m.a)} / ${esc(m.b)}</td><td class="num">${m.score.toFixed(2)}</td><td>${m.works ? 'Works' : '<b>Misses</b>'} · ${esc(m.what)}</td></tr>`).join('');
-  const other = modelName === MEASURED_WITH ? '' : ` Your project uses ${esc(modelName)}, which scores them differently.`;
+  const measured = measuredPairs(modelName);
+  const rows = measured.pairs.map((m) => `<tr><td lang="no">${esc(m.a)} / ${esc(m.b)}</td><td class="num">${m.score.toFixed(2)}</td><td>${m.works ? 'Works' : '<b>Misses</b>'} · ${esc(m.what)}</td></tr>`).join('');
   return `<div class="readStep readWide"><h4>4. Where it goes wrong, measured</h4>
-    <p class="small">Sentence pairs run through ${esc(MEASURED_WITH)}.${other}</p>
+    <p class="small">Sentence pairs run through ${esc(measured.modelId)}.</p>
     <div class="gridScroll"><table class="readMisses"><thead><tr><th scope="col">Sentence pair</th><th scope="col" class="num">Similarity</th><th scope="col">What it shows</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
@@ -62,11 +62,11 @@ export function howItReadsHtml(ws) {
   if (openNext) ws.howReadsOpen = true;
   openNext = false;
   const open = ws.howReadsOpen;
-  const modelName = ws.project.computerTools?.model?.id ?? MEASURED_WITH;
+  const modelName = ws.project.computerTools?.model?.id ?? measuredPairs(null).modelId;
   return `<details class="box howReads" id="howReads"${open ? ' open' : ''}>
     <summary data-focus="howReads"><h4>How similar answers are found</h4>
       <span class="small">Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.</span></summary>
-    <div class="readSteps">${exampleHtml(ws, modelName)}${closenessHtml()}${neverHtml(ws)}${missesHtml(modelName)}</div>
+    <div class="readSteps">${exampleHtml(ws, modelName)}${closenessHtml(ws)}${neverHtml(ws)}${missesHtml(modelName)}</div>
   </details>`;
 }
 
