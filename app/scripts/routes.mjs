@@ -559,10 +559,10 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
   // Only on a similar answer the last code fits too, as a person would.
   const fitting = await page.evaluate((source) => {
     const like = new RegExp(source.pattern, source.flags);
-    const buttons = [...document.querySelectorAll('button[data-apply]:not([disabled])')].filter((b) => b.getClientRects().length);
-    return buttons.findIndex((b) => like.test((b.closest('[data-arrow-item]') ?? b.parentElement).querySelector('.t')?.textContent.trim() ?? ''));
-  }, { pattern: fit.at(-1).cue.source, flags: fit.at(-1).cue.flags });
-  const apply = page.locator('button[data-apply]:not([disabled])').filter({ visible: true });
+    const buttons = [...document.querySelectorAll('button[data-apply][aria-pressed="false"]')].filter((b) => b.getClientRects().length);
+    return buttons.findIndex((b) => b.dataset.code === source.code && like.test((b.closest('[data-arrow-item]') ?? b.parentElement).querySelector('.t')?.textContent.trim() ?? ''));
+  }, { code: fit.at(-1).code, pattern: fit.at(-1).cue.source, flags: fit.at(-1).cue.flags });
+  const apply = page.locator('button[data-apply][aria-pressed="false"]').filter({ visible: true });
   if (fitting >= 0) {
     seen.add('Apply code on a similar answer');
     await apply.nth(fitting).click();

@@ -68,7 +68,9 @@ Answers no code fits	guide (kept list)
 Answers per bar	guide
 Answers to this question	plain: the things in the data file (answer, student, question); interview only on transcript files
 Answers … to …: …	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
-Applied “…” to … (…)	software: ATLAS.ti "Apply codes" (audit trail line)
+Applied “…”… to … (…)	software: ATLAS.ti "Apply codes" (audit trail line); the middle names a value it replaced, “in place of”
+Removed “…” from … (…)	guide (Taking a code off an answer: Remove)
+… more	plain: how many more codes of the open answer a press shows
 Apply code “…”	software: ATLAS.ti "Apply codes"; guide row "Applying a code"
 Audit trail	guide (kept list; Lincoln and Guba 1985)
 Audit trail: …	guide (kept list; Lincoln and Guba 1985)

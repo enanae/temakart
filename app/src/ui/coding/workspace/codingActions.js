@@ -38,16 +38,28 @@ export class WorkspaceCoding {
     if (!code || this.codeFound(j, code, foundAs) === null) return;
     this.focusNext(focus);
     this.changed();
+    this.say(`Coded “${code}”.`);
+  }
+
+  // Takes a code off an answer it was applied to here and that has not been
+  // opened since: the same press the other way (codesToApply.js).
+  removeFound(j, code, focus, foundAs = 'a similar answer') {
+    this.project.uncodeAnswer(this.answers[j].id, code);
+    this.project.history.add(`Removed “${code}” from ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    this.focusNext(focus);
+    this.changed();
+    this.say(`Removed “${code}”.`);
   }
 
   // Codes answer j, which the computer found, and writes it in the audit
   // trail; the caller draws the screen. Returns the code's name, or null.
   codeFound(j, name, foundAs) {
     const isNew = !this.project.findCode(name);
+    const replaced = otherValues(this.project, this.answers[j].id, this.project.findCode(name) ?? name);
     const code = this.project.codeAnswer(this.answers[j].id, name, Date.now(), { suggested: true });
     if (code === null) return null;
     if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
-    this.project.history.add(`Applied “${code}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    this.project.history.add(`Applied “${code}”${replaced.length ? ` in place of “${replaced.join('”, “')}”` : ''} to ${foundAs} (${this.studentName(j).toLowerCase()})`);
     return code;
   }
 
