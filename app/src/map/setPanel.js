@@ -65,7 +65,7 @@ export function codesHtml(ws, i, set) {
   if (!codes.length) return '';
   const inSet = (code) => set?.category && (set.only ? [set.only] : set.codes).some((name) => sameName(name, code));
   const words = codes.map((code) => (inSet(code) ? hlName(set.category, esc(code)) : esc(code)));
-  return `<span class="small mapCoded">${codes.length > 1 ? 'Codes' : 'Code'}: ${words.join(', ')}</span>`;
+  return `<span class="small mapCoded">${ws.project.words(codes.length > 1 ? 'Codes' : 'Code')}: ${words.join(', ')}</span>`;
 }
 
 // Under each found answer, so that it says which answer gets the code (blind

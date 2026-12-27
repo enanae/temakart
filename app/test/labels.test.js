@@ -120,6 +120,10 @@ const NEVER = [
   [/\bto the chosen words\b/i, 'say "the chosen part" (guide: What the code field codes)'],
   [/\bwith something missing\b/i, 'say what is not done yet (guide: Work the method asks for that was not done)'],
   [/\banswers? not condensed\b/i, 'say "meaning units not condensed" (Graneheim and Lundman 2004)'],
+  // Daily phrasing check, 27 Dec: "the list" for a second list beside the
+  // List view; similarity called closeness in other words.
+  [/^Back to the list$/, 'name what the button goes back to (guide: Going back on the map)'],
+  [/\bhow close each one is\b|\bclosest first\b/i, 'say "similar", "most similar to … first" (guide: Similarity)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

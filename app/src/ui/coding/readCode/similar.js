@@ -139,7 +139,7 @@ export function similarBox(ws, inPanel = false) {
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
   const centre = centreSwitch(ws);
-  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares. Underlined: the two sentences that match best, by the unusual words they share or by almost the same spelling. Sharing words is not the same as sharing an idea: that is for you to judge.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws)} Closer to the middle of the picture is more similar. “Why these?” shows how similar each one is and the words it shares. Underlined: the two sentences that match best, by the unusual words they share or by almost the same spelling. Sharing words is not the same as sharing an idea: that is for you to judge.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -164,7 +164,7 @@ function centreSwitch(ws) {
 // an answer is decided once it is shown in full.
 function nearCodeBox(ws, { code, source, items }) {
   const hasDefinition = Boolean(ws.project.codeCards.of(code).definition.trim());
-  const how = `Not coded yet, closest first to ${esc(searchedWith(hasDefinition, source.coded))}. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'} ${includedHint(ws)}`;
+  const how = `Not coded yet, most similar to ${esc(searchedWith(hasDefinition, source.coded))} first. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'} ${includedHint(ws)}`;
   const head = `<div class="similarOpen">${centreSwitch(ws)}<div class="nearTop"><div class="sideHead inPanel"><p class="small nearNote">${how}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p></div><div class="nearMap" id="nearMap"></div></div></div>`;
   if (source.state && source.state !== 'ready') return `${head}<p class="small">${source.error ? `The search stopped: ${esc(source.error)}` : `Finding answers close to “${esc(code)}”…`}</p>`;
   if (!items.length) return `${head}<p class="small">Every answer close to “${esc(code)}” is coded or set aside with Not this.</p>`;

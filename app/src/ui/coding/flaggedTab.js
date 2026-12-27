@@ -228,7 +228,7 @@ export function renderFlaggedTab(body, ws) {
   settleChecked(ws);
   const help = `<span hidden data-computer="${shown.map((k) => TOOL_OF_KIND[k]).join(' ')}"></span>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true, rows: 6 })}`;
+    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers most similar to it.', { waiting: true, rows: 6 })}`;
     return;
   }
   if (sampleMode(ws)) {
