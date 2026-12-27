@@ -2,14 +2,14 @@
 // second part; 19-user walk: the button beside Read, found alone by 16 of
 // 17). The list stays while its answers are opened one after another, and
 // they are coded in the one code field. Once the open answer, itself found,
-// has a code, the others can get the same code in the list, as similar
-// answers can.
+// has codes, the ones that fit can be pressed under the others in the
+// list, as under similar answers (codesToApply.js).
 import { $, $$, esc } from '../../dom.js';
 import { registerOtherwise } from '../../palette.js';
 import { keepAnswer } from '../../keepDraft.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { FOUND_AS, FOUND_PAGE, foundTextHtml, foundWords, moreFoundHtml, runSearch, searchFormHtml, searchLineHtml, wireSearchForm } from '../answerSearch.js';
-import { codeToApply } from './similar.js';
+import { codesOnHtml, codesToApplyHtml, wireCodesToApply } from './codesToApply.js';
 import { key } from './partsWiring.js';
 
 // Not while the reliability sample is coded: it is coded from the codebook alone.
@@ -33,17 +33,11 @@ export function searchBesideHtml(ws) {
 }
 
 function rowHtml(ws, i, k) {
-  const codes = ws.project.codes.codesOf(ws.answers[i].id);
-  const codeLine = codes.length ? `<span class="small">${ws.project.words('Codes')}: ${codes.map((c) => `“${esc(c)}”`).join(', ')}</span>` : '';
-  const text = `<span class="t">${foundTextHtml(ws, ws.search, i)}</span><span class="small"><span class="nearNo" aria-hidden="true">${k + 1}</span>${esc(ws.studentName(i))}</span>${codeLine}`;
+  const found = ws.search.found.includes(ws.current) && i !== ws.current;
+  const text = `<span class="t">${foundTextHtml(ws, ws.search, i)}</span><span class="small"><span class="nearNo" aria-hidden="true">${k + 1}</span>${esc(ws.studentName(i))}</span>`;
   if (i === ws.current) return `<li class="studentAnswer here" aria-current="true"><span class="small"><b>Coding now</b></span>${text}</li>`;
-  return `<li><button type="button" class="studentAnswer" data-found="${i}" data-focus="found-${k}">${text}</button>${applyHtml(ws, i, k)}</li>`;
-}
-
-function applyHtml(ws, i, k) {
-  const code = ws.search.found.includes(ws.current) ? codeToApply(ws) : null;
-  if (!code || ws.project.codes.hasCode(ws.answers[i].id, code)) return '';
-  return ws.project.words`<button type="button" class="btn small apply" data-found-apply="${i}" data-focus="foundApply-${k}">Apply code “${esc(code)}”</button>`;
+  const row = (found && codesToApplyHtml(ws, i, `foundApply-${k}`)) || codesOnHtml(ws, i);
+  return `<li><button type="button" class="studentAnswer" data-found="${i}" data-focus="found-${k}">${text}</button>${row}</li>`;
 }
 
 export function wireSearchBeside(body, ws) {
@@ -76,16 +70,7 @@ export function wireSearchBeside(body, ws) {
       ws.go(Number(row.dataset.found), { fromSimilar: true });
     };
   }
-  // The next answer takes the cursor, not its button: it is read before it is coded.
-  for (const button of $$('[data-found-apply]', body)) {
-    button.onclick = () => {
-      const rows = $$('[data-found]', body);
-      const next = rows[rows.indexOf($('[data-found]', button.closest('li'))) + 1] ?? $('#answerSearchText', body);
-      const code = codeToApply(ws);
-      keepAnswer(() => ws.applyCode(Number(button.dataset.foundApply), code, next.dataset.focus, FOUND_AS));
-      ws.say(`Coded “${code}”.`);
-    };
-  }
+  wireCodesToApply(body, ws, () => FOUND_AS, keepAnswer);
   $('#moreFound', body)?.addEventListener('click', () => {
     const from = ws.search.shown;
     ws.search.shown = from + FOUND_PAGE;

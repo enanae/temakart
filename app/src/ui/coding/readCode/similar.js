@@ -17,6 +17,7 @@ import { bySentence, matchingSentences } from '../../../core/matchingSentences.j
 import { drawNearMap } from '../../localMap.js';
 import { partsDecorator } from '../parts.js';
 import { codeNeighbours } from '../codeSuggestions.js';
+import { codesOnHtml, codesToApply, codesToApplyHtml } from './codesToApply.js';
 import { searchVector, searchedWith } from '../../../core/closeToCode.js';
 
 export function varietyBar(ws) {
@@ -114,14 +115,13 @@ export function similarBox(ws, inPanel = false) {
   const why = whyState(ws);
   const { centre: about, entries } = listedSimilar(ws);
   const list = entries.map(({ j, similarity }) => [j, similarity]);
-  const apply = codeToApply(ws);
   const underSentences = hasSentences(ws.answer(about).text);
   let head = null;
   const cards = entries.map(({ j, similarity, match }, k) => {
     const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(similarity)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
-    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: applyHtml(ws, apply, j, k) });
+    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesToApplyHtml(ws, j, `apply-${k}`) });
     return `${starts ? sentenceHead(ws, about, match, k) : ''}${card}`;
   }).join('');
   const blind = ws.project.help !== HELP.WHILE;
@@ -139,7 +139,7 @@ export function similarBox(ws, inPanel = false) {
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
   const centre = centreSwitch(ws);
-  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws, apply)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares. Underlined: the two sentences that match best, by the unusual words they share or by almost the same spelling. Sharing words is not the same as sharing an idea: that is for you to judge.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares. Underlined: the two sentences that match best, by the unusual words they share or by almost the same spelling. Sharing words is not the same as sharing an idea: that is for you to judge.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -172,7 +172,7 @@ function nearCodeBox(ws, { code, source, items }) {
     const others = (item.same?.length ?? 1) - 1;
     const match = item.nearest !== undefined ? matchOf(ws, ws.answer(item.nearest).text, ws.answer(item.index).text) : null;
     const meta = [item.similarity !== undefined ? closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
-    const decisions = ws.project.words`<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
+    const decisions = codesOnHtml(ws, item.index) + ws.project.words`<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
     return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, match, meta, decisions });
   };
   return `${head}<div class="cards" data-arrows role="group" aria-label="Answers close to “${esc(code)}”">${items.map(card).join('')}</div>`;
@@ -193,9 +193,11 @@ const includedHint = (ws) => `Among ${ws.includedAnswers()}.`;
 // “Similar” only repeats the name of the list; the other two say something.
 const degreeWords = (similarity) => (similarity >= SIMILAR && similarity < VERY_SIMILAR ? '' : `${closenessLabel(similarity)} · `);
 
-function helpOnPress(ws, code) {
-  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${code ? `apply ${ws.project.codeNoun[0]} “${esc(code)}” to it, or open it to apply another` : 'open it to code it'}.`;
-  return `Press a similar answer to open it${code ? `, or apply ${ws.project.codeNoun[0]} “${esc(code)}” to it` : ''}.`;
+function helpOnPress(ws) {
+  const codes = codesToApply(ws).length;
+  const fits = ws.project.words`press + on each code of the open answer that fits it too, and ✓ to remove a code you just applied`;
+  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${codes ? `${fits}, or open it to apply another` : 'open it to code it'}.`;
+  return `Press a similar answer to open it${codes ? `, or ${fits}` : ''}.`;
 }
 
 // One similar answer in either list. match: from matchingSentences, or null.
@@ -210,20 +212,6 @@ export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta,
   const open = inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
   const buttons = inPlace && !inFull ? '' : `${decisions}${open}`;
   return `<div class="nearCard" data-arrow-item>${card}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
-}
-
-// Shape check (6 Dec 2026), "make a theme of answers I have confirmed":
-// the code applied last to this answer can be applied to a similar answer
-// in place, without opening it ("Apply code", as in ATLAS.ti).
-export function codeToApply(ws) {
-  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
-  return codes.length ? codes[codes.length - 1] : null;
-}
-
-function applyHtml(ws, code, j, k) {
-  if (!code) return '';
-  const has = ws.project.codes.hasCode(ws.answer(j).id, code);
-  return `<button class="btn small apply" data-apply="${j}" data-focus="apply-${k}" title="${has ? `Coded “${esc(code)}”` : ws.project.words`Apply code “${esc(code)}”`}"${has ? ' disabled' : ''}>${has ? `Coded “${esc(code)}”` : ws.project.words`Apply code “${esc(code)}”`}</button>`;
 }
 
 // An answer shown in full can push its decisions below the window; the page

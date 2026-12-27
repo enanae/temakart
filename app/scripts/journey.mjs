@@ -201,7 +201,7 @@ async function makeTheme(page, journey) {
   let confirmed = 1;
   const coded = new Set([await answerInView(page)]);
   for (let guard = 0; confirmed < THEME_SIZE && guard < 8; guard++) {
-    const apply = page.getByRole('button', { name: /^Apply code “/ }).filter({ visible: true }).and(page.locator(':enabled')).first();
+    const apply = page.getByRole('button', { name: /^Apply code “/ }).filter({ visible: true }).and(page.locator('[aria-pressed="false"]:enabled, [data-near-apply]:enabled')).first();
     if (await apply.count()) {
       await journey.click(apply);
       await sleep(400);

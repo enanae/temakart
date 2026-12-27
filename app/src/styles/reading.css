@@ -207,8 +207,20 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .nearMap{width:128px;height:112px}
 .nearMap svg{display:block;width:100%;height:100%}
 .nearMap .dotLink{cursor:pointer}
-.nearCard{display:grid;gap:4px}
+.nearCard{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+/* One box round an answer and its codes, so a code is seen to be on that answer (Gestalt: common region). */
+.nearCard > .card{border:0;background:none}
+.nearCard:has(> .card:hover){border-color:var(--ink)}
+.nearCard > .nav{padding:0 12px 10px}
 .nearCard .apply{justify-self:start}
+/* The codes an answer in the list has, and those of the open answer to press for it: filled is on the answer, white with + is not. */
+.applyCodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.applyCodes .applyOne{min-height:32px}
+.applyOne > span:first-child{width:1em;text-align:center} /* + and ✓ take the same room, so the next button stays */
+.applyCodes .applyOne[aria-pressed="false"]{--chip:var(--paper);background-image:none} /* the edge keeps the code's colour, as on the open answer */
+.applyCodes .applyOne[aria-pressed="true"]::before{content:none} /* its tick is in the button */
+.foundAnswers .applyCodes{margin-top:6px}
+.applyCodes .applyOne:disabled{border-color:transparent;cursor:default;opacity:1;filter:none}
 .nearNo{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:var(--r);border:1px solid var(--pencil);font-size:var(--t-foot);font-weight:600;margin-right:6px;vertical-align:1px}
 .card{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-size:var(--t-body);line-height:1.45}
 .card.plain{grid-template-columns:1fr;gap:0}

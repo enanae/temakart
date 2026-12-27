@@ -42,7 +42,8 @@ import { besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireB
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
-import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, listedSimilar, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
+import { wireCodesToApply } from './readCode/codesToApply.js';
+import { bringDecisionsIntoView, drawNear, hasSentences, hiddenHelpHtml, listedSimilar, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
 // coded sits in the list of every answer to its question, so reading
@@ -507,10 +508,7 @@ function wire(body, ws) {
   for (const b of $$('[data-centre]', body)) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') ws.centreSimilarOn(b.dataset.centre || null); };
   for (const b of $$('[data-near-apply]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearApply), true);
   for (const b of $$('[data-near-not]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearNot), false);
-  for (const b of $$('[data-apply]', body)) {
-    const j = Number(b.dataset.apply);
-    b.onclick = () => ws.applyCode(j, codeToApply(ws), b.dataset.focus.replace('apply-', 'similar-'), ws.nearFoundAs(j, 'a similar answer'));
-  }
+  if (!searchOpen(ws)) wireCodesToApply(body, ws, (j) => ws.nearFoundAs(j, 'a similar answer'));
   const cardOf = (j) => $(`[data-near-full="${j}"]`, body);
   const showInFull = (j) => {
     const card = cardOf(j);
