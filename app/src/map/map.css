@@ -55,6 +55,7 @@
 .mapSide .n{color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
 .mapLoose summary{cursor:pointer;font-weight:600;font-size:var(--t-sub);margin-bottom:8px}
 .mapSide > .btn.small{justify-self:start}
+.mapSide .btn.small{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere} /* a button can name a theme or a code, however long */
 .mapNearList li{display:grid;gap:6px;justify-items:start}
 .mapNear.whole{grid-template-columns:minmax(0,1fr)}
 .mapNear.whole .t{display:block}
