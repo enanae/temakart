@@ -21,7 +21,8 @@ function pressHtml(ws, j, code, focus) {
   const on = ws.project.codes.hasCode(id, code);
   const fixed = on && !canRemove(ws, id, code);
   const label = fixed ? `Coded “${code}”` : ws.project.words`Apply code “${code}”`;
-  return `<button type="button" class="code applyOne"${codeTint(ws.project.categories, code)} data-apply="${j}" data-code="${esc(code)}" data-focus="${esc(focus)}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}"${fixed ? ' disabled' : ''}><span aria-hidden="true">${on ? '✓' : '+'}</span> ${esc(code)}</button>`;
+  const press = on && !fixed ? `Remove “${code}”` : label; // the tooltip says what a press does
+  return `<button type="button" class="code applyOne"${codeTint(ws.project.categories, code)} data-apply="${j}" data-code="${esc(code)}" data-focus="${esc(focus)}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(press)}"${fixed ? ' disabled' : ''}><span aria-hidden="true">${on ? '✓' : '+'}</span> ${esc(code)}</button>`;
 }
 
 const hasHtml = (ws, code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}</span>`;
