@@ -7,6 +7,10 @@ import { codingScreen, press } from './lib/screen.js';
 
 const unit = (degrees) => Float32Array.of(Math.cos(degrees * Math.PI / 180), Math.sin(degrees * Math.PI / 180));
 
+// The first sample is drawn at random, so which answer is listed first is
+// asked, not assumed.
+const firstSimilar = (ws) => ws.answers[ws.similarTo(0)[0][0]].id;
+
 // Six answers, each more unlike the first than the one before it, with the
 // first one open. before(ws): what the project holds already.
 async function similarScreen({ codes = [], before = () => {} } = {}) {
@@ -24,10 +28,10 @@ async function similarScreen({ codes = [], before = () => {} } = {}) {
   ws.render();
   const row = () => $$('.nearCard')[0];
   const button = (code) => [...row().querySelectorAll('[data-apply]')].find((b) => b.dataset.code === code);
-  return { ...screen, id: ws.answers[1].id, button, row };
+  return { ...screen, id: firstSimilar(ws), button, row };
 }
 
-const codeFirstSimilar = (code) => (ws) => ws.project.codeAnswer(ws.answers[1].id, code);
+const codeFirstSimilar = (code) => (ws) => ws.project.codeAnswer(firstSimilar(ws), code);
 const lastEntry = (ws) => ws.project.history.entries.at(-1).text;
 
 test('each code of the open answer can be applied to a similar answer, and none is chosen beforehand', async () => {
