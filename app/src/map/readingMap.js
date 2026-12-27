@@ -5,15 +5,18 @@
 // the model finds closest, each tagged near or far on the map, so the
 // person sees where the flat picture is wrong. Nothing depends on the map:
 // every answer is in the list too (screen reader users stay in List).
-import { $, $$, esc } from '../ui/dom.js';
+import { $, $$, esc, cssVar } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
 import { closenessLabel } from '../core/closeness.js';
 import { farOnMap, settingsLine } from '../core/wholeLayout.js';
+import { shownSet } from './mapSets.js';
+import { codesHtml, setHtml, waysInHtml, wireSetPanel } from './setPanel.js';
 import { recordMap } from './wholeMap.js';
 import { toolOn } from '../core/route.js';
 import { placeDots, dotAt, dotTowards, prepare, drawDots, drawPicked, drawHover } from './mapCanvas.js';
 
 const PAD = 18;
+const NOWHERE = { x: NaN, y: NaN }; // a dot that no place is near to
 const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -37,7 +40,7 @@ function viewSwitchHtml(ws) {
 // stays in the same place in both views (press in place).
 export function showMap(ws, on) {
   ws.mapView = on;
-  if (on) ws.mapPicked = undefined; // the map opens on the answer being read
+  if (on) ws.mapPicked = undefined; // the map opens on the answer being read, or on the set shown last
   ws.render();
   $(`[data-mapview="${on ? 'map' : 'list'}"]`, ws.container)?.focus({ preventScroll: true });
 }
@@ -64,19 +67,31 @@ export function wireViewSwitch(ws) {
 const LEGEND_DOT = {
   unread: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="none" stroke="var(--pencil)"/></svg>',
   read: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="var(--ink)"/></svg>',
+  outside: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="none" stroke="var(--edge)"/></svg>',
+  other: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="var(--edge)"/></svg>',
   marked: (fill) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(${fill})" stroke="var(--ink)"/></svg>`,
 };
 
-function legend(source) {
-  return `<p class="small mapLegend">${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}</p>`;
+// What the dots mean now: a set and all other answers, or how far the
+// person has come.
+function legendHtml(source, set) {
+  if (!set) return `${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}`;
+  const shown = set.kind === 'search' ? 'found by your search' : esc(set.name);
+  const outside = set.searched ? ` ${LEGEND_DOT.outside} not in the first sample, so not searched` : '';
+  return `${LEGEND_DOT.marked(set.colour)} ${shown} ${LEGEND_DOT.other} other answers${outside}`;
 }
 
-// G6: what the map can and cannot show, with this file's own figure.
+// G6: what the map can and cannot show, with this file's own figure. The
+// first line stands beside the legend, where the map is looked at; the
+// rest is a press away.
+export function honestLine(unit, kept) {
+  const share = kept === null ? '' : `: here, ${Math.round(kept * 100)}% of the most similar ${unit}s are also the nearest dots`;
+  return `Near means similar, but only roughly${share}. Gaps and the size of a clump mean little.`;
+}
+
 export function captionHtml(unit, count, kept) {
-  const share = kept === null ? '' : ` Here, ${Math.round(kept * 100)}% of each ${unit}’s 5 closest ${unit}s from other students are also among its 5 closest dots.`;
-  return `<p class="caption mapCaption"><b>What the map can show.</b> ${esc(`${unit[0].toUpperCase()}${unit.slice(1)}s`)} the embedding model finds similar sit close together. A flat map keeps close neighbours roughly, not distances.${share}
-    Gaps between parts of the map, and how big a clump looks, mean little. Lines from a picked dot go to the 5 ${unit}s the model finds closest: a long line means the map has put close ${unit}s apart.</p>
-    <details class="howMap"><summary>How is the map made?</summary><p class="small">${esc(`The ${plural(count, unit)} are laid out with UMAP (uniform manifold approximation and projection; McInnes, Healy and Melville 2018) from the embedding model’s numbers: ${settingsLine(count)}. The fixed seed produces the same picture each time for the same file and model. The few dots that UMAP places far outside the rest are pulled in to an outer band, so the rest has room. It is made on this computer; none of your data is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
+  const share = kept === null ? '' : ` Here, ${Math.round(kept * 100)}% of each ${unit}’s 5 most similar ${unit}s from other students are also among its 5 nearest dots.`;
+  return `<details class="howMap"><summary>How is the map made?</summary><p class="small">A flat map keeps close neighbours roughly, not distances.${share} Lines from a picked dot go to the 5 ${unit}s the embedding model finds most similar: a long line means the map has put similar ${unit}s apart.</p><p class="small">${esc(`The ${plural(count, unit)} are laid out with UMAP (uniform manifold approximation and projection; McInnes, Healy and Melville 2018) from the embedding model’s numbers: ${settingsLine(count)}. The fixed seed produces the same picture each time for the same file and model. The few dots that UMAP places far outside the rest are pulled in to an outer band, so the rest has room. It is made on this computer; none of your data is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
 }
 
 function closestList(ws, source, picked, positions) {
@@ -89,20 +104,32 @@ function closestList(ws, source, picked, positions) {
     return `<li><button class="mapNear" data-pick="${j}" data-focus="near-${k}"><b>${k + 1}</b>
       <span><span class="t">${source.textHtml(j)}</span>
       <span class="small">${closenessLabel(similarity)} · ${esc(source.meta(j))}</span>
-      <span class="tag${far ? ' far' : ''}">${far ? 'far apart on the map' : 'near on the map'}</span></span></button></li>`;
+      ${far ? '<span class="tag far">far apart on the map</span>' : ''}</span></button></li>`;
   }).join('');
-  return `<h3>The ${closest.length} closest from other students</h3><ol class="mapNearList">${items}</ol>`;
+  return `<h3>The ${closest.length} most similar from other students</h3><ol class="mapNearList">${items}</ol>`;
 }
 
-function sidePanel(ws, source, positions) {
+function answerPanel(ws, source, positions, set) {
   const picked = ws.mapPicked;
-  if (picked === null || picked === undefined) {
-    return `<p class="small">Pick a dot to read it here. Keys: arrows, Enter, Esc.</p><p data-help="Map">A picked dot shows lines to the ${source.unit}s the model finds closest. Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
-  }
-  return `<div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
-      <p class="t">${source.textHtml(picked)}</p>
+  const back = set ? '<button type="button" class="btn small go back" id="mapToSet" data-focus="mapToSet">Back to the list</button>' : '';
+  return `${back}<div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
+      <p class="t">${source.textHtml(picked)}</p>${source.sets ? codesHtml(ws, picked, set) : ''}
       <button class="btn go" id="mapOpen" data-focus="mapOpen">Open in the list</button></div>
     ${closestList(ws, source, picked, positions)}`;
+}
+
+function helpHtml(source) {
+  const sets = source.sets ? ' An answer can belong to several themes, and one that is spread over the map is no weaker than one that is close together.' : '';
+  return `<p data-help="Map">A picked dot shows lines to the ${source.unit}s the embedding model finds most similar.${sets} Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
+}
+
+// One panel, in three states: a picked answer, a set's answers, or the ways
+// in above the answer being read.
+function sidePanel(ws, source, positions, set) {
+  const picked = ws.mapPicked !== null;
+  if (set && !picked) return setHtml(ws, source, set) + helpHtml(source);
+  const ways = source.sets && !set ? waysInHtml(ws) : '';
+  return ways + answerPanel(ws, source, positions, set) + helpHtml(source);
 }
 
 function waitingHtml(text) {
@@ -122,7 +149,8 @@ export function renderReadingMap(body, ws, source) {
       </div>
       <aside class="mapSide" id="mapSide" aria-live="polite"></aside>
     </div>
-    ${legend(source)}
+    <p class="small mapLegend" id="mapLegend">${legendHtml(source, null)}</p>
+    <p class="small mapHonest" id="mapHonest"></p>
     <div id="mapCaption"></div>
     <p class="srOnly" id="mapSay"></p>
   </div>`;
@@ -150,6 +178,7 @@ function drawWhenMounted(body, ws, source, request, layout) {
   $('#mapState', body).innerHTML = '';
   if (recordMap(ws.project.history, request, layout.kept)) ws.save();
   $('#mapCaption', body).innerHTML = captionHtml(source.unit, source.count, layout.kept);
+  $('#mapHonest', body).textContent = honestLine(source.unit, layout.kept);
   new ReadingMap(body, ws, source, layout.positions).start();
 }
 
@@ -162,7 +191,9 @@ class ReadingMap {
   }
 
   start() {
-    if (this.ws.mapPicked === undefined) this.ws.mapPicked = this.source.current;
+    this.set = this.source.sets ? shownSet(this.ws) : null;
+    if (this.ws.mapPicked === undefined) this.ws.mapPicked = this.set ? null : this.source.current;
+    if (this.ws.mapPicked === null && !this.set) this.ws.mapPicked = this.source.current; // the set is gone
     this.draw();
     this.side();
     this.canvas.onclick = (event) => this.pickAt(event);
@@ -182,12 +213,30 @@ class ReadingMap {
     if (!this.canvas.isConnected) { this.ws.mapResize?.disconnect(); return; }
     const { g, width, height } = prepare(this.canvas);
     this.dots = placeDots(this.positions, width, height, PAD);
-    drawDots(g, this.dots, (i) => this.source.look(i));
+    drawDots(g, this.dots, (i) => this.look(i));
     const picked = this.ws.mapPicked;
-    if (picked === null) { drawHover(g, this.dots[this.hover]); return; }
+    if (picked === null) {
+      drawPicked(g, this.dots, this.source.current, []);
+      drawHover(g, this.dots[this.hover]);
+      return;
+    }
     const closest = this.source.closest(picked) ?? [];
     drawPicked(g, this.dots, picked, closest.map(([j]) => j));
     if (this.hover !== picked) drawHover(g, this.dots[this.hover]);
+  }
+
+  // With a set shown, the arrow keys stay among its dots, and start at the
+  // one nearest to the answer being read.
+  inSet(i) { return !this.set || this.set.has.has(i); }
+
+  nearestInSet(from) {
+    const { x, y } = this.dots[from];
+    return dotAt(this.dots.map((dot, i) => (this.inSet(i) ? dot : NOWHERE)), x, y, Infinity);
+  }
+
+  look(i) {
+    if (!this.set) return this.source.look(i);
+    return this.set.has.has(i) ? { kind: 'marked', fill: cssVar(this.set.colour) } : { kind: this.set.searched?.(i) === false ? 'outside' : 'faint' };
   }
 
   hoverAt(event) {
@@ -196,25 +245,75 @@ class ReadingMap {
       const box = this.canvas.getBoundingClientRect();
       i = dotAt(this.dots, event.clientX - box.left, event.clientY - box.top);
     }
+    this.canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
+    this.ring(i);
+  }
+
+  ring(i) {
     if (i === this.hover) return;
     this.hover = i;
-    this.canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
     this.draw();
   }
 
   side() {
     const side = $('#mapSide', this.body);
-    side.innerHTML = sidePanel(this.ws, this.source, this.positions);
+    side.setAttribute('aria-live', this.set ? 'off' : 'polite'); // a set says its own count
+    side.innerHTML = sidePanel(this.ws, this.source, this.positions, this.set);
+    $('#mapLegend', this.body).innerHTML = legendHtml(this.source, this.set);
     $('#mapOpen', side)?.addEventListener('click', () => this.open());
+    $('#mapToSet', side)?.addEventListener('click', () => this.backToSet());
     for (const b of $$('[data-pick]', side)) b.onclick = () => this.pick(Number(b.dataset.pick), { focusMap: false });
+    if (this.source.sets) wireSetPanel(side, this.ws, { choose: (set, focus) => this.choose(set, focus), redraw: (focus) => this.redrawSide(focus), ring: (i) => this.ring(i) });
+  }
+
+  // Draws the panel again where it stands: the same place in the list, and
+  // focus on the part named (data-focus).
+  redrawSide(focus) {
+    const side = $('#mapSide', this.body);
+    const top = side.scrollTop;
+    this.set = shownSet(this.ws);
+    this.side();
+    side.scrollTop = top;
+    this.focusOn(focus);
+  }
+
+  focusOn(name) {
+    if (name) $(`[data-focus="${CSS.escape(name)}"]`, this.body)?.focus({ preventScroll: name.startsWith('narrow') });
+  }
+
+  // Shows another set, or none: the panel then has the ways in again.
+  choose(set, focus = 'mapCanvas') {
+    if (!this.canvas.isConnected) return;
+    this.ws.mapSet = set;
+    this.set = shownSet(this.ws);
+    this.ws.mapPicked = this.set ? null : this.source.current;
+    this.hover = -1;
+    this.draw();
+    this.side();
+    $('#mapSide', this.body).scrollTop = 0;
+    this.focusOn(focus);
+  }
+
+  backToSet() {
+    const { mapPicked: picked } = this.ws;
+    this.ws.mapPicked = null;
+    this.draw();
+    this.side();
+    const side = $('#mapSide', this.body);
+    side.scrollTop = this.setTop ?? 0;
+    ($(`[data-pick="${picked}"]`, side) ?? $('#mapSetClose', side))?.focus({ preventScroll: true });
   }
 
   pick(i, { focusMap = true } = {}) {
+    const side = $('#mapSide', this.body);
+    if (this.set && this.ws.mapPicked === null) this.setTop = side.scrollTop;
     this.ws.mapPicked = i;
     this.draw();
     this.side();
-    $('#mapSay', this.body).textContent = `${this.source.meta(i)}. ${this.source.closest(i) === null ? '' : 'Its closest are listed beside the map.'}`;
+    side.scrollTop = 0;
+    $('#mapSay', this.body).textContent = `${this.source.meta(i)}. ${this.source.closest(i) === null ? '' : 'Its most similar answers are listed beside the map.'}`;
     if (focusMap) this.canvas.focus({ preventScroll: true });
+    else $('#mapOpen', side).focus({ preventScroll: true });
   }
 
   pickAt(event) {
@@ -234,7 +333,7 @@ class ReadingMap {
     if (direction) {
       event.preventDefault();
       const from = this.ws.mapPicked ?? this.source.current;
-      const next = this.ws.mapPicked === null ? from : dotTowards(this.dots, from, direction);
+      const next = this.ws.mapPicked === null ? this.nearestInSet(from) : dotTowards(this.dots, from, direction, (i) => this.inSet(i));
       if (next >= 0) this.pick(next);
     } else if (event.key === 'Enter' && this.ws.mapPicked !== null) {
       event.preventDefault();

@@ -35,12 +35,20 @@ export class WorkspaceCoding {
   // from the similar answers beside the answer being read. The audit trail
   // says so, and focus stays on the button.
   applyCode(j, code, focus, foundAs = 'a similar answer') {
-    if (!code) return;
-    const added = this.project.codeAnswer(this.answers[j].id, code, Date.now(), { suggested: true });
-    if (added === null) return;
-    this.project.history.add(`Applied “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    if (!code || this.codeFound(j, code, foundAs) === null) return;
     this.focusNext(focus);
     this.changed();
+  }
+
+  // Codes answer j, which the computer found, and writes it in the audit
+  // trail; the caller draws the screen. Returns the code's name, or null.
+  codeFound(j, name, foundAs) {
+    const isNew = !this.project.findCode(name);
+    const code = this.project.codeAnswer(this.answers[j].id, name, Date.now(), { suggested: true });
+    if (code === null) return null;
+    if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
+    this.project.history.add(`Applied “${code}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    return code;
   }
 
   // Design round 30: takes a code off every answer it was applied to from

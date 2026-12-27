@@ -8,10 +8,11 @@
 // A name, code or memo typed into a form's field: sending it is the move.
 // Read from the field's value, not :placeholder-shown, which never matches
 // a field without a placeholder (round 14: an empty Familiarisation memo
-// took the fill from Next interview).
+// took the fill from Next interview). Text that has been sent already, such
+// as the search whose answers are shown, is in the field's data-sent.
 export const TYPED = 'form button[type="submit"]';
 const typed = (button) => [...(button.form?.querySelectorAll('input.field, textarea') ?? [])]
-  .some((field) => field.type !== 'hidden' && field.value.trim() !== '');
+  .some((field) => field.type !== 'hidden' && field.value.trim() !== (field.dataset.sent ?? ''));
 
 export const MAIN_MOVES = [
   TYPED,

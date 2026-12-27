@@ -17,6 +17,7 @@ import { nameLines, nameTextHtml } from './nameLines.js';
 import { groupWords } from '../../core/methods.js';
 import { placeDots, areaShapes, inside } from '../../map/mapCanvas.js';
 import { answerMapRequest } from '../../map/wholeMap.js';
+import { categoryIndexes } from '../../map/mapSets.js';
 import { readyLineHtml } from './readyLine.js';
 
 const W = 760;
@@ -26,13 +27,6 @@ const AREA_ALPHA = 0.26;
 const CHOSEN_ALPHA = 0.62;
 const NAME_LETTERS = 26; // on one line of a name
 const NAME_LINE = 18;
-
-// The answers of each category, as indexes into ws.answers.
-function categoryIndexes(ws, category) {
-  const book = ws.project.categories;
-  const ids = new Set(book.allCodes(category).flatMap((code) => ws.project.codes.answersWith(code)));
-  return [...ids].map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
-}
 
 // A few answers far out squeeze the rest into the middle of the square:
 // the inner 98% of dots fill the picture, and the few outside sit at its

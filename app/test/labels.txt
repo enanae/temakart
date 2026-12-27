@@ -713,7 +713,7 @@ The next answer in a random order, the same on every visit	plain: what Next answ
 The overall meaning: what the phenomenon is in these answers	field: Marton and Booth 1997, referential aspect in plain words
 The sheet “…”	plain: the table check, where the person confirms how the file is laid out (design round 25)
 The template fits the data	field: King 2012, final template
-The … closest from other students	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+The … most similar from other students	guide (Similar answers)
 Thematic analysis	field: Braun and Clarke 2006
 Theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Theme suggestions	guide
@@ -1929,3 +1929,11 @@ Read and save	plain: opens the text of the file, with Save beside it (backlog 12
 Go to a …	plain: read aloud name of the row of theme names over the list (backlog 12.3)
 The quote	plain: how much of the list has been on the screen, with one quote (Nielsen: visibility of system status)
 All … quotes	plain: how much of the list has been on the screen (Nielsen: visibility of system status)
+Back to all answers	plain: from one theme or a search on the map to all answers (design round of 27 Dec 2026)
+Back to the list	plain: from one answer to the list it was opened from (design round of 27 Dec 2026)
+Code to apply	guide (Applying a code; ATLAS.ti Apply codes)
+Describe an idea in a sentence	plain: placeholder of the search field; a sentence is what the search needs (design round of 27 Dec 2026)
+Its …	plain: screen reader name of a theme's codes on the map, in the method's own word
+Search	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Search the answers	software: standard control word; semantic search, as "Find answers close to this code" (design round of 27 Dec 2026)
+Search the answers with a sentence	software: standard control word; semantic search with a sentence of the person's own
