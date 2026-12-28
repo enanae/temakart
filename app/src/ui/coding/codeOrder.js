@@ -45,7 +45,7 @@ async function sortCodes(ws, button) {
   try {
     ws.similarCodes = await similarOrder(ws, (share) => { if (button.isConnected) button.textContent = progress(share); });
   } catch {
-    ws.say(ws.project.words('The codes could not be compared.'));
+    ws.say(ws.project.words('Could not compare the codes. Press Similar codes to try again.'));
   } finally {
     ws.sortingCodes = false;
   }

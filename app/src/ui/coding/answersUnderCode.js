@@ -133,7 +133,7 @@ const similarFirst = (ticks) => `<span>${ticks.near.size ? 'The answers with the
 // Where one code is chosen per answer, a second one beside it would break the rule.
 const canKeepBoth = (ws) => !rulesFor(ws.project).exclusive;
 
-const movedToButton = ({ name, keep }, k, ready) => `<button type="button" class="btn small movedTo" data-moved-to="${k}" data-focus="movedTo-${k}" title="${esc(name)}"${ready ? '' : ' disabled'}>${keep ? 'Add' : 'Move to'} “${esc(name)}”</button>`;
+const movedToButton = ({ name, keep }, k, ready) => `<button type="button" class="btn small movedTo" data-moved-to="${k}" data-focus="movedTo-${k}" title="${esc(name)}"${ready ? '' : ' disabled'}>${keep ? 'Apply' : 'Move to'} “${esc(name)}”</button>`;
 
 const similarButton = (ws, count, ticks) => `<button type="button" class="btn small" data-under="similar" data-focus="under-similar" ${count && ws.similarOrderReady(ticks.code) ? '' : 'disabled'}>${ticks.wanted ? comparing(0) : SIMILAR_FIRST}</button><span id="similarWait">${similarWait(ws, ticks.code)}</span>`;
 const SIMILAR_FIRST = 'Show similar answers first';
@@ -158,7 +158,7 @@ function actionsHtml(ws, count, ids, ticks) {
 
 // A press with Shift ticks no run, since a code is only for answers that were read.
 const tickedWords = (count, withShift = false) => `${count} ticked${withShift ? ', one press for each' : ''}`;
-const moveWords = (count, keep = false) => (keep ? `Add to ${plural(count, 'answer')}` : `Move ${plural(count, 'answer')}`);
+const moveWords = (count, keep = false) => (keep ? `Apply to ${plural(count, 'answer')}` : `Move ${plural(count, 'answer')}`);
 
 // An answer ticked by one of its sentences often says something else too, so
 // it keeps the code it is split from unless the person says otherwise (blind

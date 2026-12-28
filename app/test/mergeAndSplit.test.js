@@ -70,8 +70,8 @@ test('an answer with two ideas keeps the first code when the second is added', a
   tick(screen, 'Det tok tid');
   moveTo(screen, 'not enough time', { keep: true });
   assert.deepEqual(ws.project.codes.codesOf(idOf(ws, 'Det tok tid')), ['time', 'not enough time']);
-  assert.match(lastEntry(ws), /^Split “time”: added the new code “not enough time” to 1 answer, still coded “time” too/);
-  assert.deepEqual($$('[data-moved-to]').map((b) => b.textContent), ['Add “not enough time”']);
+  assert.match(lastEntry(ws), /^Split “time”: applied the new code “not enough time” to 1 answer, still coded “time” too/);
+  assert.deepEqual($$('[data-moved-to]').map((b) => b.textContent), ['Apply “not enough time”']);
 });
 
 test('an answer that got its second code goes last in the order by similarity', async () => {

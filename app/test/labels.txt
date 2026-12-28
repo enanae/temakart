@@ -68,7 +68,7 @@ Answers in the … “…”	plain: the things in the data file (answer, student
 Answers in “…”	plain: the things in the data file (answer, student, question); interview only on transcript files
 Answers looked at	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Answers no code fits	guide (kept list)
-Removed the words of …	plain: as Remove; the wording of a question written in
+Removed what … asked	plain: as Remove; undoes “Wrote what … asked”, so the two lines in the audit trail use the same words
 Edit the question	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Wrote what … asked: “…”	plain: the question as the students read it (survey methodology: question wording)
 Write what was asked	plain: the question as the students read it (survey methodology: question wording)
@@ -421,7 +421,7 @@ Log-likelihood	guide (kept list; Rayson and Garside 2000)
 Looks right	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Loop	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Loosely similar	guide (Similar answers; bands of cosine similarity)
-No answer is similar to this one	guide (Similar answers)
+No similar answers found	guide (Similar answers)
 The … you are reading	plain: which dot is ringed on the map, before one is picked
 Made	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Made the … “…”…	plain: audit trail; the method’s word (category, theme), design round 47
@@ -1959,7 +1959,7 @@ The name that stays	plain: read-aloud name of the two merge buttons in a code's 
 Merge “…” with	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
 Merge into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the two names to choose from
 Remove code from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); says from where, since Remove from answer did not say what (walk of 28 Dec 2026)
-Add to …	plain: with the number of answers that get the second code and keep the first; field: simultaneous coding (Saldaña 2021)
+Apply	guide (Applying a code); the new code of a split, on the answers ticked, which keep the first code (simultaneous coding, Saldaña 2021)
 Comparing sentences…%	software: progress shown in the button that was pressed (GitHub, Gmail: “Sending…”); compare is the everyday word for what the similarity does (28 Dec 2026)
 Sentence … of … pressed: …	plain: read-aloud line when a sentence is pressed with the arrow keys; as “Sentence 2 of 5 chosen” in the answer being coded
 Press a dot to see which	plain: tells what a press on the map shows, under the map (28 Dec 2026)

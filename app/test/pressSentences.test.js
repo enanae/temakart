@@ -125,7 +125,7 @@ test('answers ticked by a sentence keep the code they are split from, unless the
   pressSentence('Veilederne var uenige');
   press($('[data-under="move"]'));
   assert.ok($('#moveKeep').hasAttribute('checked'));
-  assert.equal($('#moveGo').textContent, 'Add to 1 answer');
+  assert.equal($('#moveGo').textContent, 'Apply to 1 answer');
   $('#moveKeep').checked = true; // a browser reads it from the attribute
   $('#moveTo').value = 'supervisors disagree';
   $('#moveForm').onsubmit({ preventDefault() {} });

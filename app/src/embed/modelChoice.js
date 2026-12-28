@@ -46,7 +46,7 @@ export const MODELS = Object.freeze([
     maxPieces: 512,
     name: 'Norwegian model',
     technical: 'nb-sbert-v2-base (National Library of Norway, NbAiLab), 8-bit, Apache-2.0',
-    reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (model bench, 4 Dec 2026). Used for short files in Norwegian until you choose a model yourself, except on a slow computer.',
+    reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (measured 4 Dec 2026). Used for short files in Norwegian until you choose a model yourself, except on a slow computer.',
     memory: 'While it starts, this tab uses about 1 GB of memory (measured in Chrome).',
     speed: '3 to 4 times slower than the full model: the 200 made-up interviews took about 4 minutes instead of 1 on a computer with 2 cores.',
     needsGb: 8,

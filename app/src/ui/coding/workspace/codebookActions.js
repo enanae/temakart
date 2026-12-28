@@ -357,7 +357,7 @@ export class WorkspaceCodebook {
       this.focusNext('underTitle');
       this.changed();
       const count = answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`;
-      this.say(keep ? `Added “${to}” to ${count}.` : `Moved ${count} to “${to}”.`);
+      this.say(keep ? `Applied “${to}” to ${count}.` : `Moved ${count} to “${to}”.`);
       return null;
     } catch (error) {
       return error.message;

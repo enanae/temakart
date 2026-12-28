@@ -124,6 +124,13 @@ const NEVER = [
   // List view; similarity called closeness in other words.
   [/^Back to the list$/, 'name what the button goes back to (guide: Going back on the map)'],
   [/\bhow close each one is\b|\bclosest first\b/i, 'say "similar", "most similar to … first" (guide: Similarity)'],
+  // Daily phrasing check, 28 Dec: "Add" for applying a code beside another
+  // one; numbers that a model owns; a name only the project's makers know;
+  // and a report on its own state that leaves out what is counted.
+  [/^Add to …$|^Added “…” to …\.$|: added … “…” to …, still coded/, 'say "Apply" / "Applied" (guide: Applying a code)'],
+  [/\b(embedding )?model’s numbers\b/i, 'say "embeddings" (guide: What the embedding model does with the answers)'],
+  [/\bmodel bench\b/i, 'say "measured", with the date (no name from the project itself)'],
+  [/^All … here shown\b/, 'say what is counted ("All 20 of these have been shown")'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

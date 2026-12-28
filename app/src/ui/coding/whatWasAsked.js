@@ -32,6 +32,6 @@ export function wireWhatWasAsked(body, ws, question) {
     const changed = ws.project.writeWhatWasAsked(question, $('#askedText', body).value, nameOf(ws, question).toLowerCase());
     ws.askedOpen = null;
     ws.focusNext('writeAsked');
-    if (changed) { ws.changed(); ws.say('Wrote what was asked.'); } else ws.render();
+    if (changed) { ws.changed(); ws.say(ws.corpus.writtenIn(question) ? 'Wrote what was asked.' : 'Removed what was asked.'); } else ws.render();
   };
 }

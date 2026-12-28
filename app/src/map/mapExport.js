@@ -53,7 +53,7 @@ function writeLines(g, lines, x, y, font = FONT) {
   return y + lines.length * LINE;
 }
 
-const captionOf = ({ modelId, kept, count }) => `Each dot is one answer, placed by the embedding model ${modelId} with ${settingsLine(count)}. Dots close together have similar embeddings.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
+const captionOf = ({ modelId, kept, count }) => `Each dot is one answer, laid out with ${settingsLine(count)}, from the embeddings of ${modelId}. Dots close together have similar embeddings.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 most similar answers from other students among its 5 nearest dots.`} Gaps, and how big a clump looks, mean little.`;
 
 // The whole map, coloured by the first category of each answer's codes.
 // legend: [{ name, colour }] with the names as shown (placeholders in).
