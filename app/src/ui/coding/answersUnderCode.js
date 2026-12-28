@@ -19,6 +19,7 @@ import { answerLine } from './codebookTab.js';
 import { embedSentences, haveSentences, orderBySentence, sentencesReady } from './similarSentences.js';
 import { hasSentences } from './readCode/similar.js';
 import { keepRowPlace, wireRows } from './pressSentences.js';
+import { bringIntoList } from './intoList.js';
 import { splitHtml, withNewWords, wireSplit } from './splitPass.js';
 
 const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
@@ -193,7 +194,7 @@ export function answersUnderHtml(ws, code) {
   ticks.ids = new Set(ids.filter((id) => ticks.ids.has(id)));
   const shown = ticks.all ? ids : ids.slice(0, SHOWN);
   const more = ids.length > SHOWN ? `<button class="btn small show" id="underAll" data-focus="underAll" aria-expanded="${ticks.all}">${ticks.all ? 'Show fewer' : `Show all ${ids.length}`}</button>` : '';
-  const next = openedWhileCoding(ws) ? ws.project.words(`<div class="nextCode"><span class="small" id="codePlace"></span><button class="btn small go" id="nextCode" data-focus="nextCode" aria-keyshortcuts="J">Next code ${kbd('J')}</button></div>`) : '';
+  const next = openedWhileCoding(ws) ? ws.project.words(`<div class="nextCode"><button class="btn small go" id="nextCode" data-focus="nextCode" aria-keyshortcuts="J">Next code ${kbd('J')}</button></div>`) : '';
   return `<section class="underCode pane" aria-labelledby="underTitle">
     <div class="underHead"><div class="underName"><h2 id="underTitle" tabindex="-1" data-focus="underTitle" data-own>${esc(code)}</h2><span class="small">${ticks.order ? `${plural(ids.length, 'answer')}, most similar first` : answerCountWords(ws, ids)}${withNewWords(ws, code)}</span></div>${next}</div>
     ${splitHtml(ws, code, { inView: SHOWN })}
@@ -203,34 +204,23 @@ export function answersUnderHtml(ws, code) {
   </section>`;
 }
 
-// Where the open code is in the list, and the row after it. Codes on one answer
-// are not passed over: two of them can be the same idea, and an end before the
-// list's own end was read as "all checked" (first comparison, 27 Dec 2026).
-function placeInList(body) {
+// The row after the open code's. Codes on one answer are not passed over: two
+// of them can be the same idea, and an end before the list's own end was read
+// as "all checked" (first comparison, 27 Dec 2026). How far the person is
+// stands over the list, as codes opened: the place in the list ("2 of 96")
+// felt like a queue (walk of 28 Dec 2026).
+function nextRow(body) {
   const rows = $$('[data-book]', body);
-  const at = rows.findIndex((row) => row.classList.contains('on'));
-  return { words: `${at + 1} of ${rows.length}`, next: rows[at + 1] ?? null };
+  return rows[rows.findIndex((row) => row.classList.contains('on')) + 1] ?? null;
 }
 
-// The open code's row stays in view in the list; once the lists have their
-// height (bench.js, on the next frame).
+// The open code's row stays in view in the list.
 const showRow = (body) => bringIntoList(() => $('.bookRow.on', body));
-
-function bringIntoList(find) {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const row = find();
-    const list = row?.closest('.boundList');
-    if (!list) return;
-    const [r, l] = [row.getBoundingClientRect(), list.getBoundingClientRect()];
-    if (r.top < l.top || r.bottom > l.bottom - r.height) list.scrollTop += r.top - l.top - (l.height - r.height) / 2;
-  }));
-}
 
 function wireNextCode(body, ws) {
   const button = $('#nextCode', body);
   if (!button) return;
-  const { words, next } = placeInList(body);
-  $('#codePlace', body).textContent = words;
+  const next = nextRow(body);
   button.disabled = !next;
   button.onclick = () => ws.chooseBookCode(next.dataset.book, 'nextCode');
   // J is Next on every step (backlog 13.14). A held key opens one code.

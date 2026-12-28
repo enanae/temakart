@@ -23,7 +23,8 @@ import { researchQuestionHtml, wireResearchQuestion, guidelineDue, guidelineTabl
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 import { answersHtml, haveBoth } from './codeAnswers.js';
-import { mergeIntoHtml, wireMergeInto } from './mergeInto.js';
+import { mergeAndKeepHtml, wireMergeInto } from './mergeInto.js';
+import { sortHtml, wireSort, inChosenOrder, openedClass, openedForReaders, openedWords } from './codeOrder.js';
 import { answersUnderHtml, inKeptOrder, wireAnswersUnder, whatToLookFor, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
@@ -104,21 +105,21 @@ function codeList(ws, shown) {
   // new codes; Fereday and Muir-Cochrane: a priori and data-driven codes).
   const origin = startsFromCodebook(ws.project.method);
   const fromBook = (code) => ws.project.codeCards.of(code).fromCodebook;
-  const counts = inKeptOrder(ws, codeCounts(ws, ws.project.codeNames()));
+  const counts = inKeptOrder(ws, inChosenOrder(ws, codeCounts(ws, ws.project.codeNames()), (item) => item.code));
   // Six-week plan week 3: the origin is said only where the list mixes
   // both kinds; at real size, 91 rows of “added from the answers” told
   // nothing apart. Code names are the person's own (data-own, screenLoad).
   const mixed = origin && counts.some(({ code }) => fromBook(code));
   const row = ({ code, count }) => {
     const on = code === shown;
-    return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
-      <b data-own>${esc(code)}</b><span class="small">${countWords(ws, count)}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
+    return `<button class="bookRow${on ? ' on' : ''}${openedClass(ws, code)}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
+      <b data-own>${esc(code)}</b>${openedForReaders(ws, code)}<span class="small">${countWords(ws, count)}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const inPlace = openedWhileCoding(ws) && !ws.keepsCodebook(); // compared, not defined
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount && !definesEachCode(ws.project.method) ? `${plural(undefinedCount, ...ws.project.codeNoun)} without a definition. Mayring (2019) does not ask for one when categories are formed inductively.` : undefinedCount ? `${plural(undefinedCount, ...ws.project.codeNoun)} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${beforeCoding(ws) ? ws.project.words('Write them before you code: the definition decides which answers get the code.') : definesWhatFits(ws) ? ws.project.words('The definition decides which answers get the code.') : ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : ws.project.words('A definition also helps find answers close to the code.')}` : ws.project.words('Every code has a definition.');
-  return `<div class="bookList pane" data-list-key="codes" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, ...ws.project.codeNoun)}</h2>${inPlace ? '' : `<p class="small" id="bookNote">${note}</p>`}${rows}</div>`;
+  return `<div class="bookList pane" data-list-key="codes" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${showsAnswersUnder(ws) ? openedWords(ws, counts.map(({ code }) => code)) : plural(counts.length, ...ws.project.codeNoun)}</h2>${sortHtml(ws, counts.length)}${inPlace ? '' : `<p class="small" id="bookNote">${note}</p>`}${rows}</div>`;
 }
 
 // Plan 9 part 2: where the codes are written first and nothing is coded yet,
@@ -259,7 +260,7 @@ function mergeChosenHtml(ws, code, other) {
   const all = ws.answersWithCode(other).length;
   const howMany = `${all > MERGE_SHOWN ? `${MERGE_SHOWN} of ${plural(all, 'answer')} shown. ` : ''}${haveBoth(ws, code, other)}`;
   return `${showsAnswersUnder(ws) ? `<p class="small">${howMany}</p><div class="pairList" data-own>${answersHtml(ws, other, MERGE_SHOWN)}</div>` : ''}
-    <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('The name that stays')}">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>`;
+    <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('The name that stays')}">${mergeAndKeepHtml(first, second)}</div>`;
 }
 
 function mergePanel(ws, code) {
@@ -454,16 +455,18 @@ export function renderCodebookTab(body, ws) {
     return;
   }
   const whileCoding = openedWhileCoding(ws);
+  if (showsAnswersUnder(ws)) ws.project.openedCodes.add(code);
   const back = ws.openedFromGrouping || whileCoding ? `<button class="btn small back" id="backToCoding" data-focus="backToCoding">${ws.openedFromGrouping ? BACK_TO_GROUPING : BACK_TO_CODING}</button>` : '';
   const head = ws.keepsCodebook()
     ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}${whatToLookFor(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, press the sentences that share an idea of their own (keys: ← and → on a ticked answer), or tick whole answers, and move them to a new code. Show similar answers first puts the answers with the most similar sentences at the top; it finds only some of them, and others there will not fit. An answer with two ideas can keep both codes. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
+    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, press the sentences that share an idea of their own (keys: ← and → on a ticked answer), or tick whole answers, and move them to a new code. Show similar answers first puts the answers with the most similar sentences at the top; it finds only some of them, and others there will not fit. An answer with two ideas can keep both codes. Merge two codes when their answers say the same: sorted by similar codes, codes with similar names and answers stand side by side, and they can still say different things. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${whileCoding && !ws.keepsCodebook() ? '' : defineHtml(ws)}`}
     <div class="book bench${showsAnswersUnder(ws) ? ' withAnswers' : ''}">${codeList(ws, code)}${showsAnswersUnder(ws) ? answersUnderHtml(ws, code) : ''}${card(ws, code)}</div>`;
   $('#backToCoding', body)?.addEventListener('click', () => (ws.openedFromGrouping ? ws.backToGrouping() : ws.showTab('code', 'quote')));
   wire(body, ws, code);
   wireAnswersUnder(body, ws, code);
+  wireSort(body, ws);
   wireDefine(body, ws);
   wireSelection(body, ws);
   wireResearchQuestion(body, ws);

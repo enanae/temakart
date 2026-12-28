@@ -1958,7 +1958,6 @@ Rename, merge or split	software: Rename, Merge codes, Split code (ATLAS.ti); fie
 The name that stays	plain: read-aloud name of the two merge buttons in a code's entry
 Merge “…” with	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
 Merge into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the two names to choose from
-If their answers say the same	plain: read-aloud name of the two merge buttons
 Remove code from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); says from where, since Remove from answer did not say what (walk of 28 Dec 2026)
 Add to …	plain: with the number of answers that get the second code and keep the first; field: simultaneous coding (Saldaña 2021)
 Comparing sentences…%	software: progress shown in the button that was pressed (GitHub, Gmail: “Sending…”); compare is the everyday word for what the similarity does (28 Dec 2026)
@@ -1972,3 +1971,9 @@ Look at … again	field: going back to earlier answers after a new code (Glaser 
 Apply it and go on	plain: “apply” as in Apply code (guide), “go on” as in “Go on without it”; on a code typed and not applied when the person moves on
 Coded “…” in …	guide (Applying a code; names the sentence, so Undo says what it undoes)
 Memo saved	guide (Memos)
+What to do with the two codes	plain: read-aloud name of the buttons Keep both and Merge under two codes compared
+Keep both	software: file managers (Windows, macOS Finder: “Keep both”); the codes are compared and stay two (constant comparison, Glaser and Strauss 1967)
+Merge, keep	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the name that stays
+Comparing codes…%	software: progress shown in the button that was pressed (as Comparing sentences…)
+Most …s	software: a choice under Sort by (Google Drive, Gmail); most students first, most answers in quantitative content analysis
+Similar codes	plain: a choice under Sort by; 9 of 15 simulated users chose it over “Similarity” and “Similar together” (28 Dec 2026)

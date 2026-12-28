@@ -45,8 +45,16 @@
 .book.withAnswers .bookRow{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0}.book.withAnswers .bookRow b{overflow-wrap:anywhere;line-height:1.25}
 .underTop #lookFor{color:var(--ink)}
 #compareCodes{white-space:normal;line-height:1.2}
+/* How a long list of codes is sorted, and which were opened (ui/coding/codeOrder.js): regular weight, as an opened message */
+.sortCodes{display:flex;align-items:center;gap:8px}.sortCodes .small{flex:none}.sortCodes .seg button{padding:0 8px}
+.loose .code.opened,.bookRow.opened b{font-weight:400}.loose .looseOpened{margin:0}
 /* Two codes pressed while grouping, compared and merged there (ui/coding/codeAnswers.js) */
 .twoCodes{display:grid;gap:8px;align-content:start}
+@media (min-width:1024px){ /* the comparison takes the themes' width while two are pressed; the codes stay where they are */
+  .boardWrap:has(> .twoCodes){grid-template-columns:minmax(220px,.75fr) minmax(230px,.9fr) minmax(0,2.2fr)}
+  .twoCodes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}.twoCodes > :not(.pairAnswers){grid-column:1 / -1}
+  .twoCodes .pairList{max-height:max(160px,calc(100vh - 480px))}
+}
 .codeAnswers .codePairs,.mergeAnswers .codePairs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
 .codeAnswers .codePairs .pairInto,.mergeAnswers .codePairs .pairInto{flex:1 0 100%;white-space:normal}
 .codeAnswers .codePairs .pairKeep,.mergeAnswers .codePairs .pairKeep{max-width:100%}

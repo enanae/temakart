@@ -32,8 +32,12 @@ export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool)) || guidelineToRevise(ws, step);
   if (share !== null) return { share, ...(open && { open }), ...(countsSample(ws, step) && { sample: true }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
-  return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
+  return { ...(open && { open }), worked: !nothingGrouped(ws.project, step.tool) && (ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool)) };
 }
+
+// Merging two codes on the grouping step groups none: Next was filled before
+// there was any theme (blind walk, 28 Dec 2026).
+const nothingGrouped = (project, tool) => tool === 'categories' && !project.categories.categories.length;
 
 // Design round of 27 Dec 2026: 62 of 62 answers of a first sample coded says
 // nothing about the codes, and its green tick was read as approval of them by

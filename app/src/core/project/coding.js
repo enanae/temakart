@@ -313,6 +313,8 @@ export class ProjectCoding {
     this.matrix.moveCode(old, renamed);
     this.changes.rename(old, renamed);
     this.splits.rename(old, renamed);
+    if (this.openedCodes.delete(old)) this.openedCodes.add(renamed);
+    this.keptBoth.rename(old, renamed);
     this.history.add(this.words`Renamed the code “${old}” to “${renamed}”`);
     return renamed;
   }
@@ -338,10 +340,21 @@ export class ProjectCoding {
     this.matrix.moveCode(source, target);
     this.changes.forget(source);
     this.splits.merge(source, target);
+    this.openedCodes.delete(source);
+    this.keptBoth.forget(source);
+    this.keptBoth.forget(target);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
     this.history.add(this.words`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
     return { into: target, answers, lost };
   }
+
+  // Two codes compared by their answers, and both kept.
+  keepBothCodes(one, other) {
+    this.keptBoth.add(one, other);
+    this.history.add(this.words`Compared the codes “${one}” and “${other}” by their answers and kept both`);
+  }
+
+  isCodeOpened(code) { return this.openedCodes.has(code); }
 
   renameChallenge(old, name) {
     const key = Object.keys(this.challenges).find((k) => sameName(k, old));

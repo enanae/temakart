@@ -9,7 +9,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { hlName } from '../highlight.js';
 import { answerLine } from './codebookTab.js';
-import { mergeIntoHtml } from './mergeInto.js';
+import { mergeAndKeepHtml } from './mergeInto.js';
 import { showsAnswersUnder } from './answersUnderCode.js';
 import { codeCounts } from './codeCount.js';
 import { memoBlockHtml } from '../memoBlock.js';
@@ -95,8 +95,8 @@ function codedPartsHtml(ws, id, code) {
 
 // codedOnly: of an answer coded in parts, only those parts. quotingFor: the
 // theme a quote chosen here is for.
-export function answersHtml(ws, code, most, { quotingFor = null, codedOnly = false } = {}) {
-  const lines = ws.answersWithCode(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
+export function answersHtml(ws, code, most, { quotingFor = null, codedOnly = false, clearest = false } = {}) {
+  const lines = (clearest ? clearestFirst(ws, code) : ws.answersWithCode(code)).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
   return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${line.who}</small>${quotingFor ? quoteButton(ws, id, code, quotingFor) : ''}</div>`).join('');
 }
 
@@ -118,14 +118,17 @@ function whereHtml(ws, code, themes) {
 
 // Two codes pressed together are compared where they were pressed, and merged
 // there if their answers say the same (28 Dec 2026: that two codes are one
-// is noticed while grouping, and could only be mended on another step).
+// is noticed while grouping, and could only be mended on another step). They
+// stand side by side with room to read, and keeping both is a result as good
+// as merging: with merging as the only button, three simulated users merged 5
+// pairs that say different things (backlog 17.3).
 function twoCodesHtml(ws, codes) {
   const [first, second] = codeCounts(ws, codes).map(({ code }) => code);
-  const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
+  const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN, { clearest: true }) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
   return `<section class="focusView codeAnswers pressed twoCodes" aria-label="${ws.project.words('The two codes pressed')}">
     ${part(first)}${part(second)}
-    <p class="small">${haveBoth(ws, first, second)}</p>
-    <div class="codePairs" data-arrows role="group" aria-label="If their answers say the same">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>
+    <p class="small">${haveBoth(ws, first, second)}${ws.project.keptBoth.of(first, second) ? ' You compared them before and kept both.' : ''}</p>
+    <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('What to do with the two codes')}"><button type="button" class="btn small" id="keepBoth" data-focus="keepBoth" data-arrow-cell>Keep both</button>${mergeAndKeepHtml(first, second)}</div>
   </section>`;
 }
 
@@ -133,7 +136,9 @@ function twoCodesHtml(ws, codes) {
 export function codeAnswersHtml(ws, code) {
   if (!code) return '';
   const picked = ws.pickedCodes();
-  if (picked.length === 2) return twoCodesHtml(ws, picked);
+  const two = ws.codesCompared();
+  if (two) return twoCodesHtml(ws, two);
+  const keptBeside = ws.project.keptBoth.with(code);
   const count = ws.project.codes.answersWith(code).length;
   const all = ws.codeReadAll === code;
   const about = { kind: 'code', ref: code };
@@ -142,6 +147,7 @@ export function codeAnswersHtml(ws, code) {
     <h2 id="codeAnswersTitle" data-own>${esc(code)}</h2>
     <p class="small codeWhere">${whereHtml(ws, code, ws.project.categories.categoriesOf(code))}${ws.project.countsShown() ? ` · ${plural(count, 'answer')}` : ''}</p>
     ${count && showsAnswersUnder(ws) ? `<div class="nav"><button class="btn small go" id="openTheCode" data-focus="openTheCode">${ws.project.words('Rename, merge or split')}</button></div>` : ''}
+    ${keptBeside.length ? `<p class="small codeWhere">Compared with <span data-own>${keptBeside.map((other) => `“${esc(other)}”`).join(', ')}</span>, kept both</p>` : ''}
     ${picked.length === 1 ? ws.project.words('<p class="small codeWhere">Press another code to compare the two.</p>') : ''}
     <div class="focusAnswers" data-least-room="240"><div class="answersRead" data-own>${answersHtml(ws, code, all ? Infinity : SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>
     ${count > SHOWN ? `<button class="btn small show" id="codeAnswersAll" data-focus="codeAnswersAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : ''}</div>
@@ -150,6 +156,7 @@ export function codeAnswersHtml(ws, code) {
 }
 
 export function wireCodeAnswers(body, ws) {
+  $('#keepBoth', body)?.addEventListener('click', () => ws.keepBothCodes(...ws.codesCompared()));
   $('#openTheCode', body)?.addEventListener('click', () => ws.openCodeFromGrouping($('#codeAnswersTitle', body).textContent));
   $('#codeAnswersAll', body)?.addEventListener('click', () => {
     const code = $('#codeAnswersTitle', body).textContent;

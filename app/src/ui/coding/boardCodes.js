@@ -4,6 +4,7 @@ import { esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { codeTint } from '../highlight.js';
+import { openedClass, openedForReaders } from './codeOrder.js';
 
 export function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -48,5 +49,5 @@ export function codeItem(ws, code, holder = null) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
   const first = !holder || ws.project.categories.categoriesOf(code)[0]?.id === holder.id;
   const focus = first ? `code-${code}` : `code-${code}-${holder.id}`;
-  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="${esc(focus)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
+  return `<button class="code${chosen ? ' chosen' : ''}${holder ? '' : openedClass(ws, code)}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="${esc(focus)}" aria-pressed="${chosen}">${esc(code)}${holder ? '' : openedForReaders(ws, code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
 }
