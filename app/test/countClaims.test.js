@@ -29,6 +29,7 @@ test('students of a theme are read from cards, headings and one-column tables, n
   assert.deepEqual(values('Real problems\t22 of 150\nSharing the work\t47 of 150', names), { 'students with “Real problems”': '22 of 150', 'students with “Sharing the work”': '47 of 150' });
   assert.deepEqual(values('Real problems\t2 of 9\t0 of 4', names), {});
   assert.deepEqual(values('Real problems\nStudent counts 150 of 200 students with at least one answer opened for coding', names), { 'students opened for coding': '150 of 200' });
+  assert.deepEqual(values('Real problems\n18 words to check · 151 of 200 students read', names), { 'words to check': '18', 'answers read in Familiarisation': '151 of 200' });
 });
 
 test('a group’s own total is not the project’s, also where a browser gives it on one line', async () => {
