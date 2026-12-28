@@ -33,7 +33,7 @@ import { answerHead } from './readCode/answerHead.js';
 import { landingPlace } from './readCode/landing.js';
 import { wireCodeField } from './readCode/codeField.js';
 import { codeWhatHtml } from './readCode/chosenPart.js';
-import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows, wireDefinitionsSwitch } from './readCode/form.js';
+import { chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows, wireDefinitionsSwitch } from './readCode/form.js';
 import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { changedBookLine } from './readCode/changedBook.js';
@@ -278,7 +278,7 @@ export function renderReadCodeTab(body, ws) {
   // the method condenses, the field with Apply code, the moves, then the
   // answer's codes. Apply code and Next answer are one short
   // move apart, and the new answer appears just above the move that asked
-  // for it. Memos on the answer follow the work.
+  // for it.
   // An answer to look at again: its codes and the decision come before the
   // moves (plan 6, week 4).
   const change = changeHtml(ws, answer.id);
@@ -303,14 +303,12 @@ export function renderReadCodeTab(body, ws) {
       ${notRelevantHtml(ws)}
       ${unitCountsHtml(ws)}
       ${keyLine}
-      ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
     : `<div class="answerRead${readHeight}" tabindex="0" aria-label="The answer">${reading}</div>
       <div class="codeDock dockFoot">${moreLinesHtml}${beside ? '' : dock}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${unitCountsHtml(ws)}
-      ${keyLine}</div>
-      ${answerMemos(ws)}`;
+      ${keyLine}</div>`;
   const rows = inList ? questionRows(ws) : [];
   const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList

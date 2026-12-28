@@ -196,7 +196,7 @@ function memosHtml(ws) {
   // The hint shows until the first memo on the project; then the memos speak for themselves.
   return `<section class="box homeMemos">
     ${memos.length ? '' : '<p class="small">No memo yet. Before you stop, note what you were doing and what to try next.</p>'}
-    ${memoBlockHtml({ kind: 'project' }, memos, ws.memoWriting, { heading: 'Memos on the project' })}
+    ${memoBlockHtml({ kind: 'project' }, memos, { heading: 'Memos on the project' })}
     ${all.length > MEMOS_SHOWN ? `<div class="nav"><button class="btn small show" id="homeMemosAll" data-focus="homeMemosAll">All memos</button></div>` : ''}
   </section>`;
 }

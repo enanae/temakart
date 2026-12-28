@@ -76,7 +76,7 @@ function codeView(ws, code, counts) {
     <h4 id="focusViewTitle">${esc(code)}${ws.project.countsShown() ? ` <span class="small">· ${plural(answers.length, 'answer')}, ${plural(students, 'student')}</span>` : ''}</h4>
     <div class="focusAnswers" data-own>${answers.map(({ html, who }) => `<p class="focusAnswer"><span class="t">${html}</span> <small>${who}</small></p>`).join('')}</div>
     ${groupUnderHtml(ws.project.focused, code)}
-    ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting, { heading: 'Memos on this code' })}
+    ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), { heading: 'Memos on this code' })}
   </section>`;
 }
 

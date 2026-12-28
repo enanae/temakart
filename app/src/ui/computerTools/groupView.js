@@ -83,7 +83,8 @@ export function groupHtml(ctx, g, n, open) {
       <button class="btn${pattern ? '' : ' make'}" type="submit" data-focus="ctNameIt">${pattern ? 'Rename' : 'Name it'}</button></div>
       ${visit.nameError ? `<p class="small warn" role="alert">${esc(visit.nameError)}</p>` : ''}
     </form>`;
-  const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], visit.memo, { heading: `Memo on ${name.toLowerCase()}` });
+  // The memo starts with the cluster it is about, so it makes sense among the others.
+  const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], { heading: `Memo on ${name.toLowerCase()}`, start: `${name} (${g.indexes.length}${top.length ? `; ${top.slice(0, 3).join(', ')}` : ''}): ` });
   return `<section class="famCluster ctGroup${g.stable ? '' : ' unstable'}" aria-labelledby="ctGroupHead${n}">
     <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}"><b>${esc(name)}</b>${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}</h4>
     ${factsHtml(ctx, g, unitNoun, stayed, stable)}

@@ -1,0 +1,33 @@
+/* Memos where the thought comes (28 Dec 2026, backlog 21.3, 23.3 and 16.2) */
+
+/* What is read, with the way to a memo on it at the end of its first line. */
+.thingHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.thingHead > :first-child{min-width:0;margin:0}
+.thingHead > .memoOpen{flex:none}
+.justKept{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.justKept p{margin:0}
+
+/* The place where memos are written */
+.memoAboutPart,.memoMore{display:grid;gap:8px}
+.memoAboutPart:empty,.memoMore:empty{display:none}
+.memoAboutPart .nav{display:flex;flex-wrap:wrap;gap:6px}
+.memoAboutPart .btn,.memoAbout .chip,.memoStep .memoList .btn{white-space:normal;text-align:left}
+.memoWords{margin:0;padding-left:10px;border-left:2px solid var(--line);max-height:9em;overflow:auto;line-height:1.45;font-size:var(--t-body)}
+.memoFormStep .tickRow{flex-wrap:nowrap;align-items:flex-start}
+.memoFormStep .tickRow input{flex:none}
+.memoFormStep #memoText{field-sizing:content;max-height:50vh}
+
+/* Beside the work the sheet covers the list of steps, never what the memo is
+   about: in the 19-user walk 8 of the 12 who write memos chose this place.
+   --railEnd: where the list of steps ends, in a page centred at --pageW. */
+@media (min-width:1024px){
+  .work:not(.atHome) #projectMemos:not([hidden]){
+    --railEnd:calc(max(0px,(100vw - var(--pageW)) / 2) + max(4vw,16px) + 208px);
+    --memoW:min(var(--railEnd) + 16px,var(--sheetW));
+    left:calc(var(--railEnd) + 16px - var(--memoW));right:auto;width:var(--memoW);
+    padding-inline:16px;border-width:0 1px;box-shadow:8px 0 24px rgba(0,0,0,.08)}
+}
+@media (min-width:1720px){
+  body.sheetOpen:has(.work:not(.atHome) #projectMemos:not([hidden])) .page{margin-right:auto}
+  body.sheetOpen:has(.work:not(.atHome) #projectMemos:not([hidden])) :is(.top,.foot){padding-right:max(4vw,16px)}
+}

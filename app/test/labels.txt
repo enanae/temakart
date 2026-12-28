@@ -35,7 +35,6 @@ About the fingerprint	plain: name of a sheet, column or part in a file or report
 About the fingerprints	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 About this file	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Add	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Add a code or category Choose one …	field: memo linked to a code or category (Charmaz 2014); plain: choose
 Add a code, in your own words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Add a form of your own, such as nynorsk “tverrfagleg”	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Add a word or phrase to check A	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
@@ -454,7 +453,6 @@ Memos by date	guide
 Memos in sorted order	field: Glaser 1978, theoretical sorting
 Memos on codes	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Memos on the project	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
-Memos on this answer	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 Memos that quote an answer	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Merge with another code	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
 Merged the code “…” into “…” (…)…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
@@ -485,7 +483,6 @@ Negative cases	guide (kept list)
 New code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 New codes	field: Guest et al. 2006, new codes per run
 New codes per … answers coded. Arrow keys move between the bars; Enter lists the answers that brought new codes.	guide (saturation curve; screen reader text)
-New memo	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 New theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 New theme, in your own words	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 New …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -776,7 +773,6 @@ Very large embedding models	field: embedding models (MTEB leaderboard sizes)
 Very similar	guide (Similar answers; bands of cosine similarity)
 View	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Welcome back	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-What are you thinking? The memo is kept with today's date.	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 What changed in “…”	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 What do you want to end with?	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 What does this code mean? When does an answer get it?	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
@@ -1977,3 +1973,10 @@ Merge, keep	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the nam
 Comparing codes…%	software: progress shown in the button that was pressed (as Comparing sentences…)
 Most …s	software: a choice under Sort by (Google Drive, Gmail); most students first, most answers in quantitative content analysis
 Similar codes	plain: a choice under Sort by; 9 of 15 simulated users chose it over “Similarity” and “Similar together” (28 Dec 2026)
+Codes on this answer	field: codes on a data segment (Saldaña 2021); plain: as “Memos on this code”
+Write a memo…	field: memo writing (Charmaz 2014); the same button as “Write a memo”, with its key
++ Also about …	plain: as “Also about” under a memo; one memo can be linked to several codes or answers (linked codes in MAXQDA)
+Add a code or category	field: memo linked to a code or category (Charmaz 2014)
+… Choose one …	plain: choose
+Memos on …	field: memo writing (Charmaz 2014), as “Memos on this code”
+Other memos	plain: the memos on other things, under those on what is open

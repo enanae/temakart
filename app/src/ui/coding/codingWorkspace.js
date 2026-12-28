@@ -58,7 +58,8 @@ import { WorkspaceReading } from './workspace/reading.js';
 import { WorkspaceCoding } from './workspace/codingActions.js';
 import { WorkspaceCodebook } from './workspace/codebookActions.js';
 import { WorkspaceCoders } from './workspace/coders.js';
-import { WorkspaceMemosSimilar } from './workspace/memosSimilar.js';
+import { WorkspaceSimilar } from './workspace/similar.js';
+import { WorkspaceMemos } from './workspace/memos.js';
 import { WorkspaceCategories } from './workspace/categories.js';
 import { WorkspaceNegativeCases } from './workspace/negativeCases.js';
 import { WorkspaceSplitting } from './workspace/splitting.js';
@@ -142,6 +143,7 @@ export class CodingWorkspace {
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
     if (first.view) this.setView(first.tab, first.view);
     this.chosenCode = null; // the code in a category that Move here would move
+    this.justKept = null; // the two codes kept a moment ago, until another code is pressed
     this.comparedWith = null; // the code in no category pressed just before the chosen one, to compare the two
     this.similarCodes = null; // the codes with similar ones side by side, once sorted so (codeOrder.js)
     this.codeRead = null; // the code whose answers show beside the grouping board
@@ -154,7 +156,7 @@ export class CodingWorkspace {
     this.bookCode = null; // the code shown in the Codebook tab
     this.entryOpen = false; // while Mayring's guideline is revised: one category's whole entry instead of the table
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
-    this.memoWriting = null; // { key, draft }: the memo being written
+    this.memoFrom = null; // { tab, focus }: where the Memos page was opened from, on a phone
     this.typedCodes = new Map(); // answer id -> a code typed and not applied yet (readCode/typedCode.js)
     this.ahead = []; // the answers left with Back, the last one last: Next answer returns to them
     this.typedUnits = new Map(); // condensed meaning units typed before their part was chosen
@@ -269,14 +271,12 @@ export class CodingWorkspace {
     watchLists(this.container);
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
-      steps: () => this.routeNav?.steps ?? [],
       project: this.project,
       method: this.method,
       explain: { html: () => howItReadsHtml(this), wire: (box) => wireHowItReads(box, this) },
-      memoTarget: (about) => this.memoTarget(about),
+      memos: this.memoPlace(),
       onChange: (words) => this.changedAs(words),
       returnToWork: () => this.toNextWork(),
-      openMemos: () => this.showTab('memos', 'memoText'),
       outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
     this.render();
@@ -290,12 +290,13 @@ export class CodingWorkspace {
 
   showTab(tab, focusKey = null) {
     if (tab !== 'code' && asksAboutTyped(this, () => this.showTab(tab, focusKey))) return;
+    const saved = this.closeSheets(tab);
     this.tab = tab;
     if (tab !== 'codebook') this.openedFromGrouping = null;
     this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
-    this.projectBar?.close();
     if (focusKey) this.focusNext(focusKey);
     this.render();
+    if (saved) this.say('Memo saved.');
   }
 
   // For the list of steps (routeBar.js), before it leaves the coding step.
@@ -555,7 +556,7 @@ export class CodingWorkspace {
     const { remember = true, way = WAYS.OTHER, fromSimilar = false, ahead = [], keepTyped = false } = options;
     const fresh = i !== this.current;
     if (fresh && !keepTyped && asksAboutTyped(this, () => this.go(i, options))) return;
-    const memo = this.memoWriting?.key.startsWith('answer|') && this.saveMemoWriting() ? 'Memo saved. ' : '';
+    const memo = this.leaveMemos() ? 'Memo saved. ' : '';
     const keepSimilar = fromSimilar && this.similarVisible;
     this.project.readingWays.note(this.answers[i].id, way);
     if (fresh) forgetMoveKeys(this);
@@ -591,7 +592,7 @@ export class CodingWorkspace {
 }
 
 // The methods kept in ui/coding/workspace/, one file per area of work.
-for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceMemosSimilar, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceSplitting, WorkspaceUndo]) {
+for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceSimilar, WorkspaceMemos, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceSplitting, WorkspaceUndo]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(CodingWorkspace.prototype, methods);
 }

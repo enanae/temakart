@@ -1,124 +1,14 @@
-// Memos on what is in view; when similar answers show, sealed or open; the spot check.
+// When similar answers show, sealed or open; the spot check.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
-import { $ } from '../../dom.js';
 import { HELP } from '../../../core/project.js';
 import { groupStudents, groupsByStudent } from '../../../core/groups.js';
 import { isOrdinal } from '../../../core/categories.js';
 import { spotCheck } from '../../../core/machineCoding.js';
 import { machineQuestions } from '../machineView.js';
-import { saveReadingMemo } from '../readingMemo.js';
-import { aboutOf, wireMemoBlocks, wireMemosInView } from '../../memoBlock.js';
-import { groupWords } from '../../../core/methods.js';
 import { codeNeighbours } from '../codeSuggestions.js';
 
-export class WorkspaceMemosSimilar {
-  // ---- memos (epic A3) ----
-  memosAbout(about) { return this.project.memos.about(about.kind, about.ref); }
-
-  wireMemos(root) {
-    wireMemoBlocks(root, {
-      open: (key) => {
-        this.memoWriting = this.memoWriting?.key === key ? null : { key, draft: '' };
-        this.focusNext(this.memoWriting ? 'memoText' : `memo-${key}`);
-        this.render();
-        $('[data-memo-form]', root)?.scrollIntoView({ block: 'nearest' }); // it opened below the window's edge
-      },
-      // Esc closes the field and keeps what is written, as moving on does.
-      close: (key) => {
-        const saved = this.saveMemoWriting();
-        this.focusNext(`memo-${key}`);
-        this.render();
-        if (saved) this.say('Memo saved.');
-      },
-      cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
-      draft: (key, text, discussed = this.memoWriting?.discussed ?? false) => { this.memoWriting = { key, draft: text, discussed }; },
-      save: (key, text, { discussed = false } = {}) => {
-        const error = this.saveMemo(key, text, { discussed });
-        if (error) return error;
-        this.memoWriting = null;
-        this.focusNext(`memo-${key}`);
-        this.changed();
-        this.say('Memo saved.');
-        return null;
-      },
-    });
-    wireMemosInView(root, {
-      keep: (key, text) => { this.memoDrafts[key] = text; },
-      save: (key, text) => {
-        const error = this.saveMemo(key, text);
-        if (error) return error;
-        delete this.memoDrafts[key];
-        if (root.contains(document.activeElement)) this.focusNext(`memo-${key}`);
-        this.changed();
-        this.say('Memo saved.');
-        return null;
-      },
-    });
-  }
-
-  // Returns what is wrong, or null when the memo is written.
-  saveMemo(key, text, options = {}) {
-    const about = aboutOf(key);
-    try {
-      this.project.writeMemo(about, text, this.memoTarget(about).label, [], options);
-      return null;
-    } catch (error) {
-      return error.message;
-    }
-  }
-
-  // A memo not saved yet is saved when the step, or the answer it is about,
-  // is left, so nothing written is lost (28 Dec 2026: a memo on an answer was
-  // gone after Next answer; 16 of 19 simulated users want it saved).
-  saveMemoDrafts() {
-    for (const [key, text] of Object.entries(this.memoDrafts)) if (text.trim()) this.saveMemo(key, text);
-    this.memoDrafts = {};
-    this.saveMemoWriting();
-    this.saveReadingMemo();
-  }
-
-  // The memo beside what is read in Familiarisation. Returns whether there was one.
-  saveReadingMemo() {
-    if (!saveReadingMemo(this)) return false;
-    this.memoSaved();
-    return true;
-  }
-
-  memoSaved() {
-    this.changeAbout = { words: 'Memo saved' };
-    this.savedAsChange();
-  }
-
-  // Returns whether there was a memo to save.
-  saveMemoWriting() {
-    const { key, draft = '', discussed } = this.memoWriting ?? {};
-    this.memoWriting = null;
-    if (!draft.trim() || this.saveMemo(key, draft, { discussed })) return false;
-    this.memoSaved();
-    return true;
-  }
-
-  // What a memo is about: a label for the audit trail and the Memos panel,
-  // and how to go there.
-  memoTarget({ kind, ref }) {
-    if (kind === 'code') return { label: `the code “${ref}”`, open: () => this.openCard(ref) };
-    if (kind === 'category') {
-      const category = this.project.categories.byId(ref);
-      if (!category) return { label: 'a removed category' };
-      return { label: `the ${groupWords(this.project.method).one} “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
-    }
-    if (kind === 'answer') {
-      const i = this.indexById.get(ref);
-      if (i === undefined) return { label: 'an answer' };
-      return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
-    }
-    if (kind === 'interview') {
-      return { label: `${this.personName(ref).toLowerCase()}'s answers`, open: () => { this.project.familiarisation.open(ref, this.answers.filter((a) => a.personId === ref).map((a) => a.id)); this.showTab('familiarise', 'interviewMemo'); } };
-    }
-    return { label: 'the project' };
-  }
-
+export class WorkspaceSimilar {
   // ---- similar answers, sealed until opened ----
   get similarVisible() { return this.similarShownFor(this.current); }
 

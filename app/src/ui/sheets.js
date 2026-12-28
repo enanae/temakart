@@ -52,7 +52,7 @@ export function sheetOpened(close, sheet = null) {
   if (open && !isOpen(close, sheet)) open.close();
   open = { close, sheet };
   globalThis.document?.body.classList.add('sheetOpen');
-  if (fresh && sheet && sheetsAtSide()) enter(sheet);
+  if (fresh && sheet && sheetsAtSide()) enter(sheet, { fromLeft: sheet.offsetLeft === 0 });
 }
 
 // sheet: its element. A screen that wires its sheet again passes a new

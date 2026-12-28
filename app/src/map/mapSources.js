@@ -19,6 +19,7 @@
 //   outside(i)     whether dot i is not among them (a first sample)
 //   codeable(i)    whether answer i can be coded beside the map (codeOnMap.js)
 //   open(i)        read this one in the list
+//   memoHtml(i)    the way to write a memo on this one, or ''
 //   sets           whether the panel offers a search and the person's own
 //                  themes and codes (mapSets.js)
 import { cssVar } from '../ui/dom.js';
@@ -26,6 +27,7 @@ import { shownHtml } from '../ui/shownText.js';
 import { markedHtml } from '../ui/coding/parts.js';
 import { hasSentences, matchOf, nearHtml, sentenceHtml } from '../ui/coding/readCode/similar.js';
 import { rulesFor } from '../core/kindRules.js';
+import { memoButtonHtml } from '../ui/memoBlock.js';
 import { mostSimilar } from '../core/neighbours.js';
 import { paragraphMapRequest, answerMapRequest } from './wholeMap.js';
 
@@ -57,9 +59,12 @@ export function paragraphSource(ws, metaLine) {
     outside: () => false,
     codeable: () => false,
     open: (i) => ws.go(i),
+    memoHtml: () => '',
     sets: false,
   };
 }
+
+const answerThing = (ws, i) => ({ kind: 'answer', ref: ws.answers[i].id });
 
 // The coding screen: one dot per whole answer; a coded answer is marked
 // with the highlighter. While coding blind, the similar answers stay hidden
@@ -103,6 +108,11 @@ export function answerSource(ws) {
     // Where a part of the answer is what gets the code, it is chosen in the list.
     codeable: (i) => !ws.sampleBlind && !outside(i) && rules.condense !== 'on' && !rules.unitFirst,
     open: (i) => ws.go(i),
+    memoHtml(i) {
+      const about = answerThing(ws, i);
+      const before = ws.mapPickedBefore ?? i; // a memo may compare the two
+      return memoButtonHtml([about], ws.memosAbout(about), { beside: before === i ? [] : [answerThing(ws, before)] });
+    },
     sets: !ws.sampleBlind, // the reliability sample is coded from the codebook alone
   };
 }

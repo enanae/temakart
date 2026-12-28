@@ -12,7 +12,7 @@ import { answerLine } from './codebookTab.js';
 import { mergeAndKeepHtml } from './mergeInto.js';
 import { showsAnswersUnder } from './answersUnderCode.js';
 import { codeCounts } from './codeCount.js';
-import { memoBlockHtml } from '../memoBlock.js';
+import { memoButtonHtml } from '../memoBlock.js';
 import { groupWords } from '../../core/methods.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { sameName } from '../../core/names.js';
@@ -127,9 +127,26 @@ function twoCodesHtml(ws, codes) {
   const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN, { clearest: true }) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
   return `<section class="focusView codeAnswers pressed twoCodes" aria-label="${ws.project.words('The two codes pressed')}">
     ${part(first)}${part(second)}
-    <p class="small">${haveBoth(ws, first, second)}${ws.project.keptBoth.of(first, second) ? ' You compared them before and kept both.' : ''}</p>
+    <div class="thingHead"><p class="small">${haveBoth(ws, first, second)}${ws.project.keptBoth.of(first, second) ? ' You compared them before and kept both.' : ''}</p>${pairMemoHtml(ws, first, second)}</div>
     <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('What to do with the two codes')}"><button type="button" class="btn small" id="keepBoth" data-focus="keepBoth" data-arrow-cell>Keep both</button>${mergeAndKeepHtml(first, second)}</div>
   </section>`;
+}
+
+// A memo on how two codes relate, or why both were kept.
+function pairMemoHtml(ws, first, second) {
+  const pair = [first, second].map((code) => ({ kind: 'code', ref: code }));
+  return memoButtonHtml(pair, ws.project.memos.aboutAll(pair));
+}
+
+// The two codes kept a moment ago, while both exist.
+const justKept = (ws) => (ws.justKept?.every((code) => ws.project.findCode(code)) ? ws.justKept : null);
+
+// Right after Keep both the two lists are gone and the reason is still
+// fresh (backlog 23.3). It is offered, not asked for: 11 of 12 simulated
+// users did not want to have to give one.
+function justKeptHtml(ws, pair) {
+  if (!pair) return '';
+  return `<div class="justKept"><p class="small">Kept both <span data-own>“${esc(pair[0])}” and “${esc(pair[1])}”</span>.</p>${pairMemoHtml(ws, ...pair)}</div>`;
 }
 
 // The grouping board's third column.
@@ -138,20 +155,21 @@ export function codeAnswersHtml(ws, code) {
   const picked = ws.pickedCodes();
   const two = ws.codesCompared();
   if (two) return twoCodesHtml(ws, two);
+  const kept = justKept(ws);
   const keptBeside = ws.project.keptBoth.with(code);
   const count = ws.project.codes.answersWith(code).length;
   const all = ws.codeReadAll === code;
   const about = { kind: 'code', ref: code };
   const pressed = ws.chosenCode === code || ws.pickedCodes().includes(code);
   return `<section class="focusView codeAnswers${pressed ? ' pressed' : ''}" aria-labelledby="codeAnswersTitle">
+    ${justKeptHtml(ws, kept)}
     <h2 id="codeAnswersTitle" data-own>${esc(code)}</h2>
     <p class="small codeWhere">${whereHtml(ws, code, ws.project.categories.categoriesOf(code))}${ws.project.countsShown() ? ` · ${plural(count, 'answer')}` : ''}</p>
-    ${count && showsAnswersUnder(ws) ? `<div class="nav"><button class="btn small go" id="openTheCode" data-focus="openTheCode">${ws.project.words('Rename, merge or split')}</button></div>` : ''}
+    <div class="nav">${count && showsAnswersUnder(ws) ? `<button class="btn small go" id="openTheCode" data-focus="openTheCode">${ws.project.words('Rename, merge or split')}</button>` : ''}${kept ? '' : memoButtonHtml([about], ws.memosAbout(about))}</div>
     ${keptBeside.length ? `<p class="small codeWhere">Compared with <span data-own>${keptBeside.map((other) => `“${esc(other)}”`).join(', ')}</span>, kept both</p>` : ''}
     ${picked.length === 1 ? ws.project.words('<p class="small codeWhere">Press another code to compare the two.</p>') : ''}
     <div class="focusAnswers" data-least-room="240"><div class="answersRead" data-own>${answersHtml(ws, code, all ? Infinity : SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>
     ${count > SHOWN ? `<button class="btn small show" id="codeAnswersAll" data-focus="codeAnswersAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : ''}</div>
-    ${memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: ws.project.words('Memos on this code') })}
   </section>`;
 }
 

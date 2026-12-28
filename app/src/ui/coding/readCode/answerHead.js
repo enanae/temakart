@@ -1,5 +1,6 @@
 // What stands above the open answer: who gave it, and what was asked.
 import { esc } from '../../dom.js';
+import { memoButtonHtml } from '../../memoBlock.js';
 import { promptName } from './scope.js';
 
 // Plan 5, week 3: what the student was asked, in the file's own words
@@ -9,12 +10,19 @@ import { promptName } from './scope.js';
 // all are, it stands on the answer (plan 10: "surprisingly different" can
 // answer the question about benefits or the one about drawbacks).
 export function answerHead(ws, { inList }) {
-  if (inList && ws.project.codingQuestion !== null) return `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}`;
+  if (inList && ws.project.codingQuestion !== null) return `${whoLine(ws, metaLine(ws))}${criterionLine(ws)}`;
   const { question } = ws.answer(ws.current);
   const name = promptName(ws, question);
   const wording = ws.corpus.questionWording(question);
   const asked = wording ? `<p class="asked">${esc(wording)}</p>` : name ? `<div><span class="prompt">${esc(name)}</span></div>` : '';
-  return `<div class="meta">${metaLine(ws, wording ? name : '')}</div>${criterionLine(ws)}${asked}`;
+  return `${whoLine(ws, metaLine(ws, wording ? name : ''))}${criterionLine(ws)}${asked}`;
+}
+
+// The way to a memo on the answer stands beside whose answer it is: under the
+// answer's codes it was below the window's edge (backlog 21.3).
+function whoLine(ws, meta) {
+  const about = { kind: 'answer', ref: ws.answer(ws.current).id };
+  return `<div class="thingHead"><div class="meta">${meta}</div>${memoButtonHtml([about], ws.memosAbout(about))}</div>`;
 }
 
 function metaLine(ws, question = '') {
