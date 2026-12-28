@@ -221,7 +221,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
   const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
-  assert.match(src, /<div class="side pane" id="side">\s*\$\{sideReadHtml\(ws\)\}/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
+  assert.match(src, /<div class="side pane" id="side">\s*\$\{beside \? .*\}\s*\$\{sideReadHtml\(ws\)\}/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
   assert.match(src, /<div class="readBar">\s*<div class="nav moveBar">/, 'only the moves sit over the answer');
   assert.match(src, /<div class="codesSlot\$\{coded \? '' : ' noCodes'\}">/, 'no empty codes block before the first code');
 });

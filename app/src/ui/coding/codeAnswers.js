@@ -100,6 +100,14 @@ export function answersHtml(ws, code, most, { quotingFor = null, codedOnly = fal
   return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${line.who}</small>${quotingFor ? quoteButton(ws, id, code, quotingFor) : ''}</div>`).join('');
 }
 
+// How often two codes were given to the same answer: one pair of answers that
+// sound alike says little about whether the codes say the same.
+export function haveBoth(ws, one, other) {
+  const haveOther = new Set(ws.answersWithCode(other));
+  const both = ws.answersWithCode(one).filter((id) => haveOther.has(id)).length;
+  return ws.project.words(both ? `${plural(both, 'answer')} ${both === 1 ? 'has' : 'have'} both codes.` : 'No answer has both codes.');
+}
+
 function whereHtml(ws, code, themes) {
   const g = groupWords(ws.project.method);
   if (!themes.length) return `In no ${g.one} yet`;
@@ -116,6 +124,7 @@ function twoCodesHtml(ws, codes) {
   const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
   return `<section class="focusView codeAnswers pressed twoCodes" aria-label="${ws.project.words('The two codes pressed')}">
     ${part(first)}${part(second)}
+    <p class="small">${haveBoth(ws, first, second)}</p>
     <div class="codePairs" data-arrows role="group" aria-label="If their answers say the same">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>
   </section>`;
 }

@@ -372,20 +372,22 @@ async function checkCodesBesideField(page, run, screen) {
 }
 
 // The first coding step on a small laptop window (1280 × 650): the code
-// field is in the first view and the bench fits, then back to the size
-// the route runs at.
+// field and Next answer are in the first view, under an answer of at least
+// three lines, and the bench fits, then back to the size the route runs at.
+const LEAST_ANSWER = 120; // px: the question and three lines
 async function checkSmallLaptop(page, run, screen) {
   const was = page.viewportSize();
   // Ane's laptop window, 7 Dec: about 1290 x 650-700 CSS px.
   await page.setViewportSize({ width: 1280, height: 650 });
   await sleep(500);
   await page.evaluate(() => scrollTo(0, 0));
-  const field = await page.evaluate(() => {
-    const box = document.querySelector('#codeField')?.getBoundingClientRect();
-    return box ? Math.round(box.bottom - innerHeight) : null;
+  const { field, answer } = await page.evaluate(() => {
+    const bottoms = ['#codeField', '#nextInOrder'].map((part) => document.querySelector(part)?.getBoundingClientRect().bottom ?? 0);
+    return { field: Math.round(Math.max(...bottoms) - innerHeight), answer: document.querySelector('.answerRead')?.clientHeight ?? null };
   });
-  if (field !== null && field > 0) run.problems.push(`“${screen}” at 1280 × 650: the code field is ${field} px below the window`);
+  if (field > 0) run.problems.push(`“${screen}” at 1280 × 650: the code field or Next answer ends ${field} px below the window`);
   else run.seen.add('code field in view at 1280 × 650');
+  if (answer !== null && answer < LEAST_ANSWER) run.problems.push(`“${screen}” at 1280 × 650: the answer gets ${answer} px`);
   await checkLayout(page, run, `${screen}, 1280 × 650`);
   await checkWheel(page, run, screen);
   await page.evaluate(() => scrollTo(0, 0));
@@ -455,6 +457,23 @@ async function choosePartIfAsked(page, seen) {
   await page.locator('.answer [data-s], .answerList li[aria-current] [data-s]').filter({ visible: true }).first().click();
   await sleep(300);
   seen.add('a longer answer waits for a part before it is coded');
+}
+
+// 28 Dec 2026: the words at the edge of a long answer looked like a control,
+// and pressing them did nothing.
+async function checkMoreLines(page, run) {
+  const box = page.locator('.answerRead');
+  const more = page.locator('.moreLines');
+  const place = () => box.evaluate((answer) => answer.scrollTop);
+  await box.evaluate((answer) => { answer.scrollTo({ top: 0, behavior: 'instant' }); });
+  await sleep(100);
+  const label = await more.textContent();
+  if (!/^Show \d+ more lines?/.test(label)) { run.problems.push(`a cut answer says “${label}”, not how many lines are left`); return; }
+  await more.click();
+  await sleep(300);
+  const on = await page.evaluate(() => document.activeElement?.id);
+  if (!(await place() > 0) || on !== 'codeField') run.problems.push(`“${label}” scrolled the answer ${await place()} px, cursor on ${on}`);
+  else run.seen.add('Show more lines reads on in the answer');
 }
 
 async function codeSome(page, device, run, waitForMeaning, shoot = async () => {}) {
@@ -535,6 +554,7 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     const after = await page.evaluate(() => ({ top: document.querySelector('.answerRead').scrollTop, on: document.activeElement?.id }));
     if (!(after.top > 0) || after.on !== 'codeField') run.problems.push(`Page Down in the code field: answer scrolled ${after.top} px, cursor on ${after.on}`);
     else seen.add('Page Down in the code field reads on in the answer');
+    await checkMoreLines(page, run);
     await low.evaluate((rule) => rule.remove());
     await page.locator('.answerRead').evaluate((box) => { box.scrollTop = 0; });
   }

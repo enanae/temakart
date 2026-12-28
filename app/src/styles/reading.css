@@ -112,7 +112,7 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
      the label's edge (the label's column is 177px with its gap). */
   .read2:not(.listMode) .peek.withRule{left:-177px;width:calc(100% + 177px)}
   .read2:not(.listMode) .peek.withRule::before{left:201px}
-  .read2:not(.listMode) .codeDock.dockFoot{position:relative;box-shadow:none;border-top:1px solid var(--line);gap:10px;padding-top:10px;margin-top:0}
+  .read2:not(.listMode) .codeDock.dockFoot{position:relative;box-shadow:none;border-top:1px solid var(--line);gap:10px;padding-top:16px;margin-top:0}
   .read2 .dockFoot .readBar{margin:0;padding:0;border:0}
   .read2 .dockFoot .meaningUnits{margin:0}.read2 .dockFoot .unitRow{padding-inline:0}
   .read2:not(.listMode) .answer{gap:10px;padding-top:12px}.answerRead{padding-top:4px}
@@ -246,9 +246,13 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 /* read and code (after I have coded) */
 .read2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
 .asked{margin:0 0 4px;font:400 var(--t-sub)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
-/* Where a long answer is cut, it fades out and a line says how much is left. */
-.answerRead.cutBelow{-webkit-mask-image:linear-gradient(to top,transparent,#000 28px);mask-image:linear-gradient(to top,transparent,#000 28px)}
-.moreLines{position:absolute;right:6px;bottom:100%;transform:translateY(50%);margin:0;background:var(--paper);padding:0 4px;pointer-events:none}
+/* Where a long answer is cut, it fades out and a button on the edge shows the rest. Its height: readCode/answerBox.js. */
+.answerRead:is(.cutBelow,.cutAbove){--above:0px;--below:0px;--cut:linear-gradient(to bottom,transparent,#000 var(--above),#000 calc(100% - var(--below)),transparent);-webkit-mask-image:var(--cut);mask-image:var(--cut)}
+.answerRead.cutBelow{--below:28px}.answerRead.cutAbove{--above:28px}
+.answerRead.longAnswer{padding-bottom:14px}
+.codeDock .moreLines:not([hidden]){position:absolute;z-index:1;right:6px;bottom:100%;transform:translateY(50%);min-height:28px;padding-block:2px}
+.read2 .sideDock{position:static;box-shadow:none;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sideDock .readBar{margin:0;padding:0;border:0}
+
 /* What the code field codes: the whole answer or a part of it. */
 .codeWhat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .codeWhat .small{color:var(--soft)}
@@ -298,3 +302,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .variety .bar{height:8px;border-radius:var(--r-s);margin:0}
 .variety .bar i{border-radius:var(--r-s)}
 .similarOpen{display:grid;gap:10px}
+
+/* A laptop's browser window is about 650 px high. What stands over the work gives up its air there, so that the text and what is done with it fit. */
+@media (min-width:1024px) and (max-height:720px){
+  .top{padding-block:calc(6px + env(safe-area-inset-top)) 6px}
+  main:has(.work:not(.atHome)){padding-top:12px}
+  .work:not(.atHome) #tabBody{padding-top:12px}
+  .work:not(.atHome) .answer.pane{padding-top:8px}
+}

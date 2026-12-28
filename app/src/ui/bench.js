@@ -8,6 +8,7 @@
 // scroll .pane; then each pane scrolls on its own. The Project overview
 // stays a page.
 import { $ } from './dom.js';
+import { offerCutText } from './cutText.js';
 
 export const BENCH = '(min-width: 1024px) and (min-height: 560px)';
 const GAP_BELOW = 16;
@@ -155,6 +156,8 @@ function rememberPlace(list, long) {
 }
 
 export function fitLists(container) {
+  offerCutText(container); // first: it changes how high the lists are
+  markBoxes(container);
   const on = matchMedia(BENCH).matches;
   for (const list of container.querySelectorAll(LONG_LISTS)) {
     if (!on || !list.getClientRects().length) { unbound(list); continue; }
@@ -163,6 +166,21 @@ export function fitLists(container) {
     rememberPlace(list, long);
     keepFocusInView(list, long); // after the kept place is put back
     markMore(list);
+  }
+}
+// Two codes compared in boxes of a set height: that there is more to read
+// shows at the edge, as in the lists above. One answer in view looked like
+// all there was (walk of 28 Dec 2026).
+const BOXES = '.pairList';
+function markBoxes(container) {
+  for (const box of container.querySelectorAll(BOXES)) {
+    box.classList.add('boundList');
+    if (!seen.has(box)) {
+      seen.add(box);
+      box.addEventListener('scroll', () => markMore(box), { passive: true });
+    }
+    reachByKeys(box, box.scrollHeight > box.clientHeight + SLACK);
+    markMore(box);
   }
 }
 // Laptop review 4 (9 Dec): a bounded list that holds nothing to Tab to
