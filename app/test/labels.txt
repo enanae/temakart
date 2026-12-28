@@ -6,6 +6,8 @@ Your data by question and …s	plain: screen reader name for the overview's stri
 Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
 (no label)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 (no summary yet)	field: Gale et al. 2013, matrix cell summary
+Checked	plain: over the marks of the themes: how many of its answers are checked (as “12 of 142 checked” beside them)
+Defined	field: Braun and Clarke 2006, phase 5: defining and naming themes; over the marks of the themes
 Compare with the other …	field: Braun and Clarke 2006, phase 5: how each theme relates to the others; constant comparison (Charmaz 2014)
 (none chosen yet)	plain: placeholder shown in a list when nothing is chosen
 (none)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)

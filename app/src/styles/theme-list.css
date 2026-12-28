@@ -25,6 +25,8 @@
 @media (max-width:1023px){.themeNames{display:none}} /* there the list is the names */
 /* The column of theme names beside the work, the same in every step on themes (ui/themeColumn.js) */
 .themeColumn{list-style:none;padding:0}
+.columnHead{display:flex;justify-content:space-between;margin:0 0 2px;padding:0 6px 0 10px;color:var(--soft);line-height:16px}
+.definedCodes{border-top:1px solid var(--line);padding-top:8px}
 .themeColumn > .columnTheme{display:block;padding:0;background:none;border-radius:var(--r-s)}
 .columnTheme > .btn{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:3px 8px;text-align:left;white-space:normal;font-size:var(--t-foot);line-height:1.2;font-weight:500}
 .columnTheme > .btn > kbd{margin:0}
@@ -47,7 +49,8 @@
 @media (max-width:1023px){.reviewSplit{display:grid}.reviewSplit > .themeWhole{order:-1}} /* one under the other: the theme as a whole, then its answers */
 @media (min-width:1024px){
   .themeSplit{display:grid;grid-template-columns:192px minmax(0,1fr);gap:16px;align-items:start}
-  .themeColumn.reviewTiles,.themeColumn.reviewTiles.holding{grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:2px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+  .themeColumn.reviewTiles,.themeColumn.reviewTiles.holding{position:static;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:2px;overflow:visible}
+  .themeColumnBox{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
   .columnTheme > .btn{margin-left:calc(var(--depth,0) * 10px);width:calc(100% - var(--depth,0) * 10px)}
   .reviewSplit,.themeWork .defineSplit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
   .reviewSplit > :last-child,.defineSplit > .themeAnswers{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
@@ -57,5 +60,6 @@
   .reportStep > .productHead{flex-wrap:nowrap;min-height:36px;align-items:center;margin:-14px 0 0}.reportStep > .productHead > h3{flex:1}.reportStep > .productHead > .btn{flex:none;margin-left:auto}
   .themeWork .reportProduct{padding-top:0}.themeWork .reportCat:first-child{border-top:0;padding-top:0}
   .themeWork > .report2{gap:16px}
-  .work:has(.reportStep) .themeColumn.reviewTiles{top:84px;max-height:calc(100vh - 96px)}
+  .work:has(.reportStep) .stepMoves .stepRule{top:56px} /* under the title there too: that header has 12px more above it */
+  .work:has(.reportStep) .themeColumnBox{top:84px;max-height:calc(100vh - 96px)}
 }

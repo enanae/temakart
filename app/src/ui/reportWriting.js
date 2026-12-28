@@ -282,7 +282,7 @@ export function writingSideHtml(ws, known) {
     // The answers are the person's data (data-own, screenLoad), as in Reviewing themes and Charting.
     const elsewhere = coded.length - passages.length;
     const chosen = elsewhere ? `${elsewhere} of them ${elsewhere === 1 ? 'is a quote' : 'are quotes'} in the report already.` : '';
-    const notes = [chosen, condensing(ws) ? '' : QUOTE_REMINDER].filter(Boolean).join(' ');
+    const notes = [chosen, condensing(ws) ? '' : `Press an answer to quote it. ${QUOTE_REMINDER}`].filter(Boolean).join(' ');
     list = shown.length ? `${notes ? `<p class="small quoteReminder">${notes}</p>` : ''}<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
       const answer = byId.get(p.answerId);
       const pieces = quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p);
@@ -462,7 +462,7 @@ function writingThings(ws) {
   return [...findings, ...categories.ordered().map((c) => group(c, wordCount(c)))];
 }
 
-export const writingColumnHtml = (ws) => (hasRoomForColumn() ? themeColumnHtml(writingThings(ws), { label: groupWords(ws.project.method).Many, openId: writingFocusId(ws) }) : '');
+export const writingColumnHtml = (ws) => (hasRoomForColumn() ? themeColumnHtml(writingThings(ws), { label: groupWords(ws.project.method).Many, marks: 'Text', openId: writingFocusId(ws) }) : '');
 
 export function openForWriting(ws, id, container) {
   ws.themeInWork = id;

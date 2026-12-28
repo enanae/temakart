@@ -15,7 +15,6 @@ import { aspectsHtml } from './categoryAspects.js';
 import { codesIn, studentsNote } from './categorySize.js';
 import { notYet } from './categoryViews.js';
 import { themeAnswersHtml, wireThemeAnswers } from './codeAnswers.js';
-import { codesFoldHtml, wireCodesFold } from './codesFold.js';
 import { themeDefinitionHtml } from './themeDefinition.js';
 
 const allThemes = (ws) => ws.project.categories.ordered();
@@ -43,8 +42,9 @@ function defineRow(ws, category) {
   const facts = [holds, studentsNote(ws, category).replace(' · ', ''), ws.categoryQuestions?.(category)].filter(Boolean).join(' · ');
   return `<div class="defineRow" data-define="${category.id}" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <div class="themeFacts">${codesFoldHtml(ws, codes)}${facts ? `<p class="small">${facts}</p>` : ''}</div>
+    ${facts ? `<p class="small">${facts}</p>` : ''}
     ${writesDefinitions(ws.project.method) ? themeDefinitionHtml(ws, category) : aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
+    ${codes.length ? ws.project.words`<p class="small definedCodes">Codes: <span data-own>${codes.map(esc).join(', ')}</span></p>` : ''}
   </div>`;
 }
 
@@ -70,7 +70,7 @@ export function defineHtml(ws) {
   if (!categories.length) return notYet(ws, `Names and definitions are written for each of your ${g.many}.`);
   if (!hasRoomForColumn()) return `<p class="small" role="status" id="definedCount">${definedWords(ws)}</p><div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
   const open = openThemeOf(ws);
-  const column = themeColumnHtml(defineThings(ws), { label: g.Many, openId: open.id });
+  const column = themeColumnHtml(defineThings(ws), { label: g.Many, marks: 'Defined', openId: open.id });
   return besideThemes(column, `<div class="defineSplit"><div class="defineList">${defineRow(ws, open)}${neighboursHtml(ws, open)}</div>${answersPanel(ws, open)}</div>`);
 }
 
@@ -83,7 +83,6 @@ export function showDefined(body, ws) {
 
 export function wireDefine(body, ws) {
   if (!$('.defineRow', body)) return;
-  wireCodesFold(body, ws);
   wireThemeColumn(body, (id, focus) => { ws.themeInWork = id; ws.focusNext(focus); ws.render(); });
   for (const fold of $$('.neighbours', body)) fold.ontoggle = () => { ws.neighboursOpen = fold.open; };
   for (const area of $$('.defineRow textarea', body)) area.addEventListener('change', () => markWritten(ws.container, ws));

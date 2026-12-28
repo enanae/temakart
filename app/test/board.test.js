@@ -95,3 +95,11 @@ test('with a card held, ↓ and ↑ go to the row below or above in a grid of ti
   assert.match(board, /aimRow\(event\.key === 'ArrowDown'\)/);
   assert.match(board, /or the arrow keys then Enter/);
 });
+
+// Blind sessions of 28 Dec: 4 of 4 pressed an answer and then a theme's name,
+// and the theme opened while the answer stayed where it was. (The press itself
+// needs the capture phase, which linkedom does not play.)
+test('with an answer held, a press on a theme\u2019s name puts it there before the button opens the theme', () => {
+  assert.match(src('ui/board.js'), /if \(nameButton\) col\.addEventListener\('click', [\s\S]*?stopPropagation\(\);[\s\S]*?place\(col, 'hand'\);\n    \}, true\);/);
+  assert.match(src('ui/coding/reviewTab.js'), /nameButton: '\[data-theme-in\]'/);
+});

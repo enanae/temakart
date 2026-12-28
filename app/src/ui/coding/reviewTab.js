@@ -131,7 +131,7 @@ export function renderReviewTab(body, ws) {
     ${headHtml(ws, g)}${ws.project.countsShown() ? readBaseHtml(ws) : ''}
     <p data-help="">${ws.project.method?.id === 'ta' ? 'Braun and Clarke’s phase 4. ' : ''}First check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer opened for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view beside them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to its name.</p>
     <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit (removes the codes of this ${g.one} from the answer), ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that ${g.one}.</p>
-    ${besideThemes(themeColumnHtml(reviewThings(ws), { label: g.Many, openId: theme.id, keys: 9 }), `<div class="reviewSplit">${panelHtml(ws, theme)}${asideHtml(ws, theme)}</div>`)}
+    ${besideThemes(themeColumnHtml(reviewThings(ws), { label: g.Many, marks: wholeReading(project.method) ? '' : 'Checked', openId: theme.id, keys: 9 }), `<div class="reviewSplit">${panelHtml(ws, theme)}${asideHtml(ws, theme)}</div>`)}
   </div>`;
   wireViews(body, ws);
   wire(body, ws, themes);
@@ -205,7 +205,7 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
   const i = ws.indexById.get(id);
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
-  return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
+  return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${kept !== 'out'}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${ws.answerSourceHtml(i)}</p>
     <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <span class="reviewTags">${tags}</span><span class="reviewActs" role="group" data-arrows aria-label="Does the answer fit?">${kept === 'out' ? '' : kept
@@ -317,7 +317,7 @@ function wire(body, ws, themes) {
     card.onkeydown = (event) => {
       if (event.target !== card) return;
       const decided = card.classList.contains('decided');
-      if (!decided || event.key.toLowerCase() === 'n') keys(event);
+      if (!decided || /^[n1-9]$/i.test(event.key)) keys(event);
     };
   }
   // Round 67: drag, press or Space to pick up; one board behaviour.
@@ -327,6 +327,7 @@ function wire(body, ws, themes) {
     colId: (col) => col.dataset.col,
     fromId: (card) => card?.dataset.theme,
     nameOf: (col) => book.byId(col.dataset.col).name,
+    nameButton: '[data-theme-in]',
     put: (card, to, how) => { ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, book.byId(to), how); },
     say: (text) => ws.say(text),
   });
