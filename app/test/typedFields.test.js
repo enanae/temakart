@@ -119,6 +119,14 @@ test('a memo half written, and a field that saves when it is left, are saved whe
   assert.deepEqual(last.project.memos.memos.map(({ text }) => text), ['De skriver mest om']);
 });
 
+test('a memo half written on a theme under review is in the saved work when the tab is closed', async () => {
+  const first = await visit('themeMemo', { setUp: twoCategories });
+  first.ws.memoDrafts = { 'category|c1': 'Hører dette sammen?' };
+  closeTab();
+  const second = await visit('themeMemo');
+  assert.ok(second.project.memos.memos.some(({ text }) => text === 'Hører dette sammen?'));
+});
+
 test('Graneheim and Lundman: words condensed for the whole answer are named when a part is chosen, and can be moved there', async () => {
   const answers = [{ text: `Det var gøy å jobbe sammen. Vi kom fra ulike fag. ${'Vi lærte noe nytt hver uke. '.repeat(8)}` }];
   const s = await visit('moved', { method: GRANEHEIM, answers });
