@@ -41,3 +41,20 @@
 .book.withAnswers .bookRow{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0}.book.withAnswers .bookRow b{overflow-wrap:anywhere;line-height:1.25}
 .underTop #lookFor{color:var(--ink)}
 #compareCodes{white-space:normal;line-height:1.2}
+/* Two codes pressed while grouping, compared and merged there (ui/coding/codeAnswers.js) */
+.twoCodes{display:grid;gap:8px;align-content:start}
+.codeAnswers .codePairs,.mergeAnswers .codePairs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.codeAnswers .codePairs .pairInto,.mergeAnswers .codePairs .pairInto{flex:1 0 100%;white-space:normal}
+.codeAnswers .codePairs .pairKeep,.mergeAnswers .codePairs .pairKeep{max-width:100%}
+.pairAnswers{display:grid;gap:6px;min-width:0}
+.pairList{display:grid;gap:8px;align-content:start;max-height:max(120px,calc(50vh - 262px));overflow:auto}
+.pairList small{display:none} /* room for the words that are compared; who said them shows with one code pressed */
+#tickedCount{align-self:center}
+.underTop.moreMoves{min-height:124px} /* the codes answers were moved to: the list keeps its place when one is ticked */
+.movedTo{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lookFor .btn{margin-left:6px}
+.underNotes{display:block}
+.mergeAnswers .pairList{max-height:24vh}
+@media (min-height:700px){.mergeAnswers .codePairs{position:sticky;bottom:0;padding:6px 0;background:var(--paper)}} /* lower than this the names would cover the answers they are judged by */
+#whatToLookFor{margin:0;flex:1 1 20em;max-width:62em}
+#similarWait .meaningStatus{margin:0;align-self:center}

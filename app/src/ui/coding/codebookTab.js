@@ -23,7 +23,8 @@ import { researchQuestionHtml, wireResearchQuestion, guidelineDue, guidelineTabl
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 import { answersHtml } from './codeAnswers.js';
-import { answersUnderHtml, inKeptOrder, wireAnswersUnder, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
+import { mergeIntoHtml, wireMergeInto } from './mergeInto.js';
+import { answersUnderHtml, inKeptOrder, wireAnswersUnder, whatToLookFor, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -197,8 +198,10 @@ export function answerLine(ws, id, code = null) {
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
-  if (!example) return ws.project.words`<div class="example small">No ${exampleName(ws.project.method)} yet. Tick one of the answers with this code to use it.</div>`;
-  return `<div class="example"><span class="t">${example.html}</span> <small>${example.who}</small></div>`;
+  const oneTicked = ws.answerTicks?.code === code && ws.answerTicks.ids.size === 1;
+  const useTicked = showsAnswersUnder(ws) ? `<div class="nav"><button type="button" class="btn small" id="useTicked" data-focus="useTicked"${oneTicked ? '' : ' disabled'}>Use the ticked answer</button></div>` : '';
+  if (!example) return `<div class="example small">No ${exampleName(ws.project.method)} yet.</div>${useTicked}`;
+  return `<div class="example"><span class="t">${example.html}</span> <small>${example.who}</small></div>${useTicked}`;
 }
 
 // Design round 30: how many answers got the code from a computer
@@ -239,19 +242,33 @@ function versionList(ws, code) {
 // Two codes that may be one are judged by their answers: the open code's
 // stand in the list, the other's here.
 const MERGE_SHOWN = 5;
-const mergeAnswersHtml = (ws, code) => (showsAnswersUnder(ws) ? answersHtml(ws, code, MERGE_SHOWN) : '');
+
+// By name, since the person looks for a code they have in mind. Codes with
+// similar answers came first for a while, and unsure readers merged sound
+// codes because one stood on top (walk of 28 Dec 2026).
+function mergeOptions(ws, code, chosen) {
+  return codeCounts(ws, ws.project.codeNames().filter((name) => name !== code))
+    .sort((a, b) => a.code.localeCompare(b.code))
+    .map((other) => `<option value="${esc(other.code)}"${other.code === chosen ? ' selected' : ''}>${esc(other.code)} (${countWords(ws, other.count)})</option>`).join('');
+}
+
+// The other code chosen: its answers, and which of the two names stays.
+function mergeChosenHtml(ws, code, other) {
+  if (!other) return '';
+  const [first, second] = codeCounts(ws, [code, other]).map((c) => c.code);
+  return `${showsAnswersUnder(ws) ? `<div class="pairList" data-own>${answersHtml(ws, other, MERGE_SHOWN)}</div>` : ''}
+    <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('The name that stays')}">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>`;
+}
 
 function mergePanel(ws, code) {
-  const others = codeCounts(ws, ws.project.codeNames().filter((c) => c !== code));
-  if (!others.length) return ws.project.words('<p class="small">There is no other code to merge with yet.</p>');
-  const answers = ws.project.codes.answersWith(code).length;
-  return `<form class="bookForm" id="mergeForm">
-    <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
-    <select class="field" id="mergeInto" data-focus="mergeInto"><option value="">${ws.project.words('Choose a code')}</option>${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${countWords(ws, c.count)})</option>`).join('')}</select>
-    <div class="nav"><button class="btn small make" type="submit" id="mergeGo" data-focus="mergeGo" disabled>Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
-    <div class="mergeAnswers" id="mergeAnswers"></div>
-    <p data-help="Merge">The ${ws.project.codeNoun[0]} you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
-  </form>`;
+  if (ws.project.codeNames().length < 2) return ws.project.words('<p class="small">There is no other code to merge with yet.</p>');
+  const other = ws.mergeChosen(code);
+  return `<div class="bookForm" id="mergeForm">
+    <label class="small label" for="mergeWith">Merge “${esc(code)}” with</label>
+    <select class="field" id="mergeWith" data-focus="mergeWith"><option value="">${ws.project.words('Choose a code')}</option>${mergeOptions(ws, code, other)}</select>
+    <div class="mergeAnswers" id="mergeAnswers">${mergeChosenHtml(ws, code, other)}</div>
+    <p data-help="Merge">The ${ws.project.codeNoun[0]} you merge into keeps its own definition and rule. Its empty fields are filled from the other one, and the audit trail says what was not kept.</p>
+  </div>`;
 }
 
 function panelBody(ws, code) {
@@ -411,6 +428,9 @@ function renderGuidelineRevision(body, ws) {
   wireDefine(body, ws);
 }
 
+const BACK_TO_CODING = '<span aria-hidden="true">←</span> Back to coding';
+const BACK_TO_GROUPING = '<span aria-hidden="true">←</span> Back to grouping';
+
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   const revising = Boolean(code) && guidelineDue(ws);
@@ -432,14 +452,14 @@ export function renderCodebookTab(body, ws) {
     return;
   }
   const whileCoding = openedWhileCoding(ws);
-  const back = whileCoding ? '<button class="btn small back" id="backToCoding" data-focus="backToCoding"><span aria-hidden="true">←</span> Back to coding</button>' : '';
+  const back = ws.openedFromGrouping || whileCoding ? `<button class="btn small back" id="backToCoding" data-focus="backToCoding">${ws.openedFromGrouping ? BACK_TO_GROUPING : BACK_TO_CODING}</button>` : '';
   const head = ws.keepsCodebook()
-    ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2><p data-help="Your codes">Read the answers with one code together. Move those that belong with another code, or tick those that hold an idea of their own and move them to a new one. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
+    ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}${whatToLookFor(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
+    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, tick the answers that share an idea of their own and move them to a new code; Show similar answers first helps you find more of them. An answer with two ideas can keep both codes. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${whileCoding && !ws.keepsCodebook() ? '' : defineHtml(ws)}`}
     <div class="book bench${showsAnswersUnder(ws) ? ' withAnswers' : ''}">${codeList(ws, code)}${showsAnswersUnder(ws) ? answersUnderHtml(ws, code) : ''}${card(ws, code)}</div>`;
-  $('#backToCoding', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
+  $('#backToCoding', body)?.addEventListener('click', () => (ws.openedFromGrouping ? ws.backToGrouping() : ws.showTab('code', 'quote')));
   wire(body, ws, code);
   wireAnswersUnder(body, ws, code);
   wireDefine(body, ws);
@@ -471,7 +491,7 @@ function wire(body, ws, code) {
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { merge: 'mergeInto', versions: 'panel-versions' }[panel];
+    const firstFocus = { merge: 'mergeWith', versions: 'panel-versions' }[panel];
     button.onclick = () => {
       ws.showBookPanel(panel, firstFocus);
     };
@@ -513,13 +533,6 @@ function wire(body, ws, code) {
     if (open) ws.readChange(open);
   };
 
-  $('#mergeForm', body)?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    ws.mergeCode(code, $('#mergeInto', body).value);
-  });
-  $('#mergeInto', body)?.addEventListener('change', (event) => { 
-    $('#mergeAnswers', body).innerHTML = event.target.value ? mergeAnswersHtml(ws, event.target.value) : '';
-    $('#mergeGo', body).disabled = !event.target.value;
-  });
-  $('#mergeCancel', body)?.addEventListener('click', () => ws.showBookPanel('merge'));
+  $('#mergeWith', body)?.addEventListener('change', (event) => ws.chooseMerge(code, event.target.value));
+  wireMergeInto(body, ws);
 }

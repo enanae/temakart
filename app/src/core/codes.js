@@ -205,14 +205,34 @@ export class CodeBook {
 
   // Moves the chosen answers from `code` to `to`, which may be new.
   move(code, to, answerIds) {
+    const { name, ids } = this.checkedMove(code, to, answerIds);
+    this.replace(code, name, ids);
+    return ids;
+  }
+
+  // The name as stored, and the chosen answers that have `code`.
+  checkedMove(code, to, answerIds) {
     const typed = to.trim();
     if (!typed) throw new Error('Type a name for the new code first.');
     if (sameName(code, typed)) throw new Error('Choose a different name for the new code.');
     const with_ = new Set(this.answersWith(code));
     const ids = answerIds.filter((id) => with_.has(id));
     if (!ids.length) throw new Error('Choose at least one answer to move.');
-    this.replace(code, this.find(typed) ?? typed, ids);
-    return ids;
+    return { name: this.find(typed) ?? typed, ids };
+  }
+
+  // Adds `to`, which may be new, beside `code` on the chosen answers: on the
+  // whole answer and on each part that has `code`, which stays. Returns the
+  // answers that did not have it yet.
+  addBeside(code, to, answerIds) {
+    const { name, ids } = this.checkedMove(code, to, answerIds);
+    const added = ids.filter((id) => !this.hasCode(id, name));
+    const chosen = new Set(ids);
+    const beside = (codes) => (has(codes, code) && !has(codes, name) ? [...codes, name] : codes);
+    for (const id of ids) if (this.whole.has(id)) this.whole.set(id, beside(this.whole.get(id)));
+    for (const segment of this.segments) if (chosen.has(segment.answerId)) segment.codes = beside(segment.codes);
+    this.changed();
+    return added;
   }
 
   // In each answer, on the whole answer and on each segment, `code`

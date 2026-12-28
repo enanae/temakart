@@ -1,7 +1,7 @@
 // The codebook: choose a code, find answers close to it, cards, bringing in and sharing a codebook, and renaming, merging and splitting codes.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
-import { searchVector, closestAnswers, searchedWith } from '../../../core/closeToCode.js';
+import { searchVector, closestAnswers, searchedWith, similarFirst } from '../../../core/closeToCode.js';
 import { setSample } from '../../../core/coders.js';
 import { receiveFinalSample } from '../../../core/finalTest.js';
 import { readSheets } from '../../../file/workbook.js';
@@ -18,7 +18,7 @@ import { sheetsForPartner } from '../../shownText.js';
 import { cueMotion } from '../../motion.js';
 import { sameName } from '../../../core/names.js';
 import { codeCounts } from '../codeCount.js';
-import { codesToCompare } from '../answersUnderCode.js';
+import { afterMove, codesToCompare } from '../answersUnderCode.js';
 
 const CLOSE_PAGE = 10; // answers close to a code shown at a time
 
@@ -35,7 +35,7 @@ export class WorkspaceCodebook {
   shownCode() {
     const names = this.project.codeNames();
     const chosen = this.bookCode && this.project.findCode(this.bookCode);
-    return chosen ?? names[0] ?? null;
+    return chosen ?? codeCounts(this, names)[0]?.code ?? null; // the one the list begins with
   }
 
   chooseBookCode(code, focus = `book-${code}`) {
@@ -257,10 +257,17 @@ export class WorkspaceCodebook {
     this.renameInView(from, result.into);
     this.bookCode = result.into;
     this.bookPanel = null;
+    if (onBoard) { // the merged code shows its answers, and is not pressed for the next one
+      this.picked = this.picked.filter((code) => !sameName(code, result.into));
+      this.codeRead = result.into;
+    }
     if (inList) {
       cueMotion(`.codeRows [data-code-row="${CSS.escape(result.into)}"]`);
       this.focusNext(`codeRow-${result.into}`);
-    } else this.focusNext(`${onBoard ? 'code' : 'book'}-${result.into}`);
+    } else { // the list stays where the person was reading it
+      this.keepListPlace = !onBoard;
+      this.focusNext(onBoard ? 'openTheCode' : 'underTitle');
+    }
     this.changed();
     const lost = result.lost.length ? ` “${result.into}” kept its own ${result.lost.map((f) => (f === 'rule' ? 'coding rule' : f)).join(' and ')}.` : '';
     this.say(`Merged “${from}” into “${result.into}”.${lost}`);
@@ -275,6 +282,60 @@ export class WorkspaceCodebook {
     this.showTab('codebook', 'underTitle');
   }
 
+  // A code opened from the grouping step, to be mended, with the way back
+  // (28 Dec 2026: the doubt comes up there, and the way to the code's
+  // entry was 4 to 11 presses).
+  openCodeFromGrouping(code) {
+    const from = this.routeNav.current;
+    this.openCard(code);
+    this.openedFromGrouping = { step: from };
+    this.focusNext('underTitle');
+    this.render();
+  }
+
+  backToGrouping() {
+    const { step } = this.openedFromGrouping;
+    this.codeRead = this.shownCode();
+    this.routeNav.open(step, this);
+    this.focusNext('openTheCode');
+    this.render();
+  }
+
+  // The code chosen to be merged with the open one; kept while the answers
+  // of the two are read.
+  mergeChosen(code) {
+    const { of, other } = this.mergeChoice ?? {};
+    return of && sameName(of, code) ? this.project.findCode(other) : null;
+  }
+
+  chooseMerge(code, other) {
+    this.mergeChoice = other ? { of: code, other } : null;
+    this.focusNext('mergeWith');
+    this.render();
+  }
+
+  indexesWith(code) {
+    return this.answersWithCode(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
+  }
+
+  // The embeddings of the answers under a code, by the answers' indexes.
+  vectorsUnder(code) {
+    const vectors = [];
+    for (const i of this.indexesWith(code)) vectors[i] = this.vectorOf(i);
+    return vectors;
+  }
+
+  // Whether every answer under a code has its embedding; in a first sample
+  // that is long before the whole file has.
+  similarOrderReady(code) { return this.indexesWith(code).every((i) => this.vectorOf(i) !== undefined); }
+
+  // The answers under a code, those most similar to some of them first. The
+  // order stays until it is asked for again, so nothing moves by itself.
+  similarOrder(code, exampleIds) {
+    const examples = exampleIds.map((id) => this.indexById.get(id));
+    return similarFirst(this.vectorsUnder(code), this.indexesWith(code), examples).map((i) => this.answers[i].id);
+  }
+
   // Takes a code off the answers ticked under it.
   removeFromAnswers(code, answerIds) {
     for (const id of answerIds) this.project.uncodeAnswer(id, code);
@@ -285,15 +346,18 @@ export class WorkspaceCodebook {
     this.say(`Removed “${code}” from ${count}.`);
   }
 
-  // Moves the answers ticked under a code to a new code or another one.
+  // Moves the answers ticked under a code to a new code or another one, or
+  // adds that code beside it (keep). The list keeps its order, and the code
+  // stays at hand for the next answers that belong there.
   // Returns an error message for the person, or null when moved.
-  moveAnswers(code, answerIds, name) {
+  moveAnswers(code, answerIds, name, { keep = false } = {}) {
     try {
-      const to = this.project.splitCode(code, answerIds, name);
-      this.answerTicks = null;
+      const to = this.project.splitCode(code, answerIds, name, { keep });
+      if (this.answerTicks) this.answerTicks = afterMove(this.answerTicks, answerIds, { name: to, keep });
       this.focusNext('underTitle');
       this.changed();
-      this.say(`Moved ${answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`} to “${to}”.`);
+      const count = answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`;
+      this.say(keep ? `Added “${to}” to ${count}.` : `Moved ${count} to “${to}”.`);
       return null;
     } catch (error) {
       return error.message;

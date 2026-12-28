@@ -12,6 +12,7 @@ import { codesEveryAnswer } from '../../../core/readForCoding.js';
 import { RELIABILITY } from '../../../core/coders.js';
 import { FINAL_TEST } from '../../../core/finalTest.js';
 import { UNCONDENSED, uncondensedIds } from '../../../core/meaningUnits.js';
+import { UNCODED, uncodedIds } from '../../../core/uncoded.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
 export class WorkspaceReading {
@@ -109,7 +110,11 @@ export class WorkspaceReading {
     }
     if (scope === UNCONDENSED) {
       const known = this.uncondensed();
-      return known.length ? { pattern: null, uncondensed: true, ids: known, set: new Set(known) } : null;
+      return known.length ? { pattern: null, uncondensed: true, shrinks: true, ids: known, set: new Set(known) } : null;
+    }
+    if (scope === UNCODED) {
+      const known = this.uncoded();
+      return known.length ? { pattern: null, uncoded: true, shrinks: true, ids: known, set: new Set(known) } : null;
     }
     const { patterns, groups: run } = this.project.computerTools;
     const runIds = run ? this.answers.filter((a) => (run.question === null || a.question === run.question) && !run.left?.includes(a.id)).map((a) => a.id) : [];
@@ -123,6 +128,12 @@ export class WorkspaceReading {
   uncondensed() {
     const { codes, judgements } = this.project;
     return uncondensedIds({ answers: this.answers, codes, judgements });
+  }
+
+  // The answers opened and left without a code, in the file's order.
+  uncoded({ butNot = null } = {}) {
+    const { codes, readAnswers } = this.project;
+    return uncodedIds({ answers: this.answers, codes, readAnswers, butNot });
   }
 
   // Reads one pattern (its id, or UNNAMED). label: it in words.
@@ -200,8 +211,8 @@ export class WorkspaceReading {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       return list.find((i) => i !== from) ?? null;
     }
-    if (pattern?.uncondensed) {
-      // The list gets shorter as units are condensed, so the next one is the
+    if (pattern?.shrinks) {
+      // The list gets shorter as units are condensed or answers coded, so the next one is the
       // next in the file, not the next place in the list.
       const list = pattern.ids.map((id) => this.indexById.get(id)).filter((i) => i !== from);
       return list.find((i) => i > (from ?? -1)) ?? list[0] ?? null;

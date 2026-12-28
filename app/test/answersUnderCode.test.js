@@ -62,7 +62,7 @@ test('comparing opens the most used code with all its answers, and Next code goe
   assert.equal($('#underTitle').textContent, 'useful');
   press($('#nextCode'));
   assert.equal($('#underTitle').textContent, 'learning');
-  assert.match($('#lookFor').textContent, /^If another code holds the same idea/);
+  assert.equal($('#lookFor').textContent, '', 'one answer cannot be split');
   assert.ok($('#nextCode').disabled, 'the last code of the list');
 });
 
@@ -93,7 +93,7 @@ test('the screen says what to look for until an answer is ticked, then what can 
   const screen = await coded();
   const { $ } = screen;
   press($('#compareCodes'));
-  assert.match($('#lookFor').textContent, /belong under one code/);
+  assert.match($('#lookFor').textContent, /^To split this code/);
   assert.ok($('#underActs').hidden);
   tick(screen, 0);
   assert.ok($('#lookFor').hidden);
