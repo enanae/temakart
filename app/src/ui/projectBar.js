@@ -5,6 +5,8 @@ import { holdBehind, releaseBehind, WIDE } from './modalSheet.js';
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 import { renderMemosStep } from './memosStep.js';
+import { memoDraftOf, sameThings } from './memoDraft.js';
+import { subjectsOfKeys } from './memoBlock.js';
 import { sheetOpened, sheetClosed, sheetsAtSide, sheetBar } from './sheets.js';
 
 // Each panel starts with its own Close (look and feel review 2: on a
@@ -68,22 +70,25 @@ function historyHtml(project) {
 
 // The Memos step has its own screen (ui/memosStep.js, round 1 design).
 // Design round 13 (4A): it is the one Memos page, opened from the
-// Project menu on any step; memos written on an answer, a code or a
-// category stay where they are written and are listed here too.
+// Project menu on any step. Since 28 Dec 2026 every memo is written there
+// or in the sheet, which opens about the thing that is open in the work.
 export { renderMemosStep, renderMemosPage } from './memosStep.js';
 
 // onChange(): the project changed (a memo, the method note), so the
-// workspace saves it. openMemos(): opens the Memos page (under 861 px;
-// wider, Memos open in the side sheet, design round 29).
+// workspace saves it.
+// memos: { screen, save(), written(), openPage(from) }. screen: what the Memos
+// place is told (memosStep.js). save() keeps what is written and returns
+// whether there was anything; written() draws the work after that.
+// openPage opens the Memos page under 861 px (wider, Memos open in the side
+// sheet, design round 29); from: the button it goes back to (data-focus).
 // method: { choose(), switchTool(id, on, focusKey), addSteps(methodId,
 // kindId, focusKey) }. choose opens the method screen; the other two change
 // the route, so the workspace is drawn again and opens this panel anew.
 // explain: { html(), wire(box) } for the folded explanation of how similar
 // answers are found, from a workspace that can draw it (design round 29).
-// memoTarget(about): how the screen names and opens an answer a memo is about.
 // returnToWork(): puts the cursor in the work; whether the screen could.
 // outputs(box, draw): draws the Draft and exports sheet (design round 35).
-export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, returnToWork = () => false, openMemos = () => {}, outputs = null, steps = () => [] }) {
+export function wireProjectBar(container, { project, method, explain = null, memos, onChange = () => {}, returnToWork = () => false, outputs = null }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const methodBox = $('#projectMethod', container);
   const historyBox = $('#projectHistory', container);
@@ -111,16 +116,32 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     if (focusKey) (methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`) ?? methodBox.querySelector(`[data-focus="addSteps"]`))?.focus();
   };
   const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); sheetBar(historyBox); };
+  let memoPlace = null;
+  const thingsOpen = () => memos.screen().thingOpen?.()?.about ?? [];
   const showMemos = () => {
     memosBox.innerHTML = `${CLOSE}<h2 tabindex="-1">Memos</h2><div class="sheetMemos"></div>`;
     sheetBar(memosBox);
-    const body = $('.sheetMemos', memosBox);
-    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange('Memo saved'); showMemos(); toMemoField(); }, steps: steps() });
+    memoPlace = renderMemosStep($('.sheetMemos', memosBox), {
+      ...memos.screen(),
+      onSaved: () => { memos.written(); close({ focus: true }); },
+      onCancel: () => close({ focus: true }),
+    });
   };
 
   // The cursor is in the field, as on the Memos page. On the heading, the first
   // words of a memo pressed keys of the screen behind (28 Dec 2026).
   const toMemoField = () => $('#memoText', memosBox).focus();
+
+  // "Write a memo" on a thing. What was being written about something else is
+  // saved, as it is when the person moves on. from: the button's data-focus.
+  const writeMemoOn = (subjects, { start = '', from = null } = {}) => {
+    const draft = memoDraftOf(project);
+    if (draft.hasWords && !draft.isAbout(subjects) && memos.save()) memos.written();
+    if (!draft.hasWords) draft.startOn(subjects, { start, byHand: Boolean(start) || !sameThings(subjects, thingsOpen()) });
+    if (!sheetsAtSide()) { close(); memos.openPage(from); return; }
+    if (memosBox.hidden) toggle('memos'); else { showMemos(); toMemoField(); }
+    openerKey = from;
+  };
 
   const showOutputs = () => {
     outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
@@ -148,7 +169,15 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     outputs: { box: outputsBox, button: find('#outputsToggle'), show: () => { showOutputs(); $('h2', outputsBox)?.focus(); } },
   };
   const openName = () => Object.keys(panels).find((name) => !panels[name].box.hidden) ?? null;
+  let openerKey = null; // the thing's own button that opened Memos, by its data-focus: the button itself is drawn anew
   let opener = null; // the button elsewhere that opened a sheet, such as the last step's way on
+  // What is written is saved however the sheet is left; only Cancel drops it.
+  const leaveMemos = () => {
+    memoPlace = null;
+    memosBox.replaceChildren();
+    if (memos.save()) memos.written(); else memoDraftOf(project).clear();
+  };
+  const memoButton = (name) => (name === 'memos' ? (openerKey && $(`[data-focus="${CSS.escape(openerKey)}"]`, container)) ?? $('[data-memo-here][data-memo-open]', container) : null);
   // Closes the panels; focus goes back to the work where the screen has a
   // place for it, else to the button that opened one.
   const close = ({ focus = false } = {}) => {
@@ -156,11 +185,13 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     for (const { box, button } of Object.values(panels)) { box.hidden = true; button.setAttribute('aria-expanded', 'false'); }
     sheetClosed(close);
     releaseBehind();
+    if (name === 'memos') leaveMemos();
     if (focus && name) {
       if (opener?.isConnected) opener.focus();
-      else if (!returnToWork()) panels[name].button.focus();
+      else if (!returnToWork()) (memoButton(name) ?? panels[name].button).focus({ preventScroll: true });
     }
     opener = null;
+    openerKey = null;
     return name !== null;
   };
   const toggle = (name) => {
@@ -178,7 +209,12 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   panels.history.button.onclick = () => toggle('history');
   panels.outputs.button.onclick = () => toggle('outputs');
   // Under 861 px Memos is its own page, as the panels stay in the page there.
-  panels.memos.button.onclick = () => { if (sheetsAtSide()) toggle('memos'); else { close(); openMemos(); } };
+  panels.memos.button.onclick = () => { if (sheetsAtSide()) toggle('memos'); else { close(); memoDraftOf(project).follow(thingsOpen()); memos.openPage(); } };
+  // Listened for here, since parts of a screen draw themselves anew.
+  container.addEventListener('click', ({ target }) => {
+    const button = target.closest?.('[data-memo-open]');
+    if (button) writeMemoOn(subjectsOfKeys(button.dataset.memoOpen), { start: button.dataset.memoStart, from: button.dataset.focus });
+  });
 
   const note = $('#methodNote', container);
   if (note) {
@@ -209,10 +245,10 @@ export function wireProjectBar(container, { project, method, explain = null, mem
       }
       if (name === 'method' && focusKey) showMethod(focusKey);
     },
-    // refresh: keeps an open audit trail or memo list up to date after a change.
+    // refresh: keeps an open audit trail or Memos sheet up to date after a change, or when something else is open.
     refresh: () => {
       if (!historyBox.hidden) showHistory();
-      if (!memosBox.hidden && !memosBox.contains(document.activeElement)) showMemos();
+      if (!memosBox.hidden) memoPlace.follow();
     },
     // close: for a change of tab, so a panel never covers the new tab.
     close,

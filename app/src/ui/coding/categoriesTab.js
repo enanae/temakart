@@ -137,11 +137,11 @@ function categoryCard(ws, category) {
   const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, item) : withWords ? codesWithWords(ws, codes, item) : codes.map((code) => item(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
-    <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
+    <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) ? ' open' : ''}>
       <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
       ${open || concept ? '' : aspects}
-      ${memoInView ? '' : memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting)}
+      ${memoInView ? '' : memoBlockHtml(about, ws.memosAbout(about), { open: false })}
       <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
     </details>`;
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">

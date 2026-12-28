@@ -14,7 +14,7 @@ import { startOf, startsFromCodebook, groupWords, codebookName, exampleName } fr
 import { definesEachCode } from '../../core/kindRules.js';
 import { plural } from '../plural.js';
 import { waitingAttrs } from '../computerWait.js';
-import { memoBlockHtml } from '../memoBlock.js';
+import { memoButtonHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
@@ -362,7 +362,7 @@ function card(ws, code) {
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
-    <div class="nav">${panelButton(ws, 'merge')}</div>
+    <div class="nav">${panelButton(ws, 'merge')}${memoButtonHtml([{ kind: 'code', ref: code }], ws.memosAbout({ kind: 'code', ref: code }))}</div>
     ${ws.bookPanel === 'merge' ? panelBody(ws, code) : ''}
     ${originLine(ws.project.codeCards.of(code).origin)}
     <label class="cardField"><span>${definesEachCode(ws.project.method) ? 'Definition' : 'Definition (optional)'}</span>
@@ -377,7 +377,6 @@ function card(ws, code) {
     ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     <div class="cardActs nav"><button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
     ${categoryLine(ws, code)}
-    ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}
   </div>`;
 }
 

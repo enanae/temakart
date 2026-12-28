@@ -121,7 +121,7 @@ export function renderAccountsBoard(body, ws) {
     ${accountQuestionsHtml(ws)}
     ${memoOn ? `<section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoOn.name)}</h3>
-      ${memoBlockHtml({ kind: 'category', ref: memoOn.id }, ws.memosAbout({ kind: 'category', ref: memoOn.id }), ws.memoWriting, { heading: `Memo: do the accounts in “${memoOn.name}” share one way of seeing?` })}
+      ${memoBlockHtml({ kind: 'category', ref: memoOn.id }, ws.memosAbout({ kind: 'category', ref: memoOn.id }), { heading: `Memo: do the accounts in “${memoOn.name}” share one way of seeing?` })}
     </section>` : ''}
   </div>`;
   wire(body, ws, columns);

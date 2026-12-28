@@ -93,7 +93,7 @@ function memoHtml(ws, theme) {
   const about = { kind: 'category', ref: theme.id };
   return `<section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(theme.name)}</h3>
-      ${memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: `Memo: does “${theme.name}” hold together?` })}
+      ${memoBlockHtml(about, ws.memosAbout(about), { heading: `Memo: does “${theme.name}” hold together?` })}
     </section>`;
 }
 

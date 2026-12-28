@@ -1,7 +1,6 @@
 // One memo block, the same wherever a memo can be written: on a code card,
-// a category, an answer, and in the project's Memos panel (epic A3).
-// Memos are listed newest first under "Write a memo"; the button stays in
-// place when the writing box opens under it.
+// a category, an answer (epic A3). Memos are written in one place, the Memos
+// sheet (memosStep.js); the button here opens it about this thing.
 import { $, $$, esc } from './dom.js';
 import { byLine } from '../core/memos.js';
 
@@ -19,19 +18,45 @@ function memoList(memos) {
   return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}${m.discussed ? ' · discussed with a colleague' : ''}${m.reflexive ? ' · reflexive journal' : ''}</span><p data-own>${esc(m.text)}</p></li>`).join('')}</ul>`;
 }
 
-// memos: newest first. writing: { key, draft } or null.
-export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {}) {
-  const key = memoKey(about);
-  const open = writing?.key === key;
-  const form = open ? `<form class="memoForm" data-memo-form="${esc(key)}">
-      <textarea class="field" data-memo-text="${esc(key)}" data-focus="memoText" rows="3" aria-label="New memo" placeholder="What are you thinking? The memo is kept with today's date.">${esc(writing.draft)}</textarea>
-      <label class="tickRow small"><input type="checkbox" data-memo-discussed data-focus="memoDiscussed"${writing.discussed ? ' checked' : ''}> Discussed with a colleague</label>
-      <p class="formError" role="alert"></p>
-      <div class="nav"><button class="btn small make" type="submit" data-focus="memoSave">Save memo</button><button class="btn small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
-    </form>` : '';
+// What a button, or a part of the screen, is about: one key per line, since a
+// memo can be about two codes compared.
+const keysOf = (subjects) => esc(subjects.map(memoKey).join('\n'));
+export const subjectsOfKeys = (keys) => (keys ? keys.split('\n').map(aboutOf) : []);
+
+const memoFocus = (subjects) => `memo-${esc(subjects.map(memoKey).join('+'))}`;
+
+// Marks the part of the screen that is open now, for the Memos sheet to
+// follow. beside: what was open just before and may belong to the same thought.
+export const openThingAttrs = (subjects, beside = []) => ` data-memo-here="${keysOf(subjects)}"${beside.length ? ` data-memo-beside="${keysOf(beside)}"` : ''}`;
+
+// { about, beside }: what the screen has open, or null where it does not say.
+export function openThingIn(root) {
+  const here = $('[data-memo-here]', root);
+  return here && { about: subjectsOfKeys(here.dataset.memoHere), beside: subjectsOfKeys(here.dataset.memoBeside) };
+}
+
+const thisYear = (time) => new Date(time).getFullYear() === new Date().getFullYear();
+const memoDay = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(thisYear(time) ? {} : { year: 'numeric' }) });
+
+const written = (memos) => (memos.length === 1 ? `1 memo, ${memoDay(memos[0].at)}` : `${memos.length} memos, last ${memoDay(memos[0].at)}`);
+
+// The way to the Memos sheet from the thing itself. Once it has memos the
+// button says so, as a mark in the margin would (19-user walk, 28 Dec 2026).
+// open: it is the thing the screen shows, so W writes about it.
+// start: words the memo opens with.
+export function memoButtonHtml(subjects, memos, { open = true, beside = [], start = '', saysHowMany = true } = {}) {
+  const keys = keysOf(subjects);
+  const known = saysHowMany && memos.length > 0;
+  const letter = open ? ' <kbd class="keyHint" aria-hidden="true">W</kbd>' : '';
+  return `<button type="button" class="btn small ${known ? 'show' : 'make'} memoOpen" data-memo-open="${keys}" data-focus="${memoFocus(subjects)}"${open ? `${openThingAttrs(subjects, beside)} aria-keyshortcuts="W"` : ''}${start ? ` data-memo-start="${esc(start)}"` : ''}>${known ? written(memos) : `Write a memo${letter}`}</button>`;
+}
+
+// The memos on one thing, listed where there is room for them, under the way
+// to write one. memos: newest first.
+export function memoBlockHtml(about, memos, { heading = 'Memos', open = true, start = '' } = {}) {
   return `<div class="memos">
-    <div class="memoHead"><b>${esc(heading)}</b><button class="btn small make" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}" aria-keyshortcuts="W">Write a memo <kbd class="keyHint" aria-hidden="true">W</kbd></button></div>
-    ${form}${memoList(memos)}
+    <div class="memoHead"><b>${esc(heading)}</b>${memoButtonHtml([about], memos, { open, start, saysHowMany: false })}</div>
+    ${memoList(memos)}
   </div>`;
 }
 
@@ -65,34 +90,5 @@ export function wireMemosInView(root, handlers) {
       const error = save();
       if (error) { $('.formError', form).textContent = error; area.focus(); }
     };
-  }
-}
-
-// handlers: { open(key), close(key) for Esc where that is not cancel, cancel(key), draft(key, text), save(key, text, { discussed }) -> error or null }
-export function wireMemoBlocks(root, handlers) {
-  for (const button of $$('[data-memo-open]', root)) button.onclick = () => handlers.open(button.dataset.memoOpen);
-  for (const button of $$('[data-memo-cancel]', root)) button.onclick = () => handlers.cancel(button.dataset.memoCancel);
-  for (const area of $$('[data-memo-text]', root)) {
-    area.oninput = () => handlers.draft(area.dataset.memoText, area.value);
-    const tick = $('[data-memo-discussed]', area.closest('form'));
-    if (tick) tick.onchange = () => handlers.draft(area.dataset.memoText, area.value, tick.checked);
-    area.onfocus = () => keepWritingAtEnd(area);
-    area.onkeydown = (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); (handlers.close ?? handlers.cancel)(area.dataset.memoText); }
-    };
-  }
-  for (const form of $$('[data-memo-form]', root)) {
-    form.onsubmit = (event) => {
-      event.preventDefault();
-      const error = handlers.save(form.dataset.memoForm, $('textarea', form).value, { discussed: Boolean($('[data-memo-discussed]', form)?.checked) });
-      if (error) { $('.formError', form).textContent = error; $('textarea', form).focus(); }
-    };
-  }
-}
-
-// A memo that opens with a start text (what it is about) is continued after it, not before it.
-function keepWritingAtEnd(area) {
-  if (area.selectionStart === 0 && area.selectionEnd === 0 && area.value) {
-    area.setSelectionRange(area.value.length, area.value.length);
   }
 }

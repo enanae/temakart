@@ -76,8 +76,10 @@ export function keyHandler(actions) {
 }
 
 // Keys that work the same on every screen, so no screen wires them:
-// W writes a memo where a "Write a memo" button is in view.
-const MEMO = '[data-memo-open][aria-expanded="false"], #famMemoOpen[aria-expanded="false"]';
+// W writes a memo about what is open: in the memo field, where one is in
+// view, else through the button on the thing itself, else from Memos.
+const MEMO_FIELDS = '#memoText, #interviewMemo';
+const MEMO_BUTTONS = ['[data-memo-open][data-memo-here], #famMemoOpen[aria-expanded="false"]', '#memosToggle'];
 // / opens the search of the answers, or goes to its field (GitHub, Gmail).
 const SEARCH = '#answerSearchText, [data-search-open]:not(:disabled)';
 const shown = (el) => el.getClientRects().length > 0;
@@ -93,9 +95,12 @@ export function watchAppKeys(doc = document) {
   doc.defaultView?.addEventListener('keydown', (event) => { if (stopsLetter(event)) event.stopImmediatePropagation(); }, true);
   doc.addEventListener('keydown', keyHandler({
     memo: () => {
-      const button = [...doc.querySelectorAll(MEMO)].find(shown);
+      const field = [...doc.querySelectorAll(MEMO_FIELDS)].find(shown);
+      if (field) { field.focus(); return true; }
+      const button = MEMO_BUTTONS.map((which) => [...doc.querySelectorAll(which)].find(shown)).find(Boolean);
       if (!button) return false;
       button.click();
+      return true;
     },
     search: () => {
       const found = [...doc.querySelectorAll(SEARCH)].filter(shown);

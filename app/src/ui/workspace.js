@@ -24,6 +24,8 @@ import { renderReportStep, renderOutputs } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
+import { memoScreenOf, nameOf } from './memosStep.js';
+import { memoDraftOf } from './memoDraft.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
 
 const TABS = [
@@ -109,7 +111,7 @@ export class Workspace {
     placeProjectBox($('.work', this.container));
     showMemoCount(this.container, this.project);
     watchWidth(() => markRail(this.container, this));
-    this.projectBar = wireProjectBar(this.container, { steps: () => this.routeNav?.steps ?? [], project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), memos: this.memoPlace(), outputs: (box, draw) => renderOutputs(box, this, draw) });
     wireSelectionBar(this);
     this.render();
   }
@@ -156,6 +158,28 @@ export class Workspace {
     const key = this.focusRequest;
     this.focusRequest = null;
     return key;
+  }
+
+  // What the Memos sheet and page ask of this screen (projectBar.js).
+  memoPlace() {
+    return { screen: () => memoScreenOf(this), save: () => this.saveMemoWriting(), written: () => this.memoWritten(), openPage: () => this.method.memos?.() };
+  }
+
+  // Returns whether there was a memo to save.
+  saveMemoWriting() {
+    const draft = memoDraftOf(this.project);
+    if (!draft.hasWords) return false;
+    draft.writeTo(this.project, (about) => nameOf(this.project, about));
+    this.save();
+    return true;
+  }
+
+  saveMemoDrafts() { this.saveMemoWriting(); }
+
+  memoWritten(focusKey = null) {
+    if (focusKey) this.focusNext(focusKey);
+    this.changed();
+    this.say('Memo saved.');
   }
 
   // Tells screen readers what just happened.

@@ -17,6 +17,7 @@ import { markedHtml } from './parts.js';
 import { relationWords, hasCoreCategory } from '../../core/relations.js';
 import { subjectsOf } from '../../core/memos.js';
 import { groupWords } from '../../core/methods.js';
+import { openThingAttrs } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { overlapHtml, relationsMapHtml, pickMapHtml } from './relateDrawings.js';
 import { strongestPairs } from '../../core/cooccurrence.js';
@@ -196,7 +197,7 @@ function compareHtml(ws, things) {
       ${!all && ids.length > SHOWN ? `<button class="btn small show" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
-  return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
+  return `<div class="relateGrid"${openThingAttrs([a, b].filter(Boolean))}><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
     <div class="relateRight">${onDrawing(project) ? '' : `<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>`}${overlapHtml(counts, ws.relatePart, { a: colourOf(project, a), b: colourOf(project, b) })}${column}</div></div>`;
 }
 

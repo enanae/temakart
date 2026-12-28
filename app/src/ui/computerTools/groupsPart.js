@@ -25,7 +25,6 @@ import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRu
 import { GROUP_KINDS, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, stableLine, stayedOf, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
 import { MODELS, modelById } from '../../embed/modelChoice.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
-import { wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor, itemsOfQuestion } from './items.js';
 import { nonAnswerIds, wholeUnit, UNIT_ROLES, REASONS } from '../../core/meaningUnits.js';
 import { sameText } from '../../core/challenge.js';
@@ -81,7 +80,7 @@ function visitOf(fileName, project, medianWords, options = {}) {
     const question = kept ? kept.question : (questionsOf(options.corpus)[0] ?? null);
     // touched: the person chose the number in the sentence or by a bar, so
     // a run keeps it instead of showing the most stable one.
-    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', memo: null, naming: '', touched: { [GROUP_KINDS.CLUSTER]: kept?.kind === GROUP_KINDS.CLUSTER && !kept.picked, [GROUP_KINDS.TOPIC]: kept?.kind === GROUP_KINDS.TOPIC && !kept.picked } });
+    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', naming: '', touched: { [GROUP_KINDS.CLUSTER]: kept?.kind === GROUP_KINDS.CLUSTER && !kept.picked, [GROUP_KINDS.TOPIC]: kept?.kind === GROUP_KINDS.TOPIC && !kept.picked } });
   }
   return visits.get(fileName);
 }
@@ -400,7 +399,7 @@ function showRun(part, options, visit, run) {
     b.onclick = () => setAsideInCluster(options, what, b.dataset.ctNonAnswer, next);
   }
   $('[data-ct-rerun]', box)?.addEventListener('click', () => rerun(options, visit));
-  for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
+  for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);
   if (nameForm) {
     nameForm.onsubmit = (event) => {
@@ -431,26 +430,13 @@ function showRun(part, options, visit, run) {
       const k = Number(next.dataset.k);
       if (!run.read.includes(k)) run.read.push(k);
       visit.open = null;
-      visit.memo = null;
+     
       options.onChange();
       const left = groups.findIndex((g) => !run.read.includes(g.k));
       options.redraw(left >= 0 ? `ctGroup${left}` : 'ctRun');
       options.say(left >= 0 ? `${noun} ${left + 1} open.` : `Every ${noun} read.`);
     };
   }
-  wireMemoBlocks(box, {
-    open: (key) => { visit.memo = { key, draft: memoStart(run, groups, at, words, noun) }; options.redraw('memoText'); },
-    cancel: () => { visit.memo = null; options.redraw('ctNextGroup'); },
-    draft: (_, text, discussed) => { if (!visit.memo) return; visit.memo.draft = text; if (discussed !== undefined) visit.memo.discussed = discussed; },
-    save: (key, text, { discussed = false } = {}) => {
-      try { project.memos.add(aboutOf(key), text, Date.now(), [], { discussed }); } catch (error) { return error.message; }
-      visit.memo = null;
-      options.onChange();
-      options.redraw('ctNextGroup');
-      options.say(`Memo saved with today’s date, on ${aboutOf(key).kind === 'category' ? 'the pattern’s category' : 'the project'}.`);
-      return null;
-    },
-  });
   for (const b of $$('[data-show-run]', box)) {
     b.onclick = () => {
       const r = visit.runs[Number(b.dataset.showRun)];
@@ -480,14 +466,6 @@ function groupsInOrder(run) {
   return [...byK.keys()].sort((a, b) => a - b).map((k) => ({ indexes: byK.get(k) }));
 }
 
-// The memo starts with what it is about, so it makes sense on the Memos page.
-function memoStart(run, groups, at, words, noun) {
-  const g = groups[at];
-  if (!g) return '';
-  const top = (words[g.k] ?? []).slice(0, 3).join(', ');
-  return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${at + 1} (${g.indexes.length}${top ? `; ${top}` : ''}): `;
-}
-
 async function drawMap(box, options, run, groups, at, what) {
   const map = $('#ctMap', box);
   if (!map || !what.mapRequest) return;
@@ -500,7 +478,7 @@ async function drawMap(box, options, run, groups, at, what) {
     if (!map.isConnected) return;
     // Design round 31: a run on one question names its items by their place in the whole list.
     const full = (i) => (what.fullIndex ? what.fullIndex[i] : i);
-    const onPick = (n) => { const visit = visits.get(options.fileName); if (!visit) return; visit.open = n; visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${n}`); };
+    const onPick = (n) => { const visit = visits.get(options.fileName); if (!visit) return; visit.open = n; visit.nameError = ''; options.redraw(`ctGroup${n}`); };
     renderAreaMap(map, { layout: { positions }, groups: groups.map((g) => ({ indexes: g.indexes.map(full) })), unit: what.unit, name: NOUN[run.kind], picture: true, chosen: at, onPick });
   } catch {
     map.remove();
@@ -541,7 +519,7 @@ export function pickCluster(ws, id, container) {
   const visit = visits.get(ws.fileName);
   if (!visit) return;
   visit.open = Number(id);
-  visit.memo = null;
+ 
   visit.nameError = '';
   ws.render();
   container.querySelector(`#ctGroupHead${Number(id)}`)?.focus({ preventScroll: true });

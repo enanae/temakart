@@ -44,7 +44,7 @@ test('Memos: one side sheet on a laptop, one page on a phone, no overview item',
   const bar = read('ui/projectBar.js');
   assert.ok(bar.includes('id="projectMemos"'), 'the memos side sheet');
   assert.ok(!bar.includes('overviewButton'), 'the overview is reached from the step header');
-  assert.match(bar, /if \(sheetsAtSide\(\)\) toggle\('memos'\); else \{ close\(\); openMemos\(\); \}/);
+  assert.match(bar, /if \(sheetsAtSide\(\)\) toggle\('memos'\); else \{ close\(\);.*memos\.openPage\(\); \}/);
   assert.match(read('ui/memosStep.js'), /export function renderMemosPage/);
   assert.match(read('main.js'), /opening: 'memos'/);
 });

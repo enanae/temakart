@@ -80,22 +80,29 @@ test('keys shown once the keyboard is used stay shown on the next visit, and foc
   assert.equal(button.title, 'Key: J');
 });
 
-test('W opens the memo of the screen, whatever the screen', async () => {
+test('W goes to the memo field in view, else to the button on the thing, else to Memos', async () => {
   const { watchAppKeys } = await import('../src/ui/keys.js');
   let handler;
-  const clicked = [];
-  const hidden = { getClientRects: () => [], click: () => clicked.push('hidden') };
-  const memo = { getClientRects: () => [1], click: () => clicked.push('memo') };
-  const doc = { addEventListener: (_, f) => { handler = f; }, querySelectorAll: () => [hidden, memo] };
-  watchAppKeys(doc);
-  const w = { key: 'w', target: { closest: () => null }, getModifierState: () => false, preventDefault() { this.prevented = true; } };
-  handler(w);
-  assert.deepEqual(clicked, ['memo']);
-  assert.ok(w.prevented);
-  doc.querySelectorAll = () => [];
-  const none = { ...w, prevented: false };
-  handler(none);
-  assert.ok(!none.prevented, 'no memo here: the key is left alone');
+  const pressed = [];
+  const part = (name, shown = true) => ({ getClientRects: () => (shown ? [1] : []), click: () => pressed.push(name), focus: () => pressed.push(`${name} field`) });
+  const screen = {}; // what each selector finds
+  const find = (selector) => Object.entries(screen).filter(([has]) => selector.includes(has)).flatMap(([, parts]) => parts);
+  watchAppKeys({ addEventListener: (_, f) => { handler = f; }, querySelectorAll: find });
+  const w = () => {
+    const event = { key: 'w', target: { closest: () => null }, getModifierState: () => false, preventDefault() { this.prevented = true; } };
+    handler(event);
+    return Boolean(event.prevented);
+  };
+  assert.equal(w(), false, 'no memo here: the key is left alone');
+  screen['#memosToggle'] = [part('Memos')];
+  assert.ok(w());
+  screen['[data-memo-open]'] = [part('hidden', false), part('on the answer')];
+  w();
+  screen['#memoText'] = [part('hidden', false)];
+  w();
+  screen['#interviewMemo'] = [part('interview')];
+  w();
+  assert.deepEqual(pressed, ['Memos', 'on the answer', 'on the answer', 'interview field']);
 });
 
 test('single-letter keys can be turned off (WCAG 2.1.4); Space, Enter and Delete still work', async () => {

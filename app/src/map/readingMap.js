@@ -132,7 +132,7 @@ function answerPanel(ws, source, set, similar) {
   // Not "the list": on this panel that is the List view.
   const to = !set ? `all ${source.unit}s` : set.kind === 'search' ? 'your search' : `“${set.name}”`;
   return `<button type="button" class="btn small go back" id="mapUnpick" data-focus="mapUnpick">Back to ${esc(to)}</button>
-    <div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
+    <div class="mapPicked"><div class="thingHead"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>${source.memoHtml(picked)}</div>
       <p class="t">${source.textHtml(picked, similar ? picked : undefined)}</p>${coding ? codePickedHtml(ws, picked) : source.sets ? codesHtml(ws, picked, set) : ''}
       ${coding ? '' : openHtml('go')}</div>
     ${similarHtml(ws, source, similar)}`;
@@ -220,6 +220,8 @@ class ReadingMap {
   // Every change of what is picked goes through here, so that the colours
   // always belong to the answer in the panel.
   setPicked(i) {
+    const { mapPicked: before } = this.ws;
+    if (before !== null && before !== undefined && before !== i) this.ws.mapPickedBefore = before;
     this.ws.mapPicked = i;
     this.ws.mapNearShown = FOUND_PAGE;
     this.findSimilar();
@@ -333,6 +335,7 @@ class ReadingMap {
     // The same button as under a set's answers, wired there just above.
     const more = this.similar && $('#moreFound', side);
     if (more) more.onclick = () => this.showMore();
+    this.ws.projectBar?.refresh(); // the Memos sheet follows the picked answer
   }
 
   // Draws the panel again where it stands: the same place in the list, and

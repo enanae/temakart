@@ -94,11 +94,11 @@ export function travel(el, from) {
   animation.onfinish = () => mark(el);
 }
 
-// A side sheet the person opened slides in from the right edge. Close is
+// A side sheet the person opened slides in from the edge it lives on. Close is
 // at once: a delayed hide would make focus wait.
-export function enter(sheet) {
+export function enter(sheet, { fromLeft = false } = {}) {
   if (reduced()) return;
-  const animation = sheet.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: token('--m-enter', 200), easing: ease() });
+  const animation = sheet.animate([{ transform: `translateX(${fromLeft ? '-' : ''}100%)` }, { transform: 'none' }], { duration: token('--m-enter', 200), easing: ease() });
   animation.id = 'motion';
 }
 

@@ -5,7 +5,6 @@ import { rulerHtml } from '../../ruler.js';
 import { groupWords, codebookName } from '../../../core/methods.js';
 import { $, esc } from '../../dom.js';
 import { plural } from '../../plural.js';
-import { memoBlockHtml } from '../../memoBlock.js';
 import { keepAnswer } from '../../keepDraft.js';
 import { quoteText } from '../../../core/quotes.js';
 import { partsOf, placeWords } from '../parts.js';
@@ -168,9 +167,4 @@ function segmentRows(ws, answer, code, focusFirst) {
       <div class="nav"><button class="btn small make" data-quote-seg="${esc(s.id)}" data-focus="quote-${esc(s.id)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button><button class="btn small away" data-uncode="${esc(s.id)}" data-focus="${focusFirst && k === 0 ? 'peekOpen' : `uncode-${esc(s.id)}`}">Remove from these words</button></div></li>`;
   }).join('');
   return `<p class="small">On ${segments.length === 1 ? 'these words' : `${segments.length} parts`} of the answer:</p><ul class="segList">${rows}</ul>`;
-}
-
-export function answerMemos(ws) {
-  const about = { kind: 'answer', ref: ws.answer(ws.current).id };
-  return memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: 'Memos on this answer' });
 }

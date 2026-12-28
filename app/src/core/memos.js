@@ -65,6 +65,12 @@ export class MemoBook {
     return this.memos.filter((m) => subjectsOf(m).some((a) => a.kind === kind && same(a.ref))).reverse();
   }
 
+  // Memos about every one of these, such as the two codes compared, newest first.
+  aboutAll(subjects) {
+    const [first = { kind: 'project', ref: null }, ...others] = subjects;
+    return others.reduce((memos, one) => { const about = new Set(this.about(one.kind, one.ref)); return memos.filter((m) => about.has(m)); }, this.about(first.kind, first.ref));
+  }
+
   newestFirst() { return [...this.memos].reverse(); }
 
   // Expert review RTA-05: the reflexive journal, oldest first.

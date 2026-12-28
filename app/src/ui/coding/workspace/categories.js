@@ -149,6 +149,7 @@ export class WorkspaceCategories {
   chooseCode(code, focus = `code-${code}`) {
     this.project.openedCodes.add(code);
     this.comparedWith = null;
+    this.justKept = null;
     this.save();
     this.codeRead = code; // its answers show beside the board
     if (!this.project.categories.categoryOf(code)) {
@@ -179,6 +180,7 @@ export class WorkspaceCategories {
   // Compared, and they say different things.
   keepBothCodes(one, other) {
     this.project.keepBothCodes(one, other);
+    this.justKept = [one, other];
     this.picked = [];
     this.chosenCode = null;
     this.comparedWith = null;
