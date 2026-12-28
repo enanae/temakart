@@ -6,6 +6,7 @@
 // this. Where the kind requires going back, the item says how many are
 // left; where it is the analyst's judgement, it shows no count.
 import { $, $$, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { CHANGE, DECISION, changeName } from '../../core/changes.js';
 import { splitBarHtml, wireSplitBar } from './splitPass.js';
 
@@ -48,7 +49,7 @@ function leavingHtml(ws, change) {
   const open = ws.leavingChange === change.id;
   return {
     leave: `<button class="btn small" data-change-leave data-focus="changeLeave" aria-expanded="${open}">Leave the rest…</button>`,
-    form: open ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel data-focus="changeLeave">Cancel</button></div></form>` : '',
+    form: open ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" ${keepTyped(change.id)} autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel ${usesTyped('changeReason')} data-focus="changeLeave">Cancel</button></div></form>` : '',
   };
 }
 

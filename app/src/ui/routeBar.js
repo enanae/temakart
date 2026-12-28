@@ -2,6 +2,7 @@
 // step opens at any time; the current one is filled in. On a phone the row
 // sits at the bottom of the screen, within reach of a thumb.
 import { $, $$, esc, keepInRow } from './dom.js';
+import { keepTyped, usesTyped } from './typedFields.js';
 import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
 import { methodById } from '../core/methods.js';
 import { renderTheoriesStep } from './theoriesStep.js';
@@ -204,8 +205,8 @@ export function renderPreconceptionsStep(body, ws) {
     <p class="small" id="preHelp">${preconceptionsHelp(ws.project.method?.id)}</p>
     <p data-help="">Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
     <label class="srOnly" for="preText">Your preconceptions</label>
-    <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
-    <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div>
+    <textarea id="preText" class="field" data-focus="preText" ${keepTyped()} aria-describedby="preHelp">${esc(written)}</textarea>
+    <div class="nav"><button class="btn" id="preSave" ${usesTyped('preText')} data-focus="preSave">Save</button></div>
     ${journalHtml(ws.project)}</div>`;
   $('#preSave', body).onclick = () => {
     const text = $('#preText', body).value;

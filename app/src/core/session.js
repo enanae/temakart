@@ -7,6 +7,7 @@ import { ThemeBook } from './themes.js';
 import { moveSavedStep, keepJudgedCodes } from './stepMigration.js';
 import { Project } from './project.js';
 import { fileKeyOf, nextAnalysisKey } from './analysisKey.js';
+import { removeTypedText, typedTextLength } from './typedText.js';
 
 const PREFIX = 'temakart:';
 // How the file was read (sheet, column names, table names), so coming back
@@ -102,6 +103,7 @@ export function setupFor(key) {
 export function removeSession(key) {
   try {
     localStorage.removeItem(PREFIX + key);
+    removeTypedText(key);
     if (lastOfFile(key)) localStorage.removeItem(SETUP_PREFIX + fileKeyOf(key));
     return true;
   } catch {
@@ -113,7 +115,7 @@ export function removeSession(key) {
 // (browsers keep this text as two bytes per character).
 export function sessionBytes(key) {
   try {
-    return ((localStorage.getItem(PREFIX + key)?.length ?? 0) + (localStorage.getItem(SETUP_PREFIX + key)?.length ?? 0)) * 2;
+    return ((localStorage.getItem(PREFIX + key)?.length ?? 0) + (localStorage.getItem(SETUP_PREFIX + key)?.length ?? 0) + typedTextLength(key)) * 2;
   } catch {
     return 0;
   }

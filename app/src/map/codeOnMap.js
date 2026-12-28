@@ -9,6 +9,7 @@ import { $, esc } from '../ui/dom.js';
 import { attachCodeSuggest } from '../ui/codeSuggest.js';
 import { askBeforeAdding, asksBeforeAdding } from '../ui/coding/newCodeQuestion.js';
 import { codesToApplyHtml, wireCodesToApply } from '../ui/coding/readCode/codesToApply.js';
+import { forgetTypedOn, keepTypedOn, typedOn } from '../ui/coding/readCode/typedCode.js';
 import { codingWords } from '../core/methods.js';
 import { codesHtml } from './setPanel.js';
 
@@ -43,11 +44,15 @@ export function wireCodeOnMap(side, ws, picked, redraw) {
   if (!form) return;
   const field = $('#pickedCodeField', form);
   const error = $('#pickedCodeError', form);
+  // Typed and not applied, it waits on its answer, here and in the list.
+  const { id } = ws.answers[picked];
+  field.value = typedOn(ws, id);
   attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'));
   const apply = (name) => {
     try {
       const code = ws.codeOnMap(picked, name);
       if (code === null) { error.textContent = `This answer already has “${name.trim()}”.`; return; }
+      forgetTypedOn(ws, id);
       ws.changedInPlace();
       redraw('pickedCodeField');
       ws.say(`Coded “${code}”.`);
@@ -55,10 +60,10 @@ export function wireCodeOnMap(side, ws, picked, redraw) {
       error.textContent = problem.message;
     }
   };
-  field.oninput = () => { error.textContent = ''; };
+  field.oninput = () => { keepTypedOn(ws, id, field.value); error.textContent = ''; };
   form.onsubmit = (event) => {
     event.preventDefault();
     if (!asksBeforeAdding(ws, field.value)) { apply(field.value); return; }
-    askBeforeAdding(ws, error, field.value, { add: apply, back: () => { field.value = ''; field.focus(); } });
+    askBeforeAdding(ws, error, field.value, { add: apply, back: () => { field.value = ''; forgetTypedOn(ws, id); field.focus(); } });
   };
 }

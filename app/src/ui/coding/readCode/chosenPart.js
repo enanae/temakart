@@ -14,7 +14,7 @@ import { showChosenUnit, wordsForCode } from '../meaningUnitsView.js';
 import { waitsForPart } from './unitFirst.js';
 import { showApplyTarget } from './codeBeside.js';
 import { cursorToWork, landingPlace, marksRelevantFirst } from './landing.js';
-import { kbd } from '../../keys.js';
+import { moveKey } from './partsWiring.js';
 import { makeUnitOf } from '../../selectionBar.js';
 import { partMeant, placeWords, sentencesOf } from '../parts.js';
 
@@ -59,7 +59,7 @@ function showKeep(body, ws) {
   const { answerId, from, to } = ws.chosen;
   const relevant = marksRelevantFirst(ws);
   const kept = !relevant && ws.project.quotes.ofAnswer(answerId).some((quote) => quote.from === from && quote.to === to);
-  button.innerHTML = relevant ? `Relevant ${kbd('M')}` : kept ? 'Kept as a quote' : 'Use as quote';
+  button.innerHTML = relevant ? `Relevant ${moveKey('M', '↵')}` : kept ? 'Kept as a quote' : 'Use as quote';
   button.classList.toggle('make', relevant);
   button.disabled = kept;
   button.onclick = () => (relevant ? makeUnitOf(ws, ws.chosen) : ws.keepQuote(answerId, ws.chosen, landingPlace(ws)));
@@ -98,13 +98,17 @@ function showChosen(body, ws) {
   field.setAttribute('aria-label', onPart(ws) ? PART_FIELD : WHOLE_FIELD);
 }
 
+// Where the text is marked relevant before it is coded, Enter in the empty
+// field marks the chosen part.
+export const entersRelevant = (ws) => Boolean(ws.chosen) && marksRelevantFirst(ws);
+
 // What the empty code field takes. A quick person writes the code in the
 // condensed meaning unit field, where the cursor is first; Enter then uses the
 // same words as the code, so they are not typed twice (28 Dec 2026).
 export function showCodePlaceholder(field, ws) {
   field.dataset.whole ??= field.placeholder;
   const own = onPart(ws) ? 'Add a code for these words' : field.dataset.whole;
-  field.placeholder = wordsForCode(ws) ? 'Type a code, or Enter for the same words' : own;
+  field.placeholder = wordsForCode(ws) ? 'Type a code, or Enter for the same words' : entersRelevant(ws) ? 'Type a code, or Enter to mark it relevant' : own;
 }
 
 // Chooses whole sentences first..last. Returns whether the answer offers them.

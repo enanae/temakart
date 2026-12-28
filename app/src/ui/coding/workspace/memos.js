@@ -76,8 +76,10 @@ export class WorkspaceMemos {
   // is left, so nothing written is lost (28 Dec 2026: a memo on an answer was
   // gone after Next answer; 16 of 19 simulated users want it saved).
   saveMemoDrafts() {
-    for (const [key, text] of Object.entries(this.memoDrafts)) if (text.trim()) this.saveMemo(key, text);
+    const written = Object.entries(this.memoDrafts).filter(([, text]) => text.trim());
+    for (const [key, text] of written) this.saveMemo(key, text);
     this.memoDrafts = {};
+    if (written.length) this.save(); // the tab may be closing: no later change stores it
     this.leaveMemos();
     this.saveReadingMemo();
   }

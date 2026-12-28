@@ -13,6 +13,7 @@
 import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { pressedWithModifier } from './keys.js';
 import { $, $$, esc } from './dom.js';
+import { keepTyped, restoreTyped } from './typedFields.js';
 import { markedTextHtml } from './shownText.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { mayIdentify } from './shownText.js';
@@ -133,11 +134,12 @@ function resultsHtml(ws, st, found) {
     <p class="small">Sorted ${st.order === ORDERS.FILE ? 'in file order' : `by the ${st.order === ORDERS.BEFORE ? 'word just before' : 'word just after'}`}. ${st.order === ORDERS.FILE ? '' : '<button class="btn small back" id="kwicFileOrder" data-focus="kwicFileOrder">Back to file order</button>'}</p>`;
 }
 
-function formsHtml(forms, term = false) {
+// about: the word the forms count for.
+function formsHtml(about, forms, term = false) {
   if (term) {
     return `<form class="kwicForms" id="kwicFormForm">
       <label class="small" for="kwicForm">Add a word that counts for this search term</label>
-      <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
+      <input class="field" id="kwicForm" data-focus="kwicForm" ${keepTyped(about)} autocomplete="off">
       <button class="btn small make" data-focus="kwicFormYes">Add word</button>
       <span class="small" role="alert" id="kwicFormError"></span>
       ${WILDCARD}
@@ -146,7 +148,7 @@ function formsHtml(forms, term = false) {
   const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Remove “${esc(f)}” from the search">Remove</button></li>`).join('');
   return `<form class="kwicForms" id="kwicFormForm">
       <label class="small" for="kwicForm">Add a form of your own, such as nynorsk “tverrfagleg”</label>
-      <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
+      <input class="field" id="kwicForm" data-focus="kwicForm" ${keepTyped(about)} autocomplete="off">
       <button class="btn small make" data-focus="kwicFormYes">Add form</button>
       <span class="small" role="alert" id="kwicFormError"></span>
       ${WILDCARD}
@@ -199,10 +201,10 @@ function html(ws, st, pinned, found) {
   const title = st.coding && word ? `Uses of “${esc(word)}”` : `Concordance${word ? `: “${esc(word)}”` : ''}`;
   const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${leaveOutHtml(ws, st, pinned)}${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
-  if (st.coding) return `${top}${resultsHtml(ws, st, found)}${isTerm(ws, word) ? formsHtml(forms, true) : ''}${CODING_KEYS}`;
+  if (st.coding) return `${top}${resultsHtml(ws, st, found)}${isTerm(ws, word) ? formsHtml(word, forms, true) : ''}${CODING_KEYS}`;
   if (st.checking && isTerm(ws, word)) return `${top}${checkHtml(ws, word, current.texts)}`;
   const term = isTerm(ws, word);
-  return `${top}${studyHtml(ws, word, found, current.texts)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(forms, term)}${NOTE}${KEYS}`;
+  return `${top}${studyHtml(ws, word, found, current.texts)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(word, forms, term)}${NOTE}${KEYS}`;
 }
 
 // Design round 15: the word's collocates beside its concordance, where
@@ -241,6 +243,7 @@ function draw(focusKey = null) {
   current.texts = texts;
   root.innerHTML = html(ws, st, pinned, found);
   wire();
+  restoreTyped(ws, root);
   if (focusKey === null) return;
   const target = focusKey && root.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`);
   (target ?? $('#kwicWord', root) ?? root.querySelector('tbody tr') ?? $('#kwicTitle', root))?.focus();

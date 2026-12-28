@@ -8,6 +8,7 @@
 import { shareWords } from '../../core/share.js';
 import { hlStyle } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, EARLY, notReadyToJudge } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
@@ -191,8 +192,8 @@ function judgeForm(ws) {
   return `<form class="satJudge" id="satJudgeForm">
     <label for="satWhy"><b>Why do you judge “${esc(category.name)}” saturated?</b></label>
     <p class="small">For example: the last answers coded with it added no new properties, and your memos on it stopped changing. The memo is kept with today’s date.</p>
-    <textarea class="field" id="satWhy" data-focus="satWhy" rows="3">${esc(ws.satWhyDraft ?? '')}</textarea>
-    <div class="nav"><button class="btn small decide" type="submit" data-focus="satWhySave">Mark saturated</button><button class="btn small" type="button" id="satWhyCancel">Cancel</button></div>
+    <textarea class="field" id="satWhy" data-focus="satWhy" ${keepTyped(category.id)} rows="3">${esc(ws.satWhyDraft ?? '')}</textarea>
+    <div class="nav"><button class="btn small decide" type="submit" data-focus="satWhySave">Mark saturated</button><button class="btn small" type="button" id="satWhyCancel" ${usesTyped('satWhy')}>Cancel</button></div>
     <p class="formError" id="satWhyError" role="alert"></p>
   </form>`;
 }
@@ -231,13 +232,13 @@ function sampleForm(ws) {
     <p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
     <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The app ranks the answers you have not read by how close they are to the answers coded with the category, with the same search as “Find answers close to this code”. Closest reads the ${SAMPLE_SIZE} nearest, to fill the category out. At its edge reads ${SAMPLE_SIZE} from the far end of its neighbourhood, farthest first, to see where it varies or stops holding. Reading one group where few students have it shows how far the category varies across groups. The coding step reads them from the Read list.</p>
     <label for="sampleMemo"><b>What do you still want to learn about it?</b> <span class="small">(a memo, optional)</span></label>
-    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
+    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" ${keepTyped(category.id)} rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
     <fieldset class="sampleToward"><legend class="small">Read answers</legend>
       <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.CLOSE}" data-focus="towardClose"${ws.sampleDraft?.toward === TOWARD.EDGE ? '' : ' checked'}> closest to it, to fill it out</label>
       <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.EDGE}" data-focus="towardEdge"${ws.sampleDraft?.toward === TOWARD.EDGE ? ' checked' : ''}> at its edge, to see where it varies or does not hold</label>
     </fieldset>
     ${where}
-    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel">Cancel</button></div>
+    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel" ${usesTyped('sampleMemo')}>Cancel</button></div>
     ${ws.hasMeaning ? '' : ws.meaningStatus.slot()}
     <p class="formError" id="sampleError" role="alert"></p>
   </form>`;

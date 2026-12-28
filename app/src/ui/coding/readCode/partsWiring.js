@@ -6,7 +6,7 @@ import { isWholeSentences, partMeant, sentencesCovering, sentencesOf } from '../
 import { takeSelection } from '../../selectionBar.js';
 import { pressedWithModifier } from '../../keys.js';
 import { chooseCodePart, chooseSentences, chooseWhole, wireCodeWhat } from './chosenPart.js';
-import { cursorToWork, marksRelevantFirst } from './landing.js';
+import { cursorToWork } from './landing.js';
 
 export const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -73,7 +73,7 @@ function wordsSelected() {
 // the field, and no key of the answer takes it.
 const LETTER = /^[\p{L}\p{N}]$/u;
 function writeAboutSelection(event, body, ws) {
-  if (!LETTER.test(event.key) || pressedWithModifier(event) || marksRelevantFirst(ws) || !wordsSelected()) return;
+  if (!LETTER.test(event.key) || pressedWithModifier(event) || !wordsSelected()) return;
   takeSelection(); // also before the bar has opened
   if (!ws.chosen) return;
   event.stopPropagation();

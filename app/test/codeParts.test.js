@@ -155,13 +155,19 @@ test('a drag that stops before the full stop takes the whole sentence', () => {
   assert.deepEqual(partMeant(answer, { from: 0, to: 7 }), { from: 0, to: 7 });
 });
 
-test('directed content analysis: where text is marked first, the cursor stays on the chosen part, and M marks it', async () => {
+test('directed content analysis: where text is marked first, Enter in the empty field marks the chosen part, and letters are written', async () => {
   const s = await codingScreen({ method: DIRECTED, answers, step: 'readCode', setUp: (p) => p.setRule('strategy', 'mark first') });
   press(sentence(s, 1));
   assert.match(s.$('#partKeep').textContent, /^Relevant/);
-  assert.equal(cursor(), 'quote');
+  assert.equal(cursor(), 'codeField', 'a word typed now is not lost (backlog 22.9)');
+  assert.equal(s.$('#codeField').placeholder, 'Type a code, or Enter to mark it relevant');
+  await code(s, '');
+  assert.equal(partsOf(s).length, 1);
+  assert.equal(cursor(), 'codeField');
+  assert.match(line(s), /^Code for the whole answer/, 'the next part is chosen by the person');
+  press(sentence(s, 3));
+  key('Escape', s.$('#codeField'));
   key('m', s.$('.quote'));
   await settle();
-  assert.equal(partsOf(s).length, 1);
-  assert.match(line(s), /^Code for the whole answer/, 'the next part is chosen by the person');
+  assert.equal(partsOf(s).length, 2, 'M marks it from the answer');
 });

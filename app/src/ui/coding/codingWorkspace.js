@@ -51,8 +51,11 @@ import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { markNotApplied } from '../notApplied.js';
 import { landingPlace } from './readCode/landing.js';
-import { asksAboutTyped, forgetMoveKeys } from './readCode/typedCode.js';
+import { asksAboutTyped, forgetMoveKeys, partTypedFor } from './readCode/typedCode.js';
+import { restoreTyped, watchTyped } from '../typedFields.js';
+import { TypedText } from '../../core/typedText.js';
 import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { WorkspaceReading } from './workspace/reading.js';
 import { WorkspaceCoding } from './workspace/codingActions.js';
@@ -63,6 +66,7 @@ import { WorkspaceMemos } from './workspace/memos.js';
 import { WorkspaceCategories } from './workspace/categories.js';
 import { WorkspaceNegativeCases } from './workspace/negativeCases.js';
 import { WorkspaceSplitting } from './workspace/splitting.js';
+import { WorkspaceTyped } from './workspace/typed.js';
 import { WorkspaceUndo } from './workspace/undo.js';
 
 const TABS = [
@@ -157,16 +161,17 @@ export class CodingWorkspace {
     this.entryOpen = false; // while Mayring's guideline is revised: one category's whole entry instead of the table
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoFrom = null; // { tab, focus }: where the Memos page was opened from, on a phone
-    this.typedCodes = new Map(); // answer id -> a code typed and not applied yet (readCode/typedCode.js)
+    this.typed = new TypedText(key); // typed and not used yet: codes (readCode/typedCode.js) and other fields (ui/typedFields.js)
     this.ahead = []; // the answers left with Back, the last one last: Next answer returns to them
-    this.typedUnits = new Map(); // condensed meaning units typed before their part was chosen
     this.asksWhichPart = false; // the line under the code field asks what is typed there is for
     this.arrowsChoose = false; // ↓ and ↑ choose sentences though a field holds words
+    this.typedRemoved = null; // the unfinished codes removed just now, for Undo (ui/notApplied.js)
     this.heldMove = null; // the move that waits for an answer about it
     this.memoDrafts = {}; // memo key -> what is written in a memo field in view, not saved yet
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
     this.workStep = this.project.workStep ?? this.routeNav.current; // the step of the last real work, kept with the project (re-entry walk; design round 29)
+    this.chosen = partTypedFor(this);
     this.mount();
     this.startUndo(); // design round 69
     // Round 76: the palette finds a code by name and opens its entry, as a press on its row in Your codes does.
@@ -270,6 +275,7 @@ export class CodingWorkspace {
     watchBench(this.container);
     watchLists(this.container);
     wireSelectionBar(this);
+    watchTyped(this);
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
       method: this.method,
@@ -291,29 +297,13 @@ export class CodingWorkspace {
   showTab(tab, focusKey = null) {
     if (tab !== 'code' && asksAboutTyped(this, () => this.showTab(tab, focusKey))) return;
     const saved = this.closeSheets(tab);
+    this.typedRemoved = null; // its Undo is over
     this.tab = tab;
     if (tab !== 'codebook') this.openedFromGrouping = null;
     this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
     if (focusKey) this.focusNext(focusKey);
     this.render();
     if (saved) this.say('Memo saved.');
-  }
-
-  // For the list of steps (routeBar.js), before it leaves the coding step.
-  asksAboutTyped(goOn) { return asksAboutTyped(this, goOn); }
-
-  // The computer finished something: what the person is typing stays (full
-  // route check, 23 Dec: a code half typed was gone when the similar
-  // answers came).
-  renderKeepingTyped() {
-    const fields = () => [...this.container.querySelectorAll('#tabBody :is(textarea, input):not([type=checkbox], [type=radio])')].filter((f) => f.dataset.focus);
-    const typed = new Map(fields().filter((f) => f.value).map((f) => [f.dataset.focus, f.value]));
-    const asked = Boolean($('#addToCodebook', this.container));
-    this.render();
-    for (const field of fields()) if (typed.has(field.dataset.focus)) field.value = typed.get(field.dataset.focus);
-    const field = document.activeElement;
-    if (field?.id === 'codeField') field.setSelectionRange?.(field.value.length, field.value.length);
-    if (asked) this.askAboutCodebook?.();
   }
 
   render() {
@@ -344,8 +334,10 @@ export class CodingWorkspace {
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step, this);
+    restoreTyped(this, body);
     markRail(this.container, this); // after the step draws: what it records on arrival shows at once (round 16 cause A)
     markRailThings(this.container, this);
+    markNotApplied(this.container, this);
     this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main
     // move (Next answer), or can't work yet and offers the step that makes
@@ -406,17 +398,6 @@ export class CodingWorkspace {
     // A text box drawn again (for example when the computer finishes
     // reading) keeps the caret at the end of what was typed.
     if (target?.matches('textarea, input[type=text], input:not([type])')) target.setSelectionRange(target.value.length, target.value.length);
-  }
-
-  // The cursor where the next work starts (readCode/landing.js), also after
-  // an Undo or a closed panel: left on the button, the first space of the
-  // next code pressed Undo again (simulated users, 28 Dec 2026). Returns
-  // whether this screen has such a place.
-  toNextWork() {
-    const place = this.tab === 'code' ? landingPlace(this) : null;
-    if (!place || !$(`#tabBody [data-focus="${place}"]`, this.container)) return false;
-    this.refocus(place);
-    return true;
   }
 
   say(text) {
@@ -567,6 +548,7 @@ export class CodingWorkspace {
     // Design round 64: moving on from an answer is judging it (the residue).
     if (i !== this.current && this.answers[this.current]) this.project.judgedAnswers.add(this.answers[this.current].id);
     this.current = i;
+    this.typedRemoved = null; // its Undo is over
     this.notRelevantOpen = false;
     this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
     this.nearInFull.clear();
@@ -574,7 +556,7 @@ export class CodingWorkspace {
     this.ahead = ahead;
     if (fresh) this.besideCode = null; // the next answer starts from all the codes
     this.part = null;
-    this.chosen = null;
+    this.chosen = partTypedFor(this);
     this.markRead(i);
     this.finishSpotCheck();
     this.tab = 'code';
@@ -592,7 +574,7 @@ export class CodingWorkspace {
 }
 
 // The methods kept in ui/coding/workspace/, one file per area of work.
-for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceSimilar, WorkspaceMemos, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceSplitting, WorkspaceUndo]) {
+for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceSimilar, WorkspaceMemos, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceSplitting, WorkspaceTyped, WorkspaceUndo]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(CodingWorkspace.prototype, methods);
 }

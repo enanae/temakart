@@ -27,7 +27,9 @@ versions of the six highlighters.
 
 Themes, reading progress and the answer being read are kept in the browser
 (unit ids, theme names and the file's name only, never interview text) and
-come back when the same file is loaded again. The file is read again on each
+come back when the same file is loaded again. So does what is typed in a field
+and not used yet, such as a code not applied (src/core/typedText.js,
+src/ui/typedFields.js). The file is read again on each
 visit: keeping the model's numbers for the text would store something
 derived from the interviews in the browser, which is a data protection
 choice that has not been made.

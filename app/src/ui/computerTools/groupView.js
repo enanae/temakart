@@ -6,6 +6,7 @@
 // the runs; this file only draws one group.
 import { markedTextHtml } from '../shownText.js';
 import { esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { rulerHtml } from '../ruler.js';
 import { GROUP_KINDS, TYPICAL, RANDOM, typicalOrder, randomPick } from '../../core/groupRuns.js';
@@ -79,9 +80,9 @@ export function groupHtml(ctx, g, n, open) {
   // pattern to read in Pattern refinement. It can be changed or cleared.
   const naming = `<form class="ctName" data-k="${g.k}" data-n="${n}">
       <label for="ctPatternField">Name this pattern</label>
-      <div class="ctNameRow"><input class="field" id="ctPatternField" data-focus="ctPatternField" autocomplete="off" value="${esc(pattern?.name ?? '')}">
+      <div class="ctNameRow"><input class="field" id="ctPatternField" data-focus="ctPatternField" ${keepTyped(what.items[g.indexes[0]]?.answerId)} autocomplete="off" value="${esc(pattern?.name ?? '')}">
       <button class="btn${pattern ? '' : ' make'}" type="submit" data-focus="ctNameIt">${pattern ? 'Rename' : 'Name it'}</button></div>
-      ${visit.nameError ? `<p class="small warn" role="alert">${esc(visit.nameError)}</p>` : ''}
+      <p class="small warn" id="ctNameError" role="alert"></p>
     </form>`;
   // The memo starts with the cluster it is about, so it makes sense among the others.
   const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], { heading: `Memo on ${name.toLowerCase()}`, start: `${name} (${g.indexes.length}${top.length ? `; ${top.slice(0, 3).join(', ')}` : ''}): ` });

@@ -15,7 +15,7 @@
 // already opens the next similar answer.
 import { codebookName } from '../../core/methodWords.js';
 import { readyLineHtml } from './readyLine.js';
-import { FLAG_KINDS, searchAsked, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
+import { FLAG_KINDS, searchAsked, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, decisionOn, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
 import { PATTERN_PREFIX, checkablePatterns, patternItems, setPatternBar, patternDecided, patternResultLine, insideWords, patternLead, patternHtml } from './patternCheckView.js';
 export { FLAG_KINDS };
 import { hlName } from '../highlight.js';
@@ -166,7 +166,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
       ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${how} · ${sameNote(ws, first)}`)}
       ${hidden ? HIDDEN_SIDE : compared}
     </div>
-    ${whyField()}
+    ${whyField(decisionOn(ws, first.index, code))}
     ${decisionsHtml(SUGGESTION_DECISIONS)}
     ${left(list.length, ws)}`;
 }
@@ -184,7 +184,7 @@ function negativeHtml(ws, code, list, codedCount, hidden, spread) {
       ${side(`Coded “${esc(code)}”`, ws, first.index, code, hidden ? ws.answerSourceHtml(first.index) : `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${ws.answerSourceHtml(first.index)}`)}
       ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, ws.answerSourceHtml(typical))}
     </div>
-    ${whyField()}
+    ${whyField(decisionOn(ws, first.index, code))}
     ${decisionsHtml(NEGATIVE_DECISIONS(code))}
     ${left(list.length, ws)}`;
 }
@@ -372,7 +372,7 @@ function wire(body, ws, open, code, lists, pattern) {
     }
     const lead = open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, code, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '';
     const decisions = open === FLAG_KINDS.SUGGESTIONS ? SUGGESTION_DECISIONS : NEGATIVE_DECISIONS(code);
-    ws.flagShown = { key: shownKey(ws, open, code), lead, html: `<div class="flagPair">${answer}${box}</div>`, note: null, whyAbove: true, after: left(lists[open].length, ws), decisions, chosen };
+    ws.flagShown = { key: shownKey(ws, open, code), lead, html: `<div class="flagPair">${answer}${box}</div>`, about: `${decisionOn(ws, first.index, code)}|decided`, note: `On the decision about “${code}”, ${ws.studentName(first.index).toLowerCase()}`, whyAbove: true, after: left(lists[open].length, ws), decisions, chosen };
     ws.focusNext('flagNext');
     ws.render();
     ws.say(text);
@@ -407,6 +407,7 @@ function wire(body, ws, open, code, lists, pattern) {
       key: shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id),
       lead: patternLead(ws, pattern, sample, decidedBefore),
       html: `<div class="flagPair">${side('Answer', ws, first.index, null, ws.answerSourceHtml(first.index))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
+      about: `${id}|${pattern.id}`,
       note: `Pattern confirmation, “${pattern.name}”: ${ws.studentName(first.index)} ${fits ? 'fits' : 'doesn’t fit'} (${where.toLowerCase()})`,
       after: left(lists[FLAG_KINDS.SUGGESTIONS].length, ws),
       decisions: PATTERN_DECISIONS(pattern.name),

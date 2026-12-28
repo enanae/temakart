@@ -2,6 +2,7 @@
 // short list of theories, each with what it predicts. Answers are later
 // marked "Surprising for" one of them, on the answer itself.
 import { $, $$, esc } from './dom.js';
+import { keepTyped, usesTyped } from './typedFields.js';
 import { plural } from './plural.js';
 
 export function renderTheoriesStep(body, ws) {
@@ -20,7 +21,7 @@ export function renderTheoriesStep(body, ws) {
 
 function item(theory, book, editing, removing) {
   if (editing === theory.id) return `<li class="theory">${fields('edit', theory)}
-    <div class="nav"><button class="btn make" id="theorySave" data-focus="theorySave">Save</button><button class="btn" id="theoryCancel">Cancel</button></div>
+    <div class="nav"><button class="btn make" id="theorySave" ${usesTyped('editTheory', 'editPredicts')} data-focus="theorySave">Save</button><button class="btn" id="theoryCancel" ${usesTyped('editTheory', 'editPredicts')}>Cancel</button></div>
     <p class="formError" id="theoryError" role="alert"></p></li>`;
   const count = book.surprisesFor(theory.id).length;
   const surprises = count ? plural(count, 'surprising answer') : 'No surprising answers yet';
@@ -34,9 +35,9 @@ function item(theory, book, editing, removing) {
 
 function fields(prefix, theory = { name: '', predicts: '' }) {
   return `<label for="${prefix}Theory"><b>Theory</b> <span class="small">(and author, if you like)</span></label>
-    <input id="${prefix}Theory" class="field" data-focus="${prefix}Theory" value="${esc(theory.name)}" autocomplete="off">
+    <input id="${prefix}Theory" class="field" data-focus="${prefix}Theory" ${keepTyped(theory.id)} value="${esc(theory.name)}" autocomplete="off">
     <label for="${prefix}Predicts"><b>What it predicts</b> <span class="small">in this data</span></label>
-    <input id="${prefix}Predicts" class="field" data-focus="${prefix}Predicts" value="${esc(theory.predicts)}" autocomplete="off">`;
+    <input id="${prefix}Predicts" class="field" data-focus="${prefix}Predicts" ${keepTyped(theory.id)} value="${esc(theory.predicts)}" autocomplete="off">`;
 }
 
 function addForm(count) {

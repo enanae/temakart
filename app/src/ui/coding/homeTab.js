@@ -19,6 +19,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { notAppliedHtml, wireNotApplied } from '../notApplied.js';
 import { leftWithTime } from '../timeToday.js';
 import { goingThroughAgain } from '../../core/revision.js';
 import { REVISION } from '../../core/changes.js';
@@ -180,8 +181,9 @@ function stillToDoHtml(ws, at) {
   // is opened here.
   const here = steps[at].number && whatIsLeft(ws, steps[at]) ? `<b>Step ${steps[at].number}: ${esc(leftAt(at))}</b>` : '';
   const other = (i) => `<button class="btn small" data-home-step="${i}" data-focus="left-step-${i}">Step ${steps[i].number}: ${esc(leftAt(i))}</button>`;
-  if (!here && !others.length) return '';
-  return `<div class="stillToDo">${here}${others.slice(0, OTHERS_SHOWN).map(other).join('')}${more > 0 ? `<span>${plural(more, 'more step')}, under Your steps</span>` : ''}</div>`;
+  const typed = notAppliedHtml(ws, 'overview');
+  if (!here && !others.length && !typed) return '';
+  return `<div class="stillToDo">${here}${others.slice(0, OTHERS_SHOWN).map(other).join('')}${more > 0 ? `<span>${plural(more, 'more step')}, under Your steps</span>` : ''}${typed}</div>`;
 }
 
 function nextStepHtml(steps, at) {
@@ -288,6 +290,7 @@ export function renderHomeTab(body, ws) {
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   wireFindings(body, ws);
+  wireNotApplied(body, ws, () => { ws.focusNext('notApplied-overview'); ws.render(); });
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
   const values = [...new Set(ws.answers.map((a) => a.question))];
   const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };

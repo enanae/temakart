@@ -6,6 +6,7 @@
 // it (Timmermans and Tavory 2012: look for the negative cases). The answers an
 // explanation was made from never count as its test.
 import { $, $$, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -48,7 +49,7 @@ function leftHtml(ws, state, chosen) {
     <p data-help="">Abduction goes from a surprise to a guess that would explain it (Peirce; Timmermans and Tavory 2012). Write one or more, then look for answers that contradict them, first where the explanation should hold but may not. Answers you wrote it from do not count as a test. Press Cannot tell when an answer says nothing either way, and Skip to leave it for later.</p>
     ${explanations.length ? `<ul class="theoryList">${explanations.map((e) => cardHtml(ws, state, e, e === chosen)).join('')}</ul>` : ''}
     <form class="theoryAdd" id="explainAdd"><label for="explainText"><b>What would explain the surprises?</b></label>
-      <textarea class="field" id="explainText" data-focus="explainText" rows="3" placeholder="If … were so, it would be expected that …"></textarea>
+      <textarea class="field" id="explainText" data-focus="explainText" ${keepTyped()} rows="3" placeholder="If … were so, it would be expected that …"></textarea>
       <div class="nav"><button class="btn make" type="submit">Add explanation</button></div>
       <p class="formError" id="explainError" role="alert"></p></form>`;
 }
@@ -56,8 +57,8 @@ function leftHtml(ws, state, chosen) {
 function cardHtml(ws, state, explanation, isChosen) {
   const { id, text } = explanation;
   if (isChosen && state.editing) return `<li class="theory"><label class="srOnly" for="explainEdit">Possible explanation</label>
-    <textarea class="field" id="explainEdit" data-focus="explainEdit" rows="3">${esc(text)}</textarea>
-    <div class="nav"><button class="btn small make" id="explainSave">Save</button><button class="btn small" id="explainCancel">Cancel</button></div></li>`;
+    <textarea class="field" id="explainEdit" data-focus="explainEdit" ${keepTyped(id)} rows="3">${esc(text)}</textarea>
+    <div class="nav"><button class="btn small make" id="explainSave" ${usesTyped('explainEdit')}>Save</button><button class="btn small" id="explainCancel" ${usesTyped('explainEdit')}>Cancel</button></div></li>`;
   const outcome = { [OUTCOME.KEPT]: 'Kept', [OUTCOME.DROPPED]: 'Dropped' }[explanation.outcome];
   const head = `<button class="explainPick" data-explain="${id}" data-focus="explain-${id}" aria-pressed="${isChosen}"><span data-own>${esc(text)}</span></button>
     <span class="small">${outcome ? `<b>${outcome}</b> · ` : ''}${tallyText(ws.project, explanation)}</span>`;

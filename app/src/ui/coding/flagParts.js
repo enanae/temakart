@@ -4,6 +4,7 @@
 // code-health day (plan 2, Lane B); patternCheckView.js uses it too.
 import { kbd } from '../keys.js';
 import { esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 
@@ -41,15 +42,15 @@ export function shownKey(ws, open, listKey) { return `${ws.tab}\n${open}\n${list
 export function shownHtml(ws, key) {
   const shown = ws.flagShown;
   if (!shown || shown.key !== key) return null;
-  const next = `<button class="btn small go" id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd class="keyHint" aria-hidden="true">J</kbd></button>`;
+  const next = `<button class="btn small go" ${usesTyped('flagWhy')} id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd class="keyHint" aria-hidden="true">J</kbd></button>`;
   const note = shown.note && !shown.whyAbove
-    ? `<label class="whyNote inline"><span class="small">Why (optional, kept in the audit trail)</span><input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`
+    ? `<label class="whyNote inline"><span class="small">Why (optional, kept in the audit trail)</span><input class="field" id="flagWhy" data-focus="flagWhy" ${keepTyped(shown.about)} autocomplete="off"></label>`
     : '';
   // The decision row stays: the pressed decision shows as pressed, the
   // others are off until Next answer.
   const decided = (shown.decisions ?? []).map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}${id === shown.chosen ? ' on' : ''}" disabled aria-pressed="${id === shown.chosen}">${esc(label)} ${kbd(key)}</button>`).join('');
   return `${shown.lead ?? ''}${shown.html}
-    ${shown.whyAbove ? whyField() : ''}
+    ${shown.whyAbove ? whyField(shown.about) : ''}
     <div class="yesNo">${decided}${next}${note}</div>
     ${shown.after ?? ''}`;
 }
@@ -59,9 +60,10 @@ export function revealedSide(heading, line) {
   return `<div class="flagSide revealedSide" role="status"><h3 class="small">${heading}</h3>${line ? `<p>${line}</p>` : ''}</div>`;
 }
 
-export function whyField(label = 'Why (optional, kept in the audit trail)') {
-  return `<label class="whyNote"><span class="small">${label}</span>
-    <input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`;
+// about: the answer decided on, and what it is held against.
+export function whyField(about) {
+  return `<label class="whyNote"><span class="small">Why (optional, kept in the audit trail)</span>
+    <input class="field" id="flagWhy" data-focus="flagWhy" ${keepTyped(about)} autocomplete="off"></label>`;
 }
 
 export function shared(ws, i, j) {
@@ -86,8 +88,11 @@ export function side(heading, ws, index, code, note) {
 
 // keys: [[label, id, key]], the two decisions and Skip.
 export function decisionsHtml(keys) {
-  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} ${kbd(key)}</button>`).join('')}</div>`;
+  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}"${id === 'flagSkip' ? '' : ` ${usesTyped('flagWhy')}`}>${esc(label)} ${kbd(key)}</button>`).join('')}</div>`;
 }
+
+// Which decision a reason belongs to: the answer, and what it is held against.
+export const decisionOn = (ws, index, against) => `${ws.answers[index].id}|${against ?? ''}`;
 
 export const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']];
 // Design round "Short answers and non-answers" (9 Dec): an answer that

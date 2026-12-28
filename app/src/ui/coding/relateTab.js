@@ -10,6 +10,7 @@
 // 3. The relations so far; in grounded theory, the core category.
 // 4. In grounded theory, sort the memos (theoretical sorting).
 import { $, $$, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { wireBoard, travelFrom } from '../board.js';
 import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
@@ -238,8 +239,8 @@ function relateFormHtml(ws, a, b) {
     ${help ? `<p class="small">${help}</p>` : ''}
     ${onLine ? '' : `<p class="relateSentence"><b>A</b> ${pick} <b>B</b></p>`}
     <label class="small" for="relateMemo">${memoNeeded(project) ? 'Memo on this relation' : 'Memo on this relation (optional)'}</label>
-    <textarea class="field" id="relateMemo" data-focus="relateMemo" rows="3" placeholder="Why do you think they relate this way? What in the answers shows it?">${esc(ws.relateDraft.memo)}</textarea>
-    <div class="nav"><button class="btn make" id="addRelation" data-focus="addRelation"${memoNeeded(project) && !ws.relateDraft.memo.trim() ? ' disabled' : ''}>Add relation</button></div>
+    <textarea class="field" id="relateMemo" data-focus="relateMemo" ${keepTyped()} rows="3" placeholder="Why do you think they relate this way? What in the answers shows it?">${esc(ws.relateDraft.memo)}</textarea>
+    <div class="nav"><button class="btn make" id="addRelation" ${usesTyped('relateMemo')} data-focus="addRelation"${memoNeeded(project) && !ws.relateDraft.memo.trim() ? ' disabled' : ''}>Add relation</button></div>
   </div>`;
 }
 

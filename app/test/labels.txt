@@ -1980,3 +1980,8 @@ Add a code or category	field: memo linked to a code or category (Charmaz 2014)
 … Choose one …	plain: choose
 Memos on …	field: memo writing (Charmaz 2014), as “Memos on this code”
 Other memos	plain: the memos on other things, under those on what is open
+On the decision about “…”, …	plain: audit trail line for a reason written after deciding on a suggestion (28 Dec 2026)
+Move to …	software: Move to (Apple HIG, Windows app guidelines); condensed words moved to the chosen part of the answer
+Moved the condensed meaning unit	field: Graneheim and Lundman 2004, condensed meaning unit; what Undo names
+Not applied yet: “…”, …	plain: a code typed and left on an answer; “apply” is the guide’s word for giving an answer a code (19-user walk, 28 Dec 2026)
+Remove all	software: standard control word (Apple HIG, Microsoft Windows app guidelines)

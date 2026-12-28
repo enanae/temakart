@@ -12,6 +12,7 @@
 // real answer is not called a non-answer by mistake), or Leave for later
 // (saved; such items come last).
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { partsDecorator } from './parts.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
@@ -89,7 +90,7 @@ function queueHtml(ws) {
       <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${textHtml(ws, item, answer)}</p>
       ${codable ? `<form class="noCodeNew" id="noCodeForm">
         <label class="small" for="noCodeField">Code</label>
-        <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" autocomplete="off">
+        <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" ${keepTyped(`${item.unit.answer}|${item.unit.segment ?? ''}`)} autocomplete="off">
         <button class="btn small make" type="submit" data-focus="noCodeAdd">${project.words('Apply code')}</button></div>
       </form>
       ${codes.length ? `<p class="small">${more ? project.words('Or one of the codes you use most:') : project.words('Or a code you already have:')}</p>
@@ -132,13 +133,6 @@ function wire(body, ws) {
     done(focus, said, { unit, before, said });
   };
   const field = $('#noCodeField', body);
-  if (field) {
-    // Typed and not applied, it is there again when the answer comes back.
-    ws.noCodeTyped ??= new Map();
-    const place = `${unit.answer}|${unit.segment ?? ''}`;
-    field.value = ws.noCodeTyped.get(place) ?? '';
-    field.addEventListener('input', () => ws.noCodeTyped.set(place, field.value));
-  }
   attachCodeSuggest(field, () => project.codeNames());
   $('#noCodeForm', body)?.addEventListener('submit', (event) => { event.preventDefault(); apply($('#noCodeField', body).value, 'noCodeField'); });
   for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply, 'noCodeQuote');

@@ -6,6 +6,7 @@
 // two can also be read closely beside each other. It took the place of the
 // row of tiles (plan 2, B1), whose keys 1-9 and Move here it keeps.
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { BENCH } from '../bench.js';
 import { groupWords } from '../../core/methods.js';
@@ -27,7 +28,7 @@ export function newThemeRow(ws) {
   const picked = ws.pickedCodes();
   return `<div class="newTile newThemeRow">
     <form class="newTheme" id="newCategory">
-      <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
+      <input class="field" id="categoryField" data-focus="categoryField" ${keepTyped()} placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
         <option value="">(top level)</option>${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
       <button class="btn small make" type="submit" data-focus="categoryField">New ${g.one}${picked.length ? ` with ${plural(picked.length, ...ws.project.codeNoun)}` : ''}</button>

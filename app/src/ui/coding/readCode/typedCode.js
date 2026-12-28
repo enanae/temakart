@@ -7,21 +7,38 @@
 import { $, esc } from '../../dom.js';
 import { waitsForPart } from './unitFirst.js';
 import { howToChoose } from './chosenPart.js';
+import { TYPED } from '../../../core/typedText.js';
 
 const MOVED_BY = { j: 'for the next answer', k: 'for the answer before', d: 'for the most different answer' };
 
 const answerId = (ws) => ws.answer(ws.current).id;
 const plain = (text) => text.trim().toLocaleLowerCase();
 
+// A code typed for a part of the answer keeps the part, so that coming back
+// does not apply it to the whole answer.
 export function keepTyped(ws, text) {
-  if (text.trim()) ws.typedCodes.set(answerId(ws), text);
-  else forgetTyped(ws);
+  const { from, to } = ws.chosen ?? {};
+  keepTypedOn(ws, answerId(ws), text, ws.chosen ? { from, to } : {});
   ws.heldMove = null;
 }
 
-export const typedHere = (ws) => ws.typedCodes.get(answerId(ws)) ?? '';
+// For any answer, such as the one picked on the map.
+export const keepTypedOn = (ws, id, text, part = {}) => ws.typed.keep(TYPED.CODES, id, text, part);
 
-export const forgetTyped = (ws) => ws.typedCodes.delete(answerId(ws));
+export const typedOn = (ws, id) => ws.typed.textOf(TYPED.CODES, id);
+
+export const forgetTypedOn = (ws, id) => ws.typed.forget(TYPED.CODES, id);
+
+export const typedHere = (ws) => typedOn(ws, answerId(ws));
+
+export const forgetTyped = (ws) => forgetTypedOn(ws, answerId(ws));
+
+// The part a kept code was typed for, or null for the whole answer.
+export function partTypedFor(ws) {
+  const id = answerId(ws);
+  const { from, to } = ws.typed.entryOf(TYPED.CODES, id) ?? {};
+  return from === undefined ? null : { answerId: id, from, to };
+}
 
 // Once a code is applied, what was typed to find it is done with.
 export function forgetTypedFor(ws, code) {
@@ -31,16 +48,15 @@ export function forgetTypedFor(ws, code) {
 // A condensed meaning unit typed before its part of the answer was chosen: it
 // waits on its answer, as a code does.
 export function keepTypedUnit(ws, text) {
-  if (text.trim()) ws.typedUnits.set(answerId(ws), text);
-  else ws.typedUnits.delete(answerId(ws));
+  ws.typed.keep(TYPED.UNITS, answerId(ws), text);
   ws.heldMove = null;
 }
 
-export const typedUnitHere = (ws) => ws.typedUnits.get(answerId(ws)) ?? '';
+export const typedUnitHere = (ws) => ws.typed.textOf(TYPED.UNITS, answerId(ws));
 
 export function takeTypedUnit(ws) {
   const typed = typedUnitHere(ws);
-  ws.typedUnits.delete(answerId(ws));
+  ws.typed.forget(TYPED.UNITS, answerId(ws));
   return typed;
 }
 
@@ -59,10 +75,13 @@ export function moveKeyWords(typed) {
   return `Press Enter again to apply “${typed.trim()}” as a code. Or press Esc and then ${letter.toUpperCase()} ${MOVED_BY[letter]}.`;
 }
 
-function notApplied(ws) {
-  const typed = typedHere(ws).trim();
-  return !typed || onlyMoveKeys(ws, typed) || ws.project.codes.hasCode(answerId(ws), typed) ? '' : typed;
+// The code typed on an answer and not applied to it, or ''.
+export function notAppliedOn(ws, id) {
+  const typed = typedOn(ws, id).trim();
+  return !typed || onlyMoveKeys(ws, typed) || ws.project.codes.hasCode(id, typed) ? '' : typed;
 }
+
+const notApplied = (ws) => notAppliedOn(ws, answerId(ws));
 
 // Returns whether the move waits for an answer. goOn: the move, made after it.
 export function asksAboutTyped(ws, goOn) {
