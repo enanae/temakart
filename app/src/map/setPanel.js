@@ -126,10 +126,20 @@ export const setHtml = (ws, source, set) => (set.kind === 'search' ? searchSetHt
 
 // ---- wiring ----
 
+// The answer a person points at in the panel is ringed on the map (brushing:
+// Becker and Cleveland 1987). ring(i): rings dot i, -1 for none.
+export function wireRows(side, ring) {
+  for (const row of $$('[data-dot]', side)) {
+    const dot = Number(row.dataset.dot);
+    row.onpointerenter = () => ring(dot);
+    row.onpointerleave = () => ring(-1);
+    row.addEventListener('focusin', () => ring(dot));
+  }
+}
+
 // choose(set, focus): shows this set (null for none) with focus on a part of
-// the panel; redraw(focus): draws the panel again where it stands; ring(i):
-// rings dot i on the map, -1 for none.
-export function wireSetPanel(side, ws, { choose, redraw, ring }) {
+// the panel; redraw(focus): draws the panel again where it stands.
+export function wireSetPanel(side, ws, { choose, redraw }) {
   const onPress = (selector, act) => { for (const button of $$(selector, side)) button.onclick = () => act(button); };
   onPress('[data-set-category]', ({ dataset }) => choose({ kind: 'category', id: dataset.setCategory }, 'mapSetTitle'));
   onPress('[data-set-code]', ({ dataset }) => choose({ kind: 'code', name: dataset.setCode }, 'mapSetTitle'));
@@ -150,12 +160,6 @@ export function wireSetPanel(side, ws, { choose, redraw, ring }) {
     redraw(`set-row-${from}`);
   });
   onPress('[data-set-apply]', (button) => applyFound(ws, Number(button.dataset.setApply), button, redraw));
-  for (const row of $$('[data-dot]', side)) {
-    const dot = Number(row.dataset.dot);
-    row.onpointerenter = () => ring(dot);
-    row.onpointerleave = () => ring(-1);
-    row.addEventListener('focusin', () => ring(dot));
-  }
   wireSearchForm(side, (text) => runSearch(ws, text, () => {
     if (ws.search.state !== 'reading' && ws.mapSet?.kind !== 'search') return; // left meanwhile
     choose(ws.search, 'answerSearchText');

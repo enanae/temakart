@@ -55,7 +55,7 @@ const HELP = {
   topic: 'Topic models count words: no embedding model, and they miss ideas said in other words. GSDMM: one topic per answer, for short texts (Yin and Wang 2014). LDA and NMF: for longer texts that mix topics; on short answers their topics often follow one common word.',
   number: 'A rerun is the same settings with the next random seed. A cluster is stable when it and its match share at least half their answers; Moved on a rerun lists the answers that changed. The adjusted Rand index compares the whole run with its rerun: 1 the same, 0 chance (Hubert and Arabie 1985); it is in the audit trail. Stable means found again, not true.',
   read: 'Most typical: closest to the middle of the cluster, or most of the topic’s top words. Two random answers, picked with the seed, show more than the best examples. A cluster or topic that changed on a rerun comes last.',
-  map: 'The map is a picture: distances on it are approximate (UMAP), and how big a clump looks says nothing about how many answers it holds.',
+  map: 'The map is a picture: distances on it are approximate (t-SNE), and how big a clump looks says nothing about how many answers it holds.',
 };
 
 // This visit's state per file: the kind and settings picked, the runs made

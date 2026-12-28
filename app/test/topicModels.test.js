@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { topicsWithCheck, bagOfWords } from '../src/core/topicModels.js';
 import { collocations, coOccurrence } from '../src/core/collocations.js';
-import { seeded } from '../src/core/wholeLayout.js';
+import { seeded } from '../src/core/seeded.js';
 import { Project } from '../src/core/project.js';
 import { noteTopicRun, settingsOfTopicRun } from '../src/core/computerTools.js';
 

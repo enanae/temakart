@@ -339,7 +339,7 @@ export function methodDraft(project, facts) {
   else if (project.help === HELP.AFTER) say(`I ${placesAccounts(project.method) ? 'read' : 'coded'} on my own first; the computer showed similar answers only ${project.similarOpen ? 'afterwards, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27], [...READ, 'growTheme', 'negativeCases', 'outliers', 'patterns']);
   if (corpusLine(project)) say(corpusLine(project), [27], ['wordCounts', 'concordance', 'keywords', 'compare', 'codeUses']);
-  if (facts.toolOn('wholeMap')) say('A map of all answers, laid out with UMAP, was available beside the list of answers.', [27], READ);
+  if (facts.toolOn('wholeMap')) say('A map of all answers, laid out with t-SNE, was available beside the list of answers.', [27], READ);
   computerHelpLines(project, facts, true).forEach(({ text, steps }) => say(text, [27], steps));
 
   const partner = project.coders.partner;

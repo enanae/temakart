@@ -1,9 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kmeans, agglomerative, hdbscan, adjustedRand, clusterWithCheck, groupsOf } from '../src/core/clustering.js';
-import { classicalScaling, tsne } from '../src/core/otherLayouts.js';
 import { typicalWordsOf } from '../src/core/clusterWords.js';
-import { seeded } from '../src/core/wholeLayout.js';
+import { seeded } from '../src/core/seeded.js';
 import { settingsOfRun, stabilityWords, startCodeFrom } from '../src/core/computerTools.js';
 import { Project } from '../src/core/project.js';
 
@@ -57,15 +56,6 @@ test('groups come largest first, and items in no group are left out', () => {
   const { groups, labels } = groupsOf([1, 1, -1, 0, 1]);
   assert.deepEqual(groups.map((g) => g.indexes), [[0, 1, 4], [3]]);
   assert.deepEqual(labels, [0, 0, -1, 1, 0]);
-});
-
-test('classical scaling and t-SNE keep the three groups apart', () => {
-  const { vectors } = blobs(5);
-  for (const positions of [classicalScaling(vectors), tsne(vectors)]) {
-    const centre = (c) => [0, 1].map((d) => vectors.slice(c * 40, c * 40 + 40).reduce((s, _, i) => s + positions[2 * (c * 40 + i) + d], 0) / 40);
-    const [a, b] = [centre(0), centre(1)];
-    assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.1);
-  }
 });
 
 test('typical words leave out stop words and words only one student used', () => {

@@ -16,6 +16,7 @@ export function paragraphMapRequest(corpus) {
     vectors: corpus.vectors,
     owners: corpus.units.map((u) => u.personId),
     nearest: corpus.neighbours.map((list) => list.slice(0, CLOSEST).map(([j]) => j)),
+    similar: corpus.scale.similar,
     keptBy: corpus.keptBy ?? null,
   };
 }
@@ -30,6 +31,7 @@ export function answerMapRequest(corpus, answers, vectors) {
     vectors,
     owners: answers.map((a) => a.personId),
     nearest: null,
+    similar: corpus.scale.similar,
     keptBy: corpus.keptBy ?? null,
   };
 }

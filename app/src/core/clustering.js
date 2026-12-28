@@ -13,7 +13,7 @@
 //
 // The vectors are unit length, so the dot product is the cosine.
 import { UMAP } from 'umap-js';
-import { seeded } from './wholeLayout.js';
+import { seeded } from './seeded.js';
 
 export const CLUSTER_METHODS = Object.freeze({ KMEANS: 'kmeans', AGGLOMERATIVE: 'agglomerative', HDBSCAN: 'hdbscan' });
 export const MAX_AGGLOMERATIVE = 4000; // its distance table grows with n squared

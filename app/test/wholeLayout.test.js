@@ -2,7 +2,9 @@
 // answers, fits the unit square, and says how well it keeps neighbours.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layOut, fitSquare, pullInStragglers, EDGE, seeded, mapNearest, farOnMap, keptShare, trueNearest, epochsFor, settingsLine } from '../src/core/wholeLayout.js';
+import { alikeShare, layOut, fitSquare, EDGE, mapNearest, keptShare, trueNearest, settingsLine } from '../src/core/wholeLayout.js';
+import { spreadDots } from '../src/core/spreadDots.js';
+import { seeded } from '../src/core/seeded.js';
 import { mapTrailLine, recordMap } from '../src/map/wholeMap.js';
 import { ProjectHistory } from '../src/core/history.js';
 
@@ -36,26 +38,6 @@ test('fitSquare keeps the shape and centres the short side', () => {
   assert.ok(near(y0, EDGE + 0.25 * (1 - 2 * EDGE)) && near(y1, EDGE + 0.75 * (1 - 2 * EDGE)), `${y0} ${y1}`);
 });
 
-test('a few far-out dots are pulled in to a band instead of squeezing the rest', () => {
-  const points = Array.from({ length: 200 }, (_, i) => [i % 20, Math.floor(i / 20)]);
-  points.push([1000, 1000]);
-  const fitted = fitSquare(pullInStragglers(points));
-  const xs = [...fitted].filter((_, k) => k % 2 === 0);
-  const rest = xs.slice(0, 200);
-  assert.ok(Math.max(...rest) - Math.min(...rest) > 0.5, `the rest still fills much of the square (${Math.max(...rest) - Math.min(...rest)})`);
-  const fromMiddle = pullInStragglers(points).map(([x, y]) => Math.hypot(x - 10, y - 5)); // the median
-  assert.equal(fromMiddle.indexOf(Math.max(...fromMiddle)), 200, 'the far dot stays the furthest out');
-});
-
-test('islands that hold more than a tenth of the answers are pulled in too (backlog 7.4)', () => {
-  const random = seeded(3);
-  const cloud = Array.from({ length: 170 }, () => [random(), random()]);
-  const islands = Array.from({ length: 30 }, (_, i) => (i % 2 ? [6 + random() * 0.05, 0.5] : [-5, 0.5 + random() * 0.05]));
-  const fitted = fitSquare(pullInStragglers([...cloud, ...islands]));
-  const xs = [...fitted].filter((_, k) => k % 2 === 0).slice(0, 170);
-  assert.ok(Math.max(...xs) - Math.min(...xs) > 0.45, `the main cloud fills much of the map (${Math.max(...xs) - Math.min(...xs)})`);
-});
-
 test('very small files still get a map', () => {
   assert.equal(layOut([]).length, 0);
   assert.equal(layOut(madeUpVectors(3)).length, 6);
@@ -69,12 +51,10 @@ test('answers on the same topic mostly land close together', () => {
   assert.ok(kept > 0.4, `keeps only ${kept}`);
 });
 
-test('the closest dots and far-on-the-map follow distances on the map', () => {
+test('the closest dots follow distances on the map', () => {
   const positions = Float32Array.from([0, 0, 0.1, 0, 0.5, 0, 1, 0]);
   assert.deepEqual(mapNearest(positions, 0, 2), [1, 2]);
   assert.deepEqual(mapNearest(positions, 0, 2, (j) => j === 1), [2, 3]);
-  assert.equal(farOnMap(positions, 0, 1), false);
-  assert.equal(farOnMap(positions, 0, 3), true);
 });
 
 test('the true closest answers skip the same student', () => {
@@ -89,10 +69,30 @@ test('kept share counts true neighbours that are also close on the map', () => {
   assert.equal(keptShare(positions, [[2], [], []], ['a', 'b', 'c'], 1), 0);
 });
 
-test('big files get fewer passes', () => {
-  assert.equal(epochsFor(1400), 500);
-  assert.equal(epochsFor(5000), 200);
-  assert.match(settingsLine(5000), /UMAP \(umap-js 1\.4\.0\), 15 neighbours, minimum distance 0\.1, 200 epochs, seed 42/);
+test('dots on top of each other are moved apart, the others stay', () => {
+  const positions = spreadDots(Float32Array.from([0.5, 0.5, 0.5, 0.5, 0.501, 0.5, 0.9, 0.9]), 0.02);
+  const between = (i, j) => Math.hypot(positions[2 * i] - positions[2 * j], positions[2 * i + 1] - positions[2 * j + 1]);
+  for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) assert.ok(between(i, j) > 0.0199, `${i} and ${j}: ${between(i, j)}`);
+  assert.ok(near(positions[6], 0.9) && near(positions[7], 0.9));
+});
+
+test('answers with the same words get a dot each', () => {
+  const vectors = madeUpVectors();
+  const positions = layOut([...vectors, vectors[0], vectors[0]]);
+  const places = new Set([0, 120, 121].map((i) => `${positions[2 * i].toFixed(3)} ${positions[2 * i + 1].toFixed(3)}`));
+  assert.equal(places.size, 3);
+});
+
+test('dots side by side: the share that are similar, without the same student', () => {
+  const positions = Float32Array.from([0, 0, 0.1, 0, 0.2, 0, 1, 0]);
+  const vectors = [[1, 0], [1, 0], [0, 1], [0, 1]];
+  assert.equal(alikeShare(positions, vectors, ['a', 'b', 'c', 'd'], 0.7, 1), 0.75); // 2 sits beside 1
+  assert.equal(alikeShare(positions, vectors, ['a', 'a', 'a', 'a'], 0.7, 1), null);
+});
+
+test('big files get fewer steps', () => {
+  assert.match(settingsLine(1400), /^t-SNE, perplexity 30, 500 steps, started from the first two principal components, cosine distance/);
+  assert.match(settingsLine(5000), /350 steps/);
 });
 
 test('the audit trail gets the map settings once', () => {
@@ -101,5 +101,5 @@ test('the audit trail gets the map settings once', () => {
   assert.equal(recordMap(history, request, 0.55), true);
   assert.equal(recordMap(history, request, 0.55), false);
   assert.equal(history.size, 1);
-  assert.match(mapTrailLine(request, 0.55), /^Map of all 2 answers laid out with UMAP .* keeps 55% of each answer’s 5 closest answers/);
+  assert.match(mapTrailLine(request, 0.55), /^Map of all 2 answers laid out with t-SNE.* keeps 55% of each answer’s 5 closest answers/);
 });

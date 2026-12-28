@@ -1,19 +1,22 @@
 // Epic G2, view A: "where I have read". A List or Map switch in the reading
 // steps; List is always the default and M switches. The map shows every
 // answer as a dot: not read, read, or marked (in a theme, or coded). The
-// computer draws no areas here. Picking a dot draws lines to the 5 answers
-// the model finds closest, each tagged near or far on the map, so the
-// person sees where the flat picture is wrong. Nothing depends on the map:
-// every answer is in the list too (screen reader users stay in List).
+// computer draws no areas here. Picking a dot colours the others by how
+// similar they really are to it, so the person sees where the flat picture
+// is wrong (similarOnMap.js; until 28 Dec 2026: lines to the 5 most similar).
+// Nothing depends on the map: every answer is in the list too (screen reader
+// users stay in List).
 import { $, $$, esc, cssVar } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
-import { farOnMap, settingsLine } from '../core/wholeLayout.js';
+import { SIDE_BY_SIDE, settingsLine } from '../core/wholeLayout.js';
 import { shownSet } from './mapSets.js';
-import { codesHtml, setHtml, waysInHtml, wireSetPanel } from './setPanel.js';
+import { SimilarTo, similarListHtml, stepDotHtml, tipHtml, tipPlace } from './similarOnMap.js';
+import { codesHtml, setHtml, waysInHtml, wireRows, wireSetPanel } from './setPanel.js';
 import { recordMap } from './wholeMap.js';
+import { FOUND_PAGE } from '../ui/coding/answerSearch.js';
 import { toolOn } from '../core/route.js';
 import { groupWords } from '../core/methods.js';
-import { placeDots, dotAt, dotTowards, prepare, drawDots, drawPicked, drawHover } from './mapCanvas.js';
+import { placeDots, dotAt, dotTowards, prepare, drawCurrent, drawDots, drawPicked, drawHover } from './mapCanvas.js';
 
 const PAD = 18;
 const NOWHERE = { x: NaN, y: NaN }; // a dot that no place is near to
@@ -48,7 +51,7 @@ function carrySearch(ws, toMap) {
 export function showMap(ws, on) {
   ws.mapView = on;
   carrySearch(ws, on);
-  if (on) ws.mapPicked = undefined; // the map opens on the answer being read, or on the set shown last
+  if (on) ws.mapPicked = undefined; // the map opens on all answers, or on the set shown last
   ws.render();
   $(`[data-mapview="${on ? 'map' : 'list'}"]`, ws.container)?.focus({ preventScroll: true });
 }
@@ -80,10 +83,11 @@ const LEGEND_DOT = {
   marked: (fill) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(${fill})" stroke="var(--ink)"/></svg>`,
 };
 
-// What the dots mean now: a set and all other answers, or how far the
-// person has come.
-function legendHtml(source, set) {
+// What the dots mean now: how similar they are to the picked answer, a set
+// and all other answers, or how far the person has come.
+function legendHtml(source, set, similar) {
   const all = `All ${plural(source.count, source.unit)}:`;
+  if (similar) return `${all} ${similar.steps.map((step) => `${stepDotHtml(step)} ${step.word.toLowerCase()}`).join(' ')} ${LEGEND_DOT.other} other answers`;
   const sampled = Array.from({ length: source.count }, (_, i) => i).some(source.outside);
   if (!set) return `${all} ${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}${sampled ? ` ${LEGEND_DOT.outside} not in the first sample` : ''}`;
   const shown = set.kind === 'search' ? 'found by your search' : esc(set.name);
@@ -91,58 +95,62 @@ function legendHtml(source, set) {
   return `${all} ${LEGEND_DOT.marked(set.colour)} ${shown} ${LEGEND_DOT.other} other answers${outside}`;
 }
 
-// G6: what the map can and cannot show, with this file's own figure. The
-// first line stands beside the legend, where the map is looked at; the
-// rest is a press away.
-export function honestLine(unit, kept) {
-  const share = kept === null ? '' : `: here, ${Math.round(kept * 100)}% of the most similar ${unit}s are also the nearest dots`;
-  return `Near means similar, but only roughly${share}. Gaps and the size of a clump mean little.`;
+// G6: what the map can and cannot show, in one line beside the legend. As a
+// number of dots out of ten (natural frequencies: Gigerenzer and Hoffrage
+// 1995): the percentage that stood here told the reverse of what people ask,
+// and simulated users misread it (28 Dec 2026).
+export function honestLine(unit, alike) {
+  if (alike === null) return 'Near is only a hint. Press a dot to see which are similar.';
+  const count = Math.round(alike * SIDE_BY_SIDE);
+  const similar = count === 1 ? `about 1 is a similar ${unit}` : `${count ? `about ${count}` : 'almost none'} are similar ${unit}s`;
+  return `Near is only a hint: of a dot’s ${SIDE_BY_SIDE} nearest dots, ${similar}. Press a dot to see which.`;
 }
 
-export function captionHtml(unit, count, kept) {
+export function captionHtml(unit, count, kept, { loose, similar, verySimilar }) {
   const share = kept === null ? '' : ` Here, ${Math.round(kept * 100)}% of each ${unit}’s 5 most similar ${unit}s from other students are also among its 5 nearest dots.`;
-  return `<details class="howMap"><summary>How is the map made?</summary><p class="small">A flat map keeps close neighbours roughly, not distances.${share} Lines from a picked dot go to the 5 ${unit}s the embedding model finds most similar: a long line means the map has put similar ${unit}s apart.</p><p class="small">${esc(`The ${plural(count, unit)} are laid out with UMAP (uniform manifold approximation and projection; McInnes, Healy and Melville 2018) from the embedding model’s numbers: ${settingsLine(count)}. The fixed seed produces the same picture each time for the same file and model. The few dots that UMAP places far outside the rest are pulled in to an outer band, so the rest has room. It is made on this computer; none of your data is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
+  return `<details class="howMap"><summary>How is the map made?</summary><p class="small">Similar ${unit}s are placed near each other, but a flat map cannot keep every similarity: some near dots are not similar, and some similar ${unit}s lie far apart.${share} The colours are not taken from the map: they come from the similarity itself (cosine similarity of the embeddings: very similar from ${verySimilar}, similar from ${similar} or where a sentence matches, loosely similar from ${loose}). Gaps, and how big a clump looks, mean little.</p><p class="small">${esc(`The ${plural(count, unit)} are laid out with t-SNE (t-distributed stochastic neighbour embedding; van der Maaten and Hinton 2008) from the embedding model’s numbers: ${settingsLine(count)}. The same file and model produce the same picture each time. It is made on this computer; none of your data is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
 }
 
-function closestList(ws, source, picked, positions) {
-  const closest = source.closest(picked);
-  if (closest === null) {
-    return '<p class="small">The most similar answers are hidden while you code blind, as they are beside the answer. Show them there first if you want the lines.</p>';
+// The answers similar to the picked one; while they are hidden, the button
+// that shows them stands in their place.
+function similarHtml(ws, source, similar) {
+  if (similar) {
+    const fromNowOn = source.oneOnly() ? '<button type="button" class="btn small show" id="mapShowAll" data-focus="mapShowAll">Show from now on</button>' : '';
+    return fromNowOn + similarListHtml(ws, source, similar, ws.mapNearShown);
   }
-  const items = closest.map(([j, similarity], k) => {
-    const far = farOnMap(positions, picked, j);
-    return `<li><button class="mapNear" data-pick="${j}" data-focus="near-${k}"><b>${k + 1}</b>
-      <span><span class="t">${source.textHtml(j)}</span>
-      <span class="small">${ws.corpus.closenessLabel(similarity)} · ${esc(source.meta(j))}</span>
-      ${far ? '<span class="tag far">far apart on the map</span>' : ''}</span></button></li>`;
-  }).join('');
-  return `<h3>The ${closest.length} most similar from other students</h3>${source.among ? `<p class="small">Among ${source.among}.</p>` : ''}<ol class="mapNearList">${items}</ol>`;
+  if (!source.mayShow) return '<p class="small">Hidden while you code the reliability sample, so that you and your partner both code from the codebook alone.</p>';
+  return '<button type="button" class="btn small show" id="mapShowSimilar" data-focus="mapShowSimilar">Show similar answers</button>';
 }
 
-function answerPanel(ws, source, positions, set) {
+function answerPanel(ws, source, set, similar) {
   const picked = ws.mapPicked;
   // Not "the list": on this panel that is the List view.
-  const from = set?.kind === 'search' ? 'your search' : `“${set?.name}”`;
-  const back = set ? `<button type="button" class="btn small go back" id="mapToSet" data-focus="mapToSet">Back to ${esc(from)}</button>` : '';
-  return `${back}<div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
-      <p class="t">${source.textHtml(picked)}</p>${source.sets ? codesHtml(ws, picked, set) : ''}
+  const to = !set ? `all ${source.unit}s` : set.kind === 'search' ? 'your search' : `“${set.name}”`;
+  return `<button type="button" class="btn small go back" id="mapUnpick" data-focus="mapUnpick">Back to ${esc(to)}</button>
+    <div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
+      <p class="t">${source.textHtml(picked, similar ? picked : undefined)}</p>${source.sets ? codesHtml(ws, picked, set) : ''}
       <button class="btn go" id="mapOpen" data-focus="mapOpen">Open in the list</button></div>
-    ${closestList(ws, source, picked, positions)}`;
+    ${similarHtml(ws, source, similar)}`;
+}
+
+// The answer being read, ringed on the map: pressing it picks it.
+function currentHtml(source) {
+  const { current } = source;
+  return `<h3>The ${source.unit} you are reading</h3><div class="mapNearList"><button type="button" class="mapNear whole" data-pick="${current}" data-focus="mapCurrent"><span><span class="t">${source.textHtml(current)}</span><span class="small">${esc(source.meta(current))}</span></span></button></div>`;
 }
 
 function helpHtml(ws, source) {
   const group = groupWords(ws.project.method);
   const sets = source.sets ? ws.project.words` An answer can have codes in several ${group.many}, and a ${group.one} whose answers are spread over the map is no weaker than one whose answers lie close together.` : '';
-  return `<p data-help="Map">A picked dot shows lines to the ${source.unit}s the embedding model finds most similar.${sets} Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
+  return `<p data-help="Map">Press a dot, and the others are coloured by how similar the embedding model finds them: the darker, the more similar.${sets} Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
 }
 
 // One panel, in three states: a picked answer, a set's answers, or the ways
 // in above the answer being read.
-function sidePanel(ws, source, positions, set) {
-  const picked = ws.mapPicked !== null;
-  if (set && !picked) return setHtml(ws, source, set) + helpHtml(ws, source);
-  const ways = source.sets && !set ? waysInHtml(ws) : '';
-  return ways + answerPanel(ws, source, positions, set) + helpHtml(ws, source);
+function sidePanel(ws, source, set, similar) {
+  if (ws.mapPicked !== null) return answerPanel(ws, source, set, similar) + helpHtml(ws, source);
+  if (set) return setHtml(ws, source, set) + helpHtml(ws, source);
+  return (source.sets ? waysInHtml(ws) : '') + currentHtml(source) + helpHtml(ws, source);
 }
 
 function waitingHtml(text) {
@@ -158,6 +166,7 @@ export function renderReadingMap(body, ws, source) {
       <div class="mapBox" id="mapBox">
         <canvas id="mapCanvas" tabindex="0" data-focus="mapCanvas" aria-describedby="mapSay"
           aria-label="Map of all ${plural(source.count, unit)}. This is a picture: every ${unit} is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list."></canvas>
+        <div class="mapTip" id="mapTip" aria-hidden="true" hidden></div>
         <div id="mapState"></div>
       </div>
       <aside class="mapSide" id="mapSide" aria-live="polite"></aside>
@@ -190,8 +199,8 @@ function drawWhenMounted(body, ws, source, request, layout) {
   if (!canvas?.isConnected) return;
   $('#mapState', body).innerHTML = '';
   if (recordMap(ws.project.history, request, layout.kept)) ws.save();
-  $('#mapCaption', body).innerHTML = captionHtml(source.unit, source.count, layout.kept);
-  $('#mapHonest', body).textContent = honestLine(source.unit, layout.kept);
+  $('#mapCaption', body).innerHTML = captionHtml(source.unit, source.count, layout.kept, ws.corpus.scale);
+  $('#mapHonest', body).textContent = honestLine(source.unit, layout.alike);
   new ReadingMap(body, ws, source, layout.positions).start();
 }
 
@@ -201,12 +210,27 @@ class ReadingMap {
     Object.assign(this, { body, ws, source, positions });
     this.canvas = $('#mapCanvas', body);
     this.dots = [];
+    this.similar = null; // to the picked answer, while they may show
+  }
+
+  // Every change of what is picked goes through here, so that the colours
+  // always belong to the answer in the panel.
+  setPicked(i) {
+    this.ws.mapPicked = i;
+    this.ws.mapNearShown = FOUND_PAGE;
+    this.findSimilar();
+  }
+
+  findSimilar() {
+    const picked = this.ws.mapPicked;
+    const ranked = picked === null ? null : this.source.ranked(picked);
+    this.similar = ranked && new SimilarTo(picked, ranked, this.ws.corpus.scale, (i) => this.source.sentenceMatches(i, picked));
   }
 
   start() {
     this.set = this.source.sets ? shownSet(this.ws) : null;
-    if (this.ws.mapPicked === undefined) this.ws.mapPicked = this.set ? null : this.source.current;
-    if (this.ws.mapPicked === null && !this.set) this.ws.mapPicked = this.source.current; // the set is gone
+    if (this.ws.mapPicked === undefined) this.ws.mapPicked = null;
+    this.findSimilar();
     this.draw();
     this.side();
     this.canvas.onclick = (event) => this.pickAt(event);
@@ -228,13 +252,8 @@ class ReadingMap {
     this.dots = placeDots(this.positions, width, height, PAD);
     drawDots(g, this.dots, (i) => this.look(i));
     const picked = this.ws.mapPicked;
-    if (picked === null) {
-      drawPicked(g, this.dots, this.source.current, []);
-      drawHover(g, this.dots[this.hover]);
-      return;
-    }
-    const closest = this.source.closest(picked) ?? [];
-    drawPicked(g, this.dots, picked, closest.map(([j]) => j));
+    if (picked === null) drawCurrent(g, this.dots[this.source.current]);
+    else drawPicked(g, this.dots[picked]);
     if (this.hover !== picked) drawHover(g, this.dots[this.hover]);
   }
 
@@ -248,6 +267,7 @@ class ReadingMap {
   }
 
   look(i) {
+    if (this.similar) return this.similar.look(i) ?? { kind: this.source.outside(i) ? 'outside' : 'other' };
     if (!this.set) return this.source.look(i);
     return this.set.has.has(i) ? { kind: 'marked', fill: cssVar(this.set.colour) } : { kind: this.set.searched?.(i) === false ? 'outside' : 'faint' };
   }
@@ -259,7 +279,22 @@ class ReadingMap {
       i = dotAt(this.dots, event.clientX - box.left, event.clientY - box.top);
     }
     this.canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
+    if (i === this.hover) return;
     this.ring(i);
+    this.showTip(i);
+    for (const row of $$('[data-dot]', this.body)) row.classList.toggle('pointed', Number(row.dataset.dot) === i);
+  }
+
+  // The words of the dot under the pointer, beside it.
+  showTip(i) {
+    const tip = $('#mapTip', this.body);
+    const { mapPicked: picked } = this.ws;
+    tip.hidden = i < 0 || i === picked;
+    if (tip.hidden) return;
+    tip.innerHTML = tipHtml(this.ws, this.source, i, this.similar);
+    const { left, top } = tipPlace(this.dots[i], this.dots[picked], { width: tip.offsetWidth, height: tip.offsetHeight }, { width: this.canvas.clientWidth, height: this.canvas.clientHeight });
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
   }
 
   ring(i) {
@@ -271,12 +306,18 @@ class ReadingMap {
   side() {
     const side = $('#mapSide', this.body);
     side.setAttribute('aria-live', this.set ? 'off' : 'polite'); // a set says its own count
-    side.innerHTML = sidePanel(this.ws, this.source, this.positions, this.set);
-    $('#mapLegend', this.body).innerHTML = legendHtml(this.source, this.set);
+    side.innerHTML = sidePanel(this.ws, this.source, this.set, this.similar);
+    $('#mapLegend', this.body).innerHTML = legendHtml(this.source, this.set, this.similar);
     $('#mapOpen', side)?.addEventListener('click', () => this.open());
-    $('#mapToSet', side)?.addEventListener('click', () => this.backToSet());
+    $('#mapUnpick', side)?.addEventListener('click', () => this.unpick());
+    $('#mapShowSimilar', side)?.addEventListener('click', () => this.showSimilar());
+    $('#mapShowAll', side)?.addEventListener('click', () => { this.source.showAll(); this.redrawSide('mapOpen'); });
     for (const b of $$('[data-pick]', side)) b.onclick = () => this.pick(Number(b.dataset.pick), { focusMap: false });
-    if (this.source.sets) wireSetPanel(side, this.ws, { choose: (set, focus) => this.choose(set, focus), redraw: (focus) => this.redrawSide(focus), ring: (i) => this.ring(i) });
+    if (this.source.sets) wireSetPanel(side, this.ws, { choose: (set, focus) => this.choose(set, focus), redraw: (focus) => this.redrawSide(focus) });
+    wireRows(side, (i) => this.ring(i));
+    // The same button as under a set's answers, wired there just above.
+    const more = this.similar && $('#moreFound', side);
+    if (more) more.onclick = () => this.showMore();
   }
 
   // Draws the panel again where it stands: the same place in the list, and
@@ -299,7 +340,7 @@ class ReadingMap {
     if (!this.canvas.isConnected) return;
     this.ws.mapSet = set;
     this.set = shownSet(this.ws);
-    this.ws.mapPicked = this.set ? null : this.source.current;
+    this.setPicked(null);
     this.hover = -1;
     this.draw();
     this.side();
@@ -307,24 +348,40 @@ class ReadingMap {
     this.focusOn(focus);
   }
 
-  backToSet() {
+  // From one answer back to the set it was picked from, or to all answers.
+  unpick() {
     const { mapPicked: picked } = this.ws;
-    this.ws.mapPicked = null;
+    this.setPicked(null);
     this.draw();
     this.side();
     const side = $('#mapSide', this.body);
-    side.scrollTop = this.setTop ?? 0;
-    ($(`[data-pick="${picked}"]`, side) ?? $('#mapSetClose', side))?.focus({ preventScroll: true });
+    side.scrollTop = this.panelTop ?? 0;
+    ($(`[data-pick="${picked}"]`, side) ?? $('#mapSetClose', side) ?? this.canvas).focus({ preventScroll: true });
+  }
+
+  // Asked for while coding blind: for this answer only, as in the list.
+  showSimilar() {
+    this.source.showFor(this.ws.mapPicked);
+    this.findSimilar();
+    this.draw();
+    this.redrawSide(this.similar.list.length ? 'near-0' : 'mapOpen');
+  }
+
+  showMore() {
+    const from = this.ws.mapNearShown;
+    this.ws.mapNearShown += FOUND_PAGE;
+    this.redrawSide(`near-${from}`);
   }
 
   pick(i, { focusMap = true } = {}) {
     const side = $('#mapSide', this.body);
-    if (this.set && this.ws.mapPicked === null) this.setTop = side.scrollTop;
-    this.ws.mapPicked = i;
+    if (this.ws.mapPicked === null) this.panelTop = side.scrollTop;
+    this.setPicked(i);
+    this.showTip(-1);
     this.draw();
     this.side();
     side.scrollTop = 0;
-    $('#mapSay', this.body).textContent = `${this.source.meta(i)}. ${this.source.closest(i) === null ? '' : 'Its most similar answers are listed beside the map.'}`;
+    $('#mapSay', this.body).textContent = `${this.source.meta(i)}. ${this.similar ? 'Its similar answers are listed beside the map.' : ''}`;
     if (focusMap) this.canvas.focus({ preventScroll: true });
     else $('#mapOpen', side).focus({ preventScroll: true });
   }
@@ -333,6 +390,7 @@ class ReadingMap {
     const box = this.canvas.getBoundingClientRect();
     const i = dotAt(this.dots, event.clientX - box.left, event.clientY - box.top);
     if (i >= 0) this.pick(i);
+    else if (this.ws.mapPicked !== null) this.unpick();
   }
 
   open() {

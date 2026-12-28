@@ -1,5 +1,4 @@
-// Drawing the whole map on a canvas (epic G): dots, the lines from a picked
-// dot to its closest answers, and (for view C, epic H8) grey dashed
+// Drawing the whole map on a canvas (epic G): dots, the picked one, and (for view C, epic H8) grey dashed
 // outlines. A canvas keeps 5,000 dots fast on weak laptops; everything the
 // picture says is also said in words beside it.
 import { cssVar } from '../ui/dom.js';
@@ -63,57 +62,55 @@ export function prepare(canvas) {
 const MARK = 1.8; // times the radius of a plain dot
 const SMALL_MARK = 1.35;
 
-// look(i): { kind: 'unread' | 'read' | 'marked' | 'faint' | 'outside', fill?, small? }.
+// look(i): { kind: 'unread' | 'read' | 'marked' | 'other' | 'faint' | 'outside', fill?, small?, edge?, size?, layer? }.
 // 'marked' dots are bigger, filled with fill (a theme's colour or the
 // highlighter) and edged in ink; 'faint' dots are the other groups in a
 // small multiple (view B), or the answers outside the set that is shown.
 // 'outside' dots were not searched: a faint ring, so that they are not taken
 // for answers the search passed over.
+// 'other' dots are the answers beside the ones in colour, still to be seen.
 // small: a marked dot that is no bigger than it has to be, where many are.
+// edge, size: a marked dot's own edge and size; layer: higher lies on top.
 export function drawDots(g, dots, look, { radius = 2.6 } = {}) {
   const ink = cssVar('--ink');
   const pencil = cssVar('--pencil');
   const faint = cssVar('--line');
+  const other = cssVar('--edge');
   const marked = [];
   dots.forEach((d, i) => {
-    const { kind, fill, small } = look(i);
-    if (kind === 'marked') { marked.push([d, fill, small ? SMALL_MARK : MARK]); return; }
+    const { kind, fill, small, edge = ink, size = small ? SMALL_MARK : MARK, layer = 0 } = look(i);
+    if (kind === 'marked') { marked.push({ d, fill, edge, size, layer }); return; }
     g.beginPath();
     g.arc(d.x, d.y, radius, 0, Math.PI * 2);
     if (kind === 'unread' || kind === 'outside') { g.strokeStyle = kind === 'unread' ? pencil : faint; g.lineWidth = 1; g.stroke(); }
-    else { g.fillStyle = kind === 'faint' ? faint : ink; g.fill(); }
+    else { g.fillStyle = { faint, other }[kind] ?? ink; g.fill(); }
   });
   // Marked dots go on top, so a theme is never hidden under other dots.
-  for (const [d, fill, size] of marked) {
+  for (const { d, fill, edge, size } of marked.sort((a, b) => a.layer - b.layer)) {
     g.beginPath();
     g.arc(d.x, d.y, radius * size, 0, Math.PI * 2);
     g.fillStyle = fill;
     g.fill();
-    g.strokeStyle = ink;
+    g.strokeStyle = edge;
     g.lineWidth = 1;
     g.stroke();
   }
 }
 
-// Lines from the picked dot to its closest answers, numbered 1 to 5 as in
-// the list beside the map, and a ring round the picked dot.
-export function drawPicked(g, dots, picked, closest) {
-  const ink = cssVar('--ink');
-  const paper = cssVar('--paper');
-  const from = dots[picked];
-  g.font = '600 12px Figtree, system-ui, sans-serif';
-  closest.forEach((j, k) => {
-    const to = dots[j];
-    g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(to.x, to.y);
-    g.strokeStyle = ink; g.lineWidth = 1.25; g.stroke();
-    g.beginPath(); g.arc(to.x, to.y, 6, 0, Math.PI * 2); g.lineWidth = 1.5; g.stroke();
-    const tx = to.x + 8;
-    const ty = to.y - 8;
-    g.fillStyle = paper; g.fillRect(tx - 2, ty - 11, 12, 14);
-    g.fillStyle = ink; g.fillText(String(k + 1), tx, ty);
-  });
-  ringAt(g, from, 9, 2);
+// The picked dot: solid ink with a rim of paper, so that the dots close
+// round it stay in view. A ring round it hid the nearest ones (28 Dec 2026).
+export function drawPicked(g, dot) {
+  g.beginPath();
+  g.arc(dot.x, dot.y, 5.5, 0, Math.PI * 2);
+  g.fillStyle = cssVar('--ink');
+  g.fill();
+  g.strokeStyle = cssVar('--paper');
+  g.lineWidth = 1;
+  g.stroke();
 }
+
+// The answer being read, on the map of all answers.
+export const drawCurrent = (g, dot) => ringAt(g, dot, 9, 2);
 
 // Design round 71 (Lane D, the map): the dot a press would pick, under
 // the pointer, gets a thin ring, so a 5 px dot is a target you can see.

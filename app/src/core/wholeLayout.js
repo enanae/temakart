@@ -1,86 +1,34 @@
-// Epic G1: one flat map of every answer. UMAP (uniform manifold
-// approximation and projection, McInnes et al. 2018) places each
+// Epic G1: one flat map of every answer. t-SNE (core/tsne.js) places each
 // answer so that answers the embedding model finds similar sit close
-// together. A flat map cannot keep every distance of the model's 384
+// together. A flat map cannot keep every distance of the model's hundreds of
 // dimensions, so it keeps close neighbours roughly and says how well
-// (keptShare). Distances between far-apart parts and the size of a clump
+// (alikeShare). Distances between far-apart parts and the size of a clump
 // mean little (G6).
 //
-// The random choices inside UMAP come from a seeded generator, so the same
-// vectors and settings give the same picture every time (two coders see the
-// same map). Runs in the map worker, never on the page itself.
-import { UMAP } from 'umap-js';
+// Until 28 Dec 2026 the map was laid out with UMAP. Measured then, on the
+// made-up files, how many of a dot's 5 nearest dots are also among its 5 most
+// similar answers: survey 25% with UMAP, 43% with t-SNE; interviews 47% and
+// 64%. t-SNE was also as fast, spreads the dots evenly, so none has to be
+// pulled in from far outside, and starts from no random numbers, so the same
+// answers and model give the same picture (two coders see the same map).
+// Runs in the map worker, never on the page itself.
+import { spreadDots } from './spreadDots.js';
+import { PERPLEXITY, stepsFor, tsne } from './tsne.js';
 
-// Bump version when anything here changes the picture: kept layouts made
-// with another version are not used.
-export const LAYOUT = Object.freeze({
-  version: 1,
-  method: 'UMAP',
-  library: 'umap-js 1.4.0',
-  neighbours: 15,
-  minDist: 0.1,
-  seed: 42,
-});
-
-// Fewer passes for big files keeps 5,000 answers under 30 s on a 2-core
-// laptop; the Python UMAP library makes the same trade (500 below 10,000).
-const MANY = 2000;
-export const epochsFor = (n) => (n > MANY ? 200 : 500);
+// Bump version when anything here or in tsne.js or spreadDots.js changes the picture: kept
+// layouts made with another version are not used.
+export const LAYOUT = Object.freeze({ version: 2, method: 't-SNE' });
 
 // The map's own settings, in plain words for the audit trail.
 export function settingsLine(n) {
-  return `${LAYOUT.method} (${LAYOUT.library}), ${LAYOUT.neighbours} neighbours, minimum distance ${LAYOUT.minDist}, ${epochsFor(n)} epochs, seed ${LAYOUT.seed}, cosine distance`;
+  return `${LAYOUT.method}, perplexity ${PERPLEXITY}, ${stepsFor(n)} steps, started from the first two principal components, cosine distance; overlapping dots moved apart`;
 }
 
-// Mulberry32: a small seeded random number generator, 0 <= x < 1.
-export function seeded(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// Vectors come normalised from the model, so 1 - dot product is the
-// cosine distance.
-function cosineDistance(a, b) {
+// Vectors come normalised from the model, so the dot product is the cosine.
+function cosine(a, b) {
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
-  return 1 - sum;
-}
-
-// UMAP can leave small, separate groups (near-identical answers, such as
-// "I don't know") far from the rest; scaled as they are, everything else
-// would be squeezed into a corner. So dots further from the middle than
-// three quarters of all dots are pulled in along their own direction into
-// an outer band, keeping their order. Backlog 7.4 (9 Dec): on the made-up
-// interviews more than a tenth of the answers sit in such islands (near-
-// identical short answers stack up), so a 90% radius took the islands in
-// and the main cloud used a third of the map's width. UMAP's distances
-// between far groups carry little meaning (McInnes et al. 2018),
-// so pulling them in loses nothing true. points: [[x, y]]; returns new points.
-const MOST = 0.75;
-const BAND = 0.35; // the outer band, as a share of the radius that holds most dots
-
-function quantile(sorted, q) {
-  return sorted[Math.round(q * (sorted.length - 1))];
-}
-
-export function pullInStragglers(points) {
-  const median = (k) => quantile(points.map((p) => p[k]).sort((a, b) => a - b), 0.5);
-  const [cx, cy] = [median(0), median(1)];
-  const gaps = points.map(([x, y]) => Math.hypot(x - cx, y - cy));
-  const radius = quantile([...gaps].sort((a, b) => a - b), MOST);
-  if (!radius) return points;
-  return points.map(([x, y], i) => {
-    const gap = gaps[i];
-    if (gap <= radius) return [x, y];
-    const pulled = radius * (1 + BAND * (1 - Math.exp(-(gap - radius) / radius)));
-    return [cx + ((x - cx) / gap) * pulled, cy + ((y - cy) / gap) * pulled];
-  });
+  return sum;
 }
 
 // Scales points into the unit square inside a thin margin, keeping their
@@ -105,32 +53,39 @@ export function fitSquare(points) {
   return out;
 }
 
-// Too few answers for UMAP: put them on a line, in order.
-function tinyLayout(n) {
-  return Array.from({ length: n }, (_, i) => [i, 0]);
+// Too few answers for a map: put them on a line, in order.
+const FEWEST = 4;
+const onALine = (n) => Array.from({ length: n }, (_, i) => [i, 0]);
+
+// A long, narrow map leaves half the picture empty and its dots crowded, so
+// it is widened until one side is at most this many times the other. The
+// directions of a t-SNE map mean nothing, and neighbours stay neighbours
+// (kept share within 0.015 on both made-up files).
+const LONGEST_SIDE = 1.3;
+
+function widened(points) {
+  const extent = (axis) => Math.max(...points.map((p) => p[axis])) - Math.min(...points.map((p) => p[axis])) || 1;
+  const ratio = extent(0) / extent(1);
+  const across = Math.max(1, 1 / (ratio * LONGEST_SIDE));
+  const down = Math.max(1, ratio / LONGEST_SIDE);
+  return points.map(([x, y]) => [x * across, y * down]);
 }
 
+// How far apart two dots are kept, as a share of the map's side: about a
+// dot's width on a laptop, less in a larger file. Any wider, and dots pushed
+// out of a dense clump end up beside answers they are not similar to
+// (measured on 1,195 answers).
+const DOT_GAP = 0.0145;
+const FULL_MAP = 0.3;
+const gapFor = (n) => Math.min(DOT_GAP, FULL_MAP / Math.sqrt(n));
+
 // vectors: one array of numbers per answer. onProgress(done, total) is
-// called during the passes. Returns positions as fitSquare does.
+// called on the way. Returns positions as fitSquare does.
 export function layOut(vectors, { onProgress = () => {} } = {}) {
   const n = vectors.length;
-  if (n < 4) return fitSquare(tinyLayout(n));
-  const umap = new UMAP({
-    nComponents: 2,
-    nNeighbors: Math.min(LAYOUT.neighbours, n - 1),
-    minDist: LAYOUT.minDist,
-    nEpochs: epochsFor(n),
-    random: seeded(LAYOUT.seed),
-    distanceFn: cosineDistance,
-  });
-  const total = umap.initializeFit(vectors);
-  const every = Math.max(1, Math.round(total / 50));
-  for (let epoch = 0; epoch < total; epoch++) {
-    umap.step();
-    if (epoch % every === 0) onProgress(epoch, total);
-  }
-  onProgress(total, total);
-  return fitSquare(pullInStragglers(umap.getEmbedding()));
+  if (n < FEWEST) return fitSquare(onALine(n));
+  const spread = spreadDots(fitSquare(widened(tsne(vectors, { onProgress }))), gapFor(n));
+  return fitSquare(Array.from({ length: n }, (_, i) => [spread[2 * i], spread[2 * i + 1]]));
 }
 
 const squaredGap = (pos, i, j) => (pos[2 * i] - pos[2 * j]) ** 2 + (pos[2 * i + 1] - pos[2 * j + 1]) ** 2;
@@ -152,16 +107,6 @@ export function mapNearest(pos, i, k, skip = (j) => j === i) {
   return top.map(([j]) => j);
 }
 
-// Is answer j far from answer i on the map? Far means more than a tenth of
-// all dots sit closer to i than j does (the rule from the sketch).
-export function farOnMap(pos, i, j) {
-  const n = pos.length / 2;
-  const gap = squaredGap(pos, i, j);
-  let closer = 0;
-  for (let q = 0; q < n; q++) if (q !== i && squaredGap(pos, i, q) < gap) closer++;
-  return closer > n / 10;
-}
-
 // The model's k closest answers from other students, for each answer:
 // [[index]], closest first. Used when no neighbour lists exist yet (whole
 // answers on the coding screen).
@@ -170,7 +115,7 @@ export function trueNearest(vectors, owners, k = 5) {
     const top = [];
     vectors.forEach((w, j) => {
       if (owners[j] === owners[i]) return;
-      const score = 1 - cosineDistance(v, w);
+      const score = cosine(v, w);
       if (top.length === k && score <= top[k - 1][1]) return;
       let at = top.length;
       while (at > 0 && top[at - 1][1] < score) at--;
@@ -197,4 +142,23 @@ export function keptShare(pos, trueNearest, owners, k = 5) {
     total += wanted.length;
   });
   return total ? hits / total : null;
+}
+
+// How often two dots that lie side by side are similar answers: of each
+// dot's k nearest dots from other students, the share whose similarity is
+// `similar` or more (the model's own limit, core/closeness.js). It answers
+// what a person asks of the map, "are these two alike?"; keptShare answers
+// the reverse. Returns a number 0..1, or null with nothing to count.
+export const SIDE_BY_SIDE = 10;
+
+export function alikeShare(pos, vectors, owners, similar, k = SIDE_BY_SIDE) {
+  let alike = 0;
+  let total = 0;
+  vectors.forEach((vector, i) => {
+    for (const j of mapNearest(pos, i, k, (other) => owners[other] === owners[i])) {
+      total++;
+      if (cosine(vector, vectors[j]) >= similar) alike++;
+    }
+  });
+  return total ? alike / total : null;
 }

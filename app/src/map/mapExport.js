@@ -7,6 +7,7 @@
 import { cssVar } from '../ui/dom.js';
 import { placeDots, drawDots } from './mapCanvas.js';
 import { answerMapRequest } from './wholeMap.js';
+import { settingsLine } from '../core/wholeLayout.js';
 import { groupWords } from '../core/methods.js';
 
 
@@ -52,7 +53,7 @@ function writeLines(g, lines, x, y, font = FONT) {
   return y + lines.length * LINE;
 }
 
-const captionOf = ({ modelId, kept }) => `Each dot is one answer, placed by the embedding model ${modelId} with UMAP (15 neighbours, minimum distance 0.1, seed 42). Dots close together have similar embeddings.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
+const captionOf = ({ modelId, kept, count }) => `Each dot is one answer, placed by the embedding model ${modelId} with ${settingsLine(count)}. Dots close together have similar embeddings.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
 
 // The whole map, coloured by the first category of each answer's codes.
 // legend: [{ name, colour }] with the names as shown (placeholders in).
@@ -93,7 +94,7 @@ export function mapPicture(ws, context, layout) {
     g.fillRect(0, 0, canvas.width, canvas.height);
     const y = paint();
     g.font = FONT;
-    writeLines(g, wrap(g, captionOf({ modelId: context.draftFacts.modelId, kept: layout.kept }), SIZE - PAD * 2), PAD, y + LINE);
+    writeLines(g, wrap(g, captionOf({ modelId: context.draftFacts.modelId, kept: layout.kept, count: layout.positions.length / 2 }), SIZE - PAD * 2), PAD, y + LINE);
   };
   const categories = project.categories.categories;
   const legend = categories.map((c) => ({ name: own(c.name), colour: c.colour }));
