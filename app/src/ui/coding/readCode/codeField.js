@@ -4,10 +4,11 @@ import { $ } from '../../dom.js';
 import { attachCodeSuggest } from '../../codeSuggest.js';
 import { asksBeforeAdding, askBeforeAdding } from '../newCodeQuestion.js';
 import { scrollAnswerBox } from './answerBox.js';
-import { sentenceAfter } from './chosenPart.js';
 import { codeMeaning } from './codeBeside.js';
-import { drawTypedQuestion, forgetTyped, goOnAndDraw, keepTyped, moveKeyWords, onlyMoveKeys, typedHere } from './typedCode.js';
-import { waitsForPart } from './unitFirst.js';
+import { askWhichPart, drawTypedQuestion, forgetTyped, goOnAndDraw, keepTyped, moveKeyWords, onlyMoveKeys, typedHere, whichPartAnswered } from './typedCode.js';
+import { FIRST_CHOOSE, waitsForPart } from './unitFirst.js';
+import { showCodePlaceholder } from './chosenPart.js';
+import { wordsForCode } from '../meaningUnitsView.js';
 
 // openNext(): opens the next answer. Returns what Shift+Enter does once the
 // code is applied, for the other fields of the answer.
@@ -32,7 +33,6 @@ export function wireCodeField(body, ws, { openNext }) {
 
   // Why what is typed is not applied yet, or null.
   const reasonToWait = () => {
-    if (waitsForPart(ws)) return 'Click a sentence or select the words first, or choose Whole answer.';
     if (!onlyMoveKeys(ws, field.value) || askedAbout === field.value) return null;
     askedAbout = field.value;
     return ws.project.words(moveKeyWords(field.value));
@@ -41,8 +41,14 @@ export function wireCodeField(body, ws, { openNext }) {
   // Returns whether the code was added. draw: false when the next answer opens at once.
   const apply = ({ draw = true } = {}) => {
     if (outsideFixedCodebook()) return false;
+    if (waitsForPart(ws)) {
+      if (field.value.trim()) askWhichPart(ws);
+      else errorLine.textContent = `${FIRST_CHOOSE}.`;
+      return false;
+    }
     const wait = reasonToWait();
     if (wait) { errorLine.textContent = wait; return false; }
+    if (!field.value.trim()) field.value = wordsForCode(ws); // as its placeholder says
     const part = ws.chosen;
     const typed = field.value;
     forgetTyped(ws); // before the screen is drawn with the code on the answer
@@ -50,7 +56,7 @@ export function wireCodeField(body, ws, { openNext }) {
     try {
       const { code, added } = part ? ws.codePart(part, field.value, { draw, focus: 'codeField' }) : ws.addCode(field.value, { draw });
       const already = part ? `These words already have “${code}”.` : `This answer already has “${code}”.`;
-      ws.say(added ? `Coded “${code}”${part ? ' in the part you chose' : ''}.` : already);
+      ws.say(added ? `Coded “${code}”${part ? ' in the chosen part' : ''}.` : already);
       if (!added) stay(already);
       return added;
     } catch (error) {
@@ -59,18 +65,16 @@ export function wireCodeField(body, ws, { openNext }) {
     }
   };
 
-  // After a part of the answer comes the sentence after it, and after the
-  // last one the whole answer; after the whole answer, the next answer.
-  const goOnFrom = (part) => {
-    if (part) { ws.chosen = sentenceAfter(ws, part); ws.focusNext('codeField'); ws.changed(); return; }
-    goOnAndDraw(ws, () => {
-      ws.movingByKey = true;
-      openNext();
-      ws.movingByKey = false;
-    });
-  };
+  // Always the next answer, as the key drawn on Next answer says. It went to
+  // the next sentence from a chosen part (until 28 Dec 2026); ↓ does that.
+  const goOn = () => goOnAndDraw(ws, () => {
+    ws.movingByKey = true;
+    openNext();
+    ws.movingByKey = false;
+  });
 
   field.value = typedHere(ws);
+  field.addEventListener('focus', () => showCodePlaceholder(field, ws));
   attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'), (code) => codeMeaning(ws, code));
   ws.askAboutCodebook = outsideFixedCodebook; // asked again after the computer redraws
   ws.applyTyped = () => apply({ draw: false });
@@ -78,7 +82,14 @@ export function wireCodeField(body, ws, { openNext }) {
     event.preventDefault();
     apply();
   };
-  field.oninput = () => { askedAbout = null; keepTyped(ws, field.value); errorLine.textContent = ''; };
+  field.oninput = () => {
+    askedAbout = null;
+    ws.arrowsChoose = false;
+    whichPartAnswered(ws);
+    keepTyped(ws, field.value);
+    errorLine.textContent = '';
+  };
+  ws.partChosen = () => { whichPartAnswered(ws); ws.arrowsChoose = true; };
   drawTypedQuestion(ws);
   field.onkeydown = (event) => {
     if (scrollAnswerBox(event, body)) return;
@@ -87,9 +98,8 @@ export function wireCodeField(body, ws, { openNext }) {
     if (event.key !== 'Enter' || !event.shiftKey) return;
     event.preventDefault();
     if (event.repeat) return; // a held key opens one answer
-    const part = ws.chosen;
     if (field.value.trim() && !apply({ draw: false })) return;
-    goOnFrom(part);
+    goOn();
   };
-  return () => goOnFrom(ws.chosen);
+  return goOn;
 }

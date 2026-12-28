@@ -1692,10 +1692,11 @@ No answers coded yet.…	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQD
 A to Z ·	plain: how the list of initial codes is ordered while student counts are off (Charmaz 2014: frequency does not choose the focused codes)
 Does the answer fit?	plain: screen reader name for the choices on one answer in Reviewing themes, as the blind check's question (line “Does this answer fit “…”?”)
 Code for the chosen part of the answer	guide (Code, Part of an answer); screen reader name of the code field while a part is chosen (plan 5 week 3)
-Part of the answer	guide (Part of an answer): the code field's second choice (plan 5 week 3, option A of the design walk)
-What to code	plain: screen reader name of the two choices at the code field (plan 5 week 3)
+Code the whole answer	guide (Applying a code; Part of an answer; “Whole answer” alone was read as showing more of the answer, 28 Dec)
+Relevant …	field: relevant text is marked first, then coded (Hsieh and Shannon 2005); the key follows
+Shift+Enter	plain: the name of the keys
+Shift+Enter or ↓	plain: the names of the keys
 Add a code for these words	guide (Code)
-Select the words in the answer	plain: what to do where the answer has one sentence (plan 5 week 3)
 From the export check: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004)
 Check … in De-identify	guide (De-identify): the way from a quote with words nobody has checked (plan 5 week 3)
 Coded segment	guide (Coded segment)
@@ -1733,7 +1734,6 @@ Go on without comparing	plain: the way past a step's warning, as the other “Go
 Groups	plain: background groups of students, as on Compare groups
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
 Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
-Click a sentence, or press ↓	plain: the two ways to choose a part of the answer (WCAG 2.1.1: every action by keyboard too)
 Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
 Memos on it	plain: as “Memos on this code”; the theme’s name stands just above
 Letters	plain: names the row that explains the letters in the saved framework matrix
@@ -1970,5 +1970,5 @@ Go through the … left	field: going through the answers again after the codes c
 Remove “…” from the … with a new code	software: Uncode (NVivo), Remove code (ATLAS.ti); says from which answers (28 Dec 2026)
 Look at … again	field: going back to earlier answers after a new code (Glaser and Strauss 1967); as “Look at … answers again”
 Apply it and go on	plain: “apply” as in Apply code (guide), “go on” as in “Go on without it”; on a code typed and not applied when the person moves on
-Coded “…” in the part you chose	guide (Applying a code)
+Coded “…” in …	guide (Applying a code; names the sentence, so Undo says what it undoes)
 Memo saved	guide (Memos)

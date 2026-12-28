@@ -4,7 +4,8 @@
 // as the person's name, into it.
 //
 // The list opens once you start typing and shows the codes that match. With
-// an empty field, ↓ opens the whole list, for browsing a codebook. ↓ ↑
+// an empty field, ↓ opens the whole list, for browsing a codebook, and so
+// does Alt+↓, also where ↓ has other work (the coding screen). ↓ ↑
 // choose a code, Enter (or Shift+Enter) takes it and then does what the field
 // does with Enter, Esc closes the list, a click takes a code.
 
@@ -199,7 +200,7 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
   // Capture, so these keys reach the list before the field's own keys.
   field.addEventListener('keydown', (event) => {
     const isOpen = !list.hidden;
-    if (event.key === 'ArrowDown' && !event.altKey) {
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
       if (!isOpen) { open(true); if (!list.hidden) { active = 0; mark(); } return; }
       active = (active + 1) % shown.length;

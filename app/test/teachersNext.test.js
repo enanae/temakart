@@ -60,26 +60,24 @@ test('grounded theory: a memo is written in a field in view, and what is not sav
 
 test('Graneheim and Lundman: a longer answer waits for a part, before and after coding one; a short one opens whole', async () => {
   const { $, ws, project } = await codingScreen({ method: { id: 'qca', kind: 'graneheim' }, answers, step: 'Meaning units and coding' });
-  const pressed = (what) => $(`[data-code-what="${what}"]`).getAttribute('aria-pressed') === 'true';
+  const line = () => $('#partWhere').textContent;
   ws.go(0);
   const { id } = ws.answer(0);
-  assert.ok(pressed('part'));
-  assert.ok($('#codeField').readOnly);
+  assert.match(line(), /^First choose a part:/);
   type($('#codeField'), 'språk');
   submit($('#newCode'));
-  assert.match($('#codeError').textContent, /select the words first, or choose Whole answer/);
+  assert.match($('#codeError').textContent, /Which part of the answer is “språk” for/);
   assert.deepEqual(project.codes.codesOf(id), [], 'no code lands on the whole answer unasked');
-  press($('[data-code-what="part"]'));
-  type($('#codeField'), 'språk');
+  press($('.quote [data-s="0"]'));
+  assert.equal($('#codeField').value, 'språk', 'the word waits for the part');
   submit($('#newCode'));
   await settle();
-  assert.equal(project.codes.segmentsOf(id).length, 1);
-  assert.ok(pressed('part'), 'the choice is kept');
+  assert.deepEqual(project.codes.segmentsOf(id).map((part) => part.codes), [['språk']]);
+  assert.match(line(), /^Code for sentence 1 of/, 'the part stays chosen');
   ws.go(1);
-  assert.ok(pressed('whole'), 'two sentences often are one meaning unit');
+  assert.match(line(), /^Code for the whole answer/, 'two sentences often are one meaning unit');
   ws.go(2);
-  press($('[data-code-what="whole"]'));
-  assert.ok(!$('#codeField').readOnly);
+  press($('#codeWhole'));
   type($('#codeField'), 'ordliste');
   submit($('#newCode'));
   await settle();

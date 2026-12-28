@@ -448,12 +448,12 @@ async function applyAgainIfAsked(page, device, seen) {
   await sleep(400);
 }
 
-// Plan 6, week 4: a method that codes meaning units opens a longer answer on
-// "Part of the answer", and its fields wait until a part is chosen. A person
-// presses a sentence first; so does the check.
-const fieldWaits = (page) => page.evaluate(() => Boolean(document.querySelector('#codeField')?.readOnly));
+// A method that codes meaning units waits for a part of a longer answer
+// (plan 6, week 4), and the line above the field says so. A person presses a
+// sentence first; so does the check.
+const partWaits = (page) => page.evaluate(() => /^First choose a part/.test(document.querySelector('#partWhere')?.textContent ?? ''));
 async function choosePartIfAsked(page, seen) {
-  if (!(await fieldWaits(page))) return;
+  if (!(await partWaits(page))) return;
   await page.locator('.answer [data-s], .answerList li[aria-current] [data-s]').filter({ visible: true }).first().click();
   await sleep(300);
   seen.add('a longer answer waits for a part before it is coded');
@@ -538,8 +538,7 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     await checkStill(page, run, screen, next, 'Next answer');
     const focused = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
     const condensing = await page.locator('#condensed-whole').count();
-    const onAnswer = await fieldWaits(page) && await page.evaluate(() => Boolean(document.activeElement?.closest('[data-focus="quote"]')));
-    if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole') && !onAnswer) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
+    if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole')) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
   }
   // Lane A (12 Dec): Page Down from the code field reads on in a long

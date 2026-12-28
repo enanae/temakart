@@ -7,7 +7,7 @@ import { WAYS } from '../../../core/readingWays.js';
 import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
 import { quotesFor } from '../../../core/report.js';
-import { snapToWords } from '../parts.js';
+import { placeWords, snapToWords } from '../parts.js';
 import { forgetTypedFor } from '../readCode/typedCode.js';
 
 export class WorkspaceCoding {
@@ -157,9 +157,8 @@ export class WorkspaceCoding {
     this.reusedCode = isNew ? null : { answerId: place.answerId, code };
     if (isNew) this.joinSplit(code);
     if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);
-    this.chosen = null;
-    this.part = null;
-    this.aboutThisAnswer(`Coded “${code}” in the part you chose`);
+    this.chosen = { answerId: place.answerId, from, to }; // the next code can be for the same words
+    this.aboutThisAnswer(`Coded “${code}” in ${placeWords(answer, [this.chosen])}`);
     if (draw) { this.focusNext(focus); this.changed(); } else this.savedAsChange();
     return { code, added: true };
   }
