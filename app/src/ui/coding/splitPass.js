@@ -32,7 +32,7 @@ function timeWords(ws, ids) {
 const goButton = (words) => `<button type="button" class="btn small go" id="goThroughSplit" data-focus="goThroughSplit">${words}</button>`;
 
 const notBegunHtml = (ws, { all }) => ws.project.words`${goButton(`Go through the ${all.length} answers`)}
-    <p class="small">Needed before you say how many answers hold each idea, not for finding examples. ${timeWords(ws, all)}</p>`;
+    <p class="small">You need this before you say how many answers hold each idea, not for finding examples. ${timeWords(ws, all)}</p>`;
 
 // Not "only the first code": that was read as if they held no other idea
 // (blind sessions, 28 Dec 2026).
@@ -46,12 +46,12 @@ const lateHtml = (ws, state) => madeLate(ws, state).map(({ id, label, ids }) => 
 
 function begunHtml(ws, state) {
   return ws.project.words`<p><b>${state.gone.length} of ${state.all.length} answers gone through:</b> ${goneWords(state)}.</p>${stripHtml(state)}
-    <div class="nav">${goButton(`Go through the ${state.left.length} left`)}<span class="small">${timeWords(ws, state.left)}</span></div>`;
+    <div class="nav">${goButton(`Go through the ${plural(state.left.length, 'answer')} left`)}<span class="small">${timeWords(ws, state.left)}</span></div>`;
 }
 
 function doneHtml(ws, code, state) {
   const both = state.withNew.filter((id) => ws.project.codes.hasCode(id, code)).length;
-  const remove = both ? `<div class="nav"><button type="button" class="btn small away" id="removeSplitSource" data-focus="removeSplitSource">Remove “${esc(code)}” from the ${both} with a new code</button></div>` : '';
+  const remove = both ? `<div class="nav"><button type="button" class="btn small away" id="removeSplitSource" data-focus="removeSplitSource">Remove “${esc(code)}” from the ${plural(both, 'answer')} with a new code</button></div>` : '';
   return ws.project.words`<p><b>All ${state.all.length} answers gone through:</b> ${goneWords(state)}.</p>${stripHtml(state)}${lateHtml(ws, state)}${remove}`;
 }
 

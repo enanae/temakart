@@ -75,7 +75,7 @@ function rowHtml(ws, source, picked, { index }, k) {
 // with none listed yet keeps its heading, so that it is known to be there.
 export function similarListHtml(ws, source, similar, shown = FOUND_PAGE) {
   const { list, picked } = similar;
-  if (!list.length) return '<h3>No answer is similar to this one</h3>';
+  if (!list.length) return '<h3>No similar answers found</h3>';
   let html = `<p class="small">${JUDGE_LINE}</p>`;
   for (const step of similar.steps) {
     const all = list.filter((item) => item.step === step);

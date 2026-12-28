@@ -99,6 +99,13 @@ test('the methods draft counts the themes that draw on several questions', () =>
   assert.match(acrossQuestionsSentence(project), /^1 of the 2 themes draws on answers/);
 });
 
+test('one theme alone is said in the singular', () => {
+  const { project, first } = twoThemes();
+  project.questionOfAnswer = (id) => ({ a1: 'gain', a2: 'hard' })[id];
+  project.categories.top.filter((theme) => theme !== first).forEach((theme) => { theme.codes = []; });
+  assert.equal(acrossQuestionsSentence(project), 'The one theme draws on answers to one question.');
+});
+
 test('an answer has been shown when all of it was in view, or the end of one taller than the list', () => {
   const frame = { top: 0, bottom: 300 };
   assert.equal(isInView({ top: 10, bottom: 90 }, frame), true);

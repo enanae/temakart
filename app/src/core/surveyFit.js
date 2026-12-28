@@ -56,7 +56,8 @@ export function acrossQuestionsSentence(project) {
   const drawn = top.map((theme) => questionsOf(project, theme, project.questionOfAnswer).size).filter(Boolean);
   if (!drawn.length) return '';
   const several = drawn.filter((n) => n > 1).length;
-  const { many } = groupWords(project.method);
+  const { one, many } = groupWords(project.method);
+  if (drawn.length === 1) return `The one ${one} draws on answers to ${several ? 'more than one question' : 'one question'}.`;
   return `${several === drawn.length ? `All ${drawn.length}` : `${several} of the ${drawn.length}`} ${many} ${several === 1 ? 'draws' : 'draw'} on answers to more than one question.`;
 }
 

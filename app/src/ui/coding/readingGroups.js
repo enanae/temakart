@@ -84,7 +84,7 @@ function nextWords({ groups }, at, seen, isAbove) {
   const next = nextToRead(groups, seen, at);
   if (!next) return 'All the answers to this question have been shown.';
   const { size, ids } = groups[at];
-  if (next.group !== at) return `All ${size} here shown. Next: ${groups[next.group].name}`;
+  if (next.group !== at) return `${size === 1 ? 'This answer has been shown.' : `All ${size} of these have been shown.`} Next: ${groups[next.group].name}`;
   return `${size - shownIn(ids, seen)} of these ${size} not shown yet${isAbove(next.id) ? ', further up' : ''}`;
 }
 

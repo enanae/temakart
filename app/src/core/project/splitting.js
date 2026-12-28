@@ -32,7 +32,7 @@ export class ProjectSplitting {
   addBesideCode(source, answerIds, name, isNew) {
     const added = this.placeBeside(source, answerIds, name);
     const to = this.findCode(name);
-    this.history.add(this.words`Split “${source}”: added ${isNew ? this.words('the new code') : this.words('the code')} “${to}” to ${answerWords(added.length)}, still coded “${source}” too`);
+    this.history.add(this.words`Split “${source}”: applied ${isNew ? this.words('the new code') : this.words('the code')} “${to}” to ${answerWords(added.length)}, still coded “${source}” too`);
     return to;
   }
 

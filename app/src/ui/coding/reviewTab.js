@@ -63,7 +63,7 @@ export function reviewThings(ws) {
     const checked = Math.min(total, project.checkedIn(category.id).size);
     // Student counts follow the project's Student counts setting (plan 4, week 3).
     const students = project.countsShown() ? num(ws.categoryStudents(category).size) : '';
-    const spoken = [whole ? '' : `${checked} of ${plural(total, 'answer')} checked`, students && `${students} students`].filter(Boolean).join(', ');
+    const spoken = [whole ? '' : `${checked} of ${plural(total, 'answer')} checked`, students && plural(ws.categoryStudents(category).size, 'student')].filter(Boolean).join(', ');
     return { id: category.id, checked, total, left: whole ? 0 : total - checked, nameHtml: esc(category.name), count: students, spoken, share: whole ? null : [checked, total], colour: category.colour };
   });
 }

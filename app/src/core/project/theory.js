@@ -202,7 +202,7 @@ export class ProjectTheory {
     if (words === (this.questionWordings[question] ?? '')) return false;
     const { [question]: before, ...others } = this.questionWordings;
     this.questionWordings = words ? { ...others, [question]: words } : others;
-    this.history.add(words ? `Wrote what ${name} asked: “${words}”` : `Removed the words of ${name}`, METHOD);
+    this.history.add(words ? `Wrote what ${name} asked: “${words}”` : `Removed what ${name} asked`, METHOD);
     return true;
   }
 
