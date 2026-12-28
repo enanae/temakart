@@ -143,7 +143,7 @@ test('Graneheim and Lundman: words condensed for the whole answer are named when
 const SAVES_ITSELF = {
   'as it is typed': ['codeField', 'pickedCodeField', '${id}', 'card-definition', 'card-rule', 'card-source', 'themeConcept', 'draftText', 'dim-', 'diff-', 'structural-', 'added-', 'why-', 'para-', 'condensate-', 'interpret-', '${key}', '${field}-', 'define-', 'memo-', 'memoText', 'interviewMemo'],
   'when it is left': ['condensed-whole', 'rename-', 'cardCodeField', 'surpriseWhy-', 'surpriseGuess', 'termCalled', 'explainWhy', 'patternWhy', 'prop-', 'pair-', 'researchQuestion', 'selCriterion', 'selAbstraction', 'coderName', 'quoteWhy'],
-  'a search or a setting, not work': ['mapCodeField', 'useCode', 'kwicForm', 'kwicWord', 'answerSearchText', 'paletteField', 'lookWord', 'stopWord', 'ctSeed'],
+  'a search or a setting, not work': ['mapCodeField', 'useCode', 'kwicWord', 'answerSearchText', 'paletteField', 'stopWord', 'ctSeed'],
   'before there is a project': ['expectation', 'label-'],
 };
 const filesIn = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? filesIn(`${folder}/${f.name}`) : f.name.endsWith('.js') ? [`${folder}/${f.name}`] : []));

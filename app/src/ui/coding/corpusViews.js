@@ -21,6 +21,7 @@ import { wordFrequencies, wordsOfStudent } from '../../core/wordCounts.js';
 import { STOP_WORDS, STOP_WORDS_VERSION, SPOKEN_FILLERS } from '../../core/stopWords.js';
 import { corpusToolOn } from '../../core/route.js';
 import { stopWordsFor } from '../../core/corpusTools.js';
+import { keepTyped } from '../typedFields.js';
 
 // Design round 24: a list to look things up in opens on its top 10, with
 // the find field above it, and "Show N more" adds the next ones.
@@ -319,7 +320,7 @@ function oneStudent(ws, texts, out) {
 
 export const findForm = () => `<form class="kwicForms findWord" id="lookUp">
     <label class="small" for="lookWord">Find a word, or the start of one</label>
-    <input class="field" id="lookWord" data-focus="lookWord" autocomplete="off">
+    <input class="field" id="lookWord" data-focus="lookWord" ${keepTyped()} autocomplete="off">
     <button class="btn small show" data-focus="lookGo">Show every use</button>
     <span class="small" role="alert" id="lookError"></span>
   </form>`;

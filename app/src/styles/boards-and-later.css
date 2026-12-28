@@ -574,8 +574,8 @@ body:not(.keysInUse) .paletteOpen{display:none}
 /* An answer cut in a list, and the same answer shown in full (ui/cutText.js). */
 .cutMore{justify-self:start;align-self:start;min-height:28px;padding-block:2px}
 :is(.relateQuote,.propAnswer .quote,.reviewCard .quote).inFull{display:block;overflow:visible}
-/* What was condensed for the whole answer, while a part is chosen: as high empty as filled, so nothing under it moves. */
-.wholeCondensed{display:flex;align-items:center;gap:8px;min-height:32px;margin:0}
+/* What was condensed for the whole answer, while a part is chosen: as high once it is emptied, so nothing under it moves while a person types. */
+.wholeCondensed{display:flex;align-items:center;gap:8px;min-height:36px;margin:0}.wholeCondensed[hidden]{display:none}
 .wholeCondensed > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wholeCondensed .btn{flex:none}
 /* Codes typed and not applied (ui/notApplied.js), in the list of steps and on the Overview. */
 .notApplied{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
