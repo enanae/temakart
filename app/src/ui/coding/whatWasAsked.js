@@ -3,6 +3,7 @@
 // in the words of the survey once; they then stand beside the answers
 // everywhere (corpus.questionLabel). Pressed in place, no dialog.
 import { $, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 
 const nameOf = (ws, question) => ws.corpus.questionName(question);
 
@@ -16,8 +17,8 @@ export function whatWasAskedHtml(ws, question) {
 
 const formHtml = (ws, question) => `<form class="askedForm" id="askedForm">
     <label class="small" for="askedText">What was asked, in the words of the survey</label>
-    <div class="nav"><input class="field" id="askedText" data-focus="askedText" autocomplete="off" value="${esc(ws.corpus.questionWording(question))}">
-      <button class="btn small make" type="submit">Save</button><button class="btn small" type="button" id="askedCancel">Cancel</button></div>
+    <div class="nav"><input class="field" id="askedText" data-focus="askedText" ${keepTyped(question)} autocomplete="off" value="${esc(ws.corpus.questionWording(question))}">
+      <button class="btn small make" type="submit">Save</button><button class="btn small" type="button" id="askedCancel" ${usesTyped('askedText')}>Cancel</button></div>
   </form>`;
 
 export function wireWhatWasAsked(body, ws, question) {

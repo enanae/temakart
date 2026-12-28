@@ -3,6 +3,7 @@
 // with the run's settings as one sentence (ui/computerTools/groupsPart.js).
 import { $ } from '../dom.js';
 import { fitLists } from '../bench.js';
+import { restoreTyped } from '../typedFields.js';
 import { groupsPartHtml, wireGroupsPart } from '../computerTools/groupsPart.js';
 import { medianInterviewWords } from '../../core/overview.js';
 
@@ -31,6 +32,7 @@ export function renderPatternsTab(body, ws) {
       if (!box) return;
       box.innerHTML = html();
       wire(box, { ...options, redraw: draw });
+      restoreTyped(ws, box);
       // Stillness round (8 Dec): the long list of answers gets its height
       // before focus moves. Bounded a frame later, focus scrolled the page
       // to where the unbounded list put the button, and the page then

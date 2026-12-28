@@ -7,7 +7,8 @@ import { scrollAnswerBox } from './answerBox.js';
 import { codeMeaning } from './codeBeside.js';
 import { askWhichPart, drawTypedQuestion, forgetTyped, goOnAndDraw, keepTyped, moveKeyWords, onlyMoveKeys, typedHere, whichPartAnswered } from './typedCode.js';
 import { FIRST_CHOOSE, waitsForPart } from './unitFirst.js';
-import { showCodePlaceholder } from './chosenPart.js';
+import { entersRelevant, showCodePlaceholder } from './chosenPart.js';
+import { makeUnitOf } from '../../selectionBar.js';
 import { wordsForCode } from '../meaningUnitsView.js';
 
 // openNext(): opens the next answer. Returns what Shift+Enter does once the
@@ -48,6 +49,7 @@ export function wireCodeField(body, ws, { openNext }) {
     }
     const wait = reasonToWait();
     if (wait) { errorLine.textContent = wait; return false; }
+    if (!field.value.trim() && entersRelevant(ws)) { makeUnitOf(ws, ws.chosen); return false; }
     if (!field.value.trim()) field.value = wordsForCode(ws); // as its placeholder says
     const part = ws.chosen;
     const typed = field.value;
@@ -89,7 +91,7 @@ export function wireCodeField(body, ws, { openNext }) {
     keepTyped(ws, field.value);
     errorLine.textContent = '';
   };
-  ws.partChosen = () => { whichPartAnswered(ws); ws.arrowsChoose = true; };
+  ws.partChosen = () => { whichPartAnswered(ws); keepTyped(ws, field.value); ws.arrowsChoose = true; };
   drawTypedQuestion(ws);
   field.onkeydown = (event) => {
     if (scrollAnswerBox(event, body)) return;

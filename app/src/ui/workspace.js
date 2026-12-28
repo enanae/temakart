@@ -26,6 +26,8 @@ import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
 import { memoScreenOf, nameOf } from './memosStep.js';
 import { memoDraftOf } from './memoDraft.js';
+import { restoreTyped, watchTyped } from './typedFields.js';
+import { TypedText } from '../core/typedText.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
 
 const TABS = [
@@ -54,6 +56,7 @@ export class Workspace {
     this.themes = session.themes;
     this.read = session.read;
     this.key = key;
+    this.typed = new TypedText(key); // typed in a field and not used yet (typedFields.js)
     this.fileName = fileName;
     this.consent = consent; // { column, rows } left out for saying no to consent
     // Epic K4: when the method hides groups while coding, they stay hidden
@@ -113,6 +116,7 @@ export class Workspace {
     watchWidth(() => markRail(this.container, this));
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), memos: this.memoPlace(), outputs: (box, draw) => renderOutputs(box, this, draw) });
     wireSelectionBar(this);
+    watchTyped(this);
     this.render();
   }
 
@@ -147,6 +151,7 @@ export class Workspace {
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step, this);
+    restoreTyped(this, body);
     if (focusKey) this.refocus(focusKey);
   }
 

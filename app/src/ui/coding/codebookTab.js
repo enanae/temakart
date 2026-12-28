@@ -8,6 +8,7 @@ import { CHANGE } from '../../core/changes.js';
 import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal, questionsOfVariable } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { afterPress } from '../afterPress.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { startOf, startsFromCodebook, groupWords, codebookName, exampleName } from '../../core/methods.js';
@@ -299,7 +300,7 @@ function variableLine(ws, code) {
   const both = variable ? answersWithTwoValues(ws.project, variable) : 0;
   return `<form class="cardField variableForm" id="variableForm">
     <label for="variableField"><span>Variable</span></label>
-    <div class="nav"><input class="field" id="variableField" data-focus="variableField" value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
+    <div class="nav"><input class="field" id="variableField" data-focus="variableField" ${keepTyped(code)} value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
     <button class="btn small make" type="submit" data-focus="variableField">Set</button></div>
     <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)}${isOrdinal(variable) ? `, ${placeWord(variable, code)}` : ''}; an answer has one value of it.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${codeCountWords(ws, code)}.</p>
   </form>${variable ? `${levelLine(variable, code)}${appliesLine(ws, variable)}` : ''}`;
@@ -385,7 +386,7 @@ function card(ws, code) {
 function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
-    <input class="field" id="defineField" data-focus="defineField" placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words`New code for the ${codebookName(ws.project.method)}`}" aria-describedby="defineError" autocomplete="off">
+    <input class="field" id="defineField" data-focus="defineField" ${keepTyped()} placeholder="${ws.project.words('A code set in advance')}" aria-label="${ws.project.words`New code for the ${codebookName(ws.project.method)}`}" aria-describedby="defineError" autocomplete="off">
     <button class="btn small make" type="submit" data-focus="defineField">Add ${ws.project.codeNoun[0]}</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }

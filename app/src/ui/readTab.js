@@ -3,6 +3,7 @@
 // The move buttons sit above the answer, so they stay in place whatever the
 // answer's length; on a phone they sit in a bar at the bottom instead.
 import { $, $$, esc } from './dom.js';
+import { keepTyped } from './typedFields.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { partsDecorator } from './coding/parts.js'; // marks the coded segments
 import { drawLocalMap } from './localMap.js';
@@ -76,7 +77,7 @@ function themeForm(ws) {
         <div class="themes" id="chips">${themeChips(ws)}</div>
       </div>
       <form class="newTheme" id="newTheme">
-        <input class="field" id="themeField" data-focus="themeField" placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="themeError" autocomplete="off">
+        <input class="field" id="themeField" data-focus="themeField" ${keepTyped(ws.idOf(ws.current))} placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="themeError" autocomplete="off">
         <button class="btn make" type="submit" data-focus="themeField">Make theme</button>
         <p class="formError" id="themeError" role="alert"></p>
       </form>`;
@@ -95,7 +96,7 @@ function codeForm(ws, unit) {
         <div class="themes" id="chips" data-arrows role="group" aria-label="Codes for this answer">${chips}</div>
       </div>
       <form class="newTheme" id="newCodeHere">
-        <input class="field" id="codeHere" data-focus="codeHere" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
+        <input class="field" id="codeHere" data-focus="codeHere" ${keepTyped(ws.idOf(ws.current))} placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
         <button class="btn make" type="submit" data-focus="codeHere">Apply code</button>
         <p class="formError" id="codeHereError" role="alert"></p>
       </form>`;
@@ -119,7 +120,6 @@ function wireCodeForm(body, ws) {
   field.oninput = () => { $('#codeHereError', body).textContent = ''; };
   field.onkeydown = (event) => {
     if (event.key !== 'Escape') return;
-    field.value = '';
     $('.quote', body).focus({ preventScroll: true }); // back to the answer, where the move keys work
   };
   for (const chip of $$('[data-uncode]', body)) chip.onclick = () => ws.removeCode(chip.dataset.uncode);
@@ -369,8 +369,6 @@ function wireReadTab(body, ws) {
   if ($('#themeField', body)) $('#themeField', body).oninput = () => { $('#themeError', body).textContent = ''; };
   if ($('#themeField', body)) $('#themeField', body).onkeydown = (event) => {
     if (event.key !== 'Escape') return;
-    event.currentTarget.value = '';
-    $('#themeError', body).textContent = '';
     $('.quote', body).focus({ preventScroll: true }); // back to the answer, where the move keys work
   };
   $('#back', body).onclick = () => ws.back();

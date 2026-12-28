@@ -15,6 +15,7 @@ import { corpusToolOn } from '../core/route.js';
 import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
 import { rulesFor } from '../core/kindRules.js';
 import { STRATEGY } from '../core/meaningUnits.js';
+import { landingPlace } from './coding/readCode/landing.js';
 
 // Design round 64: what M makes in this kind, always said on the button
 // (walk change 8): a meaning unit where meaning units are condensed, a
@@ -132,7 +133,7 @@ function place() {
   bar.querySelector('#barSentence').hidden = !selected.codable || !touch || workspace.partTools.isWhole(selected.quote);
   const unit = selected.codable ? unitButtonOf(workspace.project) : null;
   const unitButton = bar.querySelector('#barUnit');
-  unitButton.title = workspace.project.words('Make the selection a unit of its own, with no code yet (M)');
+  unitButton.title = workspace.project.words('Make the selection a unit of its own, with no code yet');
   unitButton.hidden = !unit || workspace.partTools.isWhole(selected.quote);
   if (unit) unitButton.firstChild.textContent = `${unit.name} `;
   const toDecide = Boolean(uncheckedRow(selected.words));
@@ -199,16 +200,18 @@ function leaveNote({ target }) {
   hideNote();
 }
 
+// However it is closed, what is written is kept, as a memo is.
 function closeNote() {
-  const returnTo = bar.returnTo;
+  const { returnTo } = bar;
+  keepNote();
   hideNote();
   if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
   else document.querySelector('.quote')?.focus({ preventScroll: true });
 }
 
-function saveNote() {
-  keepNote();
-  closeNote();
+// The tab is closed while the note is open (typedFields.js).
+export function keepOpenNote() {
+  if (noting && !noting.hidden) keepNote();
 }
 
 function keepNote() {
@@ -239,7 +242,7 @@ export function makeUnitOf(ws, { answerId, from, to }) {
   document.getSelection()?.removeAllRanges();
   if (relevant) { ws.chosen = null; ws.part = null; }
   ws.say(relevant ? ws.project.words('Marked relevant. Code it now, or later in Answers no code fits.') : 'A meaning unit of its own. Condense it and code it under the answer.');
-  ws.focusNext(relevant ? 'quote' : 'condensed-whole');
+  ws.focusNext(landingPlace(ws) ?? 'quote');
   ws.changed();
 }
 
@@ -372,8 +375,6 @@ export function wireSelectionBar(ws) {
   sentence.title = 'Choose the whole sentence these words are in';
   const unitButton = button('Meaning unit ', 'make', makeUnit);
   unitButton.id = 'barUnit';
-  unitButton.insertAdjacentHTML('beforeend', '<kbd class="keyHint" aria-hidden="true">M</kbd>');
-  unitButton.setAttribute('aria-keyshortcuts', 'M');
   words.append(unitButton, code, inVivo, sentence, concordance, hide, notIdentifying, quote);
   noting = document.createElement('form');
   noting.className = 'quoteNote';
@@ -383,7 +384,7 @@ export function wireSelectionBar(ws) {
     <label class="small" for="quoteWhy">Why this quote? (optional)</label>
     <input class="field" id="quoteWhy" autocomplete="off">
     <div class="nav"><button class="btn small go" type="submit">Save note</button><button class="btn small" type="button" id="quoteDone">Close</button></div>`;
-  noting.addEventListener('submit', (event) => { event.preventDefault(); saveNote(); });
+  noting.addEventListener('submit', (event) => { event.preventDefault(); closeNote(); });
   noting.querySelector('#quoteDone').onclick = closeNote;
   noting.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeNote(); } });
   bar.append(words, noting);

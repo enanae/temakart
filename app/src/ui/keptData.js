@@ -17,7 +17,7 @@ import { keptModel, deleteModel } from '../embed/modelStore.js';
 import { forgetModelChoice } from '../embed/modelChoice.js';
 
 export const WHERE = 'Your work is kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'Your work is your codes, codebook entries, categories or themes, memos, which answers they are on, which answers you have read, your focused codes, your preconceptions note or the theories you bring, the audit trail, the file’s name and how it was read (the sheet, the column names you picked or the names for the table’s groups). Of the answer text it holds only the single words you checked when de-identifying, so they stay replaced. '
+const WHAT = 'Your work is your codes, codebook entries, categories or themes, memos, which answers they are on, which answers you have read, your focused codes, your preconceptions note or the theories you bring, the audit trail, what you have typed in a field and not used yet, the file’s name and how it was read (the sheet, the column names you picked or the names for the table’s groups). Of the answer text it holds only the single words you checked when de-identifying, so they stay replaced. '
   + 'A copy of the file, which holds the answer text, and the remembered similar answers and map of all answers are kept only for files where you ticked “Remember this file”. '
   + 'If you delete the copy, you choose the file again the next time; if you delete the similar answers, they are found again. '
   + 'An embedding model holds none of your data; each model you have used is kept so it is not downloaded on every visit, and each can be deleted on its own. Your choice of model is kept too.';

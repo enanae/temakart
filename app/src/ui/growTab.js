@@ -4,6 +4,7 @@
 // This is also where themes are made without an answer (a codebook),
 // renamed and deleted.
 import { $, $$, esc } from './dom.js';
+import { keepTyped, usesTyped } from './typedFields.js';
 import { peopleCount } from '../core/themes.js';
 import { metaLine } from './readTab.js';
 import { themeStyle } from './themeLook.js';
@@ -76,7 +77,7 @@ function noticeLine(ws) {
 
 function newThemeForm() {
   return `<form class="newTheme" id="codebookTheme">
-    <input class="field" id="codebookField" data-focus="codebookField" placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="codebookError" autocomplete="off">
+    <input class="field" id="codebookField" data-focus="codebookField" ${keepTyped()} placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="codebookError" autocomplete="off">
     <button class="btn make" type="submit" data-focus="codebookField">Make theme</button>
     <p class="formError" id="codebookError" role="alert"></p>
   </form>`;
@@ -85,9 +86,9 @@ function newThemeForm() {
 function themeHeading(ws, theme) {
   if (ws.renaming === theme) {
     return `<form class="newTheme" id="renameForm">
-      <input class="field" id="renameField" data-focus="renameField" value="${esc(theme.name)}" aria-label="Theme" aria-describedby="renameError" autocomplete="off">
+      <input class="field" id="renameField" data-focus="renameField" ${keepTyped(theme.name)} value="${esc(theme.name)}" aria-label="Theme" aria-describedby="renameError" autocomplete="off">
       <button class="btn make" type="submit" data-focus="rename">Save name</button>
-      <button class="btn" type="button" id="renameCancel" data-focus="rename">Cancel</button>
+      <button class="btn" type="button" id="renameCancel" ${usesTyped('renameField')} data-focus="rename">Cancel</button>
       <p class="formError" id="renameError" role="alert"></p>
     </form>`;
   }

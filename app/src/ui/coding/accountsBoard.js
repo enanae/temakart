@@ -14,6 +14,7 @@ import { cueMotion } from '../motion.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -136,7 +137,7 @@ function newCategoryTile(ws, account) {
   const g = groupWords(ws.project.method);
   return `<div class="reviewTile newTile" role="listitem">
     <form class="newTheme" id="newAccountCategory"${account ? ` data-person="${esc(account.personId)}"` : ''}>
-      <input class="field" id="accountCategoryField" data-focus="accountCategoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="accountCategoryError" autocomplete="off">
+      <input class="field" id="accountCategoryField" data-focus="accountCategoryField" ${keepTyped(account?.personId)} placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="accountCategoryError" autocomplete="off">
       <button class="btn small make" type="submit" data-focus="accountCategoryField">New ${g.one}</button>
       <p class="formError" id="accountCategoryError" role="alert"></p>
     </form>

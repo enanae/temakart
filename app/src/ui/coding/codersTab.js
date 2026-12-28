@@ -3,6 +3,7 @@
 // codebook (saved on the Codebook step, one way per job), 2 code alone and
 // save a coding file, 3 bring in the partner's coding file and compare.
 import { $, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
@@ -293,17 +294,17 @@ function walker(ws, rows) {
   const whereIn = (segments) => (code) => placeWords(answer, segments.filter((s) => s.code.toLocaleLowerCase() === code.toLocaleLowerCase()));
   const anyParts = places && [...places.mine, ...places.theirs].some((s) => s.from > 0 || s.to < answer.text.length);
   const newField = ws.coderNew ? `<div class="walkNew"><label class="small label" for="settleCode">${ws.testProject.words('The new code')}</label>
-      <input class="field" id="settleCode" data-focus="settleCode" autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
-      <button class="btn small make" id="settleNewGo" data-focus="settleNewGo">${ws.testProject.words('Use this code')}</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
+      <input class="field" id="settleCode" data-focus="settleCode" ${keepTyped(row.id)} autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
+      <button class="btn small make" id="settleNewGo" ${usesTyped('settleReason', 'settleCode')} data-focus="settleNewGo">${ws.testProject.words('Use this code')}</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
   return ws.testProject.words`<div class="coderWalk">
     <p class="walkTop"><b>Answer ${at + 1} of ${rows.length} coded differently</b> · ${settled} settled${decided ? ` · <span class="done">This one: ${esc(decided.choice === 'new' ? `${DONE_WORDS.new} “${decided.codes.at(-1)}”` : DONE_WORDS[decided.choice])}</span>` : ''}</p>
     <label class="cardField"><span>Why (optional, goes in the audit trail)</span>
-      <input class="field" id="settleReason" data-focus="settleReason" value="${esc(ws.coderReason ?? '')}" autocomplete="off"></label>
+      <input class="field" id="settleReason" data-focus="settleReason" ${keepTyped(row.id)} value="${esc(ws.coderReason ?? '')}" autocomplete="off"></label>
     <div class="nav walkActs">
-      <button class="btn small decide" id="settleMine" data-focus="settleMine"><kbd>1</kbd> ${self(ws) ? 'Keep the second coding' : 'Keep mine'}</button>
-      <button class="btn small decide" id="settleTheirs" data-focus="settleTheirs"><kbd>2</kbd> ${self(ws) ? 'Take the first coding' : 'Take theirs'}</button>
+      <button class="btn small decide" id="settleMine" ${usesTyped('settleReason', 'settleCode')} data-focus="settleMine"><kbd>1</kbd> ${self(ws) ? 'Keep the second coding' : 'Keep mine'}</button>
+      <button class="btn small decide" id="settleTheirs" ${usesTyped('settleReason', 'settleCode')} data-focus="settleTheirs"><kbd>2</kbd> ${self(ws) ? 'Take the first coding' : 'Take theirs'}</button>
       <button class="btn small show${ws.coderNew ? ' on' : ''}" id="settleNew" data-focus="settleNew" aria-expanded="${Boolean(ws.coderNew)}"><kbd>3</kbd> A new code</button>
-      <button class="btn small decide" id="settleStands" data-focus="settleStands"><kbd>4</kbd> Disagreement stands</button>
+      <button class="btn small decide" id="settleStands" ${usesTyped('settleReason', 'settleCode')} data-focus="settleStands"><kbd>4</kbd> Disagreement stands</button>
       <span class="walkMove"><button class="btn small back" id="walkPrev" data-focus="walkPrev"${at === 0 ? ' disabled' : ''}>Previous <kbd>K</kbd></button>
       <button class="btn small go" id="walkNext" data-focus="walkNext"${at === rows.length - 1 ? ' disabled' : ''}>Next <kbd>J</kbd></button></span>
     </div>

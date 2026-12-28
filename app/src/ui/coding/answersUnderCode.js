@@ -8,6 +8,7 @@
 // person to judge.
 import { kbd, keyHandler } from '../keys.js';
 import { $, $$, esc } from '../dom.js';
+import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { quoteSourceHtml } from '../quoteSource.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
@@ -173,10 +174,10 @@ function moveForm(ws, code, ticks) {
   const keep = keepsFirst(ws, ticks);
   return `<form class="bookForm" id="moveForm">
     <label class="small label" for="moveTo">Move to</label>
-    <input class="field" id="moveTo" data-focus="moveTo" placeholder="${ws.project.words('A new code, or one you have')}" autocomplete="off" aria-describedby="moveError">
+    <input class="field" id="moveTo" data-focus="moveTo" ${keepTyped(code)} placeholder="${ws.project.words('A new code, or one you have')}" autocomplete="off" aria-describedby="moveError">
     <p class="formError" id="moveError" role="alert"></p>
     ${canKeepBoth(ws) ? `<label class="toggle small"><input type="checkbox" id="moveKeep" data-focus="moveKeep"${keep ? ' checked' : ''}> Also keep “${esc(code)}”, for answers with more than one idea</label>` : ''}
-    <div class="nav"><button class="btn small make" type="submit" id="moveGo" data-focus="moveGo"${count ? '' : ' disabled'}>${moveWords(count, keep)}</button><button class="btn small" type="button" id="moveCancel">Cancel</button></div>
+    <div class="nav"><button class="btn small make" type="submit" id="moveGo" data-focus="moveGo"${count ? '' : ' disabled'}>${moveWords(count, keep)}</button><button class="btn small" type="button" id="moveCancel" ${usesTyped('moveTo')}>Cancel</button></div>
   </form>`;
 }
 

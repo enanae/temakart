@@ -6,6 +6,7 @@
 // person says "Describe only, no tests" in one press. Each change is dated
 // in the audit trail (Riffe, Lacy, Watson and Fico 2019, ch. 3).
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { measures } from '../../core/variables.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { hypothesisText, codingAllBegun } from '../../core/hypotheses.js';
@@ -42,10 +43,10 @@ function formHtml(ws, list) {
   // colleagues 2019, ch. 3); codes are asked for once there are some.
   const what = list.length ? 'Variable or code' : 'Variable';
   return `<form class="hypothesisAdd" id="hypothesisAdd">
-      <div class="sentence"><label class="srOnly" for="hMeasure">${what}</label><input id="hMeasure" class="field" data-focus="hMeasure" placeholder="${what}" autocomplete="off">
+      <div class="sentence"><label class="srOnly" for="hMeasure">${what}</label><input id="hMeasure" class="field" data-focus="hMeasure" ${keepTyped()} placeholder="${what}" autocomplete="off">
       <span>differs by</span><label class="srOnly" for="hBy">Group column or another code</label><select id="hBy" class="field" data-focus="hBy">${by}</select>${inQuestion}</div>
       <label for="hExpect" class="small">What you expect <span class="small">(optional)</span></label>
-      <input id="hExpect" class="field" data-focus="hExpect" autocomplete="off">
+      <input id="hExpect" class="field" data-focus="hExpect" ${keepTyped()} autocomplete="off">
       <div class="nav"><button class="btn make" type="submit" id="addHypothesis" data-focus="addHypothesis">Add hypothesis</button>${!ws.project.hypotheses.size ? '<button class="btn" type="button" id="describeOnly" data-focus="describeOnly">Describe only, no tests</button>' : ''}</div>
       <p class="formError" id="hypothesisError" role="alert"></p></form>`;
 }

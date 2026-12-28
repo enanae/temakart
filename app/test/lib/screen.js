@@ -56,25 +56,43 @@ function install() {
   // No text is ever selected in these tests.
   const none = { isCollapsed: true, rangeCount: 0, toString: () => '', removeAllRanges() {}, addRange() {}, getRangeAt: () => null };
   document.getSelection = () => none; window.getSelection = () => none; set('getSelection', () => none);
+  catchFirst(document, window);
   // linkedom does not call document.onkeydown (a screen's own keys); a browser does.
   for (const type of ['keydown', 'click', 'input']) document.addEventListener(type, (event) => document[`on${type}`]?.(event));
   installed = { window, document };
   return installed;
 }
 
+// linkedom calls a listener that captures last instead of first; the app hears
+// of a press or a submitted form before the button's own work (typedFields.js).
+const HEARD_FIRST = ['submit', 'click'];
+function catchFirst(document, window) {
+  const first = [];
+  const listen = document.addEventListener.bind(document);
+  document.addEventListener = (type, heard, options) => {
+    if (options === true && HEARD_FIRST.includes(type)) first.push({ type, heard }); else listen(type, heard, options);
+  };
+  const dispatch = window.HTMLElement.prototype.dispatchEvent;
+  window.HTMLElement.prototype.dispatchEvent = function (event) {
+    for (const { type, heard } of first) if (type === event.type) heard({ type, target: this });
+    return dispatch.call(this, event);
+  };
+}
+
 let screens = 0;
 let keysWatched = false;
 
 // answers: [{ person, question, text, group }]; method: { id, kind }.
-export async function codingScreen({ method, answers, step = null, setUp = () => {} }) {
+// key: the one the work is saved under; the same key again is a later visit.
+export async function codingScreen({ method, answers, step = null, setUp = () => {}, key: savedAs = `test-${++screens}` }) {
   const { document } = install();
   const { loadSession } = await import('../../src/core/session.js');
   const { prepareCorpus } = await import('../../src/core/readFile.js');
   const { routeOf } = await import('../../src/core/route.js');
   const { CodingWorkspace } = await import('../../src/ui/coding/codingWorkspace.js');
-  const session = loadSession(`test-${++screens}`);
+  const session = loadSession(savedAs);
   const { project } = session;
-  project.chooseMethod({ called: 'categories', help: 'after', label: method.id, ...method });
+  if (!project.method) project.chooseMethod({ called: 'categories', help: 'after', label: method.id, ...method });
   setUp(project);
   const rows = answers.map((a, i) => ({ answerId: `a${i}`, personId: String(a.person ?? i + 1), question: a.question ?? 1, background: { Faculty: a.group ?? 'HF' }, text: a.text }));
   const corpus = prepareCorpus({ answers: rows, questionTexts: new Map([1, '1'].map((q) => [q, 'What was good about it?'])), questionPrefix: 'Q' });
@@ -86,7 +104,7 @@ export async function codingScreen({ method, answers, step = null, setUp = () =>
   const screen = document.getElementById('screen');
   screen.innerHTML = '';
   const ws = new CodingWorkspace(screen, {
-    corpus, session, key: 'test', fileName: 'made-up.csv', shown: ['Faculty'], onNewFile() {}, method: {},
+    corpus, session, key: savedAs, fileName: 'made-up.csv', shown: ['Faculty'], onNewFile() {}, method: {},
     route: { steps, step: at, onOpenStep() {}, onStepChange() {}, onPlace() {}, head: '' },
   });
   await settle();

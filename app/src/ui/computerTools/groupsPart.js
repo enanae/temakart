@@ -399,7 +399,7 @@ function showRun(part, options, visit, run) {
     b.onclick = () => setAsideInCluster(options, what, b.dataset.ctNonAnswer, next);
   }
   $('[data-ct-rerun]', box)?.addEventListener('click', () => rerun(options, visit));
-  for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
+  for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);
   if (nameForm) {
     nameForm.onsubmit = (event) => {
@@ -412,13 +412,11 @@ function showRun(part, options, visit, run) {
       try {
         const pattern = namePattern({ patterns: project.computerTools.patterns, categories: project.categories, history: project.history },
           { run, k, name: $('#ctPatternField', nameForm).value, answerIds, noun, shownNumber: n + 1 });
-        visit.nameError = '';
         options.onChange();
         options.redraw('ctNextGroup');
         options.say(pattern ? `Pattern “${pattern.name}”: ${plural(answerIds.length, 'answer')} to read in Pattern refinement.` : 'Name removed.');
       } catch (error) {
-        visit.nameError = error.message;
-        options.redraw('ctPatternField');
+        $('#ctNameError', nameForm).textContent = error.message;
       }
     };
   }
@@ -478,7 +476,7 @@ async function drawMap(box, options, run, groups, at, what) {
     if (!map.isConnected) return;
     // Design round 31: a run on one question names its items by their place in the whole list.
     const full = (i) => (what.fullIndex ? what.fullIndex[i] : i);
-    const onPick = (n) => { const visit = visits.get(options.fileName); if (!visit) return; visit.open = n; visit.nameError = ''; options.redraw(`ctGroup${n}`); };
+    const onPick = (n) => { const visit = visits.get(options.fileName); if (!visit) return; visit.open = n; options.redraw(`ctGroup${n}`); };
     renderAreaMap(map, { layout: { positions }, groups: groups.map((g) => ({ indexes: g.indexes.map(full) })), unit: what.unit, name: NOUN[run.kind], picture: true, chosen: at, onPick });
   } catch {
     map.remove();
@@ -520,7 +518,7 @@ export function pickCluster(ws, id, container) {
   if (!visit) return;
   visit.open = Number(id);
  
-  visit.nameError = '';
+ 
   ws.render();
   container.querySelector(`#ctGroupHead${Number(id)}`)?.focus({ preventScroll: true });
 }

@@ -10,6 +10,7 @@
 // Keys: J and K move, R replaces with a placeholder, N marks not
 // identifying (for a group or one word), A adds a word of your own.
 import { $, $$, esc } from './dom.js';
+import { keepTyped, usesTyped } from './typedFields.js';
 import { projectTexts, REASONS, KINDS } from '../core/deidentify.js';
 import { foundWords } from './shownText.js';
 
@@ -124,9 +125,9 @@ function decidedHtml(row, texts, deid, labelOpen) {
 function labelFormHtml(key, own) {
   return `<form class="relabel" data-relabel="${key}">
       <label class="small" for="label-${key}">Your own label, such as “a lecturer”</label>
-      <input class="field" id="label-${key}" data-focus="label-${key}" value="${esc(own ?? '')}" autocomplete="off">
+      <input class="field" id="label-${key}" data-focus="label-${key}" ${keepTyped()} value="${esc(own ?? '')}" autocomplete="off">
       <button class="btn small make" data-focus="labelYes-${key}">Use label</button>
-      ${own ? `<button type="button" class="btn small back" data-unlabel="${key}" data-focus="unlabel-${key}">Back to the numbered placeholder</button>` : ''}
+      ${own ? `<button type="button" class="btn small back" ${usesTyped(`label-${key}`)} data-unlabel="${key}" data-focus="unlabel-${key}">Back to the numbered placeholder</button>` : ''}
       <span class="small" role="alert" id="labelError-${key}"></span>
     </form>`;
 }
@@ -212,7 +213,7 @@ export function renderDeidentifyStep(body, ws) {
     <p class="deidProgress" role="status"><b>${checked} of ${rows.length} words checked</b>${groups.length > 1 ? `, in ${groups.length} lists` : ''}${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
     <form class="deidAdd" id="deidAddForm">
       <label for="deidAdd" class="small">Add a word or phrase to check <kbd class="keyHint">A</kbd></label>
-      <input class="field" id="deidAdd" data-focus="deidAdd" autocomplete="off">
+      <input class="field" id="deidAdd" data-focus="deidAdd" ${keepTyped()} autocomplete="off">
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>

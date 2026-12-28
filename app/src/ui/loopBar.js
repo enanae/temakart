@@ -4,6 +4,7 @@
 // authors describe moving back and forth gets a plain note instead.
 import { agreementOf } from '../core/coders.js';
 import { $, esc } from './dom.js';
+import { keepTyped, restoreTyped, usesTyped } from './typedFields.js';
 import { LOOP, EVIDENCE } from '../core/methods.js';
 import { loopOf } from '../core/route.js';
 import { changesSince, coverageOf } from '../core/rounds.js';
@@ -68,9 +69,9 @@ function definedHtml(project, loop, answerIds, starting) {
   const ended = loop.ended ? `<p class="small"><b>You ended the loop after round ${loop.ended.round}.</b> You can still start another round.</p>` : '';
   const start = starting
     ? `<div class="loopStart"><label class="small" for="roundNote">A note on round ${project.round} (optional)</label>
-        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(starting.draft)}" autocomplete="off">
-        <button class="btn small make" id="roundYes" data-focus="roundYes">Start round ${next}</button>
-        <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
+        <input class="field" id="roundNote" data-focus="roundNote" ${keepTyped()} value="${esc(starting.draft)}" autocomplete="off">
+        <button class="btn small make" id="roundYes" ${usesTyped('roundNote')} data-focus="roundYes">Start round ${next}</button>
+        <button class="btn small back" id="roundNo" ${usesTyped('roundNote')} data-focus="roundNo">Cancel</button></div>`
     : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound"${project.activeSample ? ' data-sample-open' : ''}>Start round ${next}</button>
         ${loop.ended ? '' : `<button class="btn small" id="endLoop" data-focus="endLoop">${esc(loop.end)}</button>`}</div>`;
   return `<section class="loop" aria-label="Loop">
@@ -100,9 +101,9 @@ function freeHtml(project, loop, folded, saving) {
   const saved = project.rounds.length ? `<p class="small evidence">${plural(project.rounds.length, 'version', 'versions')} saved. ${esc(changesLine(project, 'version'))}</p>` : '';
   const save = saving
     ? `<div class="loopStart"><label class="small" for="roundNote">A note on this version (optional)</label>
-        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(saving.draft)}" autocomplete="off">
-        <button class="btn small make" id="roundYes" data-focus="roundYes">Save version ${project.round}</button>
-        <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
+        <input class="field" id="roundNote" data-focus="roundNote" ${keepTyped()} value="${esc(saving.draft)}" autocomplete="off">
+        <button class="btn small make" id="roundYes" ${usesTyped('roundNote')} data-focus="roundYes">Save version ${project.round}</button>
+        <button class="btn small back" id="roundNo" ${usesTyped('roundNote')} data-focus="roundNo">Cancel</button></div>`
     : `<div class="nav"><button class="btn small" id="startRound" data-focus="startRound">Save this version</button></div>`;
   const body = project.words`${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods section draft.</p>`;
   if (!folded || saving) return `<div class="small loopNote"><span aria-hidden="true">↻</span> ${body}</div>`;
@@ -159,6 +160,7 @@ export class LoopBar {
     if (!box || (!focusKey && box.contains(document.activeElement))) return; // keeps focus where it is
     box.innerHTML = this.boxHtml();
     this.wire(box);
+    restoreTyped(this.ws, box);
     if (focusKey) box.querySelector(`[data-focus="${focusKey}"]`)?.focus();
   }
 

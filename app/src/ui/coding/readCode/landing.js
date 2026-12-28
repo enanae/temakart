@@ -21,13 +21,12 @@ export const marksRelevantFirst = (ws) => Boolean(unitButtonOf(ws.project)?.rele
 // Choosing a part is a move too: the next work is writing about it. Until 28
 // Dec 2026 a press on a sentence left the cursor in the text, so a code typed
 // next was lost and its letters pressed keys. Words typed already come first.
-// Where the text is marked relevant before it is coded, that is the next work,
-// and its key (M) works on the answer.
+// Where the text is marked relevant before it is coded, Enter in the empty
+// field does that, so letters are never keys there either.
 export function cursorToWork(body, ws) {
   if (!matchMedia('(pointer: fine)').matches) return;
   const code = $('#codeField', body);
   const condensed = $('#condensed-whole', body);
-  if (ws.chosen && marksRelevantFirst(ws) && !code.value) { $('.quote', body).focus({ preventScroll: true }); return; }
   const toCondense = condensed && !code.value && !condensed.value;
   (toCondense ? condensed : code)?.focus({ preventScroll: true });
 }

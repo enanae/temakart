@@ -8,6 +8,7 @@ import { usesVariables } from '../../core/variables.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
+import { keepTyped } from '../typedFields.js';
 import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel, startsFromCodebook } from '../../core/methods.js';
@@ -215,7 +216,7 @@ function dimensionsHtml(ws, order) {
   return `<section class="dimensions" aria-labelledby="dimTitle"><h3 id="dimTitle">Dimensions of variation (themes of expanding awareness)</h3>
     <p data-help="Dimensions of variation">Aspects of meaning that run across the accounts and set the categories apart (Åkerlind 2005). Name a dimension, then say in each column how that way of seeing treats it.</p>
     ${table}
-    <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" autocomplete="off" placeholder="A dimension, such as who learns">
+    <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" ${keepTyped()} autocomplete="off" placeholder="A dimension, such as who learns">
       <button class="btn small make" type="submit" data-focus="dimAddGo">Add a dimension</button></form><p class="formError" id="dimError" role="alert"></p></section>`;
 }
 // Check walk of round 16 cause 4: the themes sat above the grouping board

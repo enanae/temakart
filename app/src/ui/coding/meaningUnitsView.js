@@ -47,7 +47,42 @@ const IN_FEWER_WORDS = 'In fewer words';
 export function chosenUnitHtml(ws) {
   if (!condenses(ws)) return '';
   return `<div class="meaningUnits unitRow"><label class="small" for="condensed-whole">Condensed meaning unit</label>
-      <input class="field condenseField" id="condensed-whole" data-focus="condensed-whole" value="${esc(condensedChosen(ws))}" autocomplete="off" placeholder="${IN_FEWER_WORDS}" aria-describedby="partWhere unitCounts">${LANGUAGE_HELP}</div>`;
+      <input class="field condenseField" id="condensed-whole" data-focus="condensed-whole" value="${esc(condensedChosen(ws))}" autocomplete="off" placeholder="${IN_FEWER_WORDS}" aria-describedby="partWhere unitCounts">${LANGUAGE_HELP}</div>
+    <p class="small wholeCondensed" id="wholeCondensed">${wholeCondensedHtml(ws)}</p>`;
+}
+
+// What was condensed for the whole answer, while a part with no condensed
+// words of its own is chosen. The words left the field when a part was chosen
+// after them, and nothing said where they were (backlog 22.3, 28 Dec 2026).
+// The line keeps its height when it is empty, so the fields under it stay.
+function wholeCondensedHtml(ws) {
+  if (!ws.chosen || condensedChosen(ws)) return '';
+  const words = condensedOf(ws.project.judgements, wholeUnit(ws.chosen.answerId));
+  if (!words) return '';
+  const place = placeWords(ws.answer(ws.current), [ws.chosen]);
+  return `<span>Whole answer: “<span data-own>${esc(words)}</span>”</span><button type="button" class="btn small" id="moveCondensed" data-focus="moveCondensed">Move to ${esc(place)}</button>`;
+}
+
+function drawWholeCondensed(body, ws) {
+  const line = $('#wholeCondensed', body);
+  if (!line) return;
+  line.innerHTML = wholeCondensedHtml(ws);
+  const move = $('#moveCondensed', line);
+  if (move) move.onclick = () => moveCondensedHere(ws);
+}
+
+function moveCondensedHere(ws) {
+  const { answerId, from, to } = ws.chosen;
+  const whole = wholeUnit(answerId);
+  const words = condensedOf(ws.project.judgements, whole);
+  const who = ws.studentName(ws.current).toLowerCase();
+  const segment = segmentOf(ws, ws.chosen) ?? ws.project.makeUnit(answerId, from, to);
+  ws.project.condenseUnit(whole, '', who);
+  ws.project.condenseUnit(partUnit(segment), words, who);
+  ws.aboutThisAnswer('Moved the condensed meaning unit');
+  ws.focusNext('codeField');
+  ws.changed();
+  ws.say('Moved to the chosen part.');
 }
 
 const segmentOf = (ws, place) => ws.project.codes.segmentsOf(place.answerId).find((s) => s.from === place.from && s.to === place.to);
@@ -78,6 +113,7 @@ export function showChosenUnit(body, ws) {
   const typed = waitsForPart(ws) ? '' : takeTypedUnit(ws).trim();
   field.value = [condensedChosen(ws), typed].filter(Boolean).join('; ');
   if (typed) keepChosen(ws, field);
+  drawWholeCondensed(body, ws);
 }
 
 // Keeps what is written for the chosen unit. A part becomes a meaning unit
@@ -169,7 +205,12 @@ export function wireUnits(body, ws, { afterMark, goOn }) {
       askWhichPart(ws);
       return true;
     });
-    chosen.oninput = () => { ws.arrowsChoose = false; if (waitsForPart(ws)) keepTypedUnit(ws, chosen.value); };
+    chosen.oninput = () => {
+      ws.arrowsChoose = false;
+      if (waitsForPart(ws)) keepTypedUnit(ws, chosen.value);
+      if (chosen.value) $('#wholeCondensed', body).textContent = '';
+    };
+    drawWholeCondensed(body, ws);
   }
   const parts = $$('[data-part-unit]', body);
   parts.forEach((field, i) => wireField(field, () => {
