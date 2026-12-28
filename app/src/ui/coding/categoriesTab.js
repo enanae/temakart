@@ -31,6 +31,7 @@ import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
 import { definesCodes, codesWithDefinitions, wireCodeDefinitions } from './codeDefinitions.js';
+import { sortHtml, wireSort, inChosenOrder, openedWords } from './codeOrder.js';
 import { codeRead, codesWithWords, codeAnswersHtml, wireCodeAnswers } from './codeAnswers.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
 
@@ -73,7 +74,7 @@ export function noCodesYet(ws) {
 }
 
 function looseCodes(ws) {
-  // Most students first, then by name, so the big codes are easy to find.
+  // Most students first, then by name, or similar codes together (codeOrder.js).
   // Round 6 (T11): in grounded theory, once focused codes are chosen,
   // categories are built from them (Charmaz 2014); the initial codes
   // grouped under a focused code travel with it.
@@ -81,10 +82,11 @@ function looseCodes(ws) {
   const byFocus = ws.project.method?.id === 'gt' && focused?.chosen.length;
   const names = ws.project.codesToGroup();
   const left = byFocus ? names.filter((code) => focused.isFocused(code)) : names;
-  const loose = ws.project.categories.loose(left)
+  const byCount = ws.project.categories.loose(left)
     .map((code) => [code, codeCount(ws, code)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
+  const loose = inChosenOrder(ws, byCount);
   return { byFocus, names, loose };
 }
 
@@ -93,9 +95,10 @@ function looseBox(ws, { byFocus, names, loose }) {
   const notShown = ws.project.categories.loose(names).length - loose.length;
   const picked = ws.pickedCodes();
   return `<div class="loose pane" data-drop="loose">
-    <h2>${ws.project.words`Codes in no ${g.one} yet`}${loose.length ? ` <span class="small">${loose.length}</span>` : ''}</h2>
+    <h2>${ws.project.words`Codes in no ${g.one} yet`}</h2>
+    ${loose.length ? `<p class="small looseOpened" id="openedCodes">${openedWords(ws, loose)}</p>` : ''}${sortHtml(ws, loose.length)}
     ${byFocus && notShown ? `<p class="small notFocused">${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown.</p>` : ''}
-    <p data-help="${ws.project.words`Codes in no ${g.one} yet`}">${byFocus ? `Your focused codes that are in no ${g.one}. Choose more of them in Focused coding. ` : ''}${hasCentralIdea(ws.project.method) ? ws.project.words`Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words`Press the codes that belong together, then name their ${g.one}.`} ${ws.project.words`The answers of the code you pressed last show on the right.`}</p>
+    <p data-help="${ws.project.words`Codes in no ${g.one} yet`}">${byFocus ? `Your focused codes that are in no ${g.one}. Choose more of them in Focused coding. ` : ''}${hasCentralIdea(ws.project.method) ? ws.project.words`Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ws.project.words`Press the codes that belong together, then name their ${g.one}.`} ${ws.project.words`The answers of the code you pressed last show on the right; press two codes to compare their answers side by side. Sorted by similar codes, codes with similar names and answers stand next to each other. They can still say different things, even opposite ones, so read the answers first.`}</p>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, ...ws.project.codeNoun)} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || (loose.length ? ws.project.words`Press codes, then Move here on a ${g.one}.` : '')}</div>
     ${duplicatesHtml(ws, names.map((code) => ({ code, count: codeCount(ws, code) })), { shown: 1 })}
     <div class="codes" data-arrows data-least-room="220" role="group" aria-label="${ws.project.words`Codes in no ${g.one} yet`}">${loose.map((code) => codeItem(ws, code)).join('') || (names.length ? ws.project.words`<span class="small">None. Every code is in a ${g.one}.</span>` : noCodesYet(ws))}</div>
@@ -267,6 +270,7 @@ function wire(body, ws) {
   wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
   wireDuplicates(body, ws, { onBoard: true });
+  wireSort(body, ws);
   const book = ws.project.categories;
 
   $('#newCategory', body)?.addEventListener('submit', (event) => {

@@ -23,6 +23,7 @@ function workspace(method = { id: 'ta', kind: 'reflexive', called: 'themes', hel
     answersWithCode: (code) => project.codes.answersWith(code),
     memosAbout: () => [],
     pickedCodes: () => [],
+    codesCompared: () => null,
   };
 }
 

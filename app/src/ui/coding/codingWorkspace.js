@@ -142,6 +142,8 @@ export class CodingWorkspace {
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
     if (first.view) this.setView(first.tab, first.view);
     this.chosenCode = null; // the code in a category that Move here would move
+    this.comparedWith = null; // the code in no category pressed just before the chosen one, to compare the two
+    this.similarCodes = null; // the codes with similar ones side by side, once sorted so (codeOrder.js)
     this.codeRead = null; // the code whose answers show beside the grouping board
     this.picked = []; // loose codes pressed together (design round 28)
     this.besideCode = null; // the code open in the side panel, beside the answer (readCode/codeBeside.js)

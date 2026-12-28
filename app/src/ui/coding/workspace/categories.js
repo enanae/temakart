@@ -147,6 +147,9 @@ export class WorkspaceCategories {
 
   // focus: which of its places was pressed, where it sits in several categories.
   chooseCode(code, focus = `code-${code}`) {
+    this.project.openedCodes.add(code);
+    this.comparedWith = null;
+    this.save();
     this.codeRead = code; // its answers show beside the board
     if (!this.project.categories.categoryOf(code)) {
       // A loose code: pressing picks it or lets it go, several at a time.
@@ -157,10 +160,31 @@ export class WorkspaceCategories {
       this.render();
       return;
     }
+    // A code in no category pressed just before is what this one is held against.
+    const [before, ...more] = this.pickedCodes();
+    this.comparedWith = before && !more.length ? before : null;
     this.picked = [];
     this.chosenCode = this.chosenCode === code ? null : code;
     this.focusNext(focus); // press in place: keys 1-9 move it, and Move here is on every category
     this.render();
+  }
+
+  // The two codes pressed one after the other, or null.
+  codesCompared() {
+    const picked = this.pickedCodes();
+    if (picked.length === 2) return picked;
+    return this.comparedWith && this.chosenCode && this.project.findCode(this.comparedWith) ? [this.comparedWith, this.chosenCode] : null;
+  }
+
+  // Compared, and they say different things.
+  keepBothCodes(one, other) {
+    this.project.keepBothCodes(one, other);
+    this.picked = [];
+    this.chosenCode = null;
+    this.comparedWith = null;
+    this.focusNext(`code-${other}`);
+    this.changed();
+    this.say(this.project.words`Kept both “${one}” and “${other}”.`);
   }
 
   // Design round 48: in quantitative content analysis a code becomes a
