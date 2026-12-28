@@ -1,6 +1,6 @@
 // Reviewing themes in reflexive thematic analysis opens on the theme as a
 // whole (plan 6, week 4; teacher of Braun and Clarke; option A of the design
-// walk, with the answers beneath): the idea that holds it together, and a
+// walk; since backlog 7.8 beside its answers): the idea that holds it together, and a
 // memo on Braun and Clarke's own questions (2012, p. 65): what are its
 // boundaries, "what does it include and exclude", and are there "enough
 // (meaningful) data to support this theme (is the theme thin or thick)".
@@ -8,16 +8,16 @@
 import { $, esc } from '../dom.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { memoInViewHtml, memoKey } from '../memoBlock.js';
+import { codesFoldHtml } from './codesFold.js';
 
 export function wholeThemeHtml(ws, theme) {
   const about = { kind: 'category', ref: theme.id };
-  const codes = ws.project.categories.allCodes(theme);
   return `<section class="themeWhole" style="${hlStyle(theme.colour)}" aria-labelledby="themeWholeName">
     <h3 id="themeWholeName">${hlName(theme)}</h3>
+    ${codesFoldHtml(ws, ws.project.categories.allCodes(theme))}
     <div class="themeWholeCols">
       <div><label for="themeConcept"><b>What is the one central idea of this theme?</b></label>
-        <textarea class="field" id="themeConcept" data-focus="themeConcept" rows="4" placeholder="Its central organising concept: an idea the answers share, not only a topic">${esc(theme.difference ?? '')}</textarea>
-        <p class="small themeCodes">Codes: <span data-own>${codes.map(esc).join(', ')}</span></p></div>
+        <textarea class="field" id="themeConcept" data-focus="themeConcept" rows="4" placeholder="Its central organising concept: an idea the answers share, not only a topic">${esc(theme.difference ?? '')}</textarea></div>
       ${memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', {
     heading: 'What does it include and leave out? Is there enough meaningful data behind it?',
     prompt: 'A memo: where it ends and the other themes begin, and whether it is thin or thick',

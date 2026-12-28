@@ -48,14 +48,15 @@ function thingClaims(text) {
 
 // "Sharing the work ... 67 of 150 students" in a card or under a heading, or
 // "67 of 150" alone in its table row: the first count of students shortly
-// after the name. A row with a count per group says something else.
+// after the name. A row with a count per group says something else, and so
+// does "151 of 200 students read", which is about the reading step.
 const NEAR = 60;
 function groupClaims(text, names) {
   if (!names.length) return [];
   const pieces = text.split(new RegExp(`(${names.map(escaped).join('|')})`));
   const claims = [];
   for (let i = 1; i < pieces.length; i += 2) {
-    const found = pieces[i + 1].match(new RegExp(`^[^]{0,${NEAR}}?(?<![\\d,.])${PAIR} students?\\b(?! with (?:at least one|an) answer)|^\\t${PAIR} *(?=\\n(?!\\t)|$)`));
+    const found = pieces[i + 1].match(new RegExp(`^[^]{0,${NEAR}}?(?<![\\d,.])${PAIR} students?\\b(?! with (?:at least one|an) answer| read\\b)|^\\t${PAIR} *(?=\\n(?!\\t)|$)`));
     if (found) claims.push({ thing: `students with “${pieces[i]}”`, value: `${plain(found[1] ?? found[3])} of ${plain(found[2] ?? found[4])}`, said: found[0].trim() });
   }
   return claims;

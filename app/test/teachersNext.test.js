@@ -86,10 +86,10 @@ test('Graneheim and Lundman: a longer answer waits for a part, before and after 
   assert.deepEqual(project.codes.wholeCodesOf(ws.answer(2).id), ['ordliste']);
 });
 
-test('reflexive thematic analysis: reviewing opens on the theme as a whole, its answers beneath', async () => {
+test('reflexive thematic analysis: reviewing shows the theme as a whole beside its answers', async () => {
   const { $, ws } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Reviewing themes', setUp: twoCategories });
   const [whole, panel] = [$('.themeWhole'), $('.reviewPanel')];
-  assert.ok(whole.compareDocumentPosition(panel) & 4, 'the whole theme stands before its answers');
+  assert.equal(whole.parentElement, panel.parentElement, 'the whole theme stands beside its answers');
   type($('#themeConcept'), 'Work is shared, and so is the blame');
   assert.equal(ws.project.categories.top[0].difference, 'Work is shared, and so is the blame');
   assert.doesNotMatch(whole.textContent, /\d+ (answers|students)/, 'nothing in it invites counting');

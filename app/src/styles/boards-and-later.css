@@ -35,7 +35,7 @@
 .reviewTags{display:flex;flex-wrap:wrap;gap:4px}
 /* Plan 5, week 2: an answer's buttons stand beside its student, above the text, so the decision is in view on every card of a box; they come after the text for a keyboard and a screen reader */
 .answerCard{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.answerCard > p:first-child{white-space:nowrap}.answerCard .reviewActs{gap:4px}.answerCard .reviewActs .btn{padding:0 9px}
+.answerCard > p:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* a long question ends in dots before the buttons, never under them */.answerCard .reviewActs{gap:4px}.answerCard .reviewActs .btn{padding:0 9px}
 .answerCard > .quote,.answerCard > .reviewTags{grid-column:1 / -1}
 .answerCard > .reviewActs{grid-area:1 / 2;min-height:36px}
 .answerCard:has([data-borderline]) > .reviewActs{grid-area:2 / 1 / 3 / -1;margin-left:0}
@@ -174,8 +174,6 @@
 .termRows{display:grid;gap:6px}.termRows>div{display:grid;grid-template-columns:110px auto 1fr;align-items:center;gap:10px}
 .termAnswer{white-space:pre-wrap;max-height:40vh;overflow:auto}
 .reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-/* Defining and naming: a ring for not defined yet, a filled dot once defined. */
-@media (min-width:1024px){.work:not(.atHome):has(.railThings) #definedCount{display:none}}
 
 /* Design round 59: a row of ticks, one per question (a variable's questions; Åkerlind accounts). */
 .appliesField, .accountQuestions { border: 0; padding: 0; margin: 0.5rem 0 0; min-width: 0; }
@@ -229,7 +227,6 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .writeRows{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
 .writeRow{display:flex;align-items:baseline;gap:10px;padding-inline-start:calc(var(--depth,0) * 18px);min-width:0}
 .writeRow .small{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.writeAll{margin:0 0 10px}
 .written{margin:0 0 10px}.written b{font-size:var(--t-foot);font-weight:600}.written p{margin:2px 0 0;white-space:pre-wrap}
 .definitionHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
 .condensate.readOnly p{margin:4px 0 0;white-space:pre-wrap}

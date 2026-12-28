@@ -97,8 +97,8 @@ export function renderAccountsBoard(body, ws) {
   // accounts below, whole. The memo follows a category in focus.
   const openId = ws.accountsOpen === OUT || columns.some((c) => c.id === ws.accountsOpen) ? ws.accountsOpen : OUT;
   ws.accountsOpen = openId;
-  const memoOn = project.categories.byId(openId) ?? project.categories.byId(ws.reviewTheme) ?? columns[0];
-  if (memoOn) ws.reviewTheme = memoOn.id;
+  const memoOn = project.categories.byId(openId) ?? project.categories.byId(ws.themeInWork) ?? columns[0];
+  if (memoOn) ws.themeInWork = memoOn.id;
   const levels = project.categories.levels();
   // Round 16 walk, cause 4: a level only once the person has ordered the
   // outcome space; before that the columns' order means nothing.
@@ -311,4 +311,14 @@ function wire(body, ws, columns) {
     put: (card, to, how) => place(card, to === OUT ? null : book.byId(to), how),
     say: (text) => ws.say(text),
   });
+}
+
+// The step list's things (stepThings.js): pressing one brings its column into
+// view and puts focus on its first account.
+export function pickAccount(ws, id, container) {
+  const again = id.startsWith(AGAIN); // story B1: the first account to look at again
+  const col = container.querySelector(`[data-col="${CSS.escape(again ? id.slice(AGAIN.length) : id)}"]`);
+  if (!col) return;
+  col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  ((again && col.querySelector('.reviewCard[data-again]')) || col.querySelector('.reviewCard, button'))?.focus({ preventScroll: true });
 }

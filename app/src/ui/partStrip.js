@@ -15,6 +15,7 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { partsOf, partProgress, firstPartLeft } from '../core/parts.js';
 
+const MOST_RANGES = 6; // more boxes that only say a range than this become one menu
 const MANY_PARTS = 24; // above this a dot is too small to read; the box fills instead
 const number = (n) => n.toLocaleString('en-GB');
 const capitalised = (text) => text[0].toUpperCase() + text.slice(1);
@@ -51,6 +52,17 @@ function lineHtml(view) {
 
 const boxHtml = (view, part, at) => `<button class="partBox" data-part="${at}"${at === view.at ? ' aria-current="true"' : ''} aria-label="${esc(boxName(view, at))}">${boxInside(view, part, at)}</button>`;
 
+// Fifteen boxes that only said "91 to 100" were the first thing seen over a
+// theme's answers and the last thing used (backlog 7.8): the line that says
+// where you are is then also the way to any other ten.
+const isMenu = (view, parts) => !view.verb && parts.length > MOST_RANGES;
+
+function menuHtml(view, parts) {
+  const total = number(view.states.length);
+  const options = parts.map((part, at) => `<option value="${at}"${at === view.at ? ' selected' : ''}>${rangeWords(part)}</option>`).join('');
+  return `<label class="partWhere partMenu"><b>${capitalised(unitsOf(view))}</b> <select class="field small" id="partMenu" data-focus="partMenu">${options}</select> <b>of ${total}</b></label>`;
+}
+
 function boxesHtml(view, parts) {
   const look = `${view.verb ? '' : ' ranges'}${isMany(view) ? ' many' : ''}`;
   return `<div class="partBoxes${look}" role="group" data-arrows aria-label="All ${number(view.states.length)} ${esc(unitsOf(view))}, ten in each box">${parts.map((part, at) => boxHtml(view, part, at)).join('')}</div>`;
@@ -60,6 +72,7 @@ function boxesHtml(view, parts) {
 export function partStripHtml(view, { beside = '' } = {}) {
   const parts = partsOf(view.states.length);
   if (!parts.length) return '';
+  if (isMenu(view, parts)) return `<div class="partStrip"><p class="small partLine">${menuHtml(view, parts)}${beside}</p></div>`;
   return `<div class="partStrip"><p class="small partLine"><span class="partWhere" role="status">${lineHtml(view)}</span>${beside}</p>${parts.length > 1 ? boxesHtml(view, parts) : ''}</div>`;
 }
 
@@ -92,7 +105,7 @@ export function partFootHtml(view, { beside = '' } = {}) {
 export function refreshParts(body, view) {
   const parts = partsOf(view.states.length);
   const line = $('.partWhere', body);
-  if (line) line.innerHTML = lineHtml(view);
+  if (line && !line.matches('.partMenu')) line.innerHTML = lineHtml(view);
   for (const box of $$('.partBox', body)) {
     const at = Number(box.dataset.part);
     box.setAttribute('aria-label', boxName(view, at));
@@ -108,6 +121,7 @@ export function refreshParts(body, view) {
 // next key press works on the list and not on the boxes.
 export function wireParts(body, view, open) {
   for (const box of $$('.partBox', body)) box.onclick = () => open(Number(box.dataset.part));
+  $('#partMenu', body)?.addEventListener('change', (event) => open(Number(event.target.value)));
   $('#partNext', body)?.addEventListener('click', () => open(view.at + 1));
 }
 

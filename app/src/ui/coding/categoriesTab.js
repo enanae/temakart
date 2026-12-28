@@ -11,13 +11,15 @@ import { $, $$, esc } from '../dom.js';
 import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel, startsFromCodebook } from '../../core/methods.js';
-import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
+import { wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
 import { writesMemosOnCategories } from '../../core/methodChecks.js';
-import { themeDefinitionHtml, wireThemeDefinitions } from './themeDefinition.js';
-import { hasCentralIdea, writesDefinitions, isDescribed } from '../../core/themeTexts.js';
-import { codesIn, studentsNote } from './categorySize.js';
+import { wireThemeDefinitions } from './themeDefinition.js';
+import { aspectsHtml, isPhen } from './categoryAspects.js';
+import { defineHtml, showDefined, wireDefine } from './defineView.js';
+import { hasCentralIdea } from '../../core/themeTexts.js';
+import { codesIn } from './categorySize.js';
 import { codeCount, codeItem, moveHereHtml, alsoHereHtml } from './boardCodes.js';
 import { closedTheme, indent, newThemeRow, themeEnd, themeNames, themeOpenButton, wireThemeList } from './themeList.js';
 import { duplicatesHtml, wireDuplicates } from './possibleDuplicates.js';
@@ -29,7 +31,7 @@ import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
 import { definesCodes, codesWithDefinitions, wireCodeDefinitions } from './codeDefinitions.js';
-import { codeRead, codesWithWords, codeAnswersHtml, wireCodeAnswers, withThemeAnswers, wireThemeAnswers } from './codeAnswers.js';
+import { codeRead, codesWithWords, codeAnswersHtml, wireCodeAnswers } from './codeAnswers.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
 
 // Design round 57 (expert review D8): where the kind's rules let values
@@ -100,63 +102,6 @@ function looseBox(ws, { byFocus, names, loose }) {
   </div>`;
 }
 
-// Phenomenography: a category of description has a referential aspect
-// (what it is seen as) and a structural aspect (what is discerned and in
-// focus) (Marton and Booth 1997). The referential aspect uses the same
-// field as "What makes it different" in other methods.
-const isPhen = (ws) => ws.project.method?.id === 'phen';
-
-// Design round 44, option A: in grounded theory the same box is the
-// category's definition, and under it its properties, each with its
-// dimension as a range. A blank row at the end takes the next property.
-function propertiesHtml(ws, category) {
-  const label = propertiesLabel(ws.project.method);
-  const book = ws.project.categories;
-  const row = (p) => `<div class="propRow" role="group" aria-label="Property “${esc(p.name)}”">
-      <input class="field small" value="${esc(p.name)}" data-prop="${p.id}" data-prop-field="name" data-cat="${category.id}" data-focus="prop-${p.id}-name" aria-label="Property" autocomplete="off">
-      <input class="field small" value="${esc(p.from)}" data-prop="${p.id}" data-prop-field="from" data-cat="${category.id}" data-focus="prop-${p.id}-from" placeholder="from" aria-label="Range of “${esc(p.name)}” from" autocomplete="off">
-      <input class="field small" value="${esc(p.to)}" data-prop="${p.id}" data-prop-field="to" data-cat="${category.id}" data-focus="prop-${p.id}-to" placeholder="to" aria-label="Range of “${esc(p.name)}” to" autocomplete="off">
-      <button class="btn small away" data-prop-remove="${p.id}" data-cat="${category.id}" data-focus="prop-${p.id}-remove" aria-label="Remove the property “${esc(p.name)}”">Remove</button>
-    </div>${rangeStripHtml(ws, category, p)}`;
-  const properties = book.propertiesOf(category);
-  return `<div class="props" role="group" aria-labelledby="props-${category.id}"><b id="props-${category.id}">${label}</b>
-      <div class="propRow propHead small" aria-hidden="true"><span>Property</span><span>Range from</span><span>to</span><span></span></div>
-      ${properties.map(row).join('')}
-      <div class="propRow propNew"><input class="field small" data-prop-new="${category.id}" data-focus="prop-new-${category.id}" placeholder="New property" aria-label="New property of “${esc(category.name)}”" aria-describedby="propError-${category.id}" autocomplete="off"></div>
-      <p class="formError" id="propError-${category.id}" role="alert"></p>
-      <p data-help="${label}">A property is a characteristic of the ${groupWords(ws.project.method).one}; its dimension is how it varies, from one end of the range to the other (Strauss and Corbin 1990; Charmaz 2014). Each new property is dated, so the saturation step can show when a ${groupWords(ws.project.method).one} last gained one.</p>
-    </div>`;
-}
-
-function aspectsHtml(ws, category, otherPlaceholder) {
-  if (propertiesLabel(ws.project.method)) {
-    return `<label class="diff"><b>Definition</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>
-    ${propertiesHtml(ws, category)}`;
-  }
-  // Design round 52: Tjora's concept test asks what a code group is about;
-  // the answer is the group's concept (Tjora 2021). Same field.
-  if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
-    return `<label class="diff"><b>Concept</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What does it say beyond the name of the group?">${esc(category.difference)}</textarea></label>`;
-  }
-  // Method review RTA-01, H8: in reflexive and hybrid thematic analysis a
-  // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),
-  // so the field asks for its central organising concept.
-  if (hasCentralIdea(ws.project.method)) {
-    return `<label class="diff"><b>Central idea (central organising concept)</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is the one idea these codes share? A shared topic is not enough.">${esc(category.difference)}</textarea></label>`;
-  }
-  if (!isPhen(ws)) {
-    return `<label class="diff"><b>What makes it different</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="${esc(otherPlaceholder)}">${esc(category.difference)}</textarea></label>`;
-  }
-  return `<label class="diff"><b>Referential aspect: what it is seen as</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="The overall meaning: what the phenomenon is in these answers">${esc(category.difference)}</textarea></label>
-    <label class="diff"><b>Structural aspect: what is discerned and in focus</b>
-      <textarea data-aspect="structural" data-cat="${category.id}" data-focus="structural-${category.id}" rows="2" placeholder="Which parts or features are in focus, and which are left in the background">${esc(category.structural ?? '')}</textarea></label>`;
-}
-
 // The questions a memo on a category answers (Charmaz 2014: what is
 // happening here, and how categories compare).
 const CATEGORY_MEMO = { heading: 'Memo on this category', prompt: 'What is happening here? How does it compare with the other categories?' };
@@ -214,32 +159,6 @@ function board(ws) {
     <div class="cats pane" data-least-room="340" data-list-key="themes">${top.map((c) => (ws.isThemeOpen(c.id) ? categoryCard(ws, c) : closedTheme(ws, c))).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
     ${codeAnswersHtml(ws, read)}
   </div>`;
-}
-
-// Round 5, S2: naming and defining, one category under the other, with the
-// codes it holds (Braun and Clarke's phase "Defining and naming themes").
-// Same name field and the same "What makes it different" text as the board.
-function defineRow(ws, category) {
-  const g = groupWords(ws.project.method);
-  const codes = codesIn(ws, category);
-  return `<div class="defineRow" data-define="${category.id}" style="${hlStyle(category.colour)}">
-    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <p class="small">${codes.length ? ws.project.words`Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(ws.project, category)) || ws.project.words('No codes yet')}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
-    ${writesDefinitions(ws.project.method) ? themeDefinitionHtml(ws, category) : aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
-  </div>`;
-}
-
-function definedWords(ws) {
-  const { method, categories: { categories } } = ws.project;
-  return `${categories.filter((c) => isDescribed(method, c)).length} of ${plural(categories.length, groupWords(method).one)} defined.`;
-}
-
-function define(ws) {
-  const categories = ws.project.categories.ordered();
-  const g = groupWords(ws.project.method);
-  if (!categories.length) return notYet(ws, `Names and definitions are written for each of your ${g.many}.`);
-  return `<p class="small" role="status" id="definedCount">${definedWords(ws)}</p>
-    ${withThemeAnswers(ws, categories, `<div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`)}`;
 }
 
 const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
@@ -328,7 +247,7 @@ function toolTitle(ws, view) {
 export function renderCategoriesTab(body, ws) {
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
-  const show = { board, map, define, beside, themes: latentThemesHtml }[view];
+  const show = { board, map, define: defineHtml, beside, themes: latentThemesHtml }[view];
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
@@ -340,7 +259,7 @@ export function renderCategoriesTab(body, ws) {
   wireLatentThemes(body, ws);
   wireCodeDefinitions(body, ws);
   wireCodeAnswers(body, ws);
-  wireThemeAnswers(body, ws);
+  wireDefine(body, ws);
 }
 
 function wire(body, ws) {
@@ -381,7 +300,7 @@ function wire(body, ws) {
   for (const input of $$('[data-rename]', body)) {
     input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
   }
-  const countDefined = () => { const count = $('#definedCount', body); if (count) count.textContent = definedWords(ws); };
+  const countDefined = () => showDefined(body, ws);
   wireThemeDefinitions(body, ws, countDefined);
   for (const area of $$('[data-diff]', body)) {
     area.oninput = () => { ws.writeDifference(book.byId(area.dataset.diff), area.value); countDefined(); };

@@ -81,10 +81,12 @@ function listen() {
 // options: cards (selector of movable cards), cols (selector of columns),
 // colId(col), fromId(card), nameOf(col), put(card, colId, how) where how is
 // 'hand' (dropped or pressed where it lands: only marked there) or 'key'
-// (the eye did not follow: it travels, see travelFrom), say(text).
+// (the eye did not follow: it travels, see travelFrom), say(text). nameButton:
+// the button that fills a column and opens it; while a card is held, a press
+// on it puts the card there instead.
 export function wireBoard(body, options) {
   listen();
-  const { cards, cols, colId, fromId, nameOf = headName, put, say } = options;
+  const { cards, cols, colId, fromId, nameOf = headName, nameButton = null, put, say } = options;
   let lifted = null;
   let aim = -1;
   const all = $$(cols, body);
@@ -184,6 +186,12 @@ export function wireBoard(body, options) {
     card.addEventListener('dragend', () => board.putBack());
   }
   for (const col of all) {
+    if (nameButton) col.addEventListener('click', (event) => {
+      if (!canTake(col) || !event.target.closest(nameButton)) return;
+      event.preventDefault();
+      event.stopPropagation(); // before the button opens the column
+      place(col, 'hand');
+    }, true);
     col.addEventListener('click', (event) => {
       if (!canTake(col) || event.target.closest(CONTROLS) || event.target.closest(cards)) return;
       place(col, 'hand');

@@ -3,6 +3,9 @@
 // 8 Dec 2026 (double diamond, round 2 lock, direction 1) lays level 1 out
 // as columns, one per theme, because the job of this step is to compare
 // themes with each other (Tufte: small multiples; Gestalt: common region).
+// Backlog 7.8 (28 Dec 2026): the names stand in the column every theme step
+// shares (themeColumn.js), the answers of the open one beside them, and what
+// is written about it beside those, so all three are in one view.
 // The theme in focus shows its answers in boxes of ten (plan 5, week 2). An answer
 // is kept with Fits, taken out with Doesn't fit (week 6), and it
 // moves to another theme by dragging it to that column or pressing the
@@ -13,7 +16,6 @@
 import { rulesFor } from '../../core/kindRules.js';
 import { ROLES } from '../../core/judgements.js';
 import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
-import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
 import { wireBoard, travelFrom } from '../board.js';
@@ -26,12 +28,14 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { besideThemes, themeColumnHtml, wireThemeColumn } from '../themeColumn.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { ITEM, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 import { wholeThemeHtml, wireWholeTheme } from './wholeTheme.js';
+import { codesFoldHtml, wireCodesFold } from './codesFold.js';
 import { wholeDatasetHtml, wireWholeDataset } from './wholeDataset.js';
-import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
+import { renderAccountsBoard } from './accountsBoard.js';
 
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
@@ -45,28 +49,23 @@ export function answersOf(ws, category) {
   });
 }
 
-// Each theme with how far its review is, the one that needs you most first:
-// themes with answers left, the least checked share first; finished last.
 // Method review RTA-06: in reflexive thematic analysis a theme is reviewed
 // by reading its extracts as a whole (Braun and Clarke 2021), so no count
 // of answers checked is kept; Fits stays as a way to clear the column.
 const wholeReading = (method) => method?.id === 'ta' && method.kind === 'reflexive';
 
+// The themes, in the order they have in every other step.
 export function reviewThings(ws) {
   const { project } = ws;
-  if (placesAccounts(project.method)) return accountThings(ws);
+  const whole = wholeReading(project.method);
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
     const checked = Math.min(total, project.checkedIn(category.id).size);
-    const whole = wholeReading(project.method);
-    // Round 16 cause A: the unit of the columns beside it (students when the
-    // kind reads whole students, else answers checked).
-    // The bare number keeps a theme's name on one line; the column says "of 200 students".
-    // Student counts follow the project's Student counts setting.
-    const students = whole && project.countsShown() ? num(ws.categoryStudents(category).size) : '';
-    const count = whole ? students : `${checked} of ${total}`;
-    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count, spoken: !whole ? 'answers checked' : students && 'students', share: whole ? null : [checked, total], colour: category.colour, current: false };
-  }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
+    // Student counts follow the project's Student counts setting (plan 4, week 3).
+    const students = project.countsShown() ? num(ws.categoryStudents(category).size) : '';
+    const spoken = [whole ? '' : `${checked} of ${plural(total, 'answer')} checked`, students && `${students} students`].filter(Boolean).join(', ');
+    return { id: category.id, checked, total, left: whole ? 0 : total - checked, nameHtml: esc(category.name), count: students, spoken, share: whole ? null : [checked, total], colour: category.colour };
+  });
 }
 
 // Braun and Clarke's two levels, one view each (segmented control, Apple HIG:
@@ -98,6 +97,16 @@ function memoHtml(ws, theme) {
     </section>`;
 }
 
+const openThemeOf = (ws) => {
+  const book = ws.project.categories;
+  const open = book.byId(ws.themeInWork);
+  return open ? book.topOf(open) : book.top[0];
+};
+
+// What is written about the open theme, beside its answers.
+const asideHtml = (ws, theme) => (wholeReading(ws.project.method) ? wholeThemeHtml(ws, theme)
+  : `<div class="reviewAside" style="${hlStyle(theme.colour)}"><h3>${hlName(theme)}</h3>${codesFoldHtml(ws, ws.project.categories.allCodes(theme))}${memoHtml(ws, theme)}</div>`);
+
 export function renderReviewTab(body, ws) {
   const { project } = ws;
   // Design round 57: where the kind judges whole students, place whole accounts here.
@@ -112,28 +121,24 @@ export function renderReviewTab(body, ws) {
     return;
   }
   if (ws.reviewView === WHOLE) { renderWhole(body, ws, g); return; }
-  const memoTheme = book.byId(ws.reviewTheme) ?? themes[0];
-  ws.reviewTheme = memoTheme.id;
+  const theme = openThemeOf(ws);
+  ws.themeInWork = theme.id;
   // An answer checked on this visit stays where it was, marked, so that
   // nothing moves under the pointer and the decision can be looked at
   // again (layout stability, 8 Dec).
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
     ${headHtml(ws, g)}${ws.project.countsShown() ? readBaseHtml(ws) : ''}
-    <p data-help="">${ws.project.method?.id === 'ta' ? 'Braun and Clarke’s phase 4. ' : ''}First check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer opened for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
-    <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit (removes the codes of this ${g.one} from the answer), ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
-    <div class="reviewBoard reviewTiles" role="list" data-arrows>${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
-    ${wholeReading(project.method) ? `${wholeThemeHtml(ws, memoTheme)}<h3 class="themeAnswersHead">Its answers</h3>${panelHtml(ws, memoTheme)}` : `${panelHtml(ws, memoTheme)}${memoHtml(ws, memoTheme)}`}
+    <p data-help="">${ws.project.method?.id === 'ta' ? 'Braun and Clarke’s phase 4. ' : ''}First check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer opened for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view beside them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to its name.</p>
+    <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit (removes the codes of this ${g.one} from the answer), ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that ${g.one}.</p>
+    ${besideThemes(themeColumnHtml(reviewThings(ws), { label: g.Many, marks: wholeReading(project.method) ? '' : 'Checked', openId: theme.id, keys: 9 }), `<div class="reviewSplit">${panelHtml(ws, theme)}${asideHtml(ws, theme)}</div>`)}
   </div>`;
   wireViews(body, ws);
   wire(body, ws, themes);
-  wireWholeTheme(body, ws, memoTheme);
+  wireWholeTheme(body, ws, theme);
+  wireCodesFold(body, ws);
 }
 
-// Plan 2, story B1 (9 Dec): every theme is a tile in view above the work
-// (name, counts, key), so the farthest move to a theme stays on screen
-// (Fitts 1954); the theme in focus shows its answers below (overview first,
-// details on demand, Shneiderman 1996; Braun and Clarke level 1).
 function reviewedIn(ws, theme) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
@@ -152,7 +157,6 @@ function reviewedIn(ws, theme) {
   return { total: answers.length, checked: answers.filter((a) => checked.has(a.id)).length, listed };
 }
 
-const ROOM_UNDER_THEME = 420; // px: about two rows of answers, under the theme as a whole
 const partKey = (theme) => `review:${theme.id}`;
 
 // Reflexive thematic analysis reads a theme's answers as a whole (Braun and
@@ -162,34 +166,22 @@ function partViewOf(ws, theme, listed) {
   return { unit: 'answer', verb: wholeReading(ws.project.method) ? '' : 'checked', states, at: openPartOf(ws, partKey(theme), states) };
 }
 
-function tileHtml(ws, theme, n) {
-  const { project } = ws;
-  const { total, checked } = reviewedIn(ws, theme);
-  const inFocus = ws.reviewTheme === theme.id;
-  const students = ws.categoryStudents(theme).size;
-  const parts = [
-    wholeReading(project.method) ? '' : `<span>${checked} of ${plural(total, 'answer')} checked</span>${rulerHtml(checked, total || 1, theme.colour)}`,
-    // Plan 4, week 3 (teachers, round 22 #7; Braun and Clarke 2021: the
-    // biggest theme is not the most important): student counts follow the
-    // project's Student counts setting, as on other screens.
-    project.countsShown() ? `<span>${ws.ofStudents(students)}</span>` : '',
-    allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
-  ].filter(Boolean).join('<span class="srOnly">, </span>');
-  return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">
-    <h3 id="col-${theme.id}"><button class="btn small themeName reviewColName" data-open-col="${theme.id}" data-arrow-cell data-focus="openCol-${theme.id}" aria-pressed="${inFocus}">${n < 9 ? `<kbd class="keysOnly" aria-hidden="true">${n + 1}</kbd>` : ''}${esc(theme.name)}</button></h3>
-    <p class="small">${parts}</p>
-  </section>`;
-}
+// What else is known of the open theme's answers, on the line that counts them.
+const factsOf = (ws, theme) => [
+  ws.project.countsShown() ? ws.ofStudents(ws.categoryStudents(theme).size) : '',
+  allowsBorderline(ws) ? `${ws.project.borderlineOf(theme.id).length} borderline` : '',
+  ws.categoryQuestions(theme),
+].filter(Boolean);
 
 function panelHtml(ws, theme) {
   const { listed } = reviewedIn(ws, theme);
   const view = partViewOf(ws, theme, listed);
   const { from, to } = partProgress(view.states, view.at);
-  const questions = ws.categoryQuestions(theme);
+  const beside = factsOf(ws, theme).map((fact) => `<span>${fact}</span>`).join('');
   const moving = ws.reviewMoving ? movingHtml(ws, ws.project.categories.byId(ws.reviewMoving.to), ws.reviewMoving) : '';
   return `<section class="reviewPanel" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-label="${esc(`Answers of ${theme.name}`)}">
     ${moving}
-    ${listed.length ? `${partStripHtml(view, { beside: questions && `<span>${questions}</span>` })}<ol class="reviewList"${wholeReading(ws.project.method) ? ` data-least-room="${ROOM_UNDER_THEME}"` : ''}>${listed.slice(from, to).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>${partFootHtml(view)}`
+    ${listed.length ? `${partStripHtml(view, { beside })}<ol class="reviewList">${listed.slice(from, to).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>${partFootHtml(view)}`
       : '<p class="small reviewDone">No answers yet.</p>'}
   </section>`;
 }
@@ -213,7 +205,7 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
   const i = ws.indexById.get(id);
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
-  return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
+  return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${kept !== 'out'}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${ws.answerSourceHtml(i)}</p>
     <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <span class="reviewTags">${tags}</span><span class="reviewActs" role="group" data-arrows aria-label="Does the answer fit?">${kept === 'out' ? '' : kept
@@ -247,12 +239,12 @@ function finishMove(ws, from, answerId, code, how = 'key') {
   ws.reviewMoving = null;
   // Lane D: moved with a key, the answer travels from its old column to the
   // new one; dropped or pressed there (round 67), it is only marked there.
-  // Plan 2 B1: the theme it went to is a tile; its count is marked there.
+  // It is marked at the theme's name in the column.
   const card = document.querySelector(`.reviewCard[data-answer="${CSS.escape(answerId)}"][data-theme="${CSS.escape(from.id)}"]`);
   let to = project.categories.categoryOf(target);
   while (to?.parent) to = project.categories.byId(to.parent);
   to = to?.id;
-  if (to) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: travelFrom(how, card) });
+  if (to) cueMotion(`.columnTheme[data-col="${CSS.escape(to)}"] .btn`, { from: travelFrom(how, card) });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }
@@ -295,17 +287,13 @@ function wire(body, ws, themes) {
     keep(card, 'out', `Not in “${theme.name}” any more. Its codes stay in the codebook.`);
   };
   for (const button of $$('[data-not-fit]', body)) button.onclick = () => notFit(button.closest('.reviewCard'));
-  const focusTheme = book.byId(ws.reviewTheme);
+  const focusTheme = openThemeOf(ws);
   wireParts(body, partViewOf(ws, focusTheme, reviewedIn(ws, focusTheme).listed), (at) => {
     setOpenPart(ws, partKey(focusTheme), at);
     ws.focusNext(`card-${focusTheme.id}-0`);
     ws.render();
   });
-  for (const button of $$('[data-open-col]', body)) button.onclick = () => {
-    ws.reviewTheme = button.dataset.openCol;
-    ws.focusNext(button.dataset.focus);
-    ws.render();
-  };
+  wireThemeColumn(body, (id, focus) => { ws.themeInWork = id; ws.focusNext(focus); ws.render(); });
   const moving = ws.reviewMoving;
   if (moving) {
     for (const button of $$('[data-move-to]', body)) button.onclick = () => finishMove(ws, book.byId(moving.from), moving.answerId, button.dataset.moveTo, moving.how);
@@ -329,7 +317,7 @@ function wire(body, ws, themes) {
     card.onkeydown = (event) => {
       if (event.target !== card) return;
       const decided = card.classList.contains('decided');
-      if (!decided || event.key.toLowerCase() === 'n') keys(event);
+      if (!decided || /^[n1-9]$/i.test(event.key)) keys(event);
     };
   }
   // Round 67: drag, press or Space to pick up; one board behaviour.
@@ -338,21 +326,9 @@ function wire(body, ws, themes) {
     cols: '.reviewCol[data-col]',
     colId: (col) => col.dataset.col,
     fromId: (card) => card?.dataset.theme,
+    nameOf: (col) => book.byId(col.dataset.col).name,
+    nameButton: '[data-theme-in]',
     put: (card, to, how) => { ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, book.byId(to), how); },
     say: (text) => ws.say(text),
   });
-}
-
-// The step list's things (frameRail): pressing one brings its column into
-// view and puts focus on its first answer.
-export function pickReviewThing(ws, id, container) {
-  if (ws.reviewView === WHOLE) { ws.reviewView = EACH; ws.render(); }
-  const again = id.startsWith(AGAIN); // story B1: the first account to look at again
-  const themeId = again ? id.slice(AGAIN.length) : id;
-  if (ws.reviewTheme !== themeId && !placesAccounts(ws.project.method)) { ws.reviewTheme = themeId; ws.render(); }
-  const col = container.querySelector(`[data-col="${CSS.escape(themeId)}"]`);
-  if (!col) return;
-  col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const panel = placesAccounts(ws.project.method) ? col : container.querySelector('.reviewPanel') ?? col;
-  ((again && panel.querySelector('.reviewCard[data-again]')) || panel.querySelector('.reviewCard') || col.querySelector('button'))?.focus({ preventScroll: true });
 }

@@ -23,3 +23,43 @@
 .themeNames .btn{min-height:26px;padding:1px 8px;font-size:var(--t-foot);font-weight:500}
 .themeNames .btn.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent)}
 @media (max-width:1023px){.themeNames{display:none}} /* there the list is the names */
+/* The column of theme names beside the work, the same in every step on themes (ui/themeColumn.js) */
+.themeColumn{list-style:none;padding:0}
+.columnHead{display:flex;justify-content:space-between;margin:0 0 2px;padding:0 6px 0 10px;color:var(--soft);line-height:16px}
+.definedCodes{border-top:1px solid var(--line);padding-top:8px}
+.themeColumn > .columnTheme{display:block;padding:0;background:none;border-radius:var(--r-s)}
+.columnTheme > .btn{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:3px 8px;text-align:left;white-space:normal;font-size:var(--t-foot);line-height:1.2;font-weight:500}
+.columnTheme > .btn > kbd{margin:0}
+.columnName{flex:1;min-width:0;overflow-wrap:break-word}
+.columnSide{flex:none;display:flex;align-items:center;gap:6px;font-weight:400}
+.columnTheme > .btn[aria-pressed="true"]{border-color:var(--ink);background:color-mix(in srgb,var(--hl,var(--lblue)) 80%,var(--paper));border-width:1px;box-shadow:inset 0 0 0 1px var(--ink)} /* the open theme keeps its own colour */
+.columnTheme > .btn[aria-pressed="true"]::before{content:none}
+.columnMark{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);background:conic-gradient(var(--ink) var(--share,0%),transparent 0)}
+.themeColumn .btn.main:not([aria-pressed="true"]){background:color-mix(in srgb,var(--hl,var(--panel)) 45%,var(--paper));border-color:var(--chipEdge,var(--line));color:var(--ink)} /* one theme looks chosen; the marks say which are left (as in the list of steps, round 24) */
+.openText{min-height:14em;max-height:70vh} /* writing is the step's job, so its box is the largest thing in it */
+.themeFacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.themeFacts > p,.codesFold > p{margin:0}
+.codesFold[open]{flex-basis:100%}
+.codesFold > summary.btn,.neighbours > summary.btn{width:fit-content;min-height:28px;padding-block:1px}
+.codesFold > p{margin-top:4px;color:var(--soft)}
+.neighbours dl{margin:10px 0 0;display:grid;gap:4px}
+.neighbours dd{margin:0 0 8px;color:var(--ink)}
+.reviewAside{display:grid;gap:8px;align-content:start;padding:12px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 26%,var(--paper))}
+.reviewAside h3{margin:0}.reviewAside > .reviewMemo{margin:0;padding:0;border:0;background:none;box-shadow:none}
+@media (max-width:1023px){.reviewSplit{display:grid}.reviewSplit > .themeWhole{order:-1}} /* one under the other: the theme as a whole, then its answers */
+@media (min-width:1024px){
+  .themeSplit{display:grid;grid-template-columns:192px minmax(0,1fr);gap:16px;align-items:start}
+  .themeColumn.reviewTiles,.themeColumn.reviewTiles.holding{position:static;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:2px;overflow:visible}
+  .themeColumnBox{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+  .columnTheme > .btn{margin-left:calc(var(--depth,0) * 10px);width:calc(100% - var(--depth,0) * 10px)}
+  .reviewSplit,.themeWork .defineSplit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+  .reviewSplit > :last-child,.defineSplit > .themeAnswers{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+  .reviewSplit .themeWholeCols{grid-template-columns:minmax(0,1fr)}
+  .reviewSplit .memoHead{flex-wrap:wrap;justify-content:flex-end}.reviewSplit .memoHead > label{flex:1 1 100%}
+  .themeWork .defineRow .diff textarea{min-height:9em}
+  .reportStep > .productHead{flex-wrap:nowrap;min-height:36px;align-items:center;margin:-14px 0 0}.reportStep > .productHead > h3{flex:1}.reportStep > .productHead > .btn{flex:none;margin-left:auto}
+  .themeWork .reportProduct{padding-top:0}.themeWork .reportCat:first-child{border-top:0;padding-top:0}
+  .themeWork > .report2{gap:16px}
+  .work:has(.reportStep) .stepMoves .stepRule{top:56px} /* under the title there too: that header has 12px more above it */
+  .work:has(.reportStep) .themeColumnBox{top:84px;max-height:calc(100vh - 96px)}
+}

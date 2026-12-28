@@ -6,6 +6,9 @@ Your data by question and …s	plain: screen reader name for the overview's stri
 Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
 (no label)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 (no summary yet)	field: Gale et al. 2013, matrix cell summary
+Checked	plain: over the marks of the themes: how many of its answers are checked (as “12 of 142 checked” beside them)
+Defined	field: Braun and Clarke 2006, phase 5: defining and naming themes; over the marks of the themes
+Compare with the other …	field: Braun and Clarke 2006, phase 5: how each theme relates to the others; constant comparison (Charmaz 2014)
 (none chosen yet)	plain: placeholder shown in a list when nothing is chosen
 (none)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 (not grouped)	plain: placeholder shown in a list when nothing is chosen
@@ -1133,7 +1136,6 @@ Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
 Analysis	field: Braun and Clarke 2006 ("analytic narrative"); Elo and Kyngäs 2008 (description of the category); design round 53
-Analyses	plain: the step list's list of each theme's analysis (design round 53)
 Wrote the analysis of “…” (…)	field: Braun and Clarke 2006, analysis of each theme; audit trail line (design round 53)
 Cleared the analysis of “…”	plain: audit trail line, as "Cleared the definition" (design round 53)
 Wrote the condensate of “…” (…)	field: Malterud 2012, systematic text condensation (condensate)
