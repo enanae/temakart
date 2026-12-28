@@ -441,6 +441,11 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .formError:has(#addToCodebook){display:grid;gap:8px;color:var(--ink);font-weight:400}
 #newCode .formError:has(#addToCodebook){display:grid;border-color:var(--ink)}
 .formError .askTitle{font-weight:600}
+/* A code typed and not applied (28 Dec 2026): asked under the field like the
+   question above; where the move buttons follow the field, below them, so
+   Next answer is not covered. */
+#newCode:has(+ .readBar) .formError:has(#applyTyped){top:calc(100% + 56px)}
+#newCode .formError:has(#applyTyped){position:absolute;top:calc(100% + 4px);left:0;z-index:6;padding:8px 10px;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 4px 14px rgb(0 0 0 / .12);color:var(--ink);font-weight:400;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;max-width:min(640px,90vw)}
 .productHead .codedFrom{font-weight:400;color:inherit}
 .freqTable caption .overNote{display:block;font-weight:400}
 .reportQuote .notCheckedTag{align-self:flex-start;justify-self:start;width:auto}

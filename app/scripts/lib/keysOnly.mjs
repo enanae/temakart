@@ -81,8 +81,13 @@ const JOBS = [
     await page.keyboard.type('keys only');
     await page.keyboard.press('Shift+Enter');
     await sleep(500);
-    // Week 5: a fixed codebook (a priori quant) says a new name once; Shift+Enter again adds it.
-    if (/not in the codebook/.test(await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? ''))) {
+    // A fixed codebook (quantitative) asks before a new name is added; the
+    // cursor is still in the field, and the two answers are the next Tab stops.
+    if (await page.locator('#addToCodebook').count()) {
+      await page.keyboard.press('Tab');
+      while ((await focusId(page)) !== 'addToCodebook') await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      await sleep(400);
       await page.keyboard.press('Shift+Enter');
       await sleep(500);
     }

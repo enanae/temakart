@@ -81,8 +81,9 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // explain: { html(), wire(box) } for the folded explanation of how similar
 // answers are found, from a workspace that can draw it (design round 29).
 // memoTarget(about): how the screen names and opens an answer a memo is about.
+// returnToWork(): puts the cursor in the work; whether the screen could.
 // outputs(box, draw): draws the Draft and exports sheet (design round 35).
-export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {}, outputs = null, steps = () => [] }) {
+export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, returnToWork = () => false, openMemos = () => {}, outputs = null, steps = () => [] }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const methodBox = $('#projectMethod', container);
   const historyBox = $('#projectHistory', container);
@@ -114,8 +115,12 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     memosBox.innerHTML = `${CLOSE}<h2 tabindex="-1">Memos</h2><div class="sheetMemos"></div>`;
     sheetBar(memosBox);
     const body = $('.sheetMemos', memosBox);
-    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); }, steps: steps() });
+    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange('Memo saved'); showMemos(); toMemoField(); }, steps: steps() });
   };
+
+  // The cursor is in the field, as on the Memos page. On the heading, the first
+  // words of a memo pressed keys of the screen behind (28 Dec 2026).
+  const toMemoField = () => $('#memoText', memosBox).focus();
 
   const showOutputs = () => {
     outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
@@ -139,18 +144,22 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   const panels = {
     method: { box: methodBox, button: find('#methodButton'), show: () => showMethod('changeMethod') },
     history: { box: historyBox, button: find('#historyToggle'), show: () => { showHistory(); $('h2', historyBox).focus(); } },
-    memos: { box: memosBox, button: find('#memosToggle'), show: () => { showMemos(); $('h2', memosBox).focus(); } },
+    memos: { box: memosBox, button: find('#memosToggle'), show: () => { showMemos(); toMemoField(); } },
     outputs: { box: outputsBox, button: find('#outputsToggle'), show: () => { showOutputs(); $('h2', outputsBox)?.focus(); } },
   };
   const openName = () => Object.keys(panels).find((name) => !panels[name].box.hidden) ?? null;
   let opener = null; // the button elsewhere that opened a sheet, such as the last step's way on
-  // Closes the panels; focus goes back to the button that opened one.
+  // Closes the panels; focus goes back to the work where the screen has a
+  // place for it, else to the button that opened one.
   const close = ({ focus = false } = {}) => {
     const name = openName();
     for (const { box, button } of Object.values(panels)) { box.hidden = true; button.setAttribute('aria-expanded', 'false'); }
     sheetClosed(close);
     releaseBehind();
-    if (focus && name) (opener?.isConnected ? opener : panels[name].button).focus();
+    if (focus && name) {
+      if (opener?.isConnected) opener.focus();
+      else if (!returnToWork()) panels[name].button.focus();
+    }
     opener = null;
     return name !== null;
   };

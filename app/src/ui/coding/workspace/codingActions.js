@@ -8,6 +8,7 @@ import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
 import { quotesFor } from '../../../core/report.js';
 import { snapToWords } from '../parts.js';
+import { forgetTypedFor } from '../readCode/typedCode.js';
 
 export class WorkspaceCoding {
   // ---- codes ----
@@ -24,9 +25,9 @@ export class WorkspaceCoding {
     // code. (Round 3 sent it to the answer so J, K and D worked at once;
     // then a second code starting with one of them moved to another
     // answer.) Esc leaves the field; Shift+Enter applies the code and moves on.
-    this.focusNext('codeField');
-    if (draw) this.changed();
-    else this.save();
+    forgetTypedFor(this, code);
+    this.aboutThisAnswer(`Coded “${code}”`);
+    if (draw) { this.focusNext('codeField'); this.changed(); } else this.savedAsChange();
     return { code, added: true };
   }
 
@@ -120,6 +121,7 @@ export class WorkspaceCoding {
     this.focusNext(focus);
     if (this.project.codes.wholeCodesOf(answerId).some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase())) {
       this.project.uncodeAnswer(answerId, code);
+      this.aboutThisAnswer();
       this.changed();
       this.say(`Removed “${code}” from this answer.`);
       return;
@@ -137,6 +139,7 @@ export class WorkspaceCoding {
     const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
     if (!stillUsed) this.project.history.add(this.project.words`Removed the code “${code}”`);
     this.focusNext('quote');
+    this.aboutThisAnswer(`Removed “${code}”`);
     this.changed();
     this.say(`Removed “${code}” from this answer.`);
   }
@@ -156,8 +159,8 @@ export class WorkspaceCoding {
     if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);
     this.chosen = null;
     this.part = null;
-    this.focusNext(focus);
-    if (draw) this.changed();
+    this.aboutThisAnswer(`Coded “${code}” in the part you chose`);
+    if (draw) { this.focusNext(focus); this.changed(); } else this.savedAsChange();
     return { code, added: true };
   }
 
@@ -166,6 +169,7 @@ export class WorkspaceCoding {
     if (!this.project.codes.find(code)) this.project.history.add(this.project.words`Removed the code “${code}”`);
     if (!this.project.codes.hasCode(this.answers[this.current].id, code)) this.peekCode = null;
     this.focusNext(this.peekCode ? 'peekOpen' : 'quote');
+    this.aboutThisAnswer();
     this.changed();
     this.say(`Removed “${code}” from these words.`);
   }

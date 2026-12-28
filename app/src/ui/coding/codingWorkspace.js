@@ -51,6 +51,8 @@ import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { whatIsLeft } from '../whatIsLeft.js';
+import { landingPlace } from './readCode/landing.js';
+import { asksAboutTyped, forgetMoveKeys } from './readCode/typedCode.js';
 import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { WorkspaceReading } from './workspace/reading.js';
 import { WorkspaceCoding } from './workspace/codingActions.js';
@@ -151,6 +153,9 @@ export class CodingWorkspace {
     this.entryOpen = false; // while Mayring's guideline is revised: one category's whole entry instead of the table
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
+    this.typedCodes = new Map(); // answer id -> a code typed and not applied yet (readCode/typedCode.js)
+    this.ahead = []; // the answers left with Back, the last one last: Next answer returns to them
+    this.heldMove = null; // the move that waits for an answer about it
     this.memoDrafts = {}; // memo key -> what is written in a memo field in view, not saved yet
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
@@ -264,7 +269,8 @@ export class CodingWorkspace {
       method: this.method,
       explain: { html: () => howItReadsHtml(this), wire: (box) => wireHowItReads(box, this) },
       memoTarget: (about) => this.memoTarget(about),
-      onChange: () => this.changed(),
+      onChange: (words) => this.changedAs(words),
+      returnToWork: () => this.toNextWork(),
       openMemos: () => this.showTab('memos', 'memoText'),
       outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
@@ -278,6 +284,7 @@ export class CodingWorkspace {
   showOverview() { this.showTab('home', 'homeTitle'); }
 
   showTab(tab, focusKey = null) {
+    if (tab !== 'code' && asksAboutTyped(this, () => this.showTab(tab, focusKey))) return;
     this.tab = tab;
     if (tab !== 'codebook') this.openedFromGrouping = null;
     this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
@@ -285,6 +292,9 @@ export class CodingWorkspace {
     if (focusKey) this.focusNext(focusKey);
     this.render();
   }
+
+  // For the list of steps (routeBar.js), before it leaves the coding step.
+  asksAboutTyped(goOn) { return asksAboutTyped(this, goOn); }
 
   // The computer finished something: what the person is typing stays (full
   // route check, 23 Dec: a code half typed was gone when the similar
@@ -383,11 +393,24 @@ export class CodingWorkspace {
     // After the last decision in a challenge list, focus lands on its end note.
     if (!target && /^(addCode|notThis)$/.test(key)) target = $('#tabBody [data-focus="closeEnd"]', this.container);
     if (!target && /^(keepCode|removeCode)$/.test(key)) target = $('#tabBody [data-focus="unlikeEnd"]', this.container) ?? $('#challengeCode', this.container);
+    // What was pressed is gone or can't be pressed, as Continue on the overview.
+    if ((!target || target.disabled) && this.tab === 'code') target = $(`#tabBody [data-focus="${landingPlace(this)}"]`, this.container);
     if (!target || target.disabled) target = $('#nextInOrder', this.container);
     target?.focus({ preventScroll: true });
     // A text box drawn again (for example when the computer finishes
     // reading) keeps the caret at the end of what was typed.
     if (target?.matches('textarea, input[type=text], input:not([type])')) target.setSelectionRange(target.value.length, target.value.length);
+  }
+
+  // The cursor where the next work starts (readCode/landing.js), also after
+  // an Undo or a closed panel: left on the button, the first space of the
+  // next code pressed Undo again (simulated users, 28 Dec 2026). Returns
+  // whether this screen has such a place.
+  toNextWork() {
+    const place = this.tab === 'code' ? landingPlace(this) : null;
+    if (!place || !$(`#tabBody [data-focus="${place}"]`, this.container)) return false;
+    this.refocus(place);
+    return true;
   }
 
   say(text) {
@@ -397,8 +420,15 @@ export class CodingWorkspace {
 
   // carriesOn: false for a file saved or looked at (reportExports.js), which
   // is not where the work stopped.
-  changed({ carriesOn = true } = {}) {
-    this.changedInPlace({ carriesOn });
+  // words: what Undo calls the change, where the screen says nothing of it.
+  changedAs(words = null) {
+    if (words) this.changeAbout = { words };
+    this.changed();
+  }
+
+  // undoable: false for a move to another answer, which is not work to undo.
+  changed({ carriesOn = true, undoable = true } = {}) {
+    this.changedInPlace({ carriesOn, undoable });
     this.render();
   }
 
@@ -406,9 +436,9 @@ export class CodingWorkspace {
   // the same as changed(), without drawing the tab again, but the list of
   // steps and Next follow the work (Ane, 8 Dec: all clusters read and
   // named, yet Next stayed plain until the screen was opened again).
-  changedInPlace({ carriesOn = true } = {}) {
+  changedInPlace({ carriesOn = true, undoable = true } = {}) {
     this.noteWorkHere({ carriesOn });
-    this.undoPoint(); // design round 69: the state before this change can come back
+    if (undoable) this.undoPoint(); // design round 69: the state before this change can come back
     this.save();
     markRail(this.container, this);
   }
@@ -488,10 +518,14 @@ export class CodingWorkspace {
 
   studentOf(answerId) { return this.answers[this.indexById.get(answerId)]?.personId ?? answerId; }
 
-  announce() {
+  // The cursor goes to the code field, so a screen reader hears the new
+  // answer from here; where the cursor lands on the answer, it reads it itself.
+  announce(before = '') {
     const answer = this.answers[this.current];
     const prompt = answer.question ? `, ${this.corpus.questionName(answer.question).toLowerCase()}` : '';
-    this.say(`Answer from ${this.studentName(this.current).toLowerCase()}${prompt}.`);
+    const quote = $('.answer .quote', this.container);
+    const text = quote && quote !== document.activeElement ? ` ${quote.textContent.trim()}` : '';
+    this.say(`${before}Answer from ${this.studentName(this.current).toLowerCase()}${prompt}.${text}`);
   }
 
   // ---- moving ----
@@ -510,10 +544,16 @@ export class CodingWorkspace {
 
   // fromSimilar: opened from the similar answers, which stay shown for it
   // (you asked for them already; six-week plan, week 2).
-  go(i, { remember = true, way = WAYS.OTHER, fromSimilar = false } = {}) {
+  // ahead: the answers Next answer returns to; any other way in starts anew.
+  // keepTyped: what is typed stays with its answer, without a question.
+  go(i, options = {}) {
+    const { remember = true, way = WAYS.OTHER, fromSimilar = false, ahead = [], keepTyped = false } = options;
     const fresh = i !== this.current;
+    if (fresh && !keepTyped && asksAboutTyped(this, () => this.go(i, options))) return;
+    const memo = this.memoWriting?.key.startsWith('answer|') && this.saveMemoWriting() ? 'Memo saved. ' : '';
     const keepSimilar = fromSimilar && this.similarVisible;
     this.project.readingWays.note(this.answers[i].id, way);
+    if (fresh) forgetMoveKeys(this);
     if (remember && i !== this.current) this.trail.push(this.current);
     // Design round 30: leaving an answer keeps the codes applied to it from
     // suggestions; their chips are drawn as the person's own from now on.
@@ -525,16 +565,17 @@ export class CodingWorkspace {
     this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
     this.nearInFull.clear();
     this.peekCode = null;
+    this.ahead = ahead;
     if (fresh) this.besideCode = null; // the next answer starts from all the codes
     this.part = null;
     this.chosen = null;
-    if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;
     this.markRead(i);
     this.finishSpotCheck();
     this.tab = 'code';
     if (fresh) cueMotion('#tabBody .answer .meta'); // design round 64: a new student, marked where the eye starts
-    this.changed();
-    this.announce();
+    if (fresh && !this.focusRequest) this.focusNext(landingPlace(this, { byKey: this.movingByKey }));
+    this.changed({ undoable: false });
+    this.announce(memo);
     // In the short-answer list the row being coded is kept in view (design round 13).
     const row = $('.answerList .here', this.container);
     if (row) { keepInView(row); return; }

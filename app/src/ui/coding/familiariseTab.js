@@ -14,6 +14,7 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
+import { writeInterviewMemo, writeQuestionMemo } from './readingMemo.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -124,6 +125,11 @@ function memoSectionHtml(ws, title, help, more, draft, list, save = 'Save memo')
       </section>`;
 }
 
+// What the screen reader hears before the name of the next one.
+function saveBeforeMove(ws) {
+  return ws.saveReadingMemo() ? 'Memo saved. ' : '';
+}
+
 function wireMemoOpen(body, ws) {
   const open = $('#famMemoOpen', body);
   if (!open) return;
@@ -149,10 +155,11 @@ function wire(body, ws, list, at) {
   const fam = ws.project.familiarisation;
   const move = (to) => {
     if (to < 0 || to >= list.length) return;
+    const saved = saveBeforeMove(ws);
     fam.open(list[to].personId, idsOf(list[to]));
     ws.focusNext('famWho');
     ws.changed();
-    ws.say(`${ws.personName(list[to].personId)}, ${ws.isSurveyFile() ? 'student' : 'interview'} ${to + 1} of ${list.length}.`);
+    ws.say(`${saved}${ws.personName(list[to].personId)}, ${ws.isSurveyFile() ? 'student' : 'interview'} ${to + 1} of ${list.length}.`);
     toTop();
   };
   $('#famBack', body).onclick = () => move(at - 1);
@@ -165,12 +172,11 @@ function wire(body, ws, list, at) {
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
   $('#famMemoForm', body).onsubmit = (event) => {
     event.preventDefault();
-    try { ws.project.writeMemo({ kind: 'interview', ref: personId }, text.value, `${ws.personName(personId).toLowerCase()}'s interview`); } catch (error) {
+    try { writeInterviewMemo(ws, { personId, text: text.value }); } catch (error) {
       $('#famMemoError', body).textContent = error.message;
       text.focus();
       return;
     }
-    ws.interviewDraft = null;
     ws.focusNext('interviewMemo');
     ws.changed();
     ws.say('Memo saved.');
@@ -269,10 +275,11 @@ function renderByQuestion(body, ws) {
   </div>`;
   const move = (to) => {
     if (to < 0 || to >= questions.length) return;
+    const saved = saveBeforeMove(ws);
     fam.openQuestion(questions[to]);
     ws.focusNext('famWho');
     ws.changed();
-    ws.say(`${questionName(ws, questions[to]) || `Question ${to + 1}`}, ${to + 1} of ${questions.length}.`);
+    ws.say(`${saved}${questionName(ws, questions[to]) || `Question ${to + 1}`}, ${to + 1} of ${questions.length}.`);
     toTop();
   };
   $('#famBack', body).onclick = () => move(at - 1);
@@ -282,21 +289,19 @@ function renderByQuestion(body, ws) {
   wireGroups(body, ws, reading);
   wireMemoOpen(body, ws);
   const text = $('#interviewMemo', body);
-  text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
+  text.oninput = () => { ws.questionDraft = { question, text: text.value, name, summary: summarises }; $('#famMemoError', body).textContent = ''; };
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
   $('#famMemoForm', body).onsubmit = (event) => {
     event.preventDefault();
     if (summarises) {
-      ws.project.setQuestionSummary(question, text.value, name);
-      ws.questionDraft = null;
+      writeQuestionMemo(ws, { question, text: text.value, name, summary: true });
       ws.focusNext('interviewMemo');
       ws.changed();
       ws.say('Summary saved.');
       return;
     }
     if (!text.value.trim()) { $('#famMemoError', body).textContent = 'Write the memo first.'; text.focus(); return; }
-    ws.project.writeMemo({ kind: 'project' }, `${name}: ${text.value.trim()}`, 'the project');
-    ws.questionDraft = null;
+    writeQuestionMemo(ws, { question, text: text.value, name });
     ws.focusNext('interviewMemo');
     ws.changed();
     ws.say('Memo saved on the project.');

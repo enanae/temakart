@@ -258,6 +258,7 @@ export class RouteNav {
   wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.()), () => ws.projectBar?.open('outputs')); }
 
   open(i, ws) {
+    if (i !== this.current && ws.asksAboutTyped?.(() => this.open(i, ws))) return;
     ws.saveMemoDrafts?.();
     this.show(i, ws);
     // Design round 70: a step starts at its top, from wherever it is opened

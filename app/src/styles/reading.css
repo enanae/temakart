@@ -180,6 +180,11 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
 .answerTools{display:flex;gap:8px;flex-wrap:wrap}
 .toSimilar{display:none}
 .btn kbd{margin-left:6px;background:transparent;color:inherit;border-color:currentColor;opacity:.7}
+/* A letter is a key only outside the text fields, so its sign shows only then.
+   Next answer has one for each place (partsWiring.js, moveKey). */
+.read2 .moveBar .btn{padding-inline:12px}.moveKey{display:inline-grid;justify-items:center}.moveKey kbd{grid-area:1/1;white-space:nowrap}
+.moveKey .fromField,.read2:has(:is(input:not([type=checkbox]),textarea,select):focus) .btn .keyHint:not(.fromField){visibility:hidden}
+.read2:has(#codeField:focus) .moveKey .fromField,.read2:has(#condensed-whole:focus) #nextInOrder .fromField{visibility:visible}
 @media (hover:none),(pointer:coarse),(max-width:600px){.keyHint,.keyLine,.btn kbd,#partKeys{display:none}}
 body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* design round 42: shown once the keyboard is in use */
 .notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;margin-bottom:16px;border:1px solid var(--ink);border-radius:var(--r)}
