@@ -3,7 +3,7 @@
 // cursor stands in the field, and a code typed before its part is kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withFullStop } from '../src/ui/coding/parts.js';
+import { partMeant } from '../src/ui/coding/parts.js';
 import { codingScreen, key, press, settle } from './lib/screen.js';
 
 const SENTENCES = ['Det var gøy å jobbe sammen.', 'Vi kom fra ulike fag og brukte lang tid på å forstå hverandre.', 'Det tok mye tid.', 'Jeg ville gjort det igjen.'];
@@ -151,8 +151,8 @@ test('Graneheim and Lundman: Enter in the empty code field uses the condensed wo
 
 test('a drag that stops before the full stop takes the whole sentence', () => {
   const answer = { text: 'Det tok tid. Vi lo mye!' };
-  assert.deepEqual(withFullStop(answer, { from: 0, to: 11 }), { from: 0, to: 12 });
-  assert.deepEqual(withFullStop(answer, { from: 0, to: 7 }), { from: 0, to: 7 });
+  assert.deepEqual(partMeant(answer, { from: 0, to: 11 }), { from: 0, to: 12 });
+  assert.deepEqual(partMeant(answer, { from: 0, to: 7 }), { from: 0, to: 7 });
 });
 
 test('directed content analysis: where text is marked first, the cursor stays on the chosen part, and M marks it', async () => {

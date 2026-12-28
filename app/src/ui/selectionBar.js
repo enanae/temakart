@@ -96,6 +96,7 @@ function selection() {
   if (!isWords && !quote) return null;
   const tools = workspace.partTools;
   const codable = Boolean(quote && tools && box.closest('.quote') && quote.answerId === tools.answerId);
+  if (codable) Object.assign(quote, tools.meant(quote)); // the same place for the bar's tools and the code field
   return { words: isWords ? text : null, quote, codable, rect: range.getBoundingClientRect(), range: range.cloneRange(), box, answer: box.closest('[tabindex], button') };
 }
 

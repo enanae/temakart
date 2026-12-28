@@ -141,8 +141,11 @@ export function snapToWords(text, from, to) {
 
 // A drag over a sentence often stops before its full stop; the part then
 // takes it, and is that whole sentence.
-export function withFullStop(answer, { from, to }) {
+function withFullStop(answer, { from, to }) {
   const sentence = sentencesOf(answer).find((s) => s.end >= to);
   const rest = sentence ? answer.text.slice(to, sentence.end) : '';
   return { from, to: /^[^\p{L}\p{N}\s]+$/u.test(rest) ? sentence.end : to };
 }
+
+// The part that a drag from..to means.
+export const partMeant = (answer, { from, to }) => withFullStop(answer, snapToWords(answer.text, from, to));

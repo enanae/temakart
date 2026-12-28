@@ -2,7 +2,7 @@
 // responsibility in plan 2's code-health day (Lane A, 9 Dec).
 import { codesWholeAnswers } from '../../../core/methods.js';
 import { $, $$ } from '../../dom.js';
-import { isWholeSentences, sentencesCovering, sentencesOf } from '../parts.js';
+import { isWholeSentences, partMeant, sentencesCovering, sentencesOf } from '../parts.js';
 import { takeSelection } from '../../selectionBar.js';
 import { pressedWithModifier } from '../../keys.js';
 import { chooseCodePart, chooseSentences, chooseWhole, wireCodeWhat } from './chosenPart.js';
@@ -29,6 +29,7 @@ export function wireParts(body, ws) {
   // What the selection bar asks of this screen.
   ws.partTools = {
     answerId: answer.id,
+    meant: (place) => partMeant(answer, place),
     isWhole: (place) => isWholeSentences(answer, place.from, place.to),
     choose: (place, range) => chooseCodePart(body, ws, place, range),
     toField: () => $('#codeField', body)?.focus(),

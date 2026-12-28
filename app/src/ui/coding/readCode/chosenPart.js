@@ -16,7 +16,7 @@ import { showApplyTarget } from './codeBeside.js';
 import { cursorToWork, landingPlace, marksRelevantFirst } from './landing.js';
 import { kbd } from '../../keys.js';
 import { makeUnitOf } from '../../selectionBar.js';
-import { placeWords, sentencesOf, snapToWords, withFullStop } from '../parts.js';
+import { partMeant, placeWords, sentencesOf } from '../parts.js';
 
 const HIGHLIGHT = 'chosen';
 const canHighlight = () => typeof CSS !== 'undefined' && Boolean(CSS.highlights) && typeof Highlight !== 'undefined';
@@ -70,8 +70,7 @@ function showKeep(body, ws) {
 // when they are selected there.
 export function chooseCodePart(body, ws, place, range = null) {
   if (place) {
-    const { text } = ws.answer(ws.current);
-    ws.chosen = { answerId: place.answerId, ...withFullStop(ws.answer(ws.current), snapToWords(text, place.from, place.to)) };
+    ws.chosen = { answerId: place.answerId, ...partMeant(ws.answer(ws.current), place) };
     ws.unitChoice = { answerId: place.answerId, part: true };
   } else ws.chosen = null;
   ws.part = null;

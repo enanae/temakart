@@ -81,6 +81,19 @@ test('Page Down reads on, and a code given at the end of the answer leaves the r
   assert.equal(next.box.scrollTop, 0, 'another answer starts at its top');
 });
 
+test('a reader at the end sees the last line also when the box gets lower', () => {
+  let fitAgain = null;
+  globalThis.ResizeObserver = class { constructor(fit) { fitAgain = fit; } observe() {} disconnect() {} };
+  const { box, more, body } = screen(9);
+  wireAnswerBox(body, 'R6');
+  more.onclick();
+  const place = box.scrollTop;
+  globalThis.window.innerHeight = WINDOW - LINE;
+  fitAgain();
+  assert.ok(box.scrollTop > place);
+  assert.equal(label(more), 'Back to the top of the answer');
+});
+
 test('a screen drawn again while the page turns ends where the page was going', () => {
   const turning = screen(9);
   wireAnswerBox(turning.body, 'R5');
