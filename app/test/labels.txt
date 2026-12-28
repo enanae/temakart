@@ -132,6 +132,7 @@ Choose a method	plain: method choice (design round 25: what you end with, where 
 Choose a student	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Choose one	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Choose the file to continue	plain: start screen and error messages, say what happened
+Chose a quote for … from … (…)	guide
 Choose the whole sentence these words are in	guide (coded segment; plain words for a selection)
 Choose this use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Choose…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)

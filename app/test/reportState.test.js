@@ -41,5 +41,5 @@ test('answers not read and codes with no definition are counted', () => {
   const reading = reporting('ta', 'reflexive');
   reading.answers.push({ id: 'a2', personId: 'p2', text: 'I read alone.' });
   reading.project.familiarisation.seen.add('a1');
-  assert.ok(reportFacts(reading).some((fact) => /^1 of 2 (answer|student)s read$/.test(fact)), reportFacts(reading).join(' | '));
+  assert.ok(reportFacts(reading).some((fact) => /^1 of 2 (answers shown|students read)$/.test(fact)), reportFacts(reading).join(' | '));
 });
