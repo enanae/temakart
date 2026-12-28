@@ -15,6 +15,9 @@ import { sameName } from '../../core/names.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { isFull, readsPart, stepProgress } from '../stepProgress.js';
 import { answerLine } from './codebookTab.js';
+import { embedSentences, haveSentences, orderBySentence, sentencesReady } from './similarSentences.js';
+import { hasSentences } from './readCode/similar.js';
+import { keepRowPlace, wireRows } from './pressSentences.js';
 
 const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
 const COMPARABLE = 2; // one answer has no other to be compared with
@@ -62,8 +65,11 @@ export function inKeptOrder(ws, counts) {
 }
 
 // The answers ticked under the open code; another code starts with none.
+// pressed: the sentences they were ticked for, by answer; near: the sentence
+// to underline in each answer once they are ordered by similarity.
+const noTicks = (code) => ({ code, ids: new Set(), pressed: new Map(), near: new Map(), moving: false, all: false, order: null, asked: 0, movedTo: [], wanted: false });
 function ticksFor(ws, code) {
-  if (ws.answerTicks?.code !== code) ws.answerTicks = { code, ids: new Set(), moving: false, all: false, order: null, asked: 0, movedTo: [] };
+  if (ws.answerTicks?.code !== code) ws.answerTicks = noTicks(code);
   return ws.answerTicks;
 }
 
@@ -75,7 +81,7 @@ export function afterMove(ticks, moved, to) {
   const movedTo = [to, ...ticks.movedTo.filter(({ name }) => !sameName(name, to.name))].slice(0, MOVED_TO_KEPT);
   // Answers that keep this code too have been dealt with: they go last.
   const order = ticks.order && [...ticks.order.filter((id) => !moved.includes(id)), ...moved];
-  return { ...ticks, ids: new Set(), moving: false, movedTo, order };
+  return { ...ticks, ids: new Set(), pressed: new Map(), moving: false, wanted: false, movedTo, order };
 }
 
 // Answers coded from a suggestion and never opened come first: the person
@@ -88,8 +94,10 @@ function inReadingOrder(ws, code, order) {
   return [...ids.filter(unseen), ...ids.filter((id) => !unseen(id))];
 }
 
-function rowHtml(ws, code, id, k, ticked) {
-  const line = answerLine(ws, id, code);
+function rowHtml(ws, code, id, k, ticks) {
+  const ticked = ticks.ids.has(id);
+  const { text } = ws.answers[ws.indexById.get(id)] ?? { text: '' };
+  const line = answerLine(ws, id, code, { near: ticks.near.get(id), pressed: hasSentences(text) ? ticks.pressed.get(id) ?? new Set() : null });
   if (!line) return '';
   const { example } = ws.project.codeCards.of(code);
   const others = ws.project.codes.codesOf(id).filter((other) => !sameName(other, code));
@@ -110,24 +118,33 @@ export function whatToLookFor(ws) {
 }
 
 // Where the buttons for ticked answers come: how to split, not whether to.
-const lookFor = (ws, answers) => (answers < COMPARABLE ? '' : ws.project.words('To split this code, tick the answers that share an idea of their own.'));
+function lookFor(ws, ids) {
+  if (ids.length < COMPARABLE) return '';
+  return ws.project.words(haveSentences(ws, ids)
+    ? 'To split this code, press the sentences that share an idea of their own. Each press ticks its answer.'
+    : 'To split this code, tick the answers that share an idea of their own.');
+}
 
-const SIMILAR_FIRST = '<span>The answers most similar to those you ticked come first. Tick the ones that share the idea.</span> <button type="button" class="btn small" id="originalOrder" data-focus="originalOrder">Original order</button>';
+const similarFirst = (ticks) => `<span>${ticks.near.size ? 'The answers with the most similar sentences come first, underlined.' : 'The answers most similar to those you ticked come first.'} Tick the ones that share the idea.</span> <button type="button" class="btn small" id="originalOrder" data-focus="originalOrder">Original order</button>`;
 
 // Where one code is chosen per answer, a second one beside it would break the rule.
 const canKeepBoth = (ws) => !rulesFor(ws.project).exclusive;
 
 const movedToButton = ({ name, keep }, k, ready) => `<button type="button" class="btn small movedTo" data-moved-to="${k}" data-focus="movedTo-${k}" title="${esc(name)}"${ready ? '' : ' disabled'}>${keep ? 'Add' : 'Move to'} “${esc(name)}”</button>`;
 
-const similarButton = (ws, count, ticks) => `<button type="button" class="btn small" data-under="similar" data-focus="under-similar" ${count && ws.similarOrderReady(ticks.code) ? '' : 'disabled'}>Show similar answers first</button><span id="similarWait">${similarWait(ws, count, ticks.code)}</span>`;
+const similarButton = (ws, count, ticks) => `<button type="button" class="btn small" data-under="similar" data-focus="under-similar" ${count && ws.similarOrderReady(ticks.code) ? '' : 'disabled'}>${ticks.wanted ? comparing(0) : SIMILAR_FIRST}</button><span id="similarWait">${similarWait(ws, ticks.code)}</span>`;
+const SIMILAR_FIRST = 'Show similar answers first';
+const comparing = (share) => `Comparing sentences… ${Math.floor(share * 100)}%`; // in the button that was pressed, so nothing moves
 
 // Greyed without a word it was not understood by anyone (walk of 28 Dec
 // 2026). The line brings the meter in the top bar, which says how long.
-const similarWait = (ws, count, code) => (count && !ws.similarOrderReady(code) ? ws.meaningStatus?.slot() ?? '' : '');
+const similarWait = (ws, code) => (!ws.similarOrderReady(code) ? ws.meaningStatus?.slot() ?? '' : '');
 
-function actionsHtml(ws, count, answers, ticks) {
+// The words and the buttons share one place, as tall as the taller of the two,
+// so the list under them stays where it is when an answer is ticked.
+function actionsHtml(ws, count, ids, ticks) {
   const action = (id, label, ready, style = '') => `<button type="button" class="btn small${style}" data-under="${id}" data-focus="under-${id}"${ready ? '' : ' disabled'}>${label}</button>`;
-  return ws.project.words`<div class="underTop${ticks.movedTo.length > 1 ? ' moreMoves' : ''}"><div class="small" id="lookFor"${count ? ' hidden' : ''}>${ticks.order ? SIMILAR_FIRST : lookFor(ws, answers)}</div>
+  return ws.project.words`<div class="underTop"><div class="small" id="lookFor"${count ? ' hidden' : ''}>${ticks.order ? similarFirst(ticks) : lookFor(ws, ids)}</div>
     <div class="nav" id="underActs" role="group" aria-label="The ticked answers"${count ? '' : ' hidden'}>
     <span class="small" id="tickedCount">${tickedWords(count)}</span>
     ${action('move', 'Move to another code', count > 0)}
@@ -139,13 +156,21 @@ function actionsHtml(ws, count, answers, ticks) {
 const tickedWords = (count) => `${count} ticked`;
 const moveWords = (count, keep = false) => (keep ? `Add to ${plural(count, 'answer')}` : `Move ${plural(count, 'answer')}`);
 
-function moveForm(ws, code, count) {
+// An answer ticked by one of its sentences often says something else too, so
+// it keeps the code it is split from unless the person says otherwise (blind
+// sessions, 28 Dec 2026: two of six passed the choice over, and most of the
+// answers they moved lost a code that still fitted).
+const keepsFirst = (ws, ticks) => canKeepBoth(ws) && ticks.pressed.size > 0;
+
+function moveForm(ws, code, ticks) {
+  const count = ticks.ids.size;
+  const keep = keepsFirst(ws, ticks);
   return `<form class="bookForm" id="moveForm">
     <label class="small label" for="moveTo">Move to</label>
     <input class="field" id="moveTo" data-focus="moveTo" placeholder="${ws.project.words('A new code, or one you have')}" autocomplete="off" aria-describedby="moveError">
     <p class="formError" id="moveError" role="alert"></p>
-    ${canKeepBoth(ws) ? `<label class="toggle small"><input type="checkbox" id="moveKeep" data-focus="moveKeep"> Also keep “${esc(code)}”, for answers with more than one idea</label>` : ''}
-    <div class="nav"><button class="btn small make" type="submit" id="moveGo" data-focus="moveGo"${count ? '' : ' disabled'}>${moveWords(count)}</button><button class="btn small" type="button" id="moveCancel">Cancel</button></div>
+    ${canKeepBoth(ws) ? `<label class="toggle small"><input type="checkbox" id="moveKeep" data-focus="moveKeep"${keep ? ' checked' : ''}> Also keep “${esc(code)}”, for answers with more than one idea</label>` : ''}
+    <div class="nav"><button class="btn small make" type="submit" id="moveGo" data-focus="moveGo"${count ? '' : ' disabled'}>${moveWords(count, keep)}</button><button class="btn small" type="button" id="moveCancel">Cancel</button></div>
   </form>`;
 }
 
@@ -166,9 +191,9 @@ export function answersUnderHtml(ws, code) {
   const next = openedWhileCoding(ws) ? ws.project.words('<div class="nextCode"><span class="small" id="codePlace"></span><button class="btn small go" id="nextCode" data-focus="nextCode">Next code</button></div>') : '';
   return `<section class="underCode pane" aria-labelledby="underTitle">
     <div class="underHead"><div class="underName"><h2 id="underTitle" tabindex="-1" data-focus="underTitle" data-own>${esc(code)}</h2><span class="small">${ticks.order ? `${plural(ids.length, 'answer')}, most similar first` : answerCountWords(ws, ids)}</span></div>${next}</div>
-    ${ids.length ? actionsHtml(ws, ticks.ids.size, ids.length, ticks) : ws.project.words('<p class="small">No answer has this code yet.</p>')}
-    ${ticks.moving ? moveForm(ws, code, ticks.ids.size) : ''}
-    <div class="underAnswers" data-least-room="240" data-list-key="${esc(code)}${ticks.order ? `|similar ${ticks.asked}` : ''}">${shown.map((id, k) => rowHtml(ws, code, id, k, ticks.ids.has(id))).join('')}${more}</div>
+    ${ids.length ? actionsHtml(ws, ticks.ids.size, ids, ticks) : ws.project.words('<p class="small">No answer has this code yet.</p>')}
+    ${ticks.moving ? moveForm(ws, code, ticks) : ''}
+    <div class="underAnswers" data-least-room="240" data-list-key="${esc(code)}${ticks.order ? `|similar ${ticks.asked}` : ''}">${shown.map((id, k) => rowHtml(ws, code, id, k, ticks)).join('')}${more}</div>
   </section>`;
 }
 
@@ -216,9 +241,47 @@ function wireMoveForm(body, ws, code, ticks) {
   field.oninput = () => { error.textContent = ''; };
   form.onsubmit = (event) => {
     event.preventDefault();
-    error.textContent = ws.moveAnswers(code, [...ticks.ids], field.value, { keep: Boolean($('#moveKeep', body)?.checked) }) ?? '';
+    const back = keepRowPlace(body, [...ticks.ids]);
+    const problem = ws.moveAnswers(code, [...ticks.ids], field.value, { keep: Boolean($('#moveKeep', body)?.checked) });
+    if (problem) error.textContent = problem;
+    else back();
   };
   $('#moveCancel', body).onclick = () => { ticks.moving = false; ws.focusNext('under-move'); ws.render(); };
+}
+
+// The sentences are embedded from the first one pressed, while the person
+// reads on; then the order asked for meanwhile is made.
+function embedForOrder(ws, code) {
+  if (!ws.readOne || ws.comparing === code || !ws.similarOrderReady(code) || sentencesReady(ws, code)) return;
+  ws.comparing = code;
+  const waiting = () => (ws.answerTicks?.code === code && ws.answerTicks.wanted ? ws.answerTicks : null);
+  const button = () => $('[data-under="similar"]', ws.container);
+  embedSentences(ws, code, (share) => { if (waiting() && button()) button().textContent = comparing(share); })
+    .then(() => true, () => false)
+    .then((embedded) => {
+      if (ws.comparing === code) ws.comparing = null;
+      if (waiting()) showSimilarFirst(ws, waiting(), { bySentences: embedded });
+    });
+}
+
+// By the sentences where any were pressed; as whole answers where none was,
+// or where the sentences could not be embedded.
+function showSimilarFirst(ws, ticks, { bySentences = Boolean(ws.readOne) && ticks.pressed.size > 0 } = {}) {
+  const { code, pressed } = ticks;
+  const ids = [...ticks.ids];
+  ticks.wanted = bySentences && ids.length > 0 && !sentencesReady(ws, code);
+  if (ticks.wanted) {
+    $('[data-under="similar"]', ws.container).textContent = comparing(0);
+    embedForOrder(ws, code);
+    return;
+  }
+  if (ids.length) {
+    const { order, near } = bySentences ? orderBySentence(ws, code, ids, pressed) : { order: ws.similarOrder(code, ids), near: new Map() };
+    Object.assign(ticks, { order, near, asked: ticks.asked + 1 });
+  }
+  if (ws.tab !== 'codebook') return; // left while the sentences were compared
+  ws.focusNext(ids.length ? 'under-0' : 'under-similar'); // in the list, so that Page Down scrolls it
+  ws.render();
 }
 
 export function wireAnswersUnder(body, ws, code) {
@@ -234,20 +297,17 @@ export function wireAnswersUnder(body, ws, code) {
     const example = $('#useTicked', body);
     if (example) example.disabled = count !== 1;
     action('similar').disabled = count === 0 || !ws.similarOrderReady(code);
-    $('#similarWait', body).innerHTML = similarWait(ws, count, code);
+    $('#similarWait', body).innerHTML = similarWait(ws, code);
     $('#tickedCount', body).textContent = tickedWords(count);
     for (const button of $$('[data-moved-to]', body)) button.disabled = count === 0;
     const go = $('#moveGo', body);
     if (go) { go.textContent = moveWords(count, $('#moveKeep', body)?.checked); go.disabled = count === 0; }
   };
-  for (const box of $$('.underAnswers input', body)) box.onchange = () => {
-    if (box.checked) ticks.ids.add(box.value); else ticks.ids.delete(box.value);
-    followTicks();
-  };
+  wireRows(body, ws, ticks, { ticked: followTicks, pressed: () => embedForOrder(ws, code) });
   const actions = {
     move: () => { ticks.moving = true; ws.focusNext('moveTo'); ws.render(); },
-    remove: () => ws.removeFromAnswers(code, [...ticks.ids]),
-    similar: () => { ticks.order = ws.similarOrder(code, [...ticks.ids]); ticks.asked += 1; ws.focusNext('under-similar'); ws.render(); },
+    remove: () => { const back = keepRowPlace(body, [...ticks.ids]); ws.removeFromAnswers(code, [...ticks.ids]); back(); },
+    similar: () => showSimilarFirst(ws, ticks),
   };
   for (const [id, act] of Object.entries(actions)) { const button = action(id); if (button) button.onclick = act; }
   for (const button of $$('[data-open-under]', body)) button.onclick = () => ws.go(ws.indexById.get(button.dataset.openUnder));
@@ -255,9 +315,11 @@ export function wireAnswersUnder(body, ws, code) {
   if (example) example.onclick = () => { const [id] = ticks.ids; ticks.ids.clear(); ws.chooseExample(code, id, 'useTicked'); };
   for (const button of $$('[data-moved-to]', body)) button.onclick = () => {
     const { name, keep } = ticks.movedTo[Number(button.dataset.movedTo)];
+    const back = keepRowPlace(body, [...ticks.ids]);
     ws.moveAnswers(code, [...ticks.ids], name, { keep });
+    back();
   };
-  $('#originalOrder', body)?.addEventListener('click', () => { ticks.order = null; ws.focusNext('underTitle'); ws.render(); });
+  $('#originalOrder', body)?.addEventListener('click', () => { ticks.order = null; ticks.near = new Map(); ws.focusNext('underTitle'); ws.render(); });
   $('#underAll', body)?.addEventListener('click', () => { ticks.all = !ticks.all; ws.focusNext('underAll'); ws.render(); });
   wireMoveForm(body, ws, code, ticks);
   wireNextCode(body, ws);

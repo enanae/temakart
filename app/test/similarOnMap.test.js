@@ -34,12 +34,12 @@ test('a long answer in which one sentence matches counts as similar, not loosely
 
 test('every step keeps its heading and count, also when its answers are not listed yet', () => {
   const ranked = [...Array.from({ length: 12 }, (_, i) => [i + 1, 0.75]), [20, 0.65]];
-  const source = { sets: false, textHtml: (i) => `answer ${i}`, meta: () => '' };
+  const source = { sets: false, codeable: () => false, textHtml: (i) => `answer ${i}`, meta: () => '' };
   const html = similarListHtml({}, source, new SimilarTo(0, ranked, scale), 10);
   assert.equal(html.match(/<li /g).length, 10);
-  assert.match(html, /Similar <span class="n">12<\/span>/);
+  assert.match(html, /Similar <span class="n">10 of 12<\/span>/);
   assert.match(html, /Loosely similar <span class="n">1<\/span>/);
-  assert.match(html, /Show 3 more/);
+  assert.match(html, /Show 3 more[\s\S]*Loosely similar/, 'more of the similar ones is offered under them');
 });
 
 test('the words of a dot lie away from the picked one and inside the map', () => {
@@ -56,5 +56,6 @@ test('the line under the map counts dots, not percentages', () => {
   assert.equal(honestLine('answer', 0.27), 'Near is only a hint: of a dot’s 10 nearest dots, about 3 are similar answers. Press a dot to see which.');
   assert.match(honestLine('answer', 0.12), /about 1 is a similar answer\./);
   assert.match(honestLine('answer', 0.01), /almost none are similar answers\./);
+  assert.match(honestLine('answer', 0.27, true), /Press a dot, then Show similar answers, to see which\.$/);
   assert.match(honestLine('answer', null), /^Near is only a hint\. /);
 });

@@ -31,7 +31,11 @@
 .underHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;min-height:44px} /* Next code keeps its place whatever the name's length */
 .underName{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding-top:4px}.nextCode{display:flex;align-items:center;gap:8px;align-self:start}
 .underHead h2{margin:0;overflow-wrap:break-word;font-size:var(--t-title3)}.underHead .btn{flex:none}
-.underTop{min-height:80px}.underTop p{margin:0}
+.underTop{display:grid}.underTop > *{grid-area:1/1;align-self:start}.underTop > [hidden]{display:block;visibility:hidden}.underTop > .nav[hidden]{display:flex}.underTop p{margin:0} /* one place for the words and the buttons: the list below stays when an answer is ticked */
+.underAnswers .pickAnswer:has(.sent){cursor:default}.underAnswers .pickAnswer:has(.sent) input{cursor:pointer}
+.underAnswers .sent{cursor:pointer;border-radius:var(--r-s)}
+.underAnswers .sent:hover{background:var(--hover);box-shadow:0 0 0 2px var(--hover)}
+.underAnswers .sent.pressed{background:var(--shown);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
 .underAnswers{display:grid;gap:6px;align-content:start}
 .cmpTop .nav{align-items:center}.cmpTop .toolHead{margin:0}
 .mergeAnswers{display:grid;gap:8px}
@@ -50,9 +54,9 @@
 .pairList{display:grid;gap:8px;align-content:start;max-height:max(120px,calc(50vh - 262px));overflow:auto}
 .pairList small{display:none} /* room for the words that are compared; who said them shows with one code pressed */
 #tickedCount{align-self:center}
-.underTop.moreMoves{min-height:124px} /* the codes answers were moved to: the list keeps its place when one is ticked */
 .movedTo{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lookFor .btn{margin-left:6px}
+[data-under="similar"]{min-width:13.5em} /* its words change while the sentences are compared */
 .underNotes{display:block}
 .mergeAnswers .pairList{max-height:24vh}
 @media (min-height:700px){.mergeAnswers .codePairs{position:sticky;bottom:0;padding:6px 0;background:var(--paper)}} /* lower than this the names would cover the answers they are judged by */

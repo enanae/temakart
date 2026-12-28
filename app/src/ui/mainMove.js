@@ -36,7 +36,7 @@ export const MAIN_MOVES = [
   // Plan 10: answers to this question are waiting, so reading on comes
   // before the next question (its button skipped 313 answers of a survey).
   '#famMore', '#famNext', '#nextUnread', '#ctNextGroup',
-  '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
+  '#areaRead', '#mapOpen.go', '#toIndexing', '#toRead', '#ctModelRun',
   // The step's own things in the list of steps: the one that needs you first.
   '.railThing[data-next]',
   // The same in the steps that list their themes beside the work.

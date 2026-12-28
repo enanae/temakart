@@ -3,6 +3,7 @@
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
 import { QUOTE_REMINDER } from '../../../core/deidentify.js';
 import { otherValues, variableOf } from '../../../core/variables.js';
+import { WAYS } from '../../../core/readingWays.js';
 import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
 import { quotesFor } from '../../../core/report.js';
@@ -14,15 +15,10 @@ export class WorkspaceCoding {
   // screen is drawn once, not twice (performance on slow phones).
   addCode(name, { draw = true } = {}) {
     const isNew = !this.project.findCode(name);
-    const answerId = this.answers[this.current].id;
-    const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
-    const code = this.project.codeAnswer(answerId, name);
+    const code = this.codeByHand(this.current, name);
     if (code === null) return { code: name.trim(), added: false };
-    this.reusedCode = isNew ? null : { answerId, code };
-    if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
+    this.reusedCode = isNew ? null : { answerId: this.answers[this.current].id, code };
     cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
-    // Design round 48: one value per variable, and the audit trail says which one went.
-    if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
     // Design round 65: the cursor stays in the code field for the next
     // code. (Round 3 sent it to the answer so J, K and D worked at once;
     // then a second code starting with one of them moved to another
@@ -33,24 +29,63 @@ export class WorkspaceCoding {
     return { code, added: true };
   }
 
+  // Codes answer i with a code the person typed, and writes it in the audit
+  // trail. Returns the code's name, or null when the answer has it already.
+  codeByHand(i, name) {
+    const answerId = this.answers[i].id;
+    const isNew = !this.project.findCode(name);
+    const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
+    const code = this.project.codeAnswer(answerId, name);
+    if (code === null) return null;
+    if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
+    // Design round 48: one value per variable, and the audit trail says which one went.
+    if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(i).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
+    return code;
+  }
+
+  // Codes answer i where it was picked on the map, with its words in full
+  // beside the field (28 Dec 2026: from noticing a group on the map to one
+  // coded answer took 6 to 9 presses by way of the list). It counts as read
+  // and judged, like an answer opened in the list.
+  codeOnMap(i, name) {
+    const { id } = this.answers[i];
+    const code = this.codeByHand(i, name);
+    if (code === null) return null;
+    this.project.readingWays.note(id, WAYS.OTHER);
+    this.markRead(i);
+    this.project.judgedAnswers.add(id);
+    this.project.suggested.see(id);
+    this.typedOnMap ??= new Set();
+    this.typedOnMap.add(`${id}|${code}`);
+    return code;
+  }
+
+  // Whether a code was typed for this answer on the map since the app was opened.
+  codedOnMap(id, code) { return Boolean(this.typedOnMap?.has(`${id}|${code}`)); }
+
   // Shape check (6 Dec 2026): applies the code to a similar answer (index j),
   // from the similar answers beside the answer being read. The audit trail
-  // says so, and focus stays on the button.
-  applyCode(j, code, focus, foundAs = 'a similar answer') {
+  // says so, and focus stays on the button. redraw(focus): draws only the
+  // list the button is in; without it the screen is drawn again.
+  applyCode(j, code, focus, foundAs = 'a similar answer', redraw = null) {
     if (!code || this.codeFound(j, code, foundAs) === null) return;
-    this.focusNext(focus);
-    this.changed();
+    this.changedAt(focus, redraw);
     this.say(`Coded “${code}”.`);
   }
 
   // Takes a code off an answer it was applied to here and that has not been
   // opened since: the same press the other way (codesToApply.js).
-  removeFound(j, code, focus, foundAs = 'a similar answer') {
+  removeFound(j, code, focus, foundAs = 'a similar answer', redraw = null) {
     this.project.uncodeAnswer(this.answers[j].id, code);
     this.project.history.add(`Removed “${code}” from ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    this.changedAt(focus, redraw);
+    this.say(`Removed “${code}”.`);
+  }
+
+  changedAt(focus, redraw) {
+    if (redraw) { this.changedInPlace(); redraw(focus); return; }
     this.focusNext(focus);
     this.changed();
-    this.say(`Removed “${code}”.`);
   }
 
   // Codes answer j, which the computer found, and writes it in the audit

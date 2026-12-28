@@ -11,10 +11,13 @@ import { $$, esc } from '../../dom.js';
 
 const MOST_SHOWN = 4; // line-by-line coding can leave ten codes on one answer
 
-export const codesToApply = (ws) => ws.project.codes.codesOf(ws.answer(ws.current).id);
+// centre: the answer whose codes they are, the open one or the one picked on
+// the map.
+export const codesToApply = (ws, centre = ws.current) => ws.project.codes.codesOf(ws.answer(centre).id);
 
-// Applied here and not opened since: pressing it again removes it.
-const canRemove = (ws, id, code) => ws.project.suggested.unseen(id, code);
+// Applied from such a row and not opened since, or typed on the map just now
+// (codeOnMap): pressing it again removes it.
+const canRemove = (ws, id, code) => ws.project.suggested.unseen(id, code) || Boolean(ws.codedOnMap?.(id, code));
 
 function pressHtml(ws, j, code, focus) {
   const { id } = ws.answer(j);
@@ -41,10 +44,10 @@ export function codesOnHtml(ws, j) {
 // The row under answer j: the codes it has, then the open answer's. '' while
 // the open answer has no code: another answer's codes would steer the first
 // one (anchoring). key: tells this list's buttons from another's, for focus.
-export function codesToApplyHtml(ws, j, key) {
-  const codes = codesToApply(ws);
+export function codesToApplyHtml(ws, j, key, centre = ws.current) {
+  const codes = codesToApply(ws, centre);
   if (!codes.length) return '';
-  const shown = ws.allCodesFor === ws.current || codes.length <= MOST_SHOWN + 1 ? codes : codes.slice(0, MOST_SHOWN);
+  const shown = ws.allCodesFor === centre || codes.length <= MOST_SHOWN + 1 ? codes : codes.slice(0, MOST_SHOWN);
   const left = codes.length - shown.length;
   const more = left ? `<button type="button" class="btn small" data-more-codes data-focus="${key}-more">${left} more</button>` : '';
   return `<div class="applyCodes" role="group" aria-label="${ws.project.words('Codes')}">${codesOn(ws, j, codes)}${shown.map((code, n) => pressHtml(ws, j, code, `${key}-${n}`)).join('')}${more}</div>`;
@@ -52,19 +55,23 @@ export function codesToApplyHtml(ws, j, key) {
 
 // foundAs(j): what the audit trail calls the answer. The button pressed
 // keeps the focus and its place, so a slip is put right where it was made.
-export function wireCodesToApply(body, ws, foundAs, change = (work) => work()) {
+// change(work): does the work, keeping the place of the list it is in.
+// redraw(focus): draws a list that draws itself, instead of the whole screen.
+export function wireCodesToApply(body, ws, foundAs, { centre = ws.current, change = (work) => work(), redraw = null } = {}) {
   for (const button of $$('[data-apply]', body)) {
     const j = Number(button.dataset.apply);
     const { code, focus } = button.dataset;
     button.onclick = () => change(() => {
-      if (button.getAttribute('aria-pressed') === 'true') ws.removeFound(j, code, focus, foundAs(j));
-      else ws.applyCode(j, code, focus, foundAs(j));
+      if (button.getAttribute('aria-pressed') === 'true') ws.removeFound(j, code, focus, foundAs(j), redraw);
+      else ws.applyCode(j, code, focus, foundAs(j), redraw);
     });
   }
   for (const button of $$('[data-more-codes]', body)) {
     button.onclick = () => {
-      ws.allCodesFor = ws.current;
-      ws.focusNext(button.dataset.focus.replace('more', String(MOST_SHOWN)));
+      ws.allCodesFor = centre;
+      const next = button.dataset.focus.replace('more', String(MOST_SHOWN));
+      if (redraw) { redraw(next); return; }
+      ws.focusNext(next);
       change(() => ws.render());
     };
   }

@@ -64,14 +64,18 @@ test('a newly focused row below the edge is brought in once; a row the wheel lef
   const list = codeRows();
   list.firstElementChild = { textContent: 'another list' }; // no kept place
   list.getBoundingClientRect = () => ({ top: 300, bottom: 744 }); // bounded to 444 px
-  const row = { getBoundingClientRect: () => ({ top: 760, bottom: 796 }) };
-  list.contains = (el) => el === row;
+  const row = { dataset: { focus: 'codeRow-time' }, getBoundingClientRect: () => ({ top: 760, bottom: 796 }) };
+  list.contains = () => true;
   globalThis.document.activeElement = row;
   fitLists(inside(list));
   assert.equal(list.scrollTop, 796 - 744 + 20, 'in view, above the fade');
   list.scrollTop = 0; // the person wheels back up
   fitLists(inside(list)); // a redraw with the same focus
   assert.equal(list.scrollTop, 0, 'left where the person put it');
+  const again = Object.assign(codeRows(), { firstElementChild: list.firstElementChild, contains: () => true, getBoundingClientRect: list.getBoundingClientRect });
+  globalThis.document.activeElement = { ...row }; // the list drawn again, with focus back on the same row
+  fitLists(inside(again));
+  assert.equal(again.scrollTop, 0, 'also when the list is drawn again');
 });
 
 test('the fade sits at the bottom of a bounded list, above its scroll padding', () => {

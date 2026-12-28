@@ -16,10 +16,11 @@ import { shownHtml } from '../shownText.js';
 // small card, or the codes a list is about). sentences: wrap sentences for
 // choosing; off where an answer is only shown. only: mark only the parts
 // with that code, or one of those codes. near: { start, end }, a sentence to underline (the sentence of a
-// similar answer closest to the answer being coded).
-export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choosing = true, only = null, near = null } = {}) {
+// similar answer closest to the answer being coded). pressed: the numbers of
+// the sentences pressed in a list where they can be (answersUnderCode.js).
+export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choosing = true, only = null, near = null, pressed = null } = {}) {
   const { text } = answer;
-  const sentences = choosing ? sentenceRanges(text) : [];
+  const sentences = choosing || pressed ? sentenceRanges(text) : [];
   const has = (s, code) => s.codes.some((c) => sameName(c, code));
   const strong = [open ?? []].flat();
   const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => !only || [only].flat().some((code) => has(s, code)));
@@ -43,7 +44,7 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
     const s = sentenceAt(from);
     const isChosen = chosen && chosen.from <= from && to <= chosen.to;
     const shown = isChosen ? `<span class="chosenPart">${marked}</span>` : marked;
-    return (s < 0 ? shown : `<span class="sent" data-s="${s}">${shown}</span>`) + ending;
+    return (s < 0 ? shown : `<span class="sent${pressed?.has(s) ? ' pressed' : ''}" data-s="${s}">${shown}</span>`) + ending;
   };
   return (piece) => {
     const at = text.indexOf(piece, cursor);

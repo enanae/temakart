@@ -1959,3 +1959,6 @@ Merge into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the two 
 If their answers say the same	plain: read-aloud name of the two merge buttons
 Remove code from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); says from where, since Remove from answer did not say what (walk of 28 Dec 2026)
 Add to …	plain: with the number of answers that get the second code and keep the first; field: simultaneous coding (Saldaña 2021)
+Comparing sentences…%	software: progress shown in the button that was pressed (GitHub, Gmail: “Sending…”); compare is the everyday word for what the similarity does (28 Dec 2026)
+Sentence … of … pressed: …	plain: read-aloud line when a sentence is pressed with the arrow keys; as “Sentence 2 of 5 chosen” in the answer being coded
+Press a dot to see which	plain: tells what a press on the map shows, under the map (28 Dec 2026)

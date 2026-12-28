@@ -64,4 +64,16 @@
 .mapNear.whole{grid-template-columns:minmax(0,1fr)}
 .mapNear.whole .t{display:block}
 .mapSide .error:empty{display:none}
+/* The picked answer is coded beside the map (map/codeOnMap.js) */
+.pickedCodes:empty{display:none}
+.mapPicked .newTheme .field{flex:1 1 100%;min-width:0}
+.mapPicked .newTheme .formError{flex-basis:100%}
+.mapPicked > .btn{justify-self:start}
 @media (pointer:coarse){.mapSetChip{min-height:44px}}
+/* A similar answer and the codes to press for it are one card, as in the list. */
+.mapNearList li:has(> .applyCodes){gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.mapNearList li > .applyCodes{padding:0 10px 10px}
+.mapNearList li:has(> .applyCodes) > .mapNear{border:0;background:none}
+.mapNearList li:has(> .applyCodes):is(:hover,.pointed){border-color:var(--ink)}
+.mapSide li.pointed:has(> .applyCodes){box-shadow:0 0 0 1px var(--ink)}
+.mapSide li.pointed > .mapNear:not(:only-child){box-shadow:none}

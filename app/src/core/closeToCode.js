@@ -50,6 +50,22 @@ export function similarFirst(vectors, indexes, examples) {
   return [...indexes.filter((i) => isExample.has(i)), ...others.map(([i]) => i)];
 }
 
+// The same for answers compared sentence by sentence: each answer stands where
+// its most similar sentence puts it. partsOf(i): the embeddings of its
+// sentences. Returns the order, and for every answer that is no example its
+// most similar sentence: index -> { sentence, similarity }.
+export function similarSentenceFirst(indexes, partsOf, search, examples) {
+  const nearest = new Map();
+  for (const i of indexes) {
+    if (examples.has(i)) continue;
+    const scores = partsOf(i).map((part) => dot(part, search));
+    const similarity = Math.max(...scores);
+    nearest.set(i, { sentence: scores.indexOf(similarity), similarity });
+  }
+  const others = [...nearest.keys()].sort((a, b) => nearest.get(b).similarity - nearest.get(a).similarity);
+  return { order: [...indexes.filter((i) => examples.has(i)), ...others], nearest };
+}
+
 // What the search was made from, in words, for the panel and the audit trail.
 export function searchedWith(hasDefinition, codedCount) {
   const parts = [];
