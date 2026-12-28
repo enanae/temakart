@@ -20,8 +20,12 @@
 .mapNear:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .mapNear .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mapNear > span{display:grid;gap:3px}
-.mapNear .tag{justify-self:start}
-.mapNear .tag.far{font-weight:600}
+.mapSide [data-dot].pointed .mapNear{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.mapStep{display:flex;align-items:center;gap:6px}
+/* Beside the dot under the pointer: its words, while the picked answer stays in the panel. */
+.mapTip{position:absolute;z-index:2;width:min(300px,calc(100% - 8px));display:grid;gap:4px;padding:8px 12px;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);font-size:var(--t-sub);line-height:1.45;pointer-events:none}
+.mapTip[hidden]{display:none}
+.mapTip .t{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .mapLegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:0}
 .mapLegend svg{vertical-align:middle;margin-left:8px}
 .mapLegend svg:first-child{margin-left:0}

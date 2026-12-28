@@ -1,14 +1,21 @@
-// What view A needs from each reading screen, in one shape, so the map
-// code does not depend on either screen's inner workings.
+// What the reading map needs from each reading screen, in one shape, so the
+// map code does not depend on either screen's inner workings.
 //   request()      what to ask the map worker for
 //   unit           'paragraph' or 'answer'
 //   look(i)        how dot i is drawn: unread, read, or marked with a fill
 //   legend         the marked dots in words; legendFill their colour
-//   textHtml(i)    the text, with de-identification placeholders
+//   textHtml(i, beside)   the text, with de-identification placeholders;
+//                  beside: an answer whose matching sentence is underlined;
+//                  coded passages are then not marked, which was taken for
+//                  what the computer found similar
+//   sentenceMatches(i, beside)   whether the two share a sentence
+//   shortHtml(i, beside)  the same, or that sentence alone in a long text
 //   meta(i)        who and which question
-//   closest(i)     the model's 5 closest [[index, similarity]], or null
-//                  when they are hidden (coding blind)
-//   among          which answers those come from, in words, or null
+//   ranked(i)      the others, most similar first: [[index, similarity]], or
+//                  null when they are hidden (coding blind)
+//   mayShow        whether they may be shown when they are hidden
+//   oneOnly()      whether they show for one answer at a time
+//   showFor(i), showAll()   shows them for this answer, or from now on
 //   outside(i)     whether dot i is not among them (a first sample)
 //   open(i)        read this one in the list
 //   sets           whether the panel offers a search and the person's own
@@ -16,10 +23,11 @@
 import { cssVar } from '../ui/dom.js';
 import { shownHtml } from '../ui/shownText.js';
 import { markedHtml } from '../ui/coding/parts.js';
-import { HELP } from '../core/project.js';
+import { hasSentences, matchOf, nearHtml, sentenceHtml } from '../ui/coding/readCode/similar.js';
+import { mostSimilar } from '../core/neighbours.js';
 import { paragraphMapRequest, answerMapRequest } from './wholeMap.js';
 
-const CLOSEST = 5;
+const LONG = 260; // letters: a longer answer is cut to its matching sentence beside a dot
 
 // The reading screen: one dot per paragraph; a dot in a theme takes the
 // theme's colour.
@@ -38,9 +46,12 @@ export function paragraphSource(ws, metaLine) {
     legend: 'in a theme, in the theme’s colour',
     legendFill: '--hl1',
     textHtml: (i) => shownHtml(ws.project, corpus.unit(i)),
+    shortHtml: (i) => shownHtml(ws.project, corpus.unit(i)),
     meta: (i) => metaLine(ws, corpus.unit(i)),
-    closest: (i) => corpus.neighboursOf(i, { count: CLOSEST }),
-    among: null,
+    sentenceMatches: () => false,
+    ranked: (i) => mostSimilar(i, corpus.size, (j) => corpus.vectors[j], (j) => corpus.unit(j).personId !== corpus.unit(i).personId),
+    mayShow: false,
+    oneOnly: () => false,
     outside: () => false,
     open: (i) => ws.go(i),
     sets: false,
@@ -48,11 +59,15 @@ export function paragraphSource(ws, metaLine) {
 }
 
 // The coding screen: one dot per whole answer; a coded answer is marked
-// with the highlighter. While coding blind, the closest answers stay hidden
-// here too, as beside the answer.
+// with the highlighter. While coding blind, the similar answers stay hidden
+// here too, as beside the answer, until they are asked for.
 export function answerSource(ws) {
   const outside = (i) => !ws.inSample(ws.answers[i].personId);
-  const blind = () => ws.sampleBlind || (ws.project.help !== HELP.WHILE && !ws.project.similarOpen);
+  const matchWith = (i, beside) => matchOf(ws, ws.answers[beside].text, ws.answers[i].text);
+  const textHtml = (i, beside) => {
+    if (beside === undefined) return markedHtml(ws, ws.answers[i]);
+    return nearHtml(ws, ws.answers[i], i === beside ? null : matchWith(i, beside), { only: [] });
+  };
   return {
     request: () => answerMapRequest(ws.corpus, ws.answers, ws.vectors),
     unit: 'answer',
@@ -65,10 +80,19 @@ export function answerSource(ws) {
     },
     legend: 'coded',
     legendFill: '--yellow',
-    textHtml: (i) => markedHtml(ws, ws.answers[i]),
+    textHtml,
+    sentenceMatches: (i, beside) => [i, beside].some((k) => hasSentences(ws.answers[k].text)) && matchWith(i, beside) !== null,
+    shortHtml(i, beside) {
+      const answer = ws.answers[i];
+      const match = beside !== undefined && answer.text.length > LONG ? matchWith(i, beside) : null;
+      return match ? `… ${sentenceHtml(ws, answer, match.there)} …` : textHtml(i, beside);
+    },
     meta: (i) => [ws.studentName(i), ws.corpus.questionName(ws.answers[i].question)].filter(Boolean).join(' · '),
-    closest: (i) => (blind() ? null : ws.similarTo(i).slice(0, CLOSEST)),
-    among: ws.includedAnswers(),
+    ranked: (i) => (ws.similarShownFor(i) ? ws.rankedSimilar(i) : null),
+    mayShow: !ws.sampleBlind,
+    oneOnly: () => ws.similarForOneOnly,
+    showFor(i) { ws.showSimilarFor(i); ws.save(); },
+    showAll() { ws.showSimilarFromNowOn(); ws.save(); },
     outside,
     open: (i) => ws.go(i),
     sets: !ws.sampleBlind, // the reliability sample is coded from the codebook alone

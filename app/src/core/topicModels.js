@@ -14,7 +14,7 @@
 // MAIN_SHARE of it), so topics can be counted, compared with the adjusted
 // Rand index and turned into a code like clusters.
 import { wordsOf } from './keyness.js';
-import { seeded } from './wholeLayout.js';
+import { seeded } from './seeded.js';
 import { adjustedRand, bestMatches, groupsOf, MOSTLY_SAME } from './clustering.js';
 
 export const TOPIC_METHODS = Object.freeze({ LDA: 'lda', NMF: 'nmf', GSDMM: 'gsdmm' });

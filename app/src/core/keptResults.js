@@ -16,10 +16,10 @@ const open = () => openDb(DB_NAME, 1, (db) => {
 });
 const inStore = (mode, work) => inTransaction(open, STORE, mode, work);
 
-// The kept layout { positions, kept }, or null.
+// The kept layout { positions, kept, alike }, or null.
 export function recallLayout(key) {
   return quietly(() => inStore('readonly', (store) => requestValue(store.get(key))), null)
-    .then((record) => (record ? { positions: record.positions, kept: record.kept } : null));
+    .then((record) => (record ? { positions: record.positions, kept: record.kept, alike: record.alike } : null));
 }
 
 function remember(key, value, owner) {
@@ -30,7 +30,7 @@ function remember(key, value, owner) {
   }), undefined);
 }
 
-export const rememberLayout = (key, { positions, kept }, owner) => remember(key, { positions, kept }, owner);
+export const rememberLayout = (key, { positions, kept, alike }, owner) => remember(key, { positions, kept, alike }, owner);
 
 // Closest paragraphs: [[index, similarity]] per paragraph, packed as
 // three typed arrays (how many each has, then the indexes and scores).

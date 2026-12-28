@@ -86,7 +86,13 @@ export class WorkspaceMemosSimilar {
   }
 
   // ---- similar answers, sealed until opened ----
-  get similarVisible() { return !this.sampleBlind && (this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current); }
+  get similarVisible() { return this.similarShownFor(this.current); }
+
+  // Whether they show for one answer only, asked for while coding blind.
+  get similarForOneOnly() { return this.project.help !== HELP.WHILE && !this.project.similarOpen; }
+
+  // Whether answer i's similar answers may show, in the list or on the map.
+  similarShownFor(i) { return !this.sampleBlind && (!this.similarForOneOnly || this.openedHere === i); }
 
   // Design round 54 (expert review Q5): while the reliability sample is
   // coded (before the codings are compared), its answers are coded from the
@@ -124,17 +130,25 @@ export class WorkspaceMemosSimilar {
   }
 
   openSimilarHere(focus = 'similar-0') {
-    this.openedHere = this.current;
-    this.project.history.add(`Showed similar answers for ${this.studentName(this.current).toLowerCase()}`);
+    this.showSimilarFor(this.current);
     this.focusNext(focus);
     this.changed();
   }
 
+  showSimilarFor(i) {
+    this.openedHere = i;
+    this.project.history.add(`Showed similar answers for ${this.studentName(i).toLowerCase()}`);
+  }
+
   openSimilarForGood() {
-    this.project.similarOpen = true;
-    this.project.history.add('Showed similar answers from now on');
+    this.showSimilarFromNowOn();
     this.focusNext('similar-0');
     this.changed();
+  }
+
+  showSimilarFromNowOn() {
+    this.project.similarOpen = true;
+    this.project.history.add('Showed similar answers from now on');
   }
 
   sealSimilar() {

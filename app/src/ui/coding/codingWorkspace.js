@@ -23,7 +23,7 @@ import { sourceLine } from '../quoteSource.js';
 import { carryThemesIntoCodes } from '../../core/themes.js';
 import { renderPatternsTab } from './patternsTab.js';
 import { VarietyTracker } from '../../core/variety.js';
-import { dot } from '../../core/neighbours.js';
+import { dot, mostSimilar } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { renderDeidentifyStep } from '../deidentifyStep.js';
 import { renderReportStep, renderOutputs } from '../reportStep.js';
@@ -225,16 +225,15 @@ export class CodingWorkspace {
   // The closest answers from other students, best first: [[index, similarity]].
   // While a first sample is open they come from the sample only (plan 4
   // week 4), so a code applied to one counts towards the sample being coded.
-  similarTo(i) {
-    const vector = this.vectorOf(i);
-    if (!vector) return [];
+  similarTo(i) { return this.rankedSimilar(i).slice(0, SIMILAR_SHOWN); }
+
+  // Every one of them; the map colours them by how similar they are.
+  rankedSimilar(i) {
+    if (!this.vectorOf(i)) return [];
     const own = this.answers[i].personId;
-    const set = this.nonAnswerIndexes(); // design round "Short answers and non-answers"
-    return this.answers
-      .map((a, j) => [j, a.personId === own || set.has(j) || !this.inSample(a.personId) ? -Infinity : dot(vector, this.vectorOf(j))])
-      .filter(([, s]) => s > -Infinity)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, SIMILAR_SHOWN);
+    const nonAnswers = this.nonAnswerIndexes(); // design round "Short answers and non-answers"
+    const allowed = (j) => this.answers[j].personId !== own && !nonAnswers.has(j) && this.inSample(this.answers[j].personId);
+    return mostSimilar(i, this.answers.length, (j) => this.vectorOf(j), allowed);
   }
 
   // ---- screen ----

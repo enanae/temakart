@@ -99,3 +99,12 @@ export async function findAllNeighbours(vectors, owners, k, onProgress = () => {
     return list;
   });
 }
+
+// The others most similar to item i, best first: [[index, similarity]].
+// vectorOf(j): its embedding; allowed(j): whether it counts.
+export function mostSimilar(i, count, vectorOf, allowed) {
+  const vector = vectorOf(i);
+  const ranked = [];
+  for (let j = 0; j < count; j++) if (j !== i && allowed(j)) ranked.push([j, dot(vector, vectorOf(j))]);
+  return ranked.sort((a, b) => b[1] - a[1]);
+}

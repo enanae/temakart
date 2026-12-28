@@ -54,12 +54,12 @@ export function hiddenHelpHtml(ws) {
 // with the sentence that matches the open answer underlined and its coded
 // segments marked. A one-sentence answer is shown whole, with no underline:
 // there is no sentence to pick out (short answers, round 11).
-function nearHtml(ws, item, match) {
+export function nearHtml(ws, item, match, options = {}) {
   const near = match && hasSentences(item.text) ? match.there : null;
-  return shownHtml(ws.project, item, partsDecorator(ws, item, { open: null, sentences: false, near }));
+  return shownHtml(ws.project, item, partsDecorator(ws, item, { open: null, sentences: false, near, ...options }));
 }
 
-const matchOf = (ws, text, other) => matchingSentences(text, other, (word) => ws.sharedWords.weight(word));
+export const matchOf = (ws, text, other) => matchingSentences(text, other, (word) => ws.sharedWords.weight(word));
 
 // The answer the list is about, and its similar answers in the order they
 // are listed: [{ j, similarity, match }]. An answer that says several things
@@ -76,13 +76,18 @@ export function listedSimilar(ws) {
   return { centre, entries: underSentences ? bySentence(entries) : entries, underSentences };
 }
 
+// One sentence of an answer (range: { start, end }), placeholders and all.
+export function sentenceHtml(ws, answer, range) {
+  return `<u class="near">${piecesHtml(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), { from: range.start, to: range.end }))}</u>`;
+}
+
 // The sentence of the open answer over the similar answers that match it,
 // so that the two are read together. In the open answer itself nothing is
 // marked. Where no two sentences clearly match, that is said.
 function sentenceHead(ws, centre, match, k) {
   const answer = ws.answer(centre);
   const words = match
-    ? `<u class="near">${piecesHtml(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), { from: match.here.start, to: match.here.end }))}</u>`
+    ? sentenceHtml(ws, answer, match.here)
     : 'No clear match between two sentences';
   return `<p class="nearSentence${match ? '' : ' small'}" id="nearSentence-${k}">${words}</p>`;
 }

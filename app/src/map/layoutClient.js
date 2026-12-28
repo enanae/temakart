@@ -14,7 +14,7 @@ const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).
 // What the map is of, in one fingerprint: the kind of unit, the model, the
 // layout settings and every text, in order.
 export async function layoutKey({ kind, modelId, texts }) {
-  const parts = [`v${LAYOUT.version}`, LAYOUT.seed, kind, modelId, ...texts].join('\u0000');
+  const parts = [`v${LAYOUT.version}`, kind, modelId, ...texts].join('\u0000');
   return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts)));
 }
 
@@ -30,16 +30,18 @@ export class MapLayouts {
   // watch: the page's NetworkWatch; the worker reports its own traffic.
   constructor(watch) {
     this.watch = watch;
-    this.made = new Map(); // key -> Promise of { positions, kept }
-    this.finished = new Map(); // key -> { positions, kept }, once made
+    this.made = new Map(); // key -> Promise of { positions, kept, alike }
+    this.finished = new Map(); // key -> { positions, kept, alike }, once made
     this.queue = Promise.resolve();
   }
 
   // request: { kind: 'paragraphs' | 'answers', modelId, texts, vectors,
-  // owners, nearest (or null), keptBy (the saved work's key, or null) }.
-  // onProgress(done, total) while it runs. Resolves with { positions, kept }:
+  // owners, nearest (or null), similar (the similarity from which two answers
+  // are called similar), keptBy (the saved work's key, or null) }.
+  // onProgress(done, total) while it runs. Resolves with { positions, kept, alike }:
   // positions as wholeLayout's fitSquare, kept the share of close
-  // neighbours the map keeps.
+  // neighbours the map keeps, alike the share of dots side by side that are
+  // similar.
   async layoutFor(request, onProgress = () => {}) {
     const key = await layoutKey(request);
     if (!this.made.has(key)) {
@@ -73,7 +75,7 @@ export class MapLayouts {
 
   // Each layout gets a fresh worker, which is closed when it is done, so
   // its memory goes back to the computer at once (weak laptops).
-  make({ vectors, owners, nearest }, onProgress) {
+  make({ vectors, owners, nearest, similar }, onProgress) {
     const worker = new Worker(new URL(WORKER_URL, document.baseURI), { type: 'module' });
     const { dim, out } = flat(vectors);
     return new Promise((resolve, reject) => {
@@ -81,7 +83,7 @@ export class MapLayouts {
       worker.onmessage = ({ data }) => {
         if (data.type === 'network') this.watch?.addReport(data.counts);
         else if (data.type === 'progress') onProgress(data.done, data.total);
-        else if (data.type === 'done') { finish(); resolve({ positions: data.positions, kept: data.kept }); }
+        else if (data.type === 'done') { finish(); resolve({ positions: data.positions, kept: data.kept, alike: data.alike }); }
         else if (data.type === 'failed') { finish(); reject(new Error(data.message)); }
       };
       worker.onerror = (event) => {
@@ -89,7 +91,7 @@ export class MapLayouts {
         finish();
         reject(new Error(event.message || 'the map stopped working'));
       };
-      worker.postMessage({ dim, vectors: out, owners, nearest }, [out.buffer]);
+      worker.postMessage({ dim, vectors: out, owners, nearest, similar }, [out.buffer]);
     });
   }
 }

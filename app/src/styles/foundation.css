@@ -16,7 +16,7 @@
 --w-text:760px;
 /* Version 1.1: two corners (--r a box or control, --r-s a thing inside one; --round only for what is a circle),
    one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for what is open or selected, and one green for what is finished. */
---fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--done:color-mix(in srgb,var(--green) 78%,var(--ink));
+--fill:#eeeef0;--edge:#c9cacc;--mapLoose:#bfe2ea;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--done:color-mix(in srgb,var(--green) 78%,var(--ink));
 --i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 --i-make:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 --i-show:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23000' stroke-width='1.9'/%3E%3C/svg%3E");

@@ -421,6 +421,8 @@ Log-likelihood	guide (kept list; Rayson and Garside 2000)
 Looks right	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Loop	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Loosely similar	guide (Similar answers; bands of cosine similarity)
+No answer is similar to this one	guide (Similar answers)
+The … you are reading	plain: which dot is ringed on the map, before one is picked
 Made	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Made the … “…”…	plain: audit trail; the method’s word (category, theme), design round 47
 Made the code “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
@@ -721,7 +723,6 @@ The next answer in a random order, the same on every visit	plain: what Next answ
 The overall meaning: what the phenomenon is in these answers	field: Marton and Booth 1997, referential aspect in plain words
 The sheet “…”	plain: the table check, where the person confirms how the file is laid out (design round 25)
 The template fits the data	field: King 2012, final template
-The … most similar from other students	guide (Similar answers)
 Thematic analysis	field: Braun and Clarke 2006
 Theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Theme suggestions	guide
