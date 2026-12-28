@@ -72,6 +72,8 @@ test('someone who began in file order before random order was the default goes o
   assert.equal(Familiarisation.fromJSON(before).order, ORDERS.FILE);
   assert.ok(Familiarisation.fromJSON(before).seen.has('a1'));
   assert.equal(Familiarisation.fromJSON({ groupsRead: { 'similar\u0000q1': [0] } }).order, null);
+  assert.equal(Familiarisation.fromJSON({ read: ['s1'], groupsRead: {} }).order, ORDERS.FILE, 'or read one student at a time');
+  assert.equal(Familiarisation.fromJSON(new Familiarisation({ read: ['s1'] }).toJSON()).order, null, 'not in a project begun since');
   assert.equal(Familiarisation.fromJSON({ ...before, order: ORDERS.LENGTH }).order, ORDERS.LENGTH);
 });
 

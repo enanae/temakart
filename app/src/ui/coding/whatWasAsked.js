@@ -9,8 +9,8 @@ const nameOf = (ws, question) => ws.corpus.questionName(question);
 export function whatWasAskedHtml(ws, question) {
   if (!nameOf(ws, question)) return '';
   if (ws.askedOpen === question) return formHtml(ws, question);
-  return ws.corpus.questionWording(question)
-    ? '<button class="btn small" id="writeAsked" data-focus="writeAsked">Edit the question</button>'
+  if (ws.corpus.writtenIn(question)) return '<button class="btn small" id="writeAsked" data-focus="writeAsked">Edit the question</button>';
+  return ws.corpus.questionWording(question) ? '' // the file has the words itself
     : '<button class="btn small make" id="writeAsked" data-focus="writeAsked">Write what was asked</button>';
 }
 

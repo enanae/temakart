@@ -74,10 +74,18 @@ export class Familiarisation {
     this.questionsRead.add(question);
   }
 
-  // Projects saved before 28 Dec 2026 kept the groups finished per order.
-  // Someone who had begun in file order, then the default, goes on in it.
+  // The same when reading one student at a time. Whole interviews are read in
+  // the order of the file, as they were held.
+  orderOfStudents(isSurvey) {
+    return this.order ?? (isSurvey ? ORDERS.RANDOM : ORDERS.FILE);
+  }
+
+  // Projects saved before 28 Dec 2026 kept the groups finished per order
+  // (groupsRead). Someone who had begun in file order, then the default,
+  // goes on in it.
   static fromJSON(json) {
-    const beganInFileOrder = !json?.order && Object.keys(json?.groupsRead ?? {}).some((key) => key.startsWith(ORDERS.FILE));
+    const began = Boolean(json?.groupsRead) && (json.read?.length > 0 || Object.keys(json.groupsRead).some((key) => key.startsWith(ORDERS.FILE)));
+    const beganInFileOrder = began && !json.order;
     return new Familiarisation({ ...json, order: beganInFileOrder ? ORDERS.FILE : json?.order ?? null });
   }
 

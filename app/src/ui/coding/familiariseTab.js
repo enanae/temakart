@@ -31,12 +31,14 @@ const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>
 
 const idsOf = (interview) => interview.answers.map((a) => a.id);
 
+const studentOrder = (ws) => ws.project.familiarisation.orderOfStudents(ws.isSurveyFile());
+
 // Interviews worked out once per file and order.
 const known = new WeakMap();
 function interviews(ws) {
   let kept = known.get(ws.answers);
   if (!kept) { kept = { all: interviewsOf(ws.answers) }; known.set(ws.answers, kept); }
-  const { order } = ws.project.familiarisation;
+  const order = studentOrder(ws);
   if (kept.order !== order) { kept.order = order; kept.list = orderInterviews(kept.all, order, (personId) => Number(ws.numbers.get(personId))); }
   return kept.list;
 }
@@ -87,7 +89,7 @@ export function renderFamiliariseTab(body, ws) {
       <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b>${readElsewhere(at, readingProgress(fam, ws.sampleAnswers(), MODES.INTERVIEW, ws.project.readIds()).done)}${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          ${[[ORDERS.FILE, 'File order'], [ORDERS.RANDOM, 'Random order'], [ORDERS.SPREAD, 'A spread across groups']].map(([value, label]) => `<option value="${value}"${(fam.order ?? ORDERS.FILE) === value ? ' selected' : ''}>${label}</option>`).join('')}
+          ${[[ORDERS.FILE, 'File order'], [ORDERS.RANDOM, 'Random order'], [ORDERS.SPREAD, 'A spread across groups']].map(([value, label]) => `<option value="${value}"${studentOrder(ws) === value ? ' selected' : ''}>${label}</option>`).join('')}
         </select></label>
     </div>
     <div class="famCols">
