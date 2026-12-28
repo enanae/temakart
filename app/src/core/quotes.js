@@ -23,7 +23,7 @@ export class QuoteBook {
 
   add({ answerId, personId, from, to, note = '', theme = null }, at = Date.now()) {
     if (!(to > from)) throw new Error('Select the words to quote first.');
-    const same = this.quotes.find((q) => q.answerId === answerId && q.from === from && q.to === to);
+    const same = this.at({ answerId, from, to });
     if (same) {
       if (theme === null) delete same.themes;
       else if (same.themes && !same.themes.includes(theme)) same.themes = [...same.themes, theme];
@@ -33,6 +33,9 @@ export class QuoteBook {
     this.quotes.push(quote);
     return quote;
   }
+
+  // The quote of exactly these words, or undefined.
+  at({ answerId, from, to }) { return this.quotes.find((q) => q.answerId === answerId && q.from === from && q.to === to); }
 
   byId(id) { return this.quotes.find((q) => q.id === id) ?? null; }
 

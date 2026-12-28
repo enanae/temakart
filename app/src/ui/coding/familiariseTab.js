@@ -259,7 +259,7 @@ function renderByQuestion(body, ws) {
     <div class="famCols">
       <article class="box famInterview byQuestion" aria-labelledby="famWho">
         <div class="famHead"><h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.corpus.questionWording(question) || name)}</h3>
-          <p class="famCount small" role="status">${[...(ws.corpus.questionWording(question) ? [name] : []), `Question ${at + 1} of ${questions.length}`, list.length < ordered.length ? `${plural(ordered.length - list.length, 'repeat')} shown once` : '', order === ORDERS.SPREAD ? 'taking turns between groups; group names hidden' : ''].filter(Boolean).join(' · ')}</p>${whatWasAskedHtml(ws, question)}</div>
+          <p class="famCount small" role="status">${[...(ws.corpus.questionWording(question) ? [name] : []), `Question ${at + 1} of ${questions.length}`, list.length < ordered.length ? `${plural(ordered.length - list.length, 'repeat')} shown once` : '', order === ORDERS.SPREAD ? 'taking turns between groups; group names hidden' : '', order === ORDERS.RANDOM ? 'students numbered at random' : ''].filter(Boolean).join(' · ')}</p>${whatWasAskedHtml(ws, question)}</div>
         ${waiting ? waitingHtml(ws) : groupsHtml(ws, reading, item)}
       </article>
       ${summarises

@@ -111,3 +111,13 @@ test('an answer has been shown when all of it was in view, or the end of one tal
 test('a file with saved work says so, and one without says nothing', () => {
   assert.equal(savedHereHtml(null), '');
 });
+
+test('each theme a quote is chosen for is in the audit trail, once', () => {
+  const { project, first, second } = twoThemes();
+  const choose = (theme) => project.chooseQuote({ ...WORDS, theme }, { who: 'student 001', words: 2 });
+  choose(first.id);
+  choose(second.id);
+  choose(second.id);
+  const chosen = project.history.entries.map((e) => e.text).filter((text) => /^Chose a quote/.test(text));
+  assert.deepEqual(chosen, ['Chose a quote for “About time” from student 001 (2 words)', 'Chose a quote for “About perspectives” from student 001 (2 words)']);
+});

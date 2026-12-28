@@ -193,9 +193,11 @@ export class ProjectCodebook {
   // Epic D1: a quote for the report. The audit trail says whose answer it
   // is from and how long it is, never its words. who: "student 4's answer".
   chooseQuote(place, { who, words }) {
-    const before = this.quotes.size;
+    const themesNow = () => JSON.stringify(this.quotes.at(place)?.themes);
+    const before = [this.quotes.size, themesNow()];
     const quote = this.quotes.add(place);
-    if (this.quotes.size > before) this.history.add(`Chose a quote for the report from ${who} (${words} ${words === 1 ? 'word' : 'words'})`, { about: QUOTE, note: quote.note });
+    const theme = place.theme == null ? null : this.categories.byId(place.theme);
+    if (this.quotes.size > before[0] || themesNow() !== before[1]) this.history.add(`Chose a quote for ${theme ? `“${theme.name}”` : 'the report'} from ${who} (${words} ${words === 1 ? 'word' : 'words'})`, { about: QUOTE, note: quote.note });
     return quote;
   }
 
