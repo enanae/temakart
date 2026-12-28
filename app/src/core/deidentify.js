@@ -64,7 +64,8 @@ const nameIn = (key) => NAME_SET.has(key) || (key.endsWith('s') && NAME_SET.has(
 // Names, places and institutions that are also ordinary words, in Norwegian
 // ("fra nord", "hans", "i helga"; backlog 14.1) or English ("even", "odd").
 // These need a capital letter. Every other name is a name in small letters
-// too: all six test users took "kari" to be replaced with "Kari" (28 Dec 2026).
+// too: three of three test users took "kari" to be replaced with "Kari" (28 Dec
+// 2026).
 const ALSO_ORDINARY = new Set(`nord vid bi mf moss skien rena hamar førde molde asker viken innlandet
 alf bjørn brage dag even gro hans helga helge inga jan jo kai lene liv mats mia odd per rune sander tone tor tore vilja åse`.split(/\s+/));
 const isOrdinaryToo = (key) => ALSO_ORDINARY.has(key) || (!NAME_SET.has(key) && nameIn(key) && ALSO_ORDINARY.has(key.slice(0, -1)));
