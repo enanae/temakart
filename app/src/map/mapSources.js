@@ -17,6 +17,7 @@
 //   oneOnly()      whether they show for one answer at a time
 //   showFor(i), showAll()   shows them for this answer, or from now on
 //   outside(i)     whether dot i is not among them (a first sample)
+//   codeable(i)    whether answer i can be coded beside the map (codeOnMap.js)
 //   open(i)        read this one in the list
 //   sets           whether the panel offers a search and the person's own
 //                  themes and codes (mapSets.js)
@@ -24,6 +25,7 @@ import { cssVar } from '../ui/dom.js';
 import { shownHtml } from '../ui/shownText.js';
 import { markedHtml } from '../ui/coding/parts.js';
 import { hasSentences, matchOf, nearHtml, sentenceHtml } from '../ui/coding/readCode/similar.js';
+import { rulesFor } from '../core/kindRules.js';
 import { mostSimilar } from '../core/neighbours.js';
 import { paragraphMapRequest, answerMapRequest } from './wholeMap.js';
 
@@ -53,6 +55,7 @@ export function paragraphSource(ws, metaLine) {
     mayShow: false,
     oneOnly: () => false,
     outside: () => false,
+    codeable: () => false,
     open: (i) => ws.go(i),
     sets: false,
   };
@@ -62,6 +65,7 @@ export function paragraphSource(ws, metaLine) {
 // with the highlighter. While coding blind, the similar answers stay hidden
 // here too, as beside the answer, until they are asked for.
 export function answerSource(ws) {
+  const rules = rulesFor(ws.project);
   const outside = (i) => !ws.inSample(ws.answers[i].personId);
   const matchWith = (i, beside) => matchOf(ws, ws.answers[beside].text, ws.answers[i].text);
   const textHtml = (i, beside) => {
@@ -94,6 +98,8 @@ export function answerSource(ws) {
     showFor(i) { ws.showSimilarFor(i); ws.save(); },
     showAll() { ws.showSimilarFromNowOn(); ws.save(); },
     outside,
+    // Where a part of the answer is what gets the code, it is chosen in the list.
+    codeable: (i) => !ws.sampleBlind && !outside(i) && rules.condense !== 'on' && !rules.unitFirst,
     open: (i) => ws.go(i),
     sets: !ws.sampleBlind, // the reliability sample is coded from the codebook alone
   };

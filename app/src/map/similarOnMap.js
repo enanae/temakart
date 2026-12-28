@@ -12,6 +12,7 @@ import { esc, cssVar } from '../ui/dom.js';
 import { moreFoundHtml, FOUND_PAGE } from '../ui/coding/answerSearch.js';
 import { DEGREES, degreeOf } from '../core/closeness.js';
 import { codesHtml } from './setPanel.js';
+import { codesUnderHtml } from './codeOnMap.js';
 
 const STEPS = [
   { degree: DEGREES.VERY, word: 'Very similar', fill: '--dblue', edge: '--ink', size: 2 },
@@ -63,8 +64,10 @@ export class SimilarTo {
 const JUDGE_LINE = 'Similar in topic or wording is not always the same idea: that is for you to judge.';
 
 function rowHtml(ws, source, picked, { index }, k) {
+  const toPress = source.codeable(picked) && source.codeable(index);
+  const codes = source.sets ? (toPress ? codesUnderHtml(ws, index, k, picked) : codesHtml(ws, index, null)) : '';
   return `<li data-dot="${index}"><button type="button" class="mapNear whole" data-pick="${index}" data-focus="near-${k}"><span><span class="t">${source.textHtml(index, picked)}</span>
-      <span class="small">${esc(source.meta(index))}</span>${source.sets ? codesHtml(ws, index, null) : ''}</span></button></li>`;
+      <span class="small">${esc(source.meta(index))}</span></span></button>${codes}</li>`;
 }
 
 // The list beside the map, under a heading for each step with its colour.
@@ -78,9 +81,13 @@ export function similarListHtml(ws, source, similar, shown = FOUND_PAGE) {
     const all = list.filter((item) => item.step === step);
     const from = list.indexOf(all[0]);
     const rows = all.slice(0, Math.max(0, shown - from)).map((item, k) => rowHtml(ws, source, picked, item, from + k));
-    html += `<h3 class="mapStep">${stepDotHtml(step)} ${step.word} <span class="n">${all.length}</span></h3>${rows.length ? `<ol class="mapNearList">${rows.join('')}</ol>` : ''}`;
+    const count = rows.length && rows.length < all.length ? `${rows.length} of ${all.length}` : all.length;
+    // Under the last answer listed: under the next heading it was read as
+    // more of that one (blind sessions, 28 Dec 2026).
+    const more = rows.length && from + all.length >= shown ? moreFoundHtml({ found: list, shown }) : '';
+    html += `<h3 class="mapStep">${stepDotHtml(step)} ${step.word} <span class="n">${count}</span></h3>${rows.length ? `<ol class="mapNearList">${rows.join('')}</ol>` : ''}${more}`;
   }
-  return `${html}${moreFoundHtml({ found: list, shown })}`;
+  return html;
 }
 
 // Beside the dot the pointer is on: its words and codes, and how similar it

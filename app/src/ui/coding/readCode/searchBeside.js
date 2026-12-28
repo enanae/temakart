@@ -70,7 +70,7 @@ export function wireSearchBeside(body, ws) {
       ws.go(Number(row.dataset.found), { fromSimilar: true });
     };
   }
-  wireCodesToApply(body, ws, () => FOUND_AS, keepAnswer);
+  wireCodesToApply(body, ws, () => FOUND_AS, { change: keepAnswer });
   $('#moreFound', body)?.addEventListener('click', () => {
     const from = ws.search.shown;
     ws.search.shown = from + FOUND_PAGE;

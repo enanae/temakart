@@ -12,6 +12,7 @@ import { SIDE_BY_SIDE, settingsLine } from '../core/wholeLayout.js';
 import { shownSet } from './mapSets.js';
 import { SimilarTo, similarListHtml, stepDotHtml, tipHtml, tipPlace } from './similarOnMap.js';
 import { codesHtml, setHtml, waysInHtml, wireRows, wireSetPanel } from './setPanel.js';
+import { codePickedHtml, openHtml, wireCodeOnMap } from './codeOnMap.js';
 import { recordMap } from './wholeMap.js';
 import { FOUND_PAGE } from '../ui/coding/answerSearch.js';
 import { toolOn } from '../core/route.js';
@@ -99,11 +100,13 @@ function legendHtml(source, set, similar) {
 // number of dots out of ten (natural frequencies: Gigerenzer and Hoffrage
 // 1995): the percentage that stood here told the reverse of what people ask,
 // and simulated users misread it (28 Dec 2026).
-export function honestLine(unit, alike) {
-  if (alike === null) return 'Near is only a hint. Press a dot to see which are similar.';
+// hidden: they show only when asked for (coding blind).
+export function honestLine(unit, alike, hidden = false) {
+  const press = hidden ? 'Press a dot, then Show similar answers, to see which' : 'Press a dot to see which';
+  if (alike === null) return `Near is only a hint. ${press} are similar.`;
   const count = Math.round(alike * SIDE_BY_SIDE);
   const similar = count === 1 ? `about 1 is a similar ${unit}` : `${count ? `about ${count}` : 'almost none'} are similar ${unit}s`;
-  return `Near is only a hint: of a dot’s ${SIDE_BY_SIDE} nearest dots, ${similar}. Press a dot to see which.`;
+  return `Near is only a hint: of a dot’s ${SIDE_BY_SIDE} nearest dots, ${similar}. ${press}.`;
 }
 
 export function captionHtml(unit, count, kept, { loose, similar, verySimilar }) {
@@ -124,12 +127,13 @@ function similarHtml(ws, source, similar) {
 
 function answerPanel(ws, source, set, similar) {
   const picked = ws.mapPicked;
+  const coding = source.codeable(picked);
   // Not "the list": on this panel that is the List view.
   const to = !set ? `all ${source.unit}s` : set.kind === 'search' ? 'your search' : `“${set.name}”`;
   return `<button type="button" class="btn small go back" id="mapUnpick" data-focus="mapUnpick">Back to ${esc(to)}</button>
     <div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
-      <p class="t">${source.textHtml(picked, similar ? picked : undefined)}</p>${source.sets ? codesHtml(ws, picked, set) : ''}
-      <button class="btn go" id="mapOpen" data-focus="mapOpen">Open in the list</button></div>
+      <p class="t">${source.textHtml(picked, similar ? picked : undefined)}</p>${coding ? codePickedHtml(ws, picked) : source.sets ? codesHtml(ws, picked, set) : ''}
+      ${coding ? '' : openHtml('go')}</div>
     ${similarHtml(ws, source, similar)}`;
 }
 
@@ -141,7 +145,7 @@ function currentHtml(source) {
 
 function helpHtml(ws, source) {
   const group = groupWords(ws.project.method);
-  const sets = source.sets ? ws.project.words` An answer can have codes in several ${group.many}, and a ${group.one} whose answers are spread over the map is no weaker than one whose answers lie close together.` : '';
+  const sets = source.sets ? ws.project.words` Code the answer you pressed beside the map; its codes then stand under each similar answer, and + applies one where it fits. An answer can have codes in several ${group.many}, and a ${group.one} whose answers are spread over the map is no weaker than one whose answers lie close together.` : '';
   return `<p data-help="Map">Press a dot, and the others are coloured by how similar the embedding model finds them: the darker, the more similar.${sets} Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
 }
 
@@ -200,14 +204,13 @@ function drawWhenMounted(body, ws, source, request, layout) {
   $('#mapState', body).innerHTML = '';
   if (recordMap(ws.project.history, request, layout.kept)) ws.save();
   $('#mapCaption', body).innerHTML = captionHtml(source.unit, source.count, layout.kept, ws.corpus.scale);
-  $('#mapHonest', body).textContent = honestLine(source.unit, layout.alike);
-  new ReadingMap(body, ws, source, layout.positions).start();
+  new ReadingMap(body, ws, source, layout).start();
 }
 
 // The drawn map and its keys, mouse and touch.
 class ReadingMap {
-  constructor(body, ws, source, positions) {
-    Object.assign(this, { body, ws, source, positions });
+  constructor(body, ws, source, { positions, alike }) {
+    Object.assign(this, { body, ws, source, positions, alike });
     this.canvas = $('#mapCanvas', body);
     this.dots = [];
     this.similar = null; // to the picked answer, while they may show
@@ -308,12 +311,15 @@ class ReadingMap {
     side.setAttribute('aria-live', this.set ? 'off' : 'polite'); // a set says its own count
     side.innerHTML = sidePanel(this.ws, this.source, this.set, this.similar);
     $('#mapLegend', this.body).innerHTML = legendHtml(this.source, this.set, this.similar);
+    const hidden = this.source.mayShow && !this.similar && this.source.oneOnly();
+    $('#mapHonest', this.body).textContent = honestLine(this.source.unit, this.alike, hidden);
     $('#mapOpen', side)?.addEventListener('click', () => this.open());
     $('#mapUnpick', side)?.addEventListener('click', () => this.unpick());
     $('#mapShowSimilar', side)?.addEventListener('click', () => this.showSimilar());
     $('#mapShowAll', side)?.addEventListener('click', () => { this.source.showAll(); this.redrawSide('mapOpen'); });
     for (const b of $$('[data-pick]', side)) b.onclick = () => this.pick(Number(b.dataset.pick), { focusMap: false });
     if (this.source.sets) wireSetPanel(side, this.ws, { choose: (set, focus) => this.choose(set, focus), redraw: (focus) => this.redrawSide(focus) });
+    if (this.ws.mapPicked !== null && this.source.codeable(this.ws.mapPicked)) wireCodeOnMap(side, this.ws, this.ws.mapPicked, (focus) => this.redrawSide(focus));
     wireRows(side, (i) => this.ring(i));
     // The same button as under a set's answers, wired there just above.
     const more = this.similar && $('#moreFound', side);
@@ -332,7 +338,7 @@ class ReadingMap {
   }
 
   focusOn(name) {
-    if (name) $(`[data-focus="${CSS.escape(name)}"]`, this.body)?.focus({ preventScroll: name.startsWith('narrow') });
+    if (name) $(`[data-focus="${CSS.escape(name)}"]`, this.body)?.focus({ preventScroll: /^(narrow|apply|picked|near)/.test(name) });
   }
 
   // Shows another set, or none: the panel then has the ways in again.
@@ -383,7 +389,7 @@ class ReadingMap {
     side.scrollTop = 0;
     $('#mapSay', this.body).textContent = `${this.source.meta(i)}. ${this.similar ? 'Its similar answers are listed beside the map.' : ''}`;
     if (focusMap) this.canvas.focus({ preventScroll: true });
-    else $('#mapOpen', side).focus({ preventScroll: true });
+    else ($('#pickedCodeField', side) ?? $('#mapOpen', side)).focus({ preventScroll: true });
   }
 
   pickAt(event) {

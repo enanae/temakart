@@ -188,11 +188,11 @@ function variableRows(ws, counts, shown, row) {
 }
 
 // code: mark the parts of the answer that have it (design round 6).
-export function answerLine(ws, id, code = null) {
+export function answerLine(ws, id, code = null, marks = {}) {
   const i = ws.indexById.get(id);
   if (i === undefined) return null;
   const answer = ws.answer(i);
-  const decorate = code ? partsDecorator(ws, answer, { open: code, sentences: false, only: code }) : undefined;
+  const decorate = code ? partsDecorator(ws, answer, { open: code, sentences: false, only: code, ...marks }) : undefined;
   return { i, html: shownHtml(ws.project, answer, decorate), who: ws.answerSourceHtml(i) };
 }
 
@@ -455,7 +455,7 @@ export function renderCodebookTab(body, ws) {
   const back = ws.openedFromGrouping || whileCoding ? `<button class="btn small back" id="backToCoding" data-focus="backToCoding">${ws.openedFromGrouping ? BACK_TO_GROUPING : BACK_TO_CODING}</button>` : '';
   const head = ws.keepsCodebook()
     ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}${whatToLookFor(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, tick the answers that share an idea of their own and move them to a new code; Show similar answers first helps you find more of them. An answer with two ideas can keep both codes. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
+    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, press the sentences that share an idea of their own (keys: ← and → on a ticked answer), or tick whole answers, and move them to a new code. Show similar answers first puts the answers with the most similar sentences at the top; it finds only some of them, and others there will not fit. An answer with two ideas can keep both codes. Merge two codes when their answers say the same. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `${researchQuestionHtml(ws)}${whileCoding && !ws.keepsCodebook() ? '' : defineHtml(ws)}`}
     <div class="book bench${showsAnswersUnder(ws) ? ' withAnswers' : ''}">${codeList(ws, code)}${showsAnswersUnder(ws) ? answersUnderHtml(ws, code) : ''}${card(ws, code)}</div>`;

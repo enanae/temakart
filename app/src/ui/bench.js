@@ -182,14 +182,25 @@ function reachByKeys(list, long) {
 // scrolled for an unbounded list and, once bounded, the focused row sat
 // below the list's edge (Focused coding: a code 234 px under the window).
 // Once the list has its height, its own scroll brings the focused row in.
-const lastFocus = new WeakMap(); // list -> the focus it was last fitted with
+const lastFocus = new Map(); // list's key -> the part (data-focus) that had focus when it was last fitted
 const FADE_ROOM = 20; // px: the lists' scroll-padding-bottom in styles.css, above the fade
+// Focus on a part of a list that is in view already: the list stays where it is.
+export function focusInPlace(element) {
+  element.focus({ preventScroll: true });
+  const list = element.closest(LONG_LISTS);
+  if (list) lastFocus.set(keyOf(list), element.dataset.focus ?? element);
+}
+
 function keepFocusInView(list, long) {
   const focused = document.activeElement;
   // Only for a focus that is new since the last fit: a row the person has
-  // since scrolled away from with the wheel stays where they put it.
-  if (lastFocus.get(list) === focused) return;
-  lastFocus.set(list, focused);
+  // since scrolled away from with the wheel stays where they put it, also
+  // when the same list is drawn again (28 Dec 2026: it sprang back to the
+  // ticked answer when the computer was done, and a press hit another one).
+  const key = keyOf(list);
+  const part = focused?.dataset?.focus ?? focused;
+  if (lastFocus.get(key) === part) return;
+  lastFocus.set(key, part);
   if (!long || !focused || focused === list || !list.contains(focused)) return;
   const row = focused.getBoundingClientRect();
   const box = list.getBoundingClientRect();

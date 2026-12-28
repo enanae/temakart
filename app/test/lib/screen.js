@@ -17,6 +17,7 @@ function install() {
   set('window', window);
   set('document', document);
   for (const k of ['HTMLElement', 'Element', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent', 'CustomEvent', 'DocumentFragment', 'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLDetailsElement', 'NodeFilter']) if (window[k]) set(k, window[k]);
+  set('location', { hash: '' });
   set('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), key: (i) => [...store.keys()][i] ?? null, get length() { return store.size; }, clear: () => store.clear() });
   set('sessionStorage', g.localStorage);
   class Quiet { observe() {} unobserve() {} disconnect() {} }
