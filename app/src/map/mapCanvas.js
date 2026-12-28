@@ -61,6 +61,7 @@ export function prepare(canvas) {
 
 const MARK = 1.8; // times the radius of a plain dot
 const SMALL_MARK = 1.35;
+export const CORE = 0.45; // of the dot it lies in
 
 // look(i): { kind: 'unread' | 'read' | 'marked' | 'other' | 'faint' | 'outside', fill?, small?, edge?, size?, layer? }.
 // 'marked' dots are bigger, filled with fill (a theme's colour or the
@@ -71,6 +72,7 @@ const SMALL_MARK = 1.35;
 // 'other' dots are the answers beside the ones in colour, still to be seen.
 // small: a marked dot that is no bigger than it has to be, where many are.
 // edge, size: a marked dot's own edge and size; layer: higher lies on top.
+// core: a smaller dot inside it in another colour, for a second thing said.
 export function drawDots(g, dots, look, { radius = 2.6 } = {}) {
   const ink = cssVar('--ink');
   const pencil = cssVar('--pencil');
@@ -78,15 +80,15 @@ export function drawDots(g, dots, look, { radius = 2.6 } = {}) {
   const other = cssVar('--edge');
   const marked = [];
   dots.forEach((d, i) => {
-    const { kind, fill, small, edge = ink, size = small ? SMALL_MARK : MARK, layer = 0 } = look(i);
-    if (kind === 'marked') { marked.push({ d, fill, edge, size, layer }); return; }
+    const { kind, fill, small, edge = ink, size = small ? SMALL_MARK : MARK, layer = 0, core = null } = look(i);
+    if (kind === 'marked') { marked.push({ d, fill, edge, size, layer, core }); return; }
     g.beginPath();
     g.arc(d.x, d.y, radius, 0, Math.PI * 2);
     if (kind === 'unread' || kind === 'outside') { g.strokeStyle = kind === 'unread' ? pencil : faint; g.lineWidth = 1; g.stroke(); }
     else { g.fillStyle = { faint, other }[kind] ?? ink; g.fill(); }
   });
   // Marked dots go on top, so a theme is never hidden under other dots.
-  for (const { d, fill, edge, size } of marked.sort((a, b) => a.layer - b.layer)) {
+  for (const { d, fill, edge, size, core } of marked.sort((a, b) => a.layer - b.layer)) {
     g.beginPath();
     g.arc(d.x, d.y, radius * size, 0, Math.PI * 2);
     g.fillStyle = fill;
@@ -94,6 +96,11 @@ export function drawDots(g, dots, look, { radius = 2.6 } = {}) {
     g.strokeStyle = edge;
     g.lineWidth = 1;
     g.stroke();
+    if (!core) continue;
+    g.beginPath();
+    g.arc(d.x, d.y, radius * size * CORE, 0, Math.PI * 2);
+    g.fillStyle = core;
+    g.fill();
   }
 }
 

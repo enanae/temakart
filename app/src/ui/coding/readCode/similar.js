@@ -47,7 +47,7 @@ function hiddenWhy(ws) {
 
 // The Help text on them while they are hidden.
 export function hiddenHelpHtml(ws) {
-  return `<p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p>`;
+  return `<p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Similar answers” shows them for this answer; “Show for every answer”, beside them, keeps them shown.</p>`;
 }
 
 // A similar answer as it shows in the project (placeholders and all),
@@ -137,7 +137,7 @@ export function similarBox(ws, inPanel = false) {
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
     ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
-    : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show from now on</button>';
+    : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show for every answer</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.

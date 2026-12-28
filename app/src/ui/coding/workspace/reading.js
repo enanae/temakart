@@ -5,7 +5,7 @@ import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../core/theoreticalSampling.js';
-import { CHANGE_SCOPE, readingChange } from '../changeBar.js';
+import { CHANGE_SCOPE, readingChange, readingSplit } from '../changeBar.js';
 import { SURPRISE_SCOPE } from '../../../core/theories.js';
 import { changeName, REVISION } from '../../../core/changes.js';
 import { codesEveryAnswer } from '../../../core/readForCoding.js';
@@ -247,6 +247,8 @@ export class WorkspaceReading {
   // The move used last is the filled button (coding screen walk, 2026-12-06).
   goNextInMixedOrder() {
     this.lastMove = 'mixed';
+    const split = readingSplit(this);
+    if (split) { this.goNextInSplit(split); return; }
     const i = this.nextInMixedOrder();
     if (i !== null) this.go(i, { way: WAYS.MIXED });
   }

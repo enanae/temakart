@@ -17,7 +17,7 @@ import { recordMap } from './wholeMap.js';
 import { FOUND_PAGE } from '../ui/coding/answerSearch.js';
 import { toolOn } from '../core/route.js';
 import { groupWords } from '../core/methods.js';
-import { placeDots, dotAt, dotTowards, prepare, drawCurrent, drawDots, drawPicked, drawHover } from './mapCanvas.js';
+import { CORE, placeDots, dotAt, dotTowards, prepare, drawCurrent, drawDots, drawPicked, drawHover } from './mapCanvas.js';
 
 const PAD = 18;
 const NOWHERE = { x: NaN, y: NaN }; // a dot that no place is near to
@@ -81,6 +81,7 @@ const LEGEND_DOT = {
   read: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="var(--ink)"/></svg>',
   outside: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="none" stroke="var(--edge)"/></svg>',
   other: '<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="var(--edge)"/></svg>',
+  core: (fill) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--dblue)" stroke="var(--ink)"/><circle cx="7" cy="7" r="${6 * CORE}" fill="var(${fill})"/></svg>`,
   marked: (fill) => `<svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(${fill})" stroke="var(--ink)"/></svg>`,
 };
 
@@ -88,7 +89,7 @@ const LEGEND_DOT = {
 // and all other answers, or how far the person has come.
 function legendHtml(source, set, similar) {
   const all = `All ${plural(source.count, source.unit)}:`;
-  if (similar) return `${all} ${similar.steps.map((step) => `${stepDotHtml(step)} ${step.word.toLowerCase()}`).join(' ')} ${LEGEND_DOT.other} other answers`;
+  if (similar) return `${all} ${similar.steps.map((step) => `${stepDotHtml(step)} ${step.word.toLowerCase()}`).join(' ')} ${LEGEND_DOT.other} other answers${source.isMarked ? ` ${LEGEND_DOT.core(source.legendFill)} already ${esc(source.legend)}` : ''}`;
   const sampled = Array.from({ length: source.count }, (_, i) => i).some(source.outside);
   if (!set) return `${all} ${LEGEND_DOT.unread} not read ${LEGEND_DOT.read} read ${LEGEND_DOT.marked(source.legendFill)} ${esc(source.legend)}${sampled ? ` ${LEGEND_DOT.outside} not in the first sample` : ''}`;
   const shown = set.kind === 'search' ? 'found by your search' : esc(set.name);
@@ -118,7 +119,7 @@ export function captionHtml(unit, count, kept, { loose, similar, verySimilar }) 
 // that shows them stands in their place.
 function similarHtml(ws, source, similar) {
   if (similar) {
-    const fromNowOn = source.oneOnly() ? '<button type="button" class="btn small show" id="mapShowAll" data-focus="mapShowAll">Show from now on</button>' : '';
+    const fromNowOn = source.oneOnly() ? '<button type="button" class="btn small show" id="mapShowAll" data-focus="mapShowAll">Show for every answer</button>' : '';
     return fromNowOn + similarListHtml(ws, source, similar, ws.mapNearShown);
   }
   if (!source.mayShow) return '<p class="small">Hidden while you code the reliability sample, so that you and your partner both code from the codebook alone.</p>';
@@ -269,8 +270,16 @@ class ReadingMap {
     return dotAt(this.dots.map((dot, i) => (this.inSet(i) ? dot : NOWHERE)), x, y, Infinity);
   }
 
+  // While the similar answers are coloured, the ones already coded keep a
+  // mark inside their dot, so that those left to code are seen.
+  lookSimilar(i) {
+    const look = this.similar.look(i);
+    if (!look) return { kind: this.source.outside(i) ? 'outside' : 'other' };
+    return this.source.isMarked?.(i) ? { ...look, core: cssVar(this.source.legendFill) } : look;
+  }
+
   look(i) {
-    if (this.similar) return this.similar.look(i) ?? { kind: this.source.outside(i) ? 'outside' : 'other' };
+    if (this.similar) return this.lookSimilar(i);
     if (!this.set) return this.source.look(i);
     return this.set.has.has(i) ? { kind: 'marked', fill: cssVar(this.set.colour) } : { kind: this.set.searched?.(i) === false ? 'outside' : 'faint' };
   }

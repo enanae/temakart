@@ -7,6 +7,8 @@ import { placesAccounts } from './accounts.js';
 import { lookedAt } from './coders.js';
 import { routeOf } from './route.js';
 import { guidelineDecision } from './revision.js';
+import { count } from './counted.js';
+import { stalePlacements, recodedCells } from './lookAgain.js';
 
 const number = (n) => n.toLocaleString('en-GB');
 const plural = (word) => (/y$/.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`);
@@ -89,4 +91,35 @@ export function groupsHiddenLine(project, names) {
   const one = names.length === 1;
   const during = placesAccounts(project.method) ? 'while the accounts were placed' : 'while coding (blind coding)';
   return `The students' ${names.join(' and ').toLowerCase()} ${one ? 'was' : 'were'} hidden ${during}${hasStep(project, 'compare') ? ' and shown when comparing groups' : ''}.`;
+}
+
+// Going back after a change, as it was done (design round 58).
+export function lookedAgainLine(project) {
+  const againOf = (pattern) => project.history.entries.filter((e) => pattern.test(e.text)).length;
+  const againAccounts = againOf(/^Looked again at the account of /); // story B1
+  const againSummaries = againOf(/^Looked again at the summary for /);
+  const again = againOf(/^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/) - againAccounts - againSummaries
+    + (project.changes?.made ?? []).reduce((n, c) => n + Object.values(c.decided).filter((d) => d === 'coded').length, 0);
+  const leftLists = Object.values(project.changes?.left ?? {});
+  // An answer on two lists is one answer to look at.
+  const stillOpen = new Set(project.openChanges?.().flatMap((c) => c.ids)).size;
+  // Story B1: accounts placed, and framework summaries charted, before a change.
+  const accountsOpen = stalePlacements(project).reduce((n, x) => n + x.students.length, 0);
+  const cellsOpen = recodedCells(project).length;
+  if (!(again || againAccounts || againSummaries || leftLists.length || stillOpen || accountsOpen || cellsOpen)) return '';
+  const parts = [again ? `${count(again, 'earlier answer')} ${again === 1 ? 'was' : 'were'} looked at again after a code, category, theory or search term changed, and recoded where needed` : 'After codes, categories or theories changed, no earlier answer has been looked at again yet'];
+  if (againAccounts) parts.push(`${count(againAccounts, 'account was', 'accounts were')} looked at again after ${againAccounts === 1 ? 'its' : 'their'} category’s description was rewritten`);
+  if (againSummaries) parts.push(`${count(againSummaries, 'framework summary was', 'framework summaries were')} looked at again after the answers were recoded`);
+  if (leftLists.length) parts.push(`${count(leftLists.length, 'list')} of answers to look at again ${leftLists.length === 1 ? 'was' : 'were'} left, with the reason written in the audit trail`);
+  if (stillOpen) parts.push(`${count(stillOpen, 'answer')} ${stillOpen === 1 ? 'is' : 'are'} still to look at again`);
+  if (accountsOpen) parts.push(`${count(accountsOpen, 'account')} placed before ${accountsOpen === 1 ? 'its' : 'their'} category’s description was rewritten ${accountsOpen === 1 ? 'is' : 'are'} still to look at again`);
+  if (cellsOpen) parts.push(`${count(cellsOpen, 'framework summary', 'framework summaries')} charted before the answers were recoded ${cellsOpen === 1 ? 'is' : 'are'} still to look at again`);
+  return `${parts.join('; ')}.`;
+}
+
+// How many of the answers of a split code were gone through with its new
+// codes, which says what the counts of those codes rest on.
+export function splitLines(project) {
+  return (project.splits?.splits ?? []).map(({ from }) => ({ from, ...project.splitState(from) })).filter(({ gone }) => gone.length)
+    .map(({ from, into, all, gone }) => project.words`The code “${from}” was split into ${count(into.length, 'code')}, and ${gone.length === all.length ? 'all' : `${gone.length} of`} the ${count(all.length, 'answer')} coded with it were gone through again with the new codes.`);
 }

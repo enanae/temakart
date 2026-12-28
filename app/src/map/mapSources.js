@@ -72,16 +72,18 @@ export function answerSource(ws) {
     if (beside === undefined) return markedHtml(ws, ws.answers[i]);
     return nearHtml(ws, ws.answers[i], i === beside ? null : matchWith(i, beside), { only: [] });
   };
+  const isMarked = (i) => ws.project.codes.codesOf(ws.answers[i].id).length > 0;
   return {
     request: () => answerMapRequest(ws.corpus, ws.answers, ws.vectors),
     unit: 'answer',
     count: ws.answers.length,
     current: ws.current,
     look(i) {
-      if (ws.project.codes.codesOf(ws.answers[i].id).length) return { kind: 'marked', fill: cssVar('--yellow'), small: true };
+      if (isMarked(i)) return { kind: 'marked', fill: cssVar('--yellow'), small: true };
       if (ws.isRead(i)) return { kind: 'read' };
       return { kind: outside(i) ? 'outside' : 'unread' };
     },
+    isMarked,
     legend: 'coded',
     legendFill: '--yellow',
     textHtml,

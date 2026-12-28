@@ -62,3 +62,8 @@
 @media (min-height:700px){.mergeAnswers .codePairs{position:sticky;bottom:0;padding:6px 0;background:var(--paper)}} /* lower than this the names would cover the answers they are judged by */
 #whatToLookFor{margin:0;flex:1 1 20em;max-width:62em}
 #similarWait .meaningStatus{margin:0;align-self:center}
+/* How far a split code is (splitPass.js): dark for a new code, hatched for gone through without one, empty for not gone through yet, so the last two are never taken for one another. */
+.splitState{display:grid;gap:6px;justify-items:start;padding:8px 10px;border-left:4px solid var(--dblue);background:var(--panel);border-radius:var(--r-s)}.splitState p{margin:0}.splitState .splitStrip{width:100%}
+.splitStrip{display:flex;height:10px;border:1px solid var(--pencil);border-radius:var(--r-s);overflow:hidden;background:var(--paper)}
+.splitStrip .withNew{background:var(--dblue)}.splitStrip .without{background:repeating-linear-gradient(135deg,var(--pencil) 0 2px,var(--paper) 2px 5px)}
+.splitBar{border-left-color:var(--dblue)}.splitBar .splitStrip{margin-bottom:6px}.splitHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.splitHead p{margin:0}.splitHead .btn{flex:none}

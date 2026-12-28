@@ -17,6 +17,7 @@ export class WorkspaceCoding {
     const isNew = !this.project.findCode(name);
     const code = this.codeByHand(this.current, name);
     if (code === null) return { code: name.trim(), added: false };
+    if (isNew) this.joinSplit(code);
     this.reusedCode = isNew ? null : { answerId: this.answers[this.current].id, code };
     cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 65: the cursor stays in the code field for the next
@@ -151,6 +152,7 @@ export class WorkspaceCoding {
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
     this.reusedCode = isNew ? null : { answerId: place.answerId, code };
+    if (isNew) this.joinSplit(code);
     if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);
     this.chosen = null;
     this.part = null;
