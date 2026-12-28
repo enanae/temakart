@@ -5,7 +5,7 @@
 //
 // Short answers (Ane, 6 Dec 2026): when answers are short, the same step
 // reads by question instead: every answer to one question on one page, in
-// file order, a spread across groups, shortest first, or with similar
+// random order, file order, a spread across groups, shortest first, or with similar
 // answers in clusters. J and K move between questions. The choice
 // follows the median answer length until the person picks one.
 //
@@ -14,15 +14,13 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
-import { wordHeadOf } from '../lexicon.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { memoWhen } from '../memoBlock.js';
-import { interviewsOf, orderInterviews, orderAnswers, clustersOf, runsOf, ORDERS, MODES } from '../../core/familiarisation.js';
-import { typicalWordsOf } from '../../core/clusterWords.js';
-import { stopWordsOf } from '../../core/wordCounts.js';
-import { showHowItReads } from './howItReads.js';
+import { interviewsOf, orderInterviews, orderAnswers, clustersOf, ORDERS, MODES } from '../../core/familiarisation.js';
+import { clusterGroups, runGroups, groupsHtml, wireGroups } from './readingGroups.js';
+import { whatWasAskedHtml, wireWhatWasAsked } from './whatWasAsked.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
 import { readingProgress } from '../../core/familiarisation.js';
@@ -39,7 +37,7 @@ function interviews(ws) {
   let kept = known.get(ws.answers);
   if (!kept) { kept = { all: interviewsOf(ws.answers) }; known.set(ws.answers, kept); }
   const { order } = ws.project.familiarisation;
-  if (kept.order !== order) { kept.order = order; kept.list = orderInterviews(kept.all, order); }
+  if (kept.order !== order) { kept.order = order; kept.list = orderInterviews(kept.all, order, (personId) => Number(ws.numbers.get(personId))); }
   return kept.list;
 }
 
@@ -89,8 +87,7 @@ export function renderFamiliariseTab(body, ws) {
       <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b>${readElsewhere(at, readingProgress(fam, ws.sampleAnswers(), MODES.INTERVIEW, ws.project.readIds()).done)}${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>
-          <option value="${ORDERS.SPREAD}"${fam.order === ORDERS.SPREAD ? ' selected' : ''}>A spread across groups</option>
+          ${[[ORDERS.FILE, 'File order'], [ORDERS.RANDOM, 'Random order'], [ORDERS.SPREAD, 'A spread across groups']].map(([value, label]) => `<option value="${value}"${(fam.order ?? ORDERS.FILE) === value ? ' selected' : ''}>${label}</option>`).join('')}
         </select></label>
     </div>
     <div class="famCols">
@@ -208,7 +205,7 @@ function byQuestion(ws) {
   const answers = new Map();
   for (const a of ws.sampleAnswers()) {
     if (!answers.has(a.question)) { answers.set(a.question, []); questions.push(a.question); }
-    answers.get(a.question).push({ ...a, group: Object.values(a.background ?? {}).join(' · ') });
+    answers.get(a.question).push({ ...a, number: Number(ws.numbers.get(a.personId)), group: Object.values(a.background ?? {}).join(' · ') });
   }
   return { questions, answers };
 }
@@ -232,12 +229,10 @@ function renderByQuestion(body, ws) {
   const order = chosen === ORDERS.SIMILAR && !clusters && !waiting ? ORDERS.FILE : chosen;
   const ordered = clusters || waiting ? answers.get(question) : orderAnswers(answers.get(question), order, vectorOf);
   // The same short answer from many students ("None") shows once, with who wrote it.
-  const once = (some) => groupSameText(some.map((a, index) => ({ ...a, index })), some.map((a) => a.text));
+  const once = (some) => groupSameText(some.map((a, index) => ({ ...a, index })), some.map((a) => a.text)).map((a) => ({ ...a, ids: a.same.map((i) => some[i].id) }));
   const list = once(ordered);
-  const groups = waiting ? [] : clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list, ordered);
-  // A question short enough for one group is read whole when it opens.
-  if (groups.length === 1 && groups[0].ids.some((id) => !fam.seen.has(id))) { fam.markSeen(groups[0].ids); ws.save(); }
-  const item = (a) => `<li><span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p></li>`;
+  const reading = { question, order, groups: waiting ? [] : clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list) };
+  const item = (a) => `<span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p>`;
   const name = questionName(ws, question) || `Question ${at + 1}`;
   // Design round 57: Fereday and Muir-Cochrane (2006) summarise each
   // question; the summary is kept on the question and opens filled in.
@@ -252,17 +247,18 @@ function renderByQuestion(body, ws) {
         <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < questions.length - 1 ? '' : ' disabled'}>Next question ${key('J')}</button>
       </div>
       ${modeChoice(ws, MODES.QUESTION)}
-      <p class="famCount" role="status"><b>Question ${at + 1} of ${questions.length}</b> · ${plural(ordered.length, 'answer')}${list.length < ordered.length ? `, ${plural(ordered.length - list.length, 'repeat')} shown once` : ''}${order === ORDERS.SPREAD ? ' · taking turns between groups; group names hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, 'In clusters of similar answers', Boolean(ws.meaningStatus.error), 'clusters')}
+          ${opt(ORDERS.RANDOM, 'Random order')}${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, 'In clusters of similar answers', Boolean(ws.meaningStatus.error), 'clusters')}
         </select></label>
     </div>
+    <p data-help="Order">Random order is drawn once and stays the same every time you come back. A file is often sorted by group or by date, and then its first answers come from the same few groups. The student numbers follow the random order.</p>
+    <p data-help="What is counted">An answer counts as shown once all of it has been on the screen. Only you know whether you read it.</p>
     <div class="famCols">
-      <article class="box famInterview" aria-labelledby="famWho">
-        <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
-        ${askedHtml(ws, question)}
-        ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, groups, item)}
+      <article class="box famInterview byQuestion" aria-labelledby="famWho">
+        <div class="famHead"><h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.corpus.questionWording(question) || name)}</h3>
+          <p class="famCount small" role="status">${[...(ws.corpus.questionWording(question) ? [name] : []), `Question ${at + 1} of ${questions.length}`, list.length < ordered.length ? `${plural(ordered.length - list.length, 'repeat')} shown once` : '', order === ORDERS.SPREAD ? 'taking turns between groups; group names hidden' : ''].filter(Boolean).join(' · ')}</p>${whatWasAskedHtml(ws, question)}</div>
+        ${waiting ? waitingHtml(ws) : groupsHtml(ws, reading, item)}
       </article>
       ${summarises
         ? memoSectionHtml(ws, 'Summary of this question', 'In your words, without codes.', 'Summarise what the students say to this question: the main points and the range (Fereday and Muir-Cochrane 2006, stage 3). It is kept with the question and goes in the analysis table.', draft, '', 'Save summary')
@@ -280,7 +276,8 @@ function renderByQuestion(body, ws) {
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
-  wireGroups(body, ws, question, order, groups);
+  wireWhatWasAsked(body, ws, question);
+  wireGroups(body, ws, reading);
   wireMemoOpen(body, ws);
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
@@ -315,102 +312,6 @@ function renderByQuestion(body, ws) {
 // and the way to read now (the Order menu above).
 const waitingHtml = (ws) => `<div class="famWaiting">${ws.meaningStatus.slot()}
   <p class="small">The answers show here in clusters when it is done. To read them now, choose another order above.</p></div>`;
-
-// ---- groups you finish (design round 24) ----
-// A question's answers come in groups: the clusters of similar answers
-// (design round 18), or runs of 20 in the chosen order. One group is open
-// with all its answers; the others are one line each, ticked when read.
-// "Next" finishes the open group and opens the next unread one. Where a
-// reader stopped is kept for when they come back.
-const TYPICAL_SHOWN = 5;
-
-// The group opened by hand, per question and order, for this visit.
-const openedByHand = (ws) => (ws.famOpenGroup ??= new Map());
-const handKey = (question, order) => `${order}\u0000${question}`;
-
-// Clusters as groups: [{ name, words, items, size }].
-function clusterGroups(ws, answers, clusters, once) {
-  const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: wordHeadOf(ws) });
-  return clusters.map((cluster, n) => ({
-    name: `Cluster ${n + 1}`,
-    words: (words[n] ?? []).map((w) => w.word ?? w),
-    items: once(cluster.indexes.map((i) => answers[i])),
-    size: cluster.indexes.length,
-    ids: cluster.indexes.map((i) => answers[i].id),
-  }));
-}
-
-// Runs of answers in the chosen order as groups. list: answers with the
-// same text already shown once; ordered: the answers it was made from.
-function runGroups(list, ordered) {
-  let first = 1;
-  return runsOf(list.length).map((run) => {
-    const items = run.indexes.map((i) => list[i]);
-    const size = items.reduce((sum, a) => sum + a.same.length, 0);
-    const ids = items.flatMap((a) => a.same.map((i) => ordered[i].id));
-    const group = { name: `Answers ${first}–${first + size - 1}`, words: [], items, size, ids };
-    first += size;
-    return group;
-  });
-}
-
-// The group open now: the one opened by hand, else the first unread.
-function openGroup(ws, question, order, groups, done) {
-  const byHand = openedByHand(ws).get(handKey(question, order));
-  if (byHand !== undefined && byHand < groups.length) return byHand;
-  return groups.findIndex((_, n) => !done.has(n));
-}
-
-function groupsHtml(ws, question, order, groups, item) {
-  const clustered = order === ORDERS.SIMILAR;
-  const about = clustered ? `<div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How similar answers are found</button></div>` : '';
-  if (groups.length < 2) return `${about}<ol class="famAnswers">${groups.flatMap((g) => g.items).map(item).join('')}</ol>`;
-  const done = ws.project.familiarisation.groupsReadIn(question, order);
-  const at = openGroup(ws, question, order, groups, done);
-  const total = groups.reduce((sum, g) => sum + g.size, 0);
-  const read = groups.reduce((sum, g, n) => sum + (done.has(n) ? g.size : 0), 0);
-  const kind = clustered ? 'cluster' : 'group';
-  const nextUnread = groups.some((_, n) => n !== at && !done.has(n));
-  const progress = `<p class="famProgress"><b>${done.size} of ${plural(groups.length, kind)} read</b> · ${read} of ${plural(total, 'answer')}</p>
-    <progress class="famDone" max="${total}" value="${read}" aria-label="Answers read">${read} of ${total}</progress>`;
-  const line = (g, n) => `<button class="famGroupLine" data-fam-group="${n}" data-focus="famGroup${n}" aria-expanded="false">${done.has(n) ? '<span class="famTick" aria-label="read">✓</span> ' : ''}<b>${esc(g.name)}</b>${clustered ? ` · ${plural(g.size, 'answer')}` : ''}${g.words.length ? ` · ${g.words.slice(0, 3).map(esc).join(', ')}` : ''}</button>`;
-  const open = (g, n) => `<section class="famCluster" aria-labelledby="famCl${n}">
-      <h4 id="famCl${n}" tabindex="-1" data-focus="famGroup${n}">${esc(g.name)}${clustered ? ` · ${plural(g.size, 'answer')}` : ''}</h4>
-      ${g.words.length ? `<p class="small">Typical words: ${g.words.map(esc).join(', ')}</p>` : ''}
-      <ol class="famAnswers" data-own>${g.items.map(item).join('')}</ol>
-      <div class="nav"><button class="btn go" id="famGroupDone"${done.has(n) && !nextUnread ? '' : ' data-unread'} data-group="${n}" data-focus="famGroupDone">${nextUnread ? (clustered ? 'Next cluster' : 'Next answers') : 'Mark as read'}</button></div>
-    </section>`;
-  // Week 3 (survey export at real size, 16 groups): the closed groups are
-  // one list moved through with the arrow keys, one Tab stop and one door
-  // (arrowGroups.js, screenLoad), as the codebook's folds by category; the
-  // answers read are the person's data file, as in the analysis table.
-  return `${about}${progress}<div class="famGroups" data-arrows role="group" aria-label="${clustered ? 'Clusters' : 'Groups of answers'}">${groups.map((g, n) => (n === at ? open(g, n) : line(g, n))).join('')}</div>`;
-}
-
-function wireGroups(body, ws, question, order, groups) {
-  $('#famHow', body)?.addEventListener('click', () => showHowItReads(ws));
-  for (const button of body.querySelectorAll('[data-fam-group]')) {
-    button.onclick = () => {
-      const n = Number(button.dataset.famGroup);
-      openedByHand(ws).set(handKey(question, order), n);
-      ws.focusNext(`famGroup${n}`);
-      ws.changed();
-    };
-  }
-  const finish = $('#famGroupDone', body);
-  if (!finish) return;
-  finish.onclick = () => {
-    const fam = ws.project.familiarisation;
-    const n = Number(finish.dataset.group);
-    fam.finishGroup(question, order, n, groups[n]?.ids ?? []);
-    openedByHand(ws).delete(handKey(question, order));
-    ws.changed();
-    const heading = $('.famCluster h4', body);
-    if (heading) { heading.focus(); heading.scrollIntoView({ block: 'start' }); ws.say(`${heading.textContent}.`); }
-    else ws.say('All answers to this question read.');
-  };
-}
 
 // Design round 57: kinds that summarise each question (Fereday and
 // Muir-Cochrane 2006, stage 3, per focus-group question).

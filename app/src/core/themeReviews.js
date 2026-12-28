@@ -23,10 +23,14 @@ export const reviewOf = (project, theme) => project.themeReviews[theme.id] ?? { 
 // For the methods section draft: "Against the whole dataset, I kept …", or ''.
 export function themeReviewSentence(project) {
   if (!decidesOnThemes(project.method)) return '';
+  const { top } = project.categories;
   const parts = Object.entries(DONE_WORDS).map(([choice, words]) => {
-    const themes = project.categories.top.filter((theme) => reviewOf(project, theme).choice === choice);
+    const themes = top.filter((theme) => reviewOf(project, theme).choice === choice);
     const named = themes.map((theme) => { const { why } = reviewOf(project, theme); return `“${theme.name}”${why ? ` (${why})` : ''}`; });
     return named.length ? `${words}: ${named.join(', ')}` : '';
   }).filter(Boolean);
-  return parts.length ? `I then held each theme against the whole dataset (Braun and Clarke 2006). Themes ${parts.join('; ')}.` : '';
+  if (!parts.length) return '';
+  const held = top.filter((theme) => reviewOf(project, theme).choice).length;
+  const which = held === top.length ? 'each theme' : `${held} of ${top.length} themes`;
+  return `I then held ${which} against the whole dataset (Braun and Clarke 2006). Themes ${parts.join('; ')}.`;
 }

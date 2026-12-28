@@ -4,6 +4,7 @@
 import { isQuestionColumn, columnName } from '../frameworkMatrix.js';
 import { ROLES } from '../judgements.js';
 import { rulesFor } from '../kindRules.js';
+import { categoriesOfQuote } from '../report.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from '../analysis.js';
 import { sampleSourceOf, drawSample } from '../firstSample.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
@@ -330,6 +331,18 @@ export class ProjectCodebook {
     if (fits === false) this.judgements.add({ unit, label, role: ROLES.DOES_NOT_FIT });
     const check = termCheckOf(this, key);
     if (check?.done && fits !== null) this.history.add(`Checked the search term “${this.termName(key)}” on a blind sample: ${check.hits.fits} of ${check.hits.of} hits and ${check.others.fits} of ${check.others.of} answers without a hit were about it`, CORPUS);
+  }
+
+  // Takes a quote away from one category. It stays under the others it stands
+  // under; one that stood under this category only leaves the report.
+  // Returns whether it is still in the report.
+  removeQuoteFrom(category, id, who) {
+    const others = categoriesOfQuote(this, this.quotes.byId(id)).filter((c) => c !== category);
+    if (!others.length) { this.removeQuote(id, who); return false; }
+    this.quotes.keepUnder(id, others.map((c) => c.id));
+    keepQuotes(category, (q) => q !== id);
+    this.history.add(`Removed the quote from ${who} from “${category.name}”`, { about: QUOTE });
+    return true;
   }
 
   removeQuote(id, who) {

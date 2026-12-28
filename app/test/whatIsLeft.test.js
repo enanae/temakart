@@ -133,7 +133,8 @@ test('choosing a quote leaves the answer in the count of coded answers beside th
   const theme = ws.project.categories.create('Working together');
   theme.codes.push('cooperation');
   ws.reportFocus = theme.id;
-  const panel = () => writingSideHtml(ws, { byId: new Map(answers.map((a) => [a.id, a])) }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  ws.corpus = { questionLabel: () => '' };
+  const panel = () => writingSideHtml(ws, { byId: new Map(answers.map((a) => [a.id, a])), numbers: new Map(answers.map((a, i) => [a.personId, i + 1])) }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(panel(), /Coded answers 3 /);
   ws.project.quotes.add({ answerId: 'a1', personId: 'p1', from: 0, to: answers[0].text.length });
   assert.match(panel(), /Coded answers 3 /);

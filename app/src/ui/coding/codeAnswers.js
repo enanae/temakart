@@ -40,9 +40,10 @@ export function codedWords(ws, id, code) {
 // The answers that show best why a code was given, first: those where only a
 // part is coded (that part is what shows), then those with the fewest codes,
 // since the words of an answer with many codes may belong to another one.
-function clearestFirst(codes, code) {
+function clearestFirst(ws, code) {
+  const { codes } = ws.project;
   const rank = (id) => (codes.segmentWith(id, code) ? 0 : codes.codesOf(id).length);
-  return codes.answersWith(code).map((id) => [id, rank(id)]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+  return ws.answersWithCode(code).map((id) => [id, rank(id)]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
 }
 
 // Each code of the open theme with some words from its answers under it:
@@ -61,7 +62,7 @@ export function codesWithWords(ws, codes, codeItem) {
 export const clearestWords = (ws, code) => wordsFor(ws, code, new Set());
 
 function wordsFor(ws, code, shown) {
-  const ids = clearestFirst(ws.project.codes, code);
+  const ids = clearestFirst(ws, code);
   const { example } = ws.project.codeCards.of(code);
   if (ids.includes(example)) return codedWords(ws, example, code);
   for (const id of ids) {
@@ -76,8 +77,8 @@ function codeWithWords(words, chip) {
 }
 
 // In Names and definitions a quote for the theme is chosen from these answers.
-function quoteButton(ws, id, code) {
-  const quoted = ws.isQuoted(id, code);
+function quoteButton(ws, id, code, theme) {
+  const quoted = ws.isQuoted(id, code, theme);
   return `<button class="btn small" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button>`;
 }
 
@@ -89,10 +90,11 @@ function codedPartsHtml(ws, id, code) {
   return parts.map((part) => esc(quoteText(ws.project.deid, { ...part, answerId: id, personId }, text))).join(' … ');
 }
 
-// codedOnly: of an answer coded in parts, only those parts.
-export function answersHtml(ws, code, most, { quoting = false, codedOnly = false } = {}) {
-  const lines = ws.project.codes.answersWith(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
-  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${esc(line.who)}</small>${quoting ? quoteButton(ws, id, code) : ''}</div>`).join('');
+// codedOnly: of an answer coded in parts, only those parts. quotingFor: the
+// theme a quote chosen here is for.
+export function answersHtml(ws, code, most, { quotingFor = null, codedOnly = false } = {}) {
+  const lines = ws.answersWithCode(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
+  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${esc(line.who)}</small>${quotingFor ? quoteButton(ws, id, code, quotingFor) : ''}</div>`).join('');
 }
 
 function whereHtml(ws, code, themes) {
@@ -134,8 +136,10 @@ function themeAnswersHtml(ws, category) {
   const codes = ws.project.categories.allCodes(category).filter((code) => ws.project.codes.answersWith(code).length);
   return `<h3 id="themeAnswersTitle">${hlName(category)}</h3>
     <div class="focusAnswers" data-own>${codes.map((code) => {
-    const more = ws.project.codes.answersWith(code).length - SHOWN_PER_CODE;
-    return `<h4>${esc(code)}</h4>${answersHtml(ws, code, SHOWN_PER_CODE, { quoting: true })}${more > 0 ? `<p class="small">and ${plural(more, 'more answer')}</p>` : ''}`;
+    const count = ws.project.codes.answersWith(code).length;
+    const all = Boolean(ws.codesShownWhole?.has(code));
+    const toggle = count > SHOWN_PER_CODE ? `<button class="btn small show" data-code-whole="${esc(code)}" data-focus="codeWhole-${esc(code)}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : '';
+    return `<h4>${esc(code)}</h4>${answersHtml(ws, code, all ? Infinity : SHOWN_PER_CODE, { quotingFor: category })}${toggle}`;
   }).join('') || ws.project.words('<p class="small">No answer has its codes yet.</p>')}</div>`;
 }
 
@@ -159,8 +163,16 @@ export function wireThemeAnswers(body, ws) {
   mark();
   panel.addEventListener('click', (event) => {
     const button = event.target.closest('[data-quote-answer]');
-    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, button.dataset.focus);
+    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, themeDefined(ws, ws.project.categories.ordered()), button.dataset.focus);
+    const whole = event.target.closest('[data-code-whole]')?.dataset.codeWhole;
+    if (whole) showWhole(whole);
   });
+  function showWhole(code) {
+    const shown = (ws.codesShownWhole ??= new Set());
+    if (!shown.delete(code)) shown.add(code);
+    panel.innerHTML = themeAnswersHtml(ws, themeDefined(ws, ws.project.categories.ordered()));
+    $$('[data-code-whole]', panel).find((button) => button.dataset.codeWhole === code)?.focus();
+  }
   for (const row of rows) row.addEventListener('focusin', () => {
     if (row.classList.contains('here')) return;
     ws.defineFocus = row.dataset.define;

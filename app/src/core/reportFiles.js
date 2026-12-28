@@ -12,10 +12,11 @@ import { analysisOf, analysisTexts, hasAnalysis } from './analysis.js';
 
 // context: { answersById, numbers (personId -> blind number), groupNames,
 // leaveOut: Set of group keys left out, leaveOutWho: whether the file says
-// nothing about who said what (forReaders.js) }. Returns one row per quote under
-// each category it belongs to: { heading, codes, about, quote, student,
+// nothing about who said what (forReaders.js), questionLabel(question): how
+// the question is named beside a quote }. Returns one row per quote under
+// each category it belongs to: { heading, codes, about, quote, question, student,
 // personId, groups: [[name, value]], why, answerId, answer }.
-export function quoteRows(project, { answersById, numbers, groupNames, leaveOut = new Set(), leaveOutWho = false }) {
+export function quoteRows(project, { answersById, numbers, groupNames, leaveOut = new Set(), leaveOutWho = false, questionLabel = () => '' }) {
   const called = project.method?.called ?? 'themes';
   const { deid } = project;
   const own = ownWords(project, answersById, leaveOutWho);
@@ -27,6 +28,7 @@ export function quoteRows(project, { answersById, numbers, groupNames, leaveOut 
     return [{
       heading, codes, about,
       quote: text,
+      question: questionLabel(answer.question),
       student: `Student ${numbers.get(answer.personId)}`,
       personId: answer.personId,
       groups: groupNames.map((name) => [name, hidden ? LEFT_OUT : String(answer.background?.[name] || '(none)')]),
@@ -66,11 +68,15 @@ export function quoteFileTexts(rows) {
   return texts;
 }
 
-export const cite = (row) => [row.student, row.personId, ...row.groups.map(([name, value]) => `${name}: ${value}`)].join(', ');
-const quoteLine = (row, leaveOutWho) => (leaveOutWho ? `“${row.quote}”` : `“${row.quote}” (${cite(row)})`);
+export const whoIn = (row) => [row.student, row.personId, ...row.groups.map(([name, value]) => `${name}: ${value}`)].join(', ');
+export const cite = (row) => [whoIn(row), row.question].filter(Boolean).join(', ');
+function quoteLine(row, leaveOutWho) {
+  const source = leaveOutWho ? row.question : cite(row);
+  return `“${row.quote}”${source ? ` (${source})` : ''}`;
+}
 
 // The first quote of a file, as the check before saving shows it.
-export const sampleQuote = ([row]) => (row ? { text: `“${row.quote}”`, who: cite(row), without: '' } : null);
+export const sampleQuote = ([row]) => (row ? { text: `“${row.quote}”`, who: cite(row), without: row.question } : null);
 
 // Plain text with a heading per category, for pasting into a chapter.
 export function quotesText(rows, { title, groupNames, leaveOutWho = false }) {
@@ -94,10 +100,12 @@ export function quotesText(rows, { title, groupNames, leaveOutWho = false }) {
 
 // The same rows as one spreadsheet sheet.
 export function quotesSheet(rows, groupNames, leaveOutWho = false) {
-  if (leaveOutWho) return [['Category or theme', 'Quote', 'Why this quote'], ...rows.map((row) => [row.heading, row.quote, row.why])];
+  const questions = rows.some((row) => row.question);
+  const asked = (value) => (questions ? [value] : []);
+  if (leaveOutWho) return [['Category or theme', 'Quote', ...asked('Question'), 'Why this quote'], ...rows.map((row) => [row.heading, row.quote, ...asked(row.question), row.why])];
   return [
-    ['Category or theme', 'Quote', 'Student', 'Id in the file', ...groupNames, 'Why this quote', 'Answer id'],
-    ...rows.map((row) => [row.heading, row.quote, row.student, row.personId, ...row.groups.map(([, value]) => value), row.why, row.answerId]),
+    ['Category or theme', 'Quote', ...asked('Question'), 'Student', 'Id in the file', ...groupNames, 'Why this quote', 'Answer id'],
+    ...rows.map((row) => [row.heading, row.quote, ...asked(row.question), row.student, row.personId, ...row.groups.map(([, value]) => value), row.why, row.answerId]),
   ];
 }
 

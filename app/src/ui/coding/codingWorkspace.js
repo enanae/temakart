@@ -18,7 +18,8 @@ import { cueMotion, playCue } from '../motion.js';
 import { SCREENS } from '../../core/route.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
-import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
+import { answersFromUnits, answerVectors, blindNumbers, mixedOrder, inNumberOrder } from '../../core/answers.js';
+import { sourceLine } from '../quoteSource.js';
 import { carryThemesIntoCodes } from '../../core/themes.js';
 import { renderPatternsTab } from './patternsTab.js';
 import { VarietyTracker } from '../../core/variety.js';
@@ -164,6 +165,7 @@ export class CodingWorkspace {
   // an Undo, which puts back a project read from its saved form.
   tellProject() {
     this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
+    this.corpus.writtenIn = (question) => this.project.questionWordings[question] ?? '';
     this.project.studentOfAnswer = (id) => { const a = this.answers[this.indexById.get(id)]; return a ? String(a.personId) : null; }; // story B1
     this.project.onLaterCoding = () => isLaterCoding(this.routeNav.steps, this.routeNav.current);
   }
@@ -441,6 +443,27 @@ export class CodingWorkspace {
   answer(i) { return this.answers[i]; }
 
   studentName(i) { return this.personName(this.answers[i].personId); }
+
+  // Who gave an answer and to which question, on the line beside it wherever
+  // it stands away from its question (28 Dec 2026: "Don't know" under a theme
+  // could be about the benefits or the drawbacks).
+  answerSource(i) { return sourceLine(this.studentName(i), this.corpus.questionLabel(this.answers[i].question)); }
+
+  // Every list of answers starts in random order, that of the blind student
+  // numbers: survey files hold classmates together, and the first ten
+  // decide what a code or theme seems to be about.
+  get answersByNumber() {
+    if (!this.numberOrder) {
+      const byId = new Map(this.answers.map((a) => [a.id, a]));
+      this.numberOrder = inNumberOrder(byId.keys(), { byId, numbers: this.numbers }).map((id) => byId.get(id));
+    }
+    return this.numberOrder;
+  }
+
+  answersWithCode(code) {
+    const has = new Set(this.project.codes.answersWith(code));
+    return this.answersByNumber.map((a) => a.id).filter((id) => has.has(id));
+  }
 
   // One name per student in Read and code, the history and Compare.
   personName(personId) { return `Student ${this.numbers.get(personId)}`; }

@@ -77,7 +77,7 @@ export function pickRecoded(ws, code) {
   ws.render();
 }
 
-// The students with a code of the sheet, in file order, each with their
+// The students with a code of the sheet, by their number, each with their
 // answers for the sheet and the codes they have there:
 // [{ personId, answers, codes }]. A student charted under a code that no
 // answer of theirs has now is listed too, with that code (story B1).
@@ -99,10 +99,9 @@ function studentsOf(ws, sheet, recoded) {
     if (!row.codes.includes(code)) row.gone.push(code);
     byStudent.set(personId, row);
   }
-  const order = new Map();
-  ws.answers.forEach((a, i) => { if (!order.has(a.personId)) order.set(a.personId, i); });
+  const number = (row) => Number(ws.numbers.get(row.personId));
   return [...byStudent.values()].map((r) => ({ ...r, answers: ws.answers.filter((a) => r.answers.includes(a)) }))
-    .sort((a, b) => (order.get(a.personId) ?? 0) - (order.get(b.personId) ?? 0));
+    .sort((a, b) => number(a) - number(b));
 }
 
 // The cells of a row: one per code the student has, in the sheet's order.
@@ -192,7 +191,8 @@ const spokenWords = (ws, answers, code) => `Coded words: ${codedWordsOf(ws.proje
 // (data-own, screenLoad).
 function rowHtml(ws, row, recoded) {
   const name = ws.personName(row.personId);
-  const texts = row.answers.map((a) => `<p class="quote" data-answer="${esc(a.id)}">${litHtml(ws, a, [...row.codes, ...row.gone])}</p>`).join('');
+  const asked = (a) => { const question = ws.corpus.questionLabel(a.question); return question && `<p class="small chartAsked">${esc(question)}</p>`; };
+  const texts = row.answers.map((a) => `${asked(a)}<p class="quote" data-answer="${esc(a.id)}">${litHtml(ws, a, [...row.codes, ...row.gone])}</p>`).join('');
   const cells = rowCells(ws, row).map(({ code, answers }) => {
     const key = fieldKey(row.personId, code);
     const state = cellState(ws.project, { personId: row.personId, answers }, code);

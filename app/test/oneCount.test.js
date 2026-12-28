@@ -29,7 +29,7 @@ test('reading one student at a time counts whole students', () => {
 test('switching to reading by question keeps what was read, counted in answers', () => {
   const fam = new Familiarisation();
   fam.open('p1', ['a1', 'a2']);
-  fam.finishGroup('q1', 'file', 0, ['b1']);
+  fam.markSeen(['b1']);
   assert.deepEqual(readingProgress(fam, answers, MODES.QUESTION), { done: 3, of: 4, unit: 'answer' });
   assert.equal(readingProgress(fam, answers, MODES.INTERVIEW).done, 1, 'p2 is not read whole yet');
 });

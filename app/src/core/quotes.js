@@ -8,8 +8,12 @@ import { paragraphId, splitParagraphs } from './units.js';
 const JOIN = '\n\n'; // an answer is its paragraphs joined by a blank line
 
 export class QuoteBook {
-  // quotes: [{ id, answerId, personId, from, to, note, at }], oldest first.
-  // from, to: character positions in the answer's text.
+  // quotes: [{ id, answerId, personId, from, to, note, at, themes }], oldest
+  // first. from, to: character positions in the answer's text. themes: ids of
+  // the categories or themes it was chosen for; left out for a quote chosen
+  // while reading, which stands under every theme its answer's codes are in.
+  // A short answer often has codes from several themes, so a quote chosen for
+  // one stood under others nobody had chosen it for (28 Dec 2026).
   constructor({ quotes = [], next = 1 } = {}) {
     this.quotes = quotes.map((q) => ({ ...q }));
     this.next = next;
@@ -17,16 +21,23 @@ export class QuoteBook {
 
   static fromJSON(json) { return new QuoteBook(json ?? {}); }
 
-  add({ answerId, personId, from, to, note = '' }, at = Date.now()) {
+  add({ answerId, personId, from, to, note = '', theme = null }, at = Date.now()) {
     if (!(to > from)) throw new Error('Select the words to quote first.');
     const same = this.quotes.find((q) => q.answerId === answerId && q.from === from && q.to === to);
-    if (same) return same;
-    const quote = { id: `q${this.next++}`, answerId, personId, from, to, note: note.trim(), at };
+    if (same) {
+      if (theme === null) delete same.themes;
+      else if (same.themes && !same.themes.includes(theme)) same.themes = [...same.themes, theme];
+      return same;
+    }
+    const quote = { id: `q${this.next++}`, answerId, personId, from, to, note: note.trim(), at, ...(theme !== null && { themes: [theme] }) };
     this.quotes.push(quote);
     return quote;
   }
 
   byId(id) { return this.quotes.find((q) => q.id === id) ?? null; }
+
+  // The quote stands under these themes only.
+  keepUnder(id, themes) { this.byId(id).themes = [...themes]; }
 
   setNote(id, note) {
     const quote = this.byId(id);

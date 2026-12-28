@@ -76,3 +76,10 @@ export function blindNumbers(personIds) {
   const digits = Math.max(3, String(people.length).length);
   return new Map(people.map((id, k) => [id, String(k + 1).padStart(digits, '0')]));
 }
+
+// Answers in the order of the blind student numbers: random, and the same
+// every time. byId: answer id -> answer; numbers: person id -> number.
+export function inNumberOrder(ids, { byId, numbers }) {
+  const number = (id) => Number(numbers.get(byId.get(id)?.personId) ?? Infinity);
+  return [...ids].sort((a, b) => number(a) - number(b) || 0);
+}

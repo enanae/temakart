@@ -7,4 +7,7 @@ import { esc } from './dom.js';
 // attributes: what the press opens, e.g. data-open-answer="R12".
 export const quoteSourceHtml = (who, attributes) => `<button class="quoteWho small" ${attributes}>${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button>`;
 
-export const studentLine = (number, personId) => `Student ${number} · ${esc(personId)} in your data file`;
+// Who said it, and to which question (corpus.questionLabel; '' with one question).
+export const sourceLine = (who, question) => [who, esc(question)].filter(Boolean).join(' · ');
+
+export const studentLine = (number, personId, question = '') => sourceLine(`Student ${number} · ${esc(personId)} in your data file`, question);

@@ -204,7 +204,7 @@ function cardHtml(ws, col, { personId, indexes }, k) {
   const codes = fromCodes(ws.project, indexes.map((i) => ws.answers[i].id));
   const answers = indexes.map((i) => {
     const a = ws.answers[i];
-    const q = a.question ? ws.corpus?.questionName?.(a.question) : '';
+    const q = ws.corpus?.questionLabel(a.question);
     return `<p class="quote accountAnswer">${q ? `<span class="small accountQ">${esc(q)}</span> ` : ''}${markedHtml(ws, a)}</p>`;
   }).join('');
   // Story B3 (design round 60, side by side, no score): where the second

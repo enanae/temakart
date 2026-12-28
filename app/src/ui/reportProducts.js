@@ -198,17 +198,17 @@ function noCodeHtml(ws, context) {
   const left = uncoded.filter((a) => !leftOut(a));
   const outside = uncoded.length - left.length;
   const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
-    ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}"`)}</li>`).join('');
+    ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId, ws.corpus.questionLabel(a.question)), `data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}"`)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
     <p class="small">${plural(left.length, 'answer')} without a code${left.length > NO_CODE_SHOWN ? `, ${NO_CODE_SHOWN} shown; the answers file has all` : ''}.${outside ? ` ${plural(outside, 'more answer')} marked not relevant.` : ''}</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
 // Story B2: the answers that go against a theory or relation, as quotes.
-function evidenceQuotesHtml(context, answers, key) {
+function evidenceQuotesHtml(ws, context, answers, key) {
   if (!answers.length) return '';
   return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
-      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}"`)}</li>`).join('')}</ul>`;
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId, ws.corpus.questionLabel(a.question)), `data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}"`)}</li>`).join('')}</ul>`;
 }
 
 // Abductive analysis: each theory brought, what it predicts, and the
@@ -223,7 +223,7 @@ function surprisesHtml(ws, context) {
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.slice(0, SURPRISES_SHOWN).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
-      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}"`)}
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId, ws.corpus.questionLabel(a.question)), `data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}"`)}
       ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: <span data-own>${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</span></p>` : ''}</li>`).join('');
     return `<h5 data-own>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: <span data-own>${esc(ws.project.deid.shown(theory.predicts, null))}</span></p>` : ''}
@@ -244,7 +244,7 @@ function relationsHtml(ws, context) {
     const { supports, contradicts } = evidenceFor(ws.project, relationLabel(r.id));
     const against = contradicts.map((id) => context?.answersById.get(id)).filter(Boolean);
     const tally = supports.length || contradicts.length ? `<p class="small">${plural(supports.length, 'answer')} ${supports.length === 1 ? 'supports' : 'support'} it; ${plural(contradicts.length, 'answer')} ${contradicts.length === 1 ? 'contradicts' : 'contradict'} it.</p>` : '<p class="small">No answer marked as supporting it yet.</p>';
-    return `<li><span data-own>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</span>${tally}${evidenceQuotesHtml(context, against, `rel-${r.id}`)}</li>`;
+    return `<li><span data-own>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</span>${tally}${evidenceQuotesHtml(ws, context, against, `rel-${r.id}`)}</li>`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the ${groupWords(ws.project.method).many} relate</h4>
     ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet.</p><p data-help="Relations">Relations are written in the step that compares two categories or codes and relates them.</p>'}</section>`;
@@ -278,7 +278,7 @@ function patternsHtml(ws, context) {
     const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
     const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
     const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote data-own>${esc(context.shownAnswer(a))}</blockquote>
-      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId), `data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}"`)}</li>`).join('');
+      ${quoteSourceHtml(studentLine(context.numbers.get(a.personId), a.personId, ws.corpus.questionLabel(a.question)), `data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}"`)}</li>`).join('');
     return `<h5>${esc(p.name)}</h5>
       <p class="small">${plural(answers.length, 'answer')}, ${read} opened for coding. ${check}${testLine(p)}</p>
       ${decisionLine(p)}
@@ -287,6 +287,6 @@ function patternsHtml(ws, context) {
   return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;
 }
 
-const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml, explanations: (ws, context) => explanationsHtml(ws, context, evidenceQuotesHtml) };
+const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml, explanations: (ws, context) => explanationsHtml(ws, context, (...quotes) => evidenceQuotesHtml(ws, ...quotes)) };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { interviewsOf, orderInterviews, ORDERS, Familiarisation, runsOf } from '../src/core/familiarisation.js';
+import { interviewsOf, orderInterviews, ORDERS, Familiarisation, runsOf, nextToRead, orderAnswers } from '../src/core/familiarisation.js';
 import { routeOf } from '../src/core/route.js';
 
 const answer = (id, personId, faculty) => ({ id, personId, question: 'q1', background: { Fakultet: faculty }, text: 'x' });
@@ -62,20 +62,32 @@ test('design round 18: a question\'s answers fold into clusters, most typical fi
   // The default order follows the method's computer help; a choice wins.
   const fam = new Familiarisation();
   assert.equal(fam.orderIn('while'), ORDERS.SIMILAR);
-  assert.equal(fam.orderIn('after'), ORDERS.FILE);
+  assert.equal(fam.orderIn('after'), ORDERS.RANDOM);
   fam.order = ORDERS.LENGTH;
   assert.equal(fam.orderIn('while'), ORDERS.LENGTH);
 });
 
-test('design round 24: groups finished are kept per question and order, and survive saving', () => {
-  const fam = new Familiarisation();
-  fam.finishGroup('q1', ORDERS.SIMILAR, 0);
-  fam.finishGroup('q1', ORDERS.SIMILAR, 2);
-  fam.finishGroup('q1', ORDERS.FILE, 1);
-  const back = Familiarisation.fromJSON(JSON.parse(JSON.stringify(fam)));
-  assert.deepEqual([...back.groupsReadIn('q1', ORDERS.SIMILAR)], [0, 2]);
-  assert.deepEqual([...back.groupsReadIn('q1', ORDERS.FILE)], [1]);
-  assert.equal(back.groupsReadIn('q2', ORDERS.SIMILAR).size, 0);
+test('someone who began in file order before random order was the default goes on in it', () => {
+  const before = { seen: ['a1'], groupsRead: { 'file\u0000q1': [0] } };
+  assert.equal(Familiarisation.fromJSON(before).order, ORDERS.FILE);
+  assert.ok(Familiarisation.fromJSON(before).seen.has('a1'));
+  assert.equal(Familiarisation.fromJSON({ groupsRead: { 'similar\u0000q1': [0] } }).order, null);
+  assert.equal(Familiarisation.fromJSON({ ...before, order: ORDERS.LENGTH }).order, ORDERS.LENGTH);
+});
+
+test('random order is that of the blind student numbers', () => {
+  const some = [{ id: 'a', number: 3 }, { id: 'b', number: 1 }, { id: 'c', number: 2 }];
+  assert.deepEqual(orderAnswers(some, ORDERS.RANDOM).map((x) => x.id), ['b', 'c', 'a']);
+  const numbers = { s1: 5, s2: 1, s3: 4, s4: 2, s5: 3 };
+  assert.deepEqual(orderInterviews(interviewsOf(answers), ORDERS.RANDOM, (id) => numbers[id]).map((x) => x.personId), ['s2', 's4', 's5', 's3', 's1']);
+});
+
+test('reading goes on in the open group, then in those after it, then in those before', () => {
+  const groups = [{ ids: ['a', 'b'] }, { ids: ['c', 'd'] }, { ids: ['e'] }];
+  assert.deepEqual(nextToRead(groups, new Set(['c']), 1), { group: 1, id: 'd' });
+  assert.deepEqual(nextToRead(groups, new Set(['c', 'd']), 1), { group: 2, id: 'e' });
+  assert.deepEqual(nextToRead(groups, new Set(['a', 'c', 'd', 'e']), 1), { group: 0, id: 'b' });
+  assert.equal(nextToRead(groups, new Set(['a', 'b', 'c', 'd', 'e']), 1), null);
 });
 
 test('design round 24: answers without clusters come in runs of 20', () => {

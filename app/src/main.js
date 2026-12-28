@@ -13,7 +13,7 @@ import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { KeepChoice } from './core/keepChoice.js';
 import { FirstUnits } from './core/firstUnits.js';
 import { fanOut } from './core/fanOut.js';
-import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
+import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor, savedWork } from './core/session.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, keptFile, forgetFile } from './core/keptFiles.js';
 import { fileKeyOf } from './core/analysisKey.js';
@@ -111,8 +111,10 @@ async function showFile(buffer, fileName, resume = null, refiCodes = null) {
   if (resume && await resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey: resume })) return;
   // A sheet without hand-typed codes is the plain answers; prefer it.
   const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
-  if (layout) showTable({ sheets, fileName, key, buffer, layout, codesLayout: layouts.find((l) => l.hasCodes) });
-  else showColumns({ sheets, fileName, key, buffer, refiCodes });
+  const saved = savedWork().find((s) => s.key.startsWith(`${key}:`) && setupFor(s.key)) ?? null;
+  const onOpenSaved = () => resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey: saved.key });
+  if (layout) showTable({ saved, onOpenSaved, sheets, fileName, key, buffer, layout, codesLayout: layouts.find((l) => l.hasCodes) });
+  else showColumns({ saved, onOpenSaved, sheets, fileName, key, buffer, refiCodes });
 }
 
 // Coming back (design round 3): the file is read with the choices from
@@ -160,7 +162,7 @@ function consentOf(sheet, mapping) {
 
 // codesLayout: a sheet with a KODER column of hand-typed codes, if any.
 // buffer: the file as opened, kept in this browser if the person ticks Remember.
-function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
+function showTable({ saved, onOpenSaved, sheets, fileName, key, buffer, layout, codesLayout }) {
   const sessionKey = tableSessionKey(key, layout.sheetName);
   // Only codes not decided about on an earlier visit are offered.
   const offer = codesOffer(codesForStudents(layout, codesLayout), loadSession(sessionKey).project);
@@ -175,12 +177,14 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
   } : null;
   atTop();
   renderTableScreen(screen, {
+    saved,
+    onOpenSaved,
     fileName,
     layout,
     codeImport,
     sheetCount: sheets.length,
     onBack: showStart,
-    onColumns: () => showColumns({ sheets, fileName, key, buffer, onTable: () => showTable({ sheets, fileName, key, buffer, layout, codesLayout }) }),
+    onColumns: () => showColumns({ saved, onOpenSaved, sheets, fileName, key, buffer, onTable: () => showTable({ saved, onOpenSaved, sheets, fileName, key, buffer, layout, codesLayout }) }),
     isRemembered: isRememberedHere,
     onConfirm: ({ answers, names, remembering, bringCodes }) => {
       rememberSetup(sessionKey, { kind: 'table', sheetName: layout.sheetName, names });
@@ -200,9 +204,11 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
   });
 }
 
-function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes = null }) {
+function showColumns({ saved = null, onOpenSaved, sheets, fileName, key, buffer, onTable = null, refiCodes = null }) {
   atTop();
   renderColumnsScreen(screen, {
+    saved,
+    onOpenSaved,
     fileName,
     sheets,
     onBack: showStart,

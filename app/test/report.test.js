@@ -81,7 +81,7 @@ test('quotes to choose from in the report: coded answers and segments of the cat
   ]);
   assert.equal(more, 0);
   p.chooseQuote({ answerId: 'a3', personId: 's1', from: 0, to: 23 }, { who: 'x', words: 4 });
-  assert.deepEqual(quoteCandidates(p, category, (id) => texts[id], 1), { passages: [{ answerId: 'a1', from: 0, to: 11 }], more: 1 });
+  assert.deepEqual(quoteCandidates(p, category, (id) => texts[id], { most: 1 }), { passages: [{ answerId: 'a1', from: 0, to: 11 }], more: 1 });
 });
 
 // Backlog 6.9: the reporting checklist sits in the draft itself: what only

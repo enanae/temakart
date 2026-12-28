@@ -105,7 +105,7 @@ test('an answer under a code says which other codes it has', async () => {
   const { ws, $ } = screen;
   ws.project.codeAnswer(ws.answers[0].id, 'learning');
   press($('#compareCodes'));
-  assert.match(underneath(screen)[0], /also coded “learning”/);
+  assert.match(underneath(screen).find((text) => text.startsWith(ws.answers[0].text)), /also coded “learning”/);
 });
 
 test('a code that does not fit is removed from the ticked answer only', async () => {

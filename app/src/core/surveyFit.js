@@ -5,6 +5,8 @@
 // when the file is checked (dataShape.js). Expert reports:
 // design-sketches/short-survey-answers/experts/.
 
+import { groupWords } from './methodWords.js';
+
 // Short answers to two or more fixed questions: an open-ended survey.
 export const SURVEY_MEDIAN_WORDS = 60;
 export const isShortSurvey = (shape) => Boolean(shape && shape.questions?.length >= 2 && shape.medianWords > 0 && shape.medianWords <= SURVEY_MEDIAN_WORDS);
@@ -38,6 +40,24 @@ const CLAIMS = {
 
 export function surveyClaim(method) {
   return method ? CLAIMS[`${method.id}/${method.kind}`] ?? null : null;
+}
+
+// The claim as the methods section states it. What the kind says about the
+// questions is there replaced by what was done (28 Dec 2026: "developed
+// across all the questions" stood over themes that each drew on one).
+export function draftClaim(project) {
+  const claim = surveyClaim(project.method);
+  return claim?.replace('themes are developed across all the questions, and offer', 'themes offer') ?? null;
+}
+
+export function acrossQuestionsSentence(project) {
+  const { top } = project.categories;
+  if (!buildsAcrossQuestions(project.method) || !project.questionOfAnswer) return '';
+  const drawn = top.map((theme) => questionsOf(project, theme, project.questionOfAnswer).size).filter(Boolean);
+  if (!drawn.length) return '';
+  const several = drawn.filter((n) => n > 1).length;
+  const { many } = groupWords(project.method);
+  return `${several === drawn.length ? `All ${drawn.length}` : `${several} of the ${drawn.length}`} ${many} ${several === 1 ? 'draws' : 'draw'} on answers to more than one question.`;
 }
 
 export const KINDS_WITH_CLAIMS = Object.keys(CLAIMS);

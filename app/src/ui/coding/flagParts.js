@@ -71,7 +71,7 @@ export function shared(ws, i, j) {
 
 // "3 students wrote this" when answers with the same words are one decision.
 export function sameNote(ws, item) {
-  if (item.same.length < 2) return esc(ws.studentName(item.index));
+  if (item.same.length < 2) return esc(ws.answerSource(item.index));
   const students = new Set(item.same.map((i) => ws.answer(i).personId)).size;
   return students > 1 ? `${students} students wrote this` : `${item.same.length} answers say this`;
 }

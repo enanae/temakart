@@ -16,9 +16,9 @@ import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
 import { checkWordsHtml, coveredIn, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
-import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
+import { answersFromUnits, answerVectors, blindNumbers, inNumberOrder } from '../core/answers.js';
 import { hasLatentThemes } from './coding/categoryViews.js';
-import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
+import { productName, quotesByCategory, categoriesOfQuote, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
 import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml } from './reportWriting.js';
@@ -52,6 +52,13 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
+// A quote that stands under several themes is taken away from one at a time.
+function removeHtml(ws, quote, where, key) {
+  const several = categoriesOfQuote(ws.project, quote).length > 1;
+  const label = several ? `Remove from this ${groupWords(ws.project.method).one}` : 'Remove from the report';
+  return `<button class="btn small away" data-out="${quote.id}" data-from="${where}" data-focus="out-${key}">${label}</button>`;
+}
+
 function quoteHtml(ws, quote, where, placedIn = null) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
@@ -63,9 +70,9 @@ function quoteHtml(ws, quote, where, placedIn = null) {
   // student line opens the answer, as in the side panel; what changes the
   // report shows when the quote is pointed at or reached with Tab.
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
-    ${quoteSourceHtml([studentLine(numbers.get(answer.personId), answer.personId), ...groups].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
+    ${quoteSourceHtml([studentLine(numbers.get(answer.personId), answer.personId, ws.corpus.questionLabel(answer.question)), ...groups].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
-    <div class="nav">${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
+    <div class="nav">${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : removeHtml(ws, quote, where, key)}</div></li>`;
 }
 
 const quotesHtml = (ws, quotes, where) => (quotes.length
@@ -221,7 +228,7 @@ function chooseQuotesHtml(ws, category) {
   const button = `<div class="nav"><button class="btn small show" data-choose-quotes="${category.id}" data-focus="choose-${category.id}" aria-expanded="${open}">Choose quotes</button></div>`;
   if (!open) return button;
   const { byId } = answersOf(ws);
-  const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null);
+  const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null, { inOrder: (ids) => inNumberOrder(ids, answersOf(ws)) });
   if (!passages.length) return ws.project.words`${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
   const items = passages.map((p) => {
     const answer = byId.get(p.answerId);
@@ -327,7 +334,7 @@ function condenseEmptyHtml(ws) {
 function contextOf(ws) {
   const { answers, byId, numbers } = answersOf(ws);
   return {
-    answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
+    questionLabel: (question) => ws.corpus.questionLabel(question), answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
     shownAnswer: (a) => piecesText(piecesOfAnswer(ws.project.deid, a.id, a.personId, a.text)),
     draftFacts: draftFacts(ws),
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
@@ -393,9 +400,11 @@ function wireReport(body, ws) {
   for (const button of $$('[data-out]', body)) {
     button.onclick = () => {
       const quote = project.quotes.byId(button.dataset.out);
-      project.removeQuote(quote.id, who(quote));
+      const category = project.categories.byId(button.dataset.from);
+      const stays = Boolean(category) && project.removeQuoteFrom(category, quote.id, who(quote));
+      if (!category) project.removeQuote(quote.id, who(quote));
       ws.focusNext('productTitle');
-      ws.say('Removed the quote from the report. You can choose it again from the answer.');
+      ws.say(stays ? `Removed the quote from “${category.name}”. It is still in the report elsewhere.` : 'Removed the quote from the report. You can choose it again from the answer.');
       ws.changed();
     };
   }
@@ -413,7 +422,7 @@ function wireReport(body, ws) {
     button.onclick = () => {
       const [answerId, from, to] = button.dataset.pickQuote.split('|');
       const answer = answersOf(ws).byId.get(answerId);
-      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to) };
+      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to), theme: ws.reportChoosing };
       const words = wordsIn(piecesText(quotePieces(piecesOfAnswer(project.deid, answerId, answer.personId, answer.text), place)));
       project.chooseQuote(place, { who: ws.quoteWho?.(answerId) ?? `answer ${answerId}`, words });
       ws.focusNext(`choose-${ws.reportChoosing}`);

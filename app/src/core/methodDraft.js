@@ -12,7 +12,7 @@ import { resultLines } from './resultDraft.js';
 import { quantReliability, settledWords, themeScoresWords } from './reliabilityDraft.js';
 import { placesAccounts } from './accounts.js';
 import { ownNameOf, propertySource, groupsInWords, accountsPlaced, afterSample, notOpenedLine, groupsHiddenLine, hasStep } from './draftWords.js';
-import { isShortSurvey, surveyClaim } from './surveyFit.js';
+import { isShortSurvey, draftClaim, acrossQuestionsSentence } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords, codebookName } from './methods.js';
 import { HELP } from './project.js';
@@ -179,7 +179,7 @@ export function methodDraft(project, facts) {
     const question = project.selection.question?.trim();
     if (question) say(`The research question was: ${question}${/[.?!]$/.test(question) ? '' : '.'}`, [], ['codeCards']);
     // Design round 59: what the kind can claim on these data, said once.
-    const claim = isShortSurvey(facts.shape) ? surveyClaim(project.method) : null;
+    const claim = isShortSurvey(facts.shape) ? draftClaim(project) : null;
     if (claim) say(`The data were short answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
     // Method review (grounded theory, GT2): with a fixed file, theoretical
     // sampling can only choose what to read next.
@@ -264,6 +264,8 @@ export function methodDraft(project, facts) {
   const placed = placementCounts(project.judgements, project.categories);
   const reviewed = themeReviewSentence(project);
   if (reviewed) say(reviewed, [26], GROUPING);
+  const across = isShortSurvey(facts.shape) ? acrossQuestionsSentence(project) : '';
+  if (across) say(across, [26], GROUPING);
   if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.

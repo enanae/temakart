@@ -5,6 +5,14 @@ import { SharedWords } from './sharedWords.js';
 import { unusualUnits } from './unusual.js';
 import { closenessLabel, scaleOf } from './closeness.js';
 
+const LABEL_LENGTH = 60; // characters: a question named on one line beside an answer
+
+function cutAtWord(text, length) {
+  if (text.length <= length) return text;
+  const cut = text.slice(0, length);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), length / 2)).trimEnd()} …`;
+}
+
 export class Corpus {
   // units: paragraph units. vectors: one per unit; neighbours: [[index,
   // similarity]] per unit. Both may come later, through addMeaning.
@@ -14,6 +22,8 @@ export class Corpus {
     this.questionPrefix = questionPrefix;
     this.units = units;
     this.questionTexts = questionTexts;
+    this.writtenIn = () => ''; // question -> what was asked, as the person wrote it (the project keeps it)
+    this.severalQuestions = new Set(units.map((u) => u.question)).size > 1;
     this.indexById = new Map(units.map((u, i) => [u.id, i]));
     this.sharedWords = new SharedWords(units.map((u) => u.text));
     this.vectors = null;
@@ -47,11 +57,21 @@ export class Corpus {
   // How a question is named on an answer's line: "Question 3", or "advantages".
   questionName(question) { return question ? `${this.questionPrefix}${question}` : ''; }
 
-  // What was asked, when the file holds the wording and it says more than
-  // the question's name.
+  // What was asked: as the person wrote it in, else the file's own wording
+  // when that says more than the question's name.
   questionWording(question) {
+    const written = this.writtenIn(question);
+    if (written) return written;
     const text = String(this.questionText(question)).trim();
     return text && text !== this.questionName(question) ? text : '';
+  }
+
+  // The question beside an answer that stands away from it, in a list of
+  // answers or as a quote: a short answer ("Don't know") says nothing without
+  // it. Empty when the file has one question only.
+  questionLabel(question) {
+    if (!this.severalQuestions) return '';
+    return cutAtWord(this.questionWording(question) || this.questionName(question), LABEL_LENGTH);
   }
 
   // The short name: "Q3" for numbered questions, else the value itself.

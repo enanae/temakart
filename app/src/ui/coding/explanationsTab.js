@@ -90,7 +90,7 @@ function rightHtml(ws, state, chosen) {
 
 function answerHtml(ws, id, foot, note = '') {
   const i = ws.indexById.get(id);
-  return `<li><p class="small">${esc(ws.studentName(i))}${note}</p><p class="quote relateQuote" data-own>${markedHtml(ws, ws.answers[i])}</p>${foot}</li>`;
+  return `<li><p class="small">${esc(ws.answerSource(i))}${note}</p><p class="quote relateQuote" data-own>${markedHtml(ws, ws.answers[i])}</p>${foot}</li>`;
 }
 
 function surprisesHtml(ws, ids, chosen, state) {
@@ -130,7 +130,7 @@ function scopeHtml(ws, state, n) {
 function nextHtml(ws, id) {
   const button = (role, key) => `<button class="btn small" data-try="${role}" data-focus="try-${role}"${key ? ` aria-keyshortcuts="${key}"` : ''}>${ROLE_NAMES[role]}${key ? ` ${kbd(key)}` : ''}</button>`;
   const i = ws.indexById.get(id);
-  return `<div class="recodeCard" data-answer="${esc(id)}"><p class="small">${esc(ws.studentName(i))}</p>
+  return `<div class="recodeCard" data-answer="${esc(id)}"><p class="small">${esc(ws.answerSource(i))}</p>
     <p class="quote recodeQuote" tabindex="-1" data-focus="explainQuote" data-own>${markedHtml(ws, ws.answers[i])}</p>
     <div class="nav" role="group" aria-label="The explanation and this answer">${button(EVIDENCE.SUPPORTS, 'Y')}${button(EVIDENCE.CONTRADICTS, 'N')}${button(UNCLEAR, '')}
       <button class="btn small go" id="explainSkip" data-focus="explainSkip" aria-keyshortcuts="J">Skip ${kbd('J')}</button></div></div>`;

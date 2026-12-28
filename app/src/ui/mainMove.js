@@ -28,14 +28,14 @@ export const MAIN_MOVES = [
   // Plan 5, week 2: every item in the open box is done: the next box.
   '#partNext[data-part-done]',
   // Arriving: choose a file, check the columns, start with a method.
-  '.dropBtn.go', '#go', '#start',
+  '.dropBtn.go', '#openSaved', '#go', '#start',
   // Coming back: continue where you stopped.
   '#homeCarryOn', '[data-carry]',
   // Working through the data, in the way you last moved.
   '#nextInOrder.go, #mostDifferent.go', '#flagNext',
   // Plan 10: answers to this question are waiting, so reading on comes
   // before the next question (its button skipped 313 answers of a survey).
-  '#famGroupDone[data-unread]', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
+  '#famMore', '#famNext', '#nextUnread', '#ctNextGroup',
   '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
   // The step's own things in the list of steps: the one that needs you first.
   '.railThing[data-next]',

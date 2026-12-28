@@ -23,6 +23,8 @@ function workspace(method, { keepsCodebook = false } = {}) {
     answer: (i) => answers[i],
     indexById: new Map(answers.map((a, i) => [a.id, i])),
     studentName: (i) => `Student ${i + 1}`,
+    answerSource: (i) => `Student ${i + 1}`,
+    answersWithCode: (code) => project.codes.answersWith(code),
     studentOf: (id) => answers.find((a) => a.id === id).personId,
     keepsCodebook: () => keepsCodebook,
   };

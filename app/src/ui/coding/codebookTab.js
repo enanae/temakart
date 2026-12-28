@@ -192,7 +192,7 @@ export function answerLine(ws, id, code = null) {
   if (i === undefined) return null;
   const answer = ws.answer(i);
   const decorate = code ? partsDecorator(ws, answer, { open: code, sentences: false, only: code }) : undefined;
-  return { i, html: shownHtml(ws.project, answer, decorate), who: ws.studentName(i) };
+  return { i, html: shownHtml(ws.project, answer, decorate), who: ws.answerSource(i) };
 }
 
 function exampleBox(ws, code) {

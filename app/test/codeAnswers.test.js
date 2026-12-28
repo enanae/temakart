@@ -19,6 +19,8 @@ function workspace(method = { id: 'ta', kind: 'reflexive', called: 'themes', hel
     answer: (i) => answers[i],
     indexById: new Map(answers.map((a, i) => [a.id, i])),
     studentName: (i) => `Student ${i + 1}`,
+    answerSource: (i) => `Student ${i + 1}`,
+    answersWithCode: (code) => project.codes.answersWith(code),
     memosAbout: () => [],
     pickedCodes: () => [],
   };

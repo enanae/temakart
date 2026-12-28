@@ -374,7 +374,26 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .famCluster h4{margin:0 0 2px}
 .famCluster > .small{margin:0 0 4px}
 .famCluster > .nav{margin-top:10px}
-.famInterview .famCluster > .nav{position:sticky;bottom:-16px;z-index:1;padding:8px 0 16px;margin-top:2px;background:var(--paper);border-top:1px solid var(--line)} /* reading on stays in view under a long group */
+/* Familiarisation by question (ui/coding/readingGroups.js): the groups as boxes, filled along the bottom as far as their answers have been shown. */
+.byQuestion{display:grid;gap:8px}
+.famCols:has(.byQuestion){grid-template-columns:minmax(0,1fr) 280px}
+.famHead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.famHead .askedForm{flex:1 1 100%}
+.partBoxes.famBoxes .famBox{position:relative;justify-content:center;min-width:32px;min-height:28px;padding:2px 2px 6px;overflow:hidden}
+.famBoxes{gap:4px 3px}
+.famFill{position:absolute;left:0;bottom:0;height:4px;background:var(--ink)}
+.famBox.allShown:not([aria-current]){background:color-mix(in srgb,var(--green) 22%,var(--paper))}
+.famBox.allShown .famFill{background:var(--done)}
+.byQuestion .famAnswers li{grid-template-columns:6em minmax(0,1fr)}
+.famBoxes.withWords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.partBoxes.famBoxes.withWords .famBox{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:start;justify-items:start;text-align:left;padding:5px 8px 9px}
+.famBoxWords{font-weight:400;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.byQuestion .famAnswers{border-block:1px solid var(--line)}
+.partFoot.famFoot{justify-content:flex-start}
+.famHead .famCount{margin-right:auto}
+.askedForm{display:grid;gap:4px}
+.askedForm .field{flex:1 1 260px}
+@media (max-width:900px){.famCols:has(.byQuestion){grid-template-columns:1fr}.famBoxes.withWords{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* First-session study: the cell check is folded; the drawing and the preview say the same. */
 @media (max-width:600px){
   .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */
@@ -461,3 +480,4 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .rememberOffer{margin-top:16px}
 .relateStep [data-pair-a]{white-space:normal;text-align:left;height:auto;max-width:100%}
 @media (min-width:1024px){.sheetOutputs .draftText{min-height:calc(100vh - 330px)}}
+.chartAsked{margin:0 0 2px}

@@ -6,6 +6,7 @@
 // are where the two groups are named.
 import { $, $$, esc, formatNumber } from './dom.js';
 import { plural } from './plural.js';
+import { savedHereHtml, wireSavedHere } from './savedHere.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { columnLetter } from '../file/grid.js';
@@ -133,7 +134,7 @@ function codesLine(codeImport, bringing) {
 // KODER column has codes that match the students, else null.
 // onColumns: read the sheet as ordinary columns instead.
 // isRemembered(answers): as on the columns screen.
-export function renderTableScreen(container, { fileName, layout, sheetCount, codeImport, onConfirm, onBack, onColumns, isRemembered }) {
+export function renderTableScreen(container, { fileName, layout, sheetCount, codeImport, onConfirm, onBack, onColumns, isRemembered, saved = null, onOpenSaved }) {
   let names = groupNames();
   let bringing = false;
   let [pointedRow, pointedColumn] = firstAnswerCell(layout);
@@ -143,6 +144,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   container.innerHTML = `<section class="columns tableCheck">
     ${titleWithHelpHtml('<h1>Check how we read your table</h1>')}
     <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}, reshaped to one answer per row.</p>
+    ${savedHereHtml(saved)}
     <p data-help="">This sheet is laid out for people to read, not one answer per row, so we reshaped it. Point at or tap a cell of your sheet to see what it becomes. Change a column name in the table below if it is wrong. If the reading itself is wrong, “This is wrong” opens “Check the columns”, where you pick the columns yourself. The sheet has no student ids, so we number them.</p>
     <div class="box sheetBox">
       <h2>Your sheet</h2>
@@ -227,6 +229,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   fillHelp($('#screenHelp', container), $('#screenHelpBtn', container), container);
   const remember = wireRememberChoice(container, isRemembered);
   remember.check(crossTabAnswers(layout, names)); // the text decides, not the group names
+  wireSavedHere(container, onOpenSaved);
   $('#go', container).onclick = () => onConfirm({ answers: crossTabAnswers(layout, names), names, remembering: remember.remembering, bringCodes: bringing });
   renderNames();
 }
