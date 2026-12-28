@@ -163,3 +163,79 @@ test('looking through the answers ahead finds the same words, and stops for anot
   await first;
   assert.deepEqual(findWords([{ text: 'Vi var i Bergen', personId: 's1', where: 'answer' }]).map((r) => r.word), ['Bergen']);
 });
+
+// 28 Dec 2026 (backlog 25.1, 14.1): the step says how each word stands in the
+// texts as they show, not what was decided about it.
+const standing = (deid, list, own = []) => deid.standing(findWords(list, own), list);
+
+test('how a word stands is counted in the texts as they show', () => {
+  const list = [
+    { text: 'Kari kom, og kari gikk. Karis bok lå igjen hos Kari Berg.', personId: 's1', id: 'a' },
+    { text: 'Memo: Kari sier mye.', personId: null },
+  ];
+  const deid = new Deidentification();
+  assert.deepEqual(standing(deid, list).kari, { readable: 4, replaced: 0, small: 0 }, 'the name in small letters is the name too');
+  deid.replace(findWords(list).find((r) => r.key === 'kari'), list);
+  assert.deepEqual(standing(deid, list).kari, { readable: 0, replaced: 4, small: 0 });
+  assert.doesNotMatch(deid.shown(list[0].text, 's1', 'a'), /kari(?!s)/i);
+});
+
+test('a name that is also an ordinary word leaves the ordinary word, and says so until it is included', () => {
+  const list = [{ text: 'Det sa Per. Og Per ba om fem timer per uke.', personId: 's1', id: 'a' }];
+  const deid = new Deidentification();
+  assert.deepEqual(standing(deid, list).per, { readable: 2, replaced: 0, small: 0 });
+  deid.replace(findWords(list).find((r) => r.key === 'per'), list);
+  assert.deepEqual(standing(deid, list).per, { readable: 0, replaced: 2, small: 1 });
+  deid.replaceSmallLetters('per', list);
+  assert.deepEqual(standing(deid, list).per, { readable: 0, replaced: 3, small: 0 });
+});
+
+test('every use a rule finds is replaced, whatever its letters', () => {
+  const list = [{ text: 'Vi dro til alta. I Alta tok jeg EXPHIL1000, ja exphil1000. Den eneste jenta var meg. Jeg er den eneste.', personId: 's1', id: 'a' }];
+  const deid = new Deidentification();
+  for (const row of findWords(list)) deid.replace(row, list);
+  assert.doesNotMatch(deid.shown(list[0].text, 's1', 'a'), /alta|exphil|den eneste/i);
+  assert.ok(Object.values(standing(deid, list)).every(({ readable, small }) => !readable && !small));
+});
+
+test('a word that is nowhere is neither readable nor replaced, also when replaced earlier', () => {
+  const list = [{ text: 'Vi bor på Grønland.', personId: 's1', id: 'a' }];
+  const deid = new Deidentification({ own: ['Tøyen'] });
+  deid.replace(findWords(list, ['Tøyen']).find((r) => r.key === 'tøyen'), list);
+  assert.deepEqual(standing(deid, list, ['Tøyen'])['tøyen'], { readable: 0, replaced: 0, small: 0 });
+});
+
+test('the field says where a typed word can be read, and which longer words it leaves', () => {
+  const list = [
+    { text: 'Vi møttes på Tøyen, ved Tøyenbadet.', personId: 's1', id: 'a' },
+    { text: 'tøyen er fint.', personId: 's2', id: 'b' },
+  ];
+  const deid = new Deidentification({ own: ['Tøyen'] });
+  const before = deid.lookUp('Tøyen', list);
+  assert.deepEqual([before.readable.length, before.replaced, before.students, before.longer], [2, 0, 2, ['Tøyenbadet']]);
+  deid.replace(findWords(list, ['Tøyen']).find((r) => r.key === 'tøyen'), list);
+  const after = deid.lookUp('Tøyen', list);
+  assert.deepEqual([after.readable.length, after.replaced], [0, 2]);
+  assert.equal(deid.lookUp('Majorstua', list).readable.length, 0);
+});
+
+test('ordinary words are not taken for places: "fra nord", "vid"', () => {
+  assert.deepEqual(reasonsFor('nord', false), []);
+  assert.deepEqual(reasonsFor('Nord', false), ['institution']);
+  assert.deepEqual(reasonsFor('vid', false), []);
+  assert.deepEqual(reasonsFor('oslo', false), ['place'], 'a place that is no other word is still found in small letters');
+});
+
+test('a name with s is found also at the start of a sentence', () => {
+  assert.deepEqual(reasonsFor('Karis', true), ['name']);
+});
+
+test('deciding use by use on a replaced word starts with every use replaced', () => {
+  const list = [{ text: 'Kari kom. Så kom Kari igjen.', personId: 's1', id: 'a' }];
+  const deid = new Deidentification();
+  const row = findWords(list).find((r) => r.key === 'kari');
+  deid.replace(row, list);
+  deid.replaceByUse(row, list);
+  assert.doesNotMatch(deid.shown(list[0].text, 's1', 'a'), /Kari/);
+  assert.ok(deid.isChecked('kari'));
+});

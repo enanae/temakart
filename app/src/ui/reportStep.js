@@ -15,7 +15,7 @@ import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
 import { quoteSourceHtml, studentLine } from './quoteSource.js';
-import { checkWordsHtml, coveredIn, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
+import { checkWordsHtml, coveredIn, ownHtml, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers, inNumberOrder } from '../core/answers.js';
 import { hasLatentThemes } from './coding/categoryViews.js';
 import { productName, quotesByCategory, categoriesOfQuote, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
@@ -180,21 +180,21 @@ function categoryText(ws, category) {
   if (!propertiesLabel(project.method)) {
     const about = aboutCategory(project.method, category);
     const missing = writesDefinitions(project.method) && !definitionOf(category) ? '<p class="small">No definition yet</p>' : '';
-    return about ? `<div class="written"><b>${aboutLabel(project.method, category)}</b><p data-own>${esc(about)}</p>${missing}</div>` : missing;
+    return about ? `<div class="written"><b>${aboutLabel(project.method, category)}</b><p data-own>${ownHtml(ws, about)}</p>${missing}</div>` : missing;
   }
   const properties = project.categories.propertiesOf(category);
-  const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
+  const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${ownHtml(ws, p.from.trim() || '…')} to ${ownHtml(ws, p.to.trim() || '…')}` : '');
   const { byId } = answersOf(ws);
   const quote = (id) => { const a = byId.get(id); return a ? `“${esc(piecesText(piecesOfAnswer(project.deid, a.id, a.personId, a.text)).trim())}”` : ''; };
   const evidence = (p) => {
     const placed = placementsOf(project.judgements, category, p).length;
     if (!placed) return '';
     const ends = endsOf(project.judgements, category, p);
-    const at = [ends.from && `${esc(p.from.trim())}: ${quote(ends.from)}`, ends.to && `${esc(p.to.trim())}: ${quote(ends.to)}`].filter(Boolean);
+    const at = [ends.from && `${ownHtml(ws, p.from.trim())}: ${quote(ends.from)}`, ends.to && `${ownHtml(ws, p.to.trim())}: ${quote(ends.to)}`].filter(Boolean);
     return ` (${plural(placed, 'answer')})${at.length ? `<br>${at.join('<br>')}` : ''}`;
   };
-  return `${category.difference?.trim() ? `<p class="small">Definition: ${esc(category.difference)}</p>` : ''}
-    ${properties.length ? `<p class="small">${propertiesLabel(project.method)}:</p><ul class="small reportProps">${properties.map((p) => `<li>${esc(p.name)}${range(p)}${evidence(p)}</li>`).join('')}</ul>` : ''}`;
+  return `${category.difference?.trim() ? `<p class="small">Definition: ${ownHtml(ws, category.difference)}</p>` : ''}
+    ${properties.length ? `<p class="small">${propertiesLabel(project.method)}:</p><ul class="small reportProps">${properties.map((p) => `<li>${ownHtml(ws, p.name)}${range(p)}${evidence(p)}</li>`).join('')}</ul>` : ''}`;
 }
 
 function groupsHtml(ws) {
@@ -213,16 +213,16 @@ function groupsHtml(ws) {
   // Round 16, cause 3: one theme written at a time, the others one line each.
   const focus = writes ? writingFocusId(ws) : null;
   const short = (g) => writes && oneAtATime(ws) && g.category.id !== focus;
-  const nameOf = ({ category, number }) => hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`);
+  const nameOf = ({ category, number }) => hlName(category, `${levels ? `${number} ` : ''}${ownHtml(ws, category.name)}`);
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.themeInWork === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
-    <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
+    <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${ownHtml(ws, category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     ${factsHtml(category, codes)}
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   function factsHtml(category, codes) {
     const facts = [project.countsShown() ? studentsOutOf(studentsIn(project, category, personOf), base) : '', codes.length ? '' : esc(heldBelow(project, category)) || project.words('No codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean);
-    return `<div class="themeFacts">${codesFoldHtml(ws, codes)}${facts.length ? `<p class="small">${facts.join(' · ')}</p>` : ''}</div>`;
+    return `<div class="themeFacts">${codesFoldHtml(ws, codes, (code) => project.deid.shown(code, null))}${facts.length ? `<p class="small">${facts.join(' · ')}</p>` : ''}</div>`;
   }
   const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">${placesAccounts(project.method) ? `The student’s account is not placed in one of your ${esc(called)}.` : `Their answers have no code that is in one of your ${esc(called)}.`}</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';

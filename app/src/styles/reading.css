@@ -60,7 +60,6 @@
 /* Guidelines assessment (8 Dec, data-ink; space before boxes): the step itself has no frame;
    each list of words to check is the one box. */
 .deidStep{display:grid;gap:12px;align-content:start}
-.deidProgress{margin:0}
 .deidAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .deidAdd label{flex:1 1 100%}
 .deidAdd .field{flex:1 1 260px}
@@ -316,3 +315,15 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .work:not(.atHome) #tabBody{padding-top:12px}
   .work:not(.atHome) .answer.pane{padding-top:8px}
 }
+/* 28 Dec 2026: each word in De-identify shows how it stands in the answers. */
+.deidWords{line-height:1.7}
+.deidWords .small{font-weight:400}
+.deidGone{font-weight:400;color:var(--soft)}
+.deidSmall{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.deidRow .deidSmall{flex-basis:100%}
+.deidFound{flex:1 1 100%;min-height:4.5em}
+.deidFound p,.deidHits{margin:0 0 6px}
+.deidHits{padding:0;list-style:none;display:grid;gap:4px}
+/* The key signs fit beside the three buttons, so the cards below stay still when they appear. */
+.deidGroup > .deidGroupHead > .nav{gap:6px}
+.deidGroup > .deidGroupHead > .nav .btn{padding-inline:8px}

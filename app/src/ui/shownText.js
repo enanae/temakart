@@ -95,7 +95,7 @@ export function mayIdentify(ws, word) {
 
 export function refreshWordsToCheck(ws) {
   const { deid } = ws.project;
-  const left = wordRows(ws).filter((r) => !deid.isChecked(r.key));
+  const left = wordRows(ws).filter((r) => r.uses && !deid.isChecked(r.key));
   deid.toCheck = new Map(left.map((r) => [r.key, capitalOnly(r)]));
   ws.wordsLeft = left.length;
 }
@@ -136,8 +136,16 @@ export function checkWordsHtml(ws, covered, key) {
   return ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>Check ${covered === 1 ? 'this word' : `${covered} words`} in De-identify</button>`;
 }
 
+// Whether a word is replaced in at least one place (use by use, none may be).
+const replacedSomewhere = (entry) => Boolean(entry && (!entry.byUse || Object.values(entry.byUse).includes('replace')));
+
 // How many of the words found now are replaced: the count De-identify's list
 // shows. A replaced word that is no longer anywhere is not counted.
 export function wordsReplaced(ws) {
-  try { return wordRows(ws).filter((r) => ws.project.deid.replaced[r.key]).length; } catch { return undefined; }
+  try { return wordRows(ws).filter((r) => r.uses && replacedSomewhere(ws.project.deid.replaced[r.key])).length; } catch { return undefined; }
 }
+
+// What the person wrote, as the saved file will hold it: a replaced name in a
+// theme's name stood readable in the report and not in the file (28 Dec 2026). The
+// fields it is written in keep the word.
+export const ownHtml = (ws, text) => esc(ws.project.deid.shown(text, null));

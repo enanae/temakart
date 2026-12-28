@@ -318,7 +318,7 @@ export function sampleOf(ws) {
 
 // De-identify's found words: how many are checked, of how many.
 export function deidCount(ws) {
-  const rows = safeRows(ws);
+  const rows = safeRows(ws)?.filter((r) => r.uses); // a word that is nowhere needs no decision
   return rows ? { done: rows.filter((r) => ws.project.deid.isChecked(r.key)).length, of: rows.length } : null;
 }
 
