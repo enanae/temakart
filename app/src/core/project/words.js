@@ -30,6 +30,21 @@ export class ProjectWords {
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
   }
 
+  // Epic B2: words selected in a reading step become a detail of the
+  // person's own, shown as a placeholder in every answer at once. Throws
+  // for an empty selection.
+  hideDetail(text, texts) {
+    const clean = text.trim().replace(/\s+/gu, ' ');
+    if (!clean) throw new Error('Select the words to replace first.');
+    const key = keyOf(clean);
+    if (!this.deid.own.some((w) => keyOf(w) === key)) this.deid.own = [...this.deid.own, clean];
+    const row = findWords(texts, this.deid.own).find((r) => r.key === key);
+    const { [key]: _kept, ...rest } = this.deid.notIdentifying;
+    this.deid.notIdentifying = rest;
+    this.replaceWord(row, texts);
+    return row;
+  }
+
   // Epic C1: a form of a word the person adds to its search, such as
   // nynorsk "tverrfagleg" for "tverrfaglig". Throws for an empty form or
   // one already there.
