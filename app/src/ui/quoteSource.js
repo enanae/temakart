@@ -7,7 +7,9 @@ import { esc } from './dom.js';
 // attributes: what the press opens, e.g. data-open-answer="R12".
 export const quoteSourceHtml = (who, attributes) => `<button class="quoteWho small" ${attributes}>${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button>`;
 
-// Who said it, and to which question (corpus.questionLabel; '' with one question).
-export const sourceLine = (who, question) => [who, esc(question)].filter(Boolean).join(' · ');
+// Who said it (HTML), and to which question (corpus.questionLabel; '' with
+// one question). The question is the survey's own words, so it is data
+// (data-own, screenLoad), not words the app asks people to read.
+export const sourceLine = (who, question) => [who, question && `<span data-own>${esc(question)}</span>`].filter(Boolean).join(' · ');
 
 export const studentLine = (number, personId, question = '') => sourceLine(`Student ${number} · ${esc(personId)} in your data file`, question);

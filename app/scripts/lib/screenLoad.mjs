@@ -129,8 +129,9 @@ export function countScreen() {
   const closedFolds = stops(summaries);
   // The grouping board's themes are such a list too (backlog 12.3): nine
   // closed themes are one door. What is folded inside a theme still counts.
-  const themeDoors = menus.filter((el) => el.matches('.themeOpen'));
-  const closedMenus = stops(menus.filter((el) => !themeDoors.includes(el))) + Math.min(themeDoors.length, 1);
+  // So is "Show all 43" under each code beside a theme's definition (28 Dec).
+  const repeated = ['.themeOpen', '[data-code-whole]'].map((door) => menus.filter((el) => el.matches(door)));
+  const closedMenus = stops(menus.filter((el) => !repeated.flat().includes(el))) + repeated.filter((doors) => doors.length).length;
 
   return {
     wordsInView,

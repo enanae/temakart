@@ -53,7 +53,7 @@ function listHtml(ws, category, property) {
     const i = ws.indexById.get(id);
     const answer = ws.answers[i];
     const now = placeOf(ws.project.judgements, category, property, id);
-    return `<li class="propAnswer"><p class="small">${esc(ws.answerSource(i))}</p><p class="quote">${markedHtml(ws, answer)}</p>${choiceHtml(property, id, now, k)}</li>`;
+    return `<li class="propAnswer"><p class="small">${ws.answerSourceHtml(i)}</p><p class="quote">${markedHtml(ws, answer)}</p>${choiceHtml(property, id, now, k)}</li>`;
   }).join('');
   const more = ids.length - shown.length;
   return `<ol class="propAnswers" aria-label="Answers with a code in “${esc(category.name)}”">${rows}</ol>

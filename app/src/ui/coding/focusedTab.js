@@ -127,7 +127,7 @@ function recodeHtml(ws) {
   const initial = project.codes.codesOf(next);
   return `${head}
     <div class="recodeCard" data-answer="${esc(next)}">
-      <p class="small">${esc(ws.answerSource(i))} · ${initial.length ? `initial ${initial.length === 1 ? 'code' : 'codes'}: ${initial.map(esc).join(', ')}` : 'no initial codes'}</p>
+      <p class="small">${ws.answerSourceHtml(i)} · ${initial.length ? `initial ${initial.length === 1 ? 'code' : 'codes'}: ${initial.map(esc).join(', ')}` : 'no initial codes'}</p>
       <p class="quote recodeQuote" tabindex="-1" data-focus="recodeQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Focused codes">
         ${focused.chosen.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}

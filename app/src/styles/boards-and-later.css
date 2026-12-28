@@ -327,7 +327,7 @@ summary.btn::-webkit-details-marker{display:none}
 .quotePick:hover{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));border-color:var(--line)}
 .quotePick blockquote{margin:0}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:var(--r-s)}
-.quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
+.quoteWho{display:inline-block;text-align:left;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
 /* All variables by group (ui/coding/groupMap.js): a row per group with its
    name once, a column per value; darker = larger share; hatched = under 5. */

@@ -25,7 +25,7 @@ function workspace(saved) {
     answer: (i) => ANSWERS[i],
     indexById: new Map(ANSWERS.map((a, i) => [a.id, i])),
     studentName: (i) => `Student ${i + 1}`,
-    answerSource: (i) => `Student ${i + 1}`,
+    answerSourceHtml: (i) => `Student ${i + 1}`,
     answersWithCode: (code) => project.codes.answersWith(code),
     overviewAnswers: true, // Show answers is pressed
     categoryQuestions: () => '2 of 6 questions: Q1, Q3',

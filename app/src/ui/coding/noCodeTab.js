@@ -84,7 +84,7 @@ function queueHtml(ws) {
   const question = answer.question ? `<p class="small noCodeQuestion"><b>Question:</b> ${esc(project.deid.shown(String(answer.question), null))}</p>` : '';
   return `${head}${undoHtml(ws)}
     <div class="recodeCard" data-answer="${esc(item.unit.answer)}" data-segment="${esc(item.unit.segment ?? '')}" data-why="${esc(item.why)}">
-      <p class="small">${esc(ws.answerSource(i))} · ${esc(WHY[item.why])}${item.later ? ' You left it for later.' : ''}</p>
+      <p class="small">${ws.answerSourceHtml(i)} · ${esc(WHY[item.why])}${item.later ? ' You left it for later.' : ''}</p>
       ${question}
       <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${textHtml(ws, item, answer)}</p>
       ${codable ? `<form class="noCodeNew" id="noCodeForm">

@@ -97,7 +97,7 @@ function queueHtml(ws) {
   const had = project.codes.codesOf(next);
   return `${head}
     <div class="recodeCard" data-answer="${esc(next)}">
-      <p class="small">${esc(ws.answerSource(i))} · ${had.length ? `codes now: ${had.map(esc).join(', ')}` : 'no codes yet'}</p>
+      <p class="small">${ws.answerSourceHtml(i)} · ${had.length ? `codes now: ${had.map(esc).join(', ')}` : 'no codes yet'}</p>
       <p class="quote recodeQuote" tabindex="-1" data-focus="selectiveQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Codes for the core">
         ${codes.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}

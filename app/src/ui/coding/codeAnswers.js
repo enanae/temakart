@@ -94,7 +94,7 @@ function codedPartsHtml(ws, id, code) {
 // theme a quote chosen here is for.
 export function answersHtml(ws, code, most, { quotingFor = null, codedOnly = false } = {}) {
   const lines = ws.answersWithCode(code).slice(0, most).map((id) => ({ id, line: answerLine(ws, id, code) })).filter(({ line }) => line);
-  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${esc(line.who)}</small>${quotingFor ? quoteButton(ws, id, code, quotingFor) : ''}</div>`).join('');
+  return lines.map(({ id, line }) => `<div class="focusAnswer"><span class="t">${(codedOnly && codedPartsHtml(ws, id, code)) || line.html}</span> <small>${line.who}</small>${quotingFor ? quoteButton(ws, id, code, quotingFor) : ''}</div>`).join('');
 }
 
 function whereHtml(ws, code, themes) {

@@ -364,7 +364,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .reportQuote{display:grid;gap:4px}
 .reportQuote blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);font-size:var(--t-body);line-height:1.5}
 .reportQuote p{margin:0}.reportQuote .why{font-style:italic}
-.reportQuote .quoteWho{justify-self:start;margin:0;text-align:left}
+.reportQuote .quoteWho{justify-self:start;margin:0}
 /* Version 1.3: buttons for the quote in use only. The other quotes show the same words without the
    button's frame and colour, so the way to take a quote out can be found (round 25), nothing
    moves, and Tab reaches them. A screen without a pointer shows them all as buttons. */

@@ -54,7 +54,7 @@ function outsideHtml(ws, ids, g) {
   const item = (id) => {
     const i = ws.indexById.get(id);
     const codes = ws.project.codes.codesOf(id);
-    return `<li class="reviewItem"><p class="small">${esc(ws.answerSource(i))} · ${codes.length ? `coded ${codes.map((code) => `“${esc(code)}”`).join(', ')}` : 'no code'}</p><p class="quote" data-own>${markedHtml(ws, ws.answers[i])}</p>
+    return `<li class="reviewItem"><p class="small">${ws.answerSourceHtml(i)} · ${codes.length ? `coded ${codes.map((code) => `“${esc(code)}”`).join(', ')}` : 'no code'}</p><p class="quote" data-own>${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav"><button class="btn small go" data-open-answer="${i}" data-focus="open-${esc(id)}">Open the answer</button></div></li>`;
   };
   return `${partStripHtml(view)}<ol class="reviewList">${ids.slice(from, to).map(item).join('')}</ol>${partFootHtml(view)}`;

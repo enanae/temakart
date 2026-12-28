@@ -447,7 +447,7 @@ export class CodingWorkspace {
   // Who gave an answer and to which question, on the line beside it wherever
   // it stands away from its question (28 Dec 2026: "Don't know" under a theme
   // could be about the benefits or the drawbacks).
-  answerSource(i) { return sourceLine(this.studentName(i), this.corpus.questionLabel(this.answers[i].question)); }
+  answerSourceHtml(i) { return sourceLine(esc(this.studentName(i)), this.corpus.questionLabel(this.answers[i].question)); }
 
   // Every list of answers starts in random order, that of the blind student
   // numbers: survey files hold classmates together, and the first ten

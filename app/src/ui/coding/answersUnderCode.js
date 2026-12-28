@@ -78,11 +78,11 @@ function rowHtml(ws, code, id, k, ticked) {
   if (!line) return '';
   const { example } = ws.project.codeCards.of(code);
   const others = ws.project.codes.codesOf(id).filter((other) => !sameName(other, code));
-  const notes = [line.who];
+  const notes = [];
   if (others.length) notes.push(`also coded “${others.join('”, “')}”`);
   if (example === id) notes.push(exampleName(ws.project.method));
   if (ws.project.suggested.unseen(id, code)) notes.push('applied from a suggestion, not opened since');
-  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${esc(notes.filter(Boolean).join(' · '))}</small></span></label>`;
+  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${[line.who, ...notes.map(esc)].filter(Boolean).join(' · ')}</small></span></label>`;
 }
 
 // What to look for, where the buttons for ticked answers come: readers who

@@ -123,7 +123,7 @@ export function similarBox(ws, inPanel = false) {
   const list = entries.map(({ j, similarity }) => [j, similarity]);
   let head = null;
   const cards = entries.map(({ j, similarity, match }, k) => {
-    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${esc(toOtherQuestion(ws, about, j) ? ws.answerSource(j) : ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
+    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${toOtherQuestion(ws, about, j) ? ws.answerSourceHtml(j) : esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
     const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesOpenedInTurn(ws) ? codesOnHtml(ws, j) : codesToApplyHtml(ws, j, `apply-${k}`) });

@@ -191,7 +191,7 @@ const spokenWords = (ws, answers, code) => `Coded words: ${codedWordsOf(ws.proje
 // (data-own, screenLoad).
 function rowHtml(ws, row, recoded) {
   const name = ws.personName(row.personId);
-  const asked = (a) => { const question = ws.corpus.questionLabel(a.question); return question && `<p class="small chartAsked">${esc(question)}</p>`; };
+  const asked = (a) => { const question = ws.corpus.questionLabel(a.question); return question && `<p class="small chartAsked" data-own>${esc(question)}</p>`; };
   const texts = row.answers.map((a) => `${asked(a)}<p class="quote" data-answer="${esc(a.id)}">${litHtml(ws, a, [...row.codes, ...row.gone])}</p>`).join('');
   const cells = rowCells(ws, row).map(({ code, answers }) => {
     const key = fieldKey(row.personId, code);

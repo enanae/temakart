@@ -9,6 +9,7 @@
 import { rulesOf } from '../../core/kindRules.js';
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
+import { sourceLine } from '../quoteSource.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning, overlapping } from '../../core/groups.js';
 import { markedHtml } from './parts.js';
@@ -136,7 +137,7 @@ function sizesNote(ws, groups, seen) {
 function answerLine(ws, i) {
   const answer = ws.answer(i);
   const groups = ws.hidden.map((name) => answer.background[name]).filter(Boolean);
-  return `<p>${markedHtml(ws, answer)}<small>${esc(ws.personInFile(answer.personId))} · ${groups.map(esc).join(' · ')}${ws.corpus.questionLabel(answer.question) ? ` · ${esc(ws.corpus.questionLabel(answer.question))}` : ''}</small></p>`;
+  return `<p>${markedHtml(ws, answer)}<small>${sourceLine([ws.personInFile(answer.personId), ...groups].map(esc).join(' · '), ws.corpus.questionLabel(answer.question))}</small></p>`;
 }
 
 function answersBox(ws, groups) {
