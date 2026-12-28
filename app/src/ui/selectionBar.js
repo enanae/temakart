@@ -36,16 +36,23 @@ let selected = null; // what was selected when the bar was placed
 
 const boxOf = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('.deidText');
 
+// The words of the answer in a piece of the screen. Words for a screen reader
+// and the numbers after coded parts stand in the answer but are not its text.
+// Until 28 Dec 2026 the numbers were counted, so with two coded parts before
+// it, the next part chosen was kept a letter or two too far on.
+const NOT_THE_ANSWER = '.srOnly, .partNo';
+export function answerWords(piece) {
+  for (const other of piece.querySelectorAll(NOT_THE_ANSWER)) other.remove();
+  return piece.textContent;
+}
+
 // How many characters of the text as shown come before a place in it. A
-// screen reader's hidden words do not count; a placeholder counts as its
-// label.
+// placeholder counts as its label.
 function shownOffset(box, node, offset) {
   const range = document.createRange();
   range.setStart(box, 0);
   range.setEnd(node, offset);
-  const part = range.cloneContents();
-  for (const hidden of part.querySelectorAll('.srOnly')) hidden.remove();
-  return part.textContent.length;
+  return answerWords(range.cloneContents()).length;
 }
 
 // Where the selection is in the answer's original text, or null.
@@ -82,8 +89,7 @@ function selection() {
   const box = boxOf(range.startContainer);
   if (!box || box !== boxOf(range.endContainer)) return null;
   const part = range.cloneContents();
-  for (const hidden of part.querySelectorAll('.srOnly')) hidden.remove();
-  const text = part.textContent.trim();
+  const text = answerWords(part).trim();
   if (!text) return null;
   const isWords = text.length <= LONGEST && !text.includes('\n') && !part.querySelector('.placeholder');
   const quote = quotePlace(box, range);
