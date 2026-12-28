@@ -11,9 +11,10 @@ import { railThingsHtml, stepThingsOf } from '../src/ui/stepThings.js';
 
 const read = (p) => fs.readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
-test('Reviewing, Pattern confirmation and Pattern detection list their things', () => {
+test('Placing accounts, Pattern confirmation and Pattern detection list their things; steps on themes list them beside the work', () => {
   const src = read('ui/stepThings.js');
-  for (const tab of ['review:', 'challenge:', 'patterns:', 'categories:']) assert.match(src, new RegExp(tab));
+  for (const tab of ['review:', 'challenge:', 'patterns:']) assert.match(src, new RegExp(tab));
+  for (const tab of ['categories:', 'report:']) assert.doesNotMatch(src, new RegExp(`^  ${tab}`, 'm'), 'one list of themes on a screen (backlog 7.8)');
 });
 
 test('the first thing with work left is the move; none when nothing says how far', () => {

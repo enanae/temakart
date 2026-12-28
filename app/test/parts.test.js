@@ -45,6 +45,13 @@ test('where nothing is counted, the boxes only say which items they hold', () =>
   assert.match(html, />1–10</);
 });
 
+test('many boxes that would only say a range are one menu, with every ten still a choice', () => {
+  const html = partStripHtml({ unit: 'answer', verb: '', states: states(0, 142), at: 2 });
+  assert.equal((html.match(/<option/g) ?? []).length, 15);
+  assert.match(html, /<option value="2" selected>21 to 30</);
+  assert.doesNotMatch(html, /partBox"/);
+});
+
 test('a short list has no boxes and no Next', () => {
   const view = { unit: 'answer', verb: 'checked', states: states(1, 4), at: 0 };
   assert.equal(words(partStripHtml(view)), '4 answers · 1 of 4 checked');

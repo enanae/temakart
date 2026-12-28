@@ -4,7 +4,7 @@
 import { closeSheet } from './sheets.js';
 import { analysisTexts } from '../core/analysis.js';
 import { definitionOf, writesDefinitions } from '../core/themeTexts.js';
-import { pickWritingThing } from './reportWriting.js';
+import { openForWriting } from './reportWriting.js';
 
 export function goToWrite(ws, categoryId) {
   const { steps } = ws.routeNav;
@@ -14,11 +14,11 @@ export function goToWrite(ws, categoryId) {
   ws.reportCheck = null;
   closeSheet();
   if (defining >= 0) {
-    ws.defineFocus = categoryId;
+    ws.themeInWork = categoryId;
     ws.focusNext(`definition-${categoryId}`);
     ws.routeNav.open(defining, ws);
     return;
   }
   ws.routeNav.open(steps.findIndex((step) => step.tool === 'report'), ws);
-  pickWritingThing(ws, categoryId, ws.container);
+  openForWriting(ws, categoryId, ws.container);
 }

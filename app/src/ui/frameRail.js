@@ -449,6 +449,14 @@ export function markRailThings(container, ws) {
   if (ws.routeNav.step?.tool === 'report') markStepRule(container, ws, ws.routeNav.step); // its count follows the writing
 }
 
+// After writing in a step: its count, and what Next says about it, follow at
+// once ("0 of 10 themes defined" stood there after the first was defined).
+export function markWritten(container, ws) {
+  if (!container) return;
+  markRailThings(container, ws);
+  markNext(container, ws);
+}
+
 // Plan 4, week 2 (19 users, week 1: a skipped step showed only as a missing
 // tick, 11 of 19; teachers asked for skipped steps flagged). A step before
 // the open one or the last with work, whose own measure is not at its end,

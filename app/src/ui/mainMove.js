@@ -39,6 +39,8 @@ export const MAIN_MOVES = [
   '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
   // The step's own things in the list of steps: the one that needs you first.
   '.railThing[data-next]',
+  // The same in the steps that list their themes beside the work.
+  '.themeColumn [data-next]',
   // Two coders (design round 43): code the sample, then compare.
   '#drawSample.go', '#codeSample.go', '#compareFirst',
   // De-identify: the first word not decided yet.

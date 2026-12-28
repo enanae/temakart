@@ -132,9 +132,9 @@ export function wireCodeAnswers(body, ws) {
 
 // ---- Names and definitions: the answers behind the name being written ----
 
-function themeAnswersHtml(ws, category) {
+export function themeAnswersHtml(ws, category) {
   const codes = ws.project.categories.allCodes(category).filter((code) => ws.project.codes.answersWith(code).length);
-  return `<h3 id="themeAnswersTitle">${hlName(category)}</h3>
+  return `<h3>Its answers</h3>
     <div class="focusAnswers" data-own>${codes.map((code) => {
     const count = ws.project.codes.answersWith(code).length;
     const all = Boolean(ws.codesShownWhole?.has(code));
@@ -143,40 +143,21 @@ function themeAnswersHtml(ws, category) {
   }).join('') || ws.project.words('<p class="small">No answer has its codes yet.</p>')}</div>`;
 }
 
-const themeDefined = (ws, categories) => categories.find((c) => c.id === ws.defineFocus) ?? categories[0];
-
-export function withThemeAnswers(ws, categories, listHtml) {
-  return `<div class="defineSplit">${listHtml}
-    <section class="focusView themeAnswers" id="themeAnswers" aria-labelledby="themeAnswersTitle">${themeAnswersHtml(ws, themeDefined(ws, categories))}</section></div>`;
-}
-
-// The answers follow the row being written in; only this panel is drawn
-// again, so the field keeps its focus and its text.
-export function wireThemeAnswers(body, ws) {
+// Only this panel is drawn again when a code's answers are all shown, so what
+// is being typed beside it keeps its focus.
+export function wireThemeAnswers(body, ws, category) {
   const panel = $('#themeAnswers', body);
   if (!panel) return;
-  const rows = $$('.defineRow', body);
-  const mark = () => {
-    const open = themeDefined(ws, ws.project.categories.ordered());
-    for (const row of rows) row.classList.toggle('here', row.dataset.define === open.id);
-  };
-  mark();
   panel.addEventListener('click', (event) => {
     const button = event.target.closest('[data-quote-answer]');
-    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, themeDefined(ws, ws.project.categories.ordered()), button.dataset.focus);
+    if (button) ws.quoteAnswer(button.dataset.quoteAnswer, button.dataset.quoteCode, category, button.dataset.focus);
     const whole = event.target.closest('[data-code-whole]')?.dataset.codeWhole;
     if (whole) showWhole(whole);
   });
   function showWhole(code) {
     const shown = (ws.codesShownWhole ??= new Set());
     if (!shown.delete(code)) shown.add(code);
-    panel.innerHTML = themeAnswersHtml(ws, themeDefined(ws, ws.project.categories.ordered()));
+    panel.innerHTML = themeAnswersHtml(ws, category);
     $$('[data-code-whole]', panel).find((button) => button.dataset.codeWhole === code)?.focus();
   }
-  for (const row of rows) row.addEventListener('focusin', () => {
-    if (row.classList.contains('here')) return;
-    ws.defineFocus = row.dataset.define;
-    panel.innerHTML = themeAnswersHtml(ws, ws.project.categories.byId(ws.defineFocus));
-    mark();
-  });
 }

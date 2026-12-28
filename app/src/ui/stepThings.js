@@ -1,9 +1,10 @@
 // Guidelines round of 8 Dec 2026 (double diamond, round 2 lock, direction 1;
 // ecological interface design: the structure of the work in view). The
 // current step in the list of steps lists the things the step works on,
-// such as its themes, each with how far it is, the one that needs you most
+// such as its clusters, each with how far it is, the one that needs you most
 // first. The first one with work left is the step's main move; pressing any
-// one takes you to it. A step with no things of its own shows none.
+// one takes you to it. A step with no things of its own shows none. The steps
+// that work on themes list them beside the work instead (themeColumn.js).
 //
 // A thing's name is the person's own (codes, categories, themes, students),
 // so the word count leaves it out (data-own), unless own is false.
@@ -13,31 +14,13 @@
 // end shows how far it is with the step's own ring, beside at most one
 // number in the unit its step's screen uses; nothing is said in words
 // ("Not started") that the ring already shows.
-import { isDescribed } from '../core/themeTexts.js';
+import { placesAccounts } from '../core/accounts.js';
 import { $, esc } from './dom.js';
 import { ringSvg } from './stepProgress.js';
-import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
+import { accountThings, pickAccount } from './coding/accountsBoard.js';
 import { flagThings, pickFlagThing } from './coding/flaggedTab.js';
 import { clusterThings, pickCluster } from './computerTools/groupsPart.js';
-import { hlName } from './highlight.js';
 
-// Defining and naming (the Grouping step's Names and definitions view):
-// each theme, those not defined yet first. A mark says defined or not
-// (design-guidelines rule 0: show, don't tell). Pressing one puts the
-// cursor in its definition.
-function defineThings(ws) {
-  if (ws.categoryView !== 'define') return [];
-  return ws.project.categories.ordered().map((c) => {
-    const done = isDescribed(ws.project.method, c);
-    return { id: c.id, nameHtml: hlName(c), count: '', spoken: done ? 'written' : 'not written yet', share: [done ? 1 : 0, 1], colour: c.colour, left: done ? 0 : 1, current: false };
-  }).sort((a, b) => b.left - a.left);
-}
-
-function pickDefine(ws, id, container) {
-  const field = container.querySelector(`[data-definition="${CSS.escape(id)}"], [data-diff="${CSS.escape(id)}"]`);
-  field?.scrollIntoView({ block: 'nearest' });
-  field?.focus({ preventScroll: true });
-}
 // Design round A4 (Lane A, 9 Dec): in Mayring's inductive kind, once the
 // first sample is coded, the step that holds the selection criterion lists
 // it as the one thing to revise, so the step list shows the method's own
@@ -52,7 +35,6 @@ function pickSelection(ws, id, container) {
   field?.scrollIntoView({ block: 'nearest' });
   field?.focus({ preventScroll: true });
 }
-import { writingThings, pickWritingThing } from './reportWriting.js';
 import { changeThings, pickChange } from './coding/changeBar.js';
 import { recodedThings, pickRecoded } from './coding/matrixTab.js';
 import { compareThings, pickVariable } from './coding/compareTab.js';
@@ -60,11 +42,9 @@ import { compareThings, pickVariable } from './coding/compareTab.js';
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
 const KINDS = {
-  review: { label: 'Themes', things: reviewThings, pick: pickReviewThing },
+  review: { label: 'Themes', things: (ws) => (placesAccounts(ws.project.method) ? accountThings(ws) : []), pick: pickAccount },
   challenge: { label: 'Patterns and codes to check', things: flagThings, pick: pickFlagThing },
   patterns: { label: 'Clusters', things: clusterThings, pick: pickCluster },
-  categories: { label: 'Names and definitions', things: defineThings, pick: pickDefine },
-  report: { label: 'Analyses', things: writingThings, pick: pickWritingThing },
   code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
   words: { label: 'To look at again', things: changeThings, pick: pickChange }, // story B1: a search term changed
   matrix: { label: 'To look at again', things: recodedThings, pick: pickRecoded }, // story B1: cells charted before a recode

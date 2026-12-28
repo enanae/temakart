@@ -21,7 +21,9 @@ import { hasLatentThemes } from './coding/categoryViews.js';
 import { productName, quotesByCategory, categoriesOfQuote, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
-import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml } from './reportWriting.js';
+import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml, writingColumnHtml } from './reportWriting.js';
+import { besideThemes, hasRoomForColumn } from './themeColumn.js';
+import { codesFoldHtml } from './coding/codesFold.js';
 import { wordsHtml } from './reportMain.js';
 import { matrixHtml, wireMatrix } from './matrixView.js';
 import { extrasHtml } from './reportProducts.js';
@@ -125,6 +127,7 @@ function productHtml(ws, context) {
   const first = extrasHtml(ws, lead, context);
   const main = mainOf(ws.project);
   const written = findingsHtml(ws);
+  const latent = latentPlaceHtml(ws);
   // Expert review Q10: the tables first, then agreement; the step that
   // counts by group keeps the group tables; quotes are optional.
   if (main === MAIN.TABLES) {
@@ -133,10 +136,12 @@ function productHtml(ws, context) {
       ${groupStep ? `<p class="small">Tables by group and the tests are in ${groupStep.number ? `step ${groupStep.number}, ` : ''}${esc(groupStep.label)}.</p>` : ''}
       <details class="quotesOptional"${ws.quotesOpen ? ' open' : ''}><summary class="btn small show">Quotes (optional)</summary>${groupsHtml(ws)}</details>`;
   }
-  if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
+  if (main === MAIN.WORDS) return `${latent}${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  if (main === MAIN.MATRIX) return `${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
-  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+  // One text open, chosen in the column of names: it comes first (backlog 7.8).
+  if (writesHere(ws) && oneAtATime(ws) && hasRoomForColumn()) return `${written}${groups}${latent}${first}${extras}`;
+  if (main === MAIN.MATRIX) return `${latent}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  return lead.length || latent || written ? `${latent}${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
 // Design round 55, part 2: the kind's own result, written with the same
 // tool as each category's analysis (storyline, each theory's surprises,
@@ -145,7 +150,7 @@ function findingsHtml(ws) {
   const focus = writingFocusId(ws);
   const rows = findingHolders(ws).filter(({ holder }) => oneAtATime(ws) && holder.id !== focus);
   const open = findingHolders(ws).filter(({ holder }) => !oneAtATime(ws) || holder.id === focus);
-  return `${latentPlaceHtml(ws)}${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
+  return `${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.themeInWork === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
     <h4 id="finding-${i}">${esc(ws.project.deid.shown(holder.name, null))}</h4>
     ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('')}`;
 }
@@ -210,14 +215,18 @@ function groupsHtml(ws) {
   const short = (g) => writes && oneAtATime(ws) && g.category.id !== focus;
   const nameOf = ({ category, number }) => hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`);
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
-  function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
+  function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.themeInWork === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `${project.words('codes')}: <span data-own>${codes.map(esc).join(', ')}</span>` : esc(heldBelow(project, category)) || project.words('no codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    ${factsHtml(category, codes)}
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
+  function factsHtml(category, codes) {
+    const facts = [project.countsShown() ? studentsOutOf(studentsIn(project, category, personOf), base) : '', codes.length ? '' : esc(heldBelow(project, category)) || project.words('No codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean);
+    return `<div class="themeFacts">${codesFoldHtml(ws, codes)}${facts.length ? `<p class="small">${facts.join(' · ')}</p>` : ''}</div>`;
+  }
   const rest = loose.length ? project.words`<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">${placesAccounts(project.method) ? `The student’s account is not placed in one of your ${esc(called)}.` : `Their answers have no code that is in one of your ${esc(called)}.`}</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
-  return `${writes ? showAllHtml(ws) : ''}${blocks}${rest}`;
+  return `${blocks}${rest}`;
 }
 
 // Design round 28 (round 11, problem 3): quotes are chosen here, under
@@ -289,6 +298,13 @@ function placesHtml(text) {
 // panel, in the step's whole width.
 const matrixFirst = (ws) => mainOf(ws.project) === MAIN.MATRIX;
 
+const productHeadHtml = (ws, switches) => `<div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${switches}</div>`;
+
+// The names, the text being written and its evidence, side by side. What the
+// project still lacks comes after the text (backlog 7.8).
+const withWritingSide = (ws, textHtml) => besideThemes(writingColumnHtml(ws), `<div class="report2">${textHtml}
+      <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`);
+
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
   const context = contextOf(ws);
@@ -296,14 +312,11 @@ export function renderReportStep(body, ws) {
     <h2 class="toolHead">${esc(label)}</h2>
     ${matrixFirst(ws) ? matrixHtml(ws, context) : ''}
     ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
-    : condensing(ws) ? `<div class="report2">
-      <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
-      <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
-    : writesHere(ws) ? `<div class="report2">
-      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>
-      <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
+    : condensing(ws) ? `<div class="productHead">${showAllHtml(ws)}</div>${withWritingSide(ws, `<section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>`)}`
+    : writesHere(ws) ? `${productHeadHtml(ws, `${countsSwitchHtml(ws)}${showAllHtml(ws)}`)}
+      ${withWritingSide(ws, `<section class="reportProduct" aria-labelledby="productTitle">${productHtml(ws, context)}${reportStateHtml(ws)}</section>`)}
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text${ws.project.method?.id === 'ta' ? ' (Braun and Clarke 2006: extracts embedded in an analytic narrative)' : ''}. The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle">${productHeadHtml(ws, mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws))}${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
 </div>`);
   wireReport(body, ws);
   wireMatrix(body, ws, context, (make) => withUncheckedCovered(ws, make));

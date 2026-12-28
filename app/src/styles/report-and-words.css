@@ -448,6 +448,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    for dots; light blue = the box that is open. */
 .partStrip{display:grid;gap:6px}
 .partLine{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.partMenu{display:inline-flex;align-items:center;gap:6px}.partMenu select{width:auto}
 .partBoxes{display:flex;flex-wrap:wrap;gap:4px}
 .partBox{display:grid;grid-template-columns:repeat(5,5px);gap:3px;place-content:center;min-width:44px;min-height:26px;padding:4px 6px;border:1px solid var(--pencil);border-radius:var(--r-s);background:var(--paper);color:var(--ink);cursor:pointer}
 .partBox:hover{background:var(--hover)}

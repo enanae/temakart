@@ -52,7 +52,7 @@ test('round 59 part 2: kinds that build across questions say so beside reading o
   const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /const choosing = parts && \(!inList \|\| condenses\(ws\)\)/, 'no sentence choosing in the list of short answers, except where meaning units are condensed (week 5)');
   assert.match(src, /are built across all \$\{n\} questions/);
-  for (const f of ['reviewTab.js', 'categoriesTab.js']) assert.match(readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8'), /categoryQuestions/, f);
+  for (const f of ['reviewTab.js', 'defineView.js']) assert.match(readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8'), /categoryQuestions/, f);
 });
 
 test('round 59 part 3: theme and category counts say their base (k of n students)', () => {

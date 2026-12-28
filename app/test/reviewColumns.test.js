@@ -16,28 +16,28 @@ test('no theme dropdown, Next theme or Move dropdown in Reviewing themes', async
   assert.equal($('#reviewNext'), null);
 });
 
-test('the themes that need you most come first, finished ones last', () => {
-  const themes = [{ id: 'a', codes: ['x'] }, { id: 'b', codes: ['y'] }, { id: 'c', codes: ['z'] }];
+test('the themes keep the order they have in every other step', () => {
+  const themes = [{ id: 'a', name: 'A', codes: ['x'] }, { id: 'b', name: 'B', codes: ['y'] }, { id: 'c', name: 'C', codes: ['z'] }];
   const coded = { 1: ['x'], 2: ['x'], 3: ['y'], 4: ['y'], 5: ['z'] };
   const ws = {
     order: [0, 1, 2, 3, 4],
     answers: [1, 2, 3, 4, 5].map((id) => ({ id })),
     project: {
+      countsShown: () => false,
       checkedIn: (id) => new Set(({ a: [1, 2], b: [3] })[id] ?? []),
       codes: { codesOf: (id) => coded[id] ?? [] },
       categories: { top: themes, allCodes: (c) => c.codes },
     },
   };
-  assert.deepEqual(reviewThings(ws).map((t) => [t.id, t.checked, t.total]), [['c', 0, 1], ['b', 1, 2], ['a', 2, 2]]);
+  assert.deepEqual(reviewThings(ws).map((t) => [t.id, t.checked, t.total]), [['a', 2, 2], ['b', 1, 2], ['c', 0, 1]]);
 });
 
-// Round 19 (9 Dec): on a full project every column open was 350 words and
-// 24 presses in view. One theme is checked at a time (Braun and Clarke,
-// level 1); the others keep name and counts and stay places to move to.
-test('every theme is a tile in view; only the theme in focus lists its answers', async () => {
-  const { $$ } = await reviewing();
-  const tiles = $$('#tabBody [data-open-col]');
-  assert.deepEqual(tiles.map((b) => b.textContent.replace(/\d/g, '').trim()), ['Arbeid', 'Lag']);
-  assert.deepEqual(tiles.map((b) => b.getAttribute('aria-pressed')), ['true', 'false'], 'one theme in focus');
-  assert.equal($$('#tabBody [data-memo-theme]').length, 0, 'no memo button per theme');
+// Backlog 7.8 (28 Dec): with ten themes the same names stood up to three
+// times on one screen, and the answers began under the window's edge.
+test('one theme is open; every theme is named once in the column beside its answers', async () => {
+  const { $, $$ } = await reviewing();
+  const names = $$('#tabBody [data-theme-in]');
+  assert.deepEqual(names.map((b) => b.querySelector('.columnName').textContent), ['Arbeid', 'Lag']);
+  assert.deepEqual(names.map((b) => b.getAttribute('aria-pressed')), ['true', 'false']);
+  assert.equal($('.railThings'), null, 'no second list of the themes under the step');
 });

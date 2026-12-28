@@ -15,7 +15,10 @@ export const FAR = 0.5;
 // when left with nothing done (an empty codebook, no reliability run). It
 // now says that, plainly. tool: the step's tool.
 export function emptyWords(tool, project) {
-  return tool === 'codeCards' ? project.words`No codes in the ${codebookName(project.method)} yet.` : 'Nothing done on this step yet.';
+  if (tool === 'codeCards') return project.words`No codes in the ${codebookName(project.method)} yet.`;
+  // Reading answers here leaves no trace, so "nothing done" would be untrue.
+  if (tool === 'reviewThemes') return 'No central idea or memo written on this step yet.';
+  return 'Nothing done on this step yet.';
 }
 
 // The sentence, or '' when the step is near enough or has no count.
