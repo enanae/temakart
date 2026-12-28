@@ -39,7 +39,9 @@ export function wireRows(body, ws, ticks, { ticked, pressed }) {
     };
     // A browser scrolls to a box ticked by its label, away from the words
     // read in a tall answer, so the label's press is done here.
+    row.onmousedown = (event) => { if (event.shiftKey) event.preventDefault(); }; // else the browser selects the text between two presses
     row.onclick = (event) => {
+      ticks.withShift = event.shiftKey; // other lists tick a run then; here the count says that one press ticks one answer
       if (event.target === box || event.target.closest('button')) return;
       event.preventDefault();
       if (selecting()) return;

@@ -59,6 +59,7 @@ import { WorkspaceCoders } from './workspace/coders.js';
 import { WorkspaceMemosSimilar } from './workspace/memosSimilar.js';
 import { WorkspaceCategories } from './workspace/categories.js';
 import { WorkspaceNegativeCases } from './workspace/negativeCases.js';
+import { WorkspaceSplitting } from './workspace/splitting.js';
 import { WorkspaceUndo } from './workspace/undo.js';
 
 const TABS = [
@@ -209,6 +210,7 @@ export class CodingWorkspace {
 
   // Called by main.js once useFound has found them.
   showFound() {
+    if (this.tab === 'codebook') this.followUnder?.(); // the list under a code can be ordered now
     if (this.tab !== 'code' || !this.similarVisible || !this.similarReady()) return;
     this.renderKeepingTyped();
     this.say('Similar answers ready.');
@@ -543,7 +545,7 @@ export class CodingWorkspace {
 }
 
 // The methods kept in ui/coding/workspace/, one file per area of work.
-for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceMemosSimilar, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceUndo]) {
+for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceMemosSimilar, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceSplitting, WorkspaceUndo]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(CodingWorkspace.prototype, methods);
 }

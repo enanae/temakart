@@ -650,7 +650,7 @@ Show as a map	software: standard control word (Apple HIG, Microsoft Windows app 
 Show as a table	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show every use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
-Show from now on	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show for every answer	plain: keeps the similar answers shown on the next answers too; “from now on” was not understood (28 Dec 2026)
 Show the answers as	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
 Show the words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
@@ -1962,3 +1962,8 @@ Add to …	plain: with the number of answers that get the second code and keep t
 Comparing sentences…%	software: progress shown in the button that was pressed (GitHub, Gmail: “Sending…”); compare is the everyday word for what the similarity does (28 Dec 2026)
 Sentence … of … pressed: …	plain: read-aloud line when a sentence is pressed with the arrow keys; as “Sentence 2 of 5 chosen” in the answer being coded
 Press a dot to see which	plain: tells what a press on the map shows, under the map (28 Dec 2026)
+Since “…” was split	software: Split code (ATLAS.ti); as “Since “…” was made” in the list To look at again (28 Dec 2026)
+Go through the … answers	field: going through the answers again after the codes change (Mayring 2014; Gale et al. 2013)
+Go through the … left	field: going through the answers again after the codes change (Mayring 2014; Gale et al. 2013)
+Remove “…” from the … with a new code	software: Uncode (NVivo), Remove code (ATLAS.ti); says from which answers (28 Dec 2026)
+Look at … again	field: going back to earlier answers after a new code (Glaser and Strauss 1967); as “Look at … answers again”

@@ -18,11 +18,19 @@ import { sameName } from './names.js';
 // material is coded again from the beginning).
 // The label of the change that lists the answers after a revision (core/revision.js).
 export const REVISION = 'the revision';
-export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial', PATTERN: 'pattern', TERM: 'term' });
+export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial', PATTERN: 'pattern', TERM: 'term', SPLIT: 'split' });
 // What a person decided about one reopened answer.
 export const DECISION = Object.freeze({ FITS: 'fits', NOT: 'not this', CODED: 'coded', READ: 'read again' });
 
+// An answer gone through after a split, moved on from without a decision of
+// its own: kept beside the project's place, not its content, so that Undo
+// brings back work and never a move (workspace/undo.js).
+export const goneThroughKey = (changeId, answerId) => `${changeId}|${answerId}`;
+
 const idOf = (what, label, at) => `${what}:${label.toLocaleLowerCase('nb')}:${at}`;
+
+// Whether a change's label is this code: a code made, or one split.
+const isAbout = (change, code) => (!change.what || change.what === CHANGE.SPLIT) && sameName(change.label, code);
 
 export class ChangeBook {
   // made: [{ id, at, label, ids: [answer ids], decided: { answerId: decision } }]
@@ -69,25 +77,27 @@ export class ChangeBook {
   }
 
   leave(changeId, reason, at = Date.now()) { this.left[changeId] = { at, reason: reason.trim() }; }
+  takeUp(changeId) { delete this.left[changeId]; }
   isLeft(changeId) { return changeId in this.left; }
 
-  rename(label, name) { for (const c of this.made) if (!c.what && sameName(c.label, label)) c.label = name; }
-  forget(label) { this.made = this.made.filter((c) => c.what || !sameName(c.label, label)); }
+  rename(label, name) { for (const c of this.made) if (isAbout(c, label)) c.label = name; }
+  forget(label) { this.made = this.made.filter((c) => !isAbout(c, label)); }
 
   toJSON() { return { made: this.made, left: this.left }; }
 }
 
 // Every change with answers still to look at, newest first:
 // [{ id, what, label, at, ids (still open), all (how many it reopened),
-//   required }]. required: the kind's rule (counted, and the methods
+//   listed (every id it reopened), required }]. A split is counted in every
+// kind: the person asked for the list. required: the kind's rule (counted, and the methods
 // draft says how many were looked at) or offered (a reading list).
 export function openChanges(project, required = true) {
   const out = [];
   for (const change of project.changes.made) {
     if (project.changes.isLeft(change.id)) continue;
     if (!change.what && !project.findCode(change.label)) continue;
-    const ids = project.changes.openIds(change);
-    if (ids.length) out.push({ id: change.id, what: change.what ?? CHANGE.NEW, label: change.what ? change.label : project.findCode(change.label), at: change.at, ids, all: change.ids.length, required });
+    const ids = project.changes.openIds(change).filter((id) => !project.goneThrough?.has(goneThroughKey(change.id, id)));
+    if (ids.length) out.push({ id: change.id, listed: change.ids, what: change.what ?? CHANGE.NEW, label: change.what ? change.label : project.findCode(change.label), at: change.at, ids, all: change.ids.length, required: required || change.what === CHANGE.SPLIT });
   }
   for (const code of project.codeNames()) {
     const at = project.codeCards.lastChange(code);
@@ -107,5 +117,6 @@ export function changeName({ what, label }) {
   if (what === CHANGE.TRIAL) return label === REVISION ? 'Revision' : 'The first sample, coded again';
   if (what === CHANGE.PATTERN) return `Since the rerun of “${label}”`;
   if (what === CHANGE.TERM) return label ? `Since the search term “${label}” changed` : 'Since a search term changed';
+  if (what === CHANGE.SPLIT) return `Since “${label}” was split`;
   return what === CHANGE.NEW ? `Since “${label}” was made` : `Since “${label}” changed`;
 }

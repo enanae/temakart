@@ -7,6 +7,7 @@
 // left; where it is the analyst's judgement, it shows no count.
 import { $, $$, esc } from '../dom.js';
 import { CHANGE, DECISION, changeName } from '../../core/changes.js';
+import { splitBarHtml, wireSplitBar } from './splitPass.js';
 
 export const CHANGE_SCOPE = 'change:';
 
@@ -16,6 +17,12 @@ export const changeOf = (ws, id) => ws.project.openChanges().find((c) => c.id ==
 export function readingChange(ws) {
   const scope = ws.project.codingPattern;
   return typeof scope === 'string' && scope.startsWith(CHANGE_SCOPE) ? changeOf(ws, scope.slice(CHANGE_SCOPE.length)) : null;
+}
+
+// The same, when it is the answers of a code that was split (splitPass.js).
+export function readingSplit(ws) {
+  const change = readingChange(ws);
+  return change?.what === CHANGE.SPLIT ? change : null;
 }
 
 export function changeThings(ws) {
@@ -36,9 +43,19 @@ export function pickChange(ws, id) {
   if (change) ws.readChange(change);
 }
 
+// Leave the rest, and the reason it asks for.
+function leavingHtml(ws, change) {
+  const open = ws.leavingChange === change.id;
+  return {
+    leave: `<button class="btn small" data-change-leave data-focus="changeLeave" aria-expanded="${open}">Leave the rest…</button>`,
+    form: open ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel data-focus="changeLeave">Cancel</button></div></form>` : '',
+  };
+}
+
 // The bar on an answer that a change reopened, while that change is read.
 export function changeHtml(ws, answerId) {
   const change = readingChange(ws);
+  if (change?.what === CHANGE.SPLIT) return splitBarHtml(ws, change, answerId, leavingHtml(ws, change));
   if (!change || !change.ids.includes(answerId)) return '';
   const left = change.required ? ` · ${change.ids.length} to look at` : '';
   const coded = ws.project.codes.codesOf(answerId).length > 0;
@@ -60,16 +77,15 @@ export function changeHtml(ws, answerId) {
   // Read, so its bar is only the question: answer, codes and question fit
   // one laptop window.
   const heading = change.what === CHANGE.TRIAL ? '' : `<p class="small" id="changeAsk"><b>${esc(changeName(change))}</b>${left}</p>`;
-  const leaving = ws.leavingChange === change.id
-    ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel data-focus="changeLeave">Cancel</button></div></form>`
-    : '';
+  const { leave, form } = leavingHtml(ws, change);
   return `<div class="changeBar" role="group" aria-labelledby="changeAsk">${heading}
-    <div class="changeActs"><span class="small"${heading ? '' : ' id="changeAsk"'}>${ask}</span>${fits}${not}<button class="btn small" data-change-leave data-focus="changeLeave" aria-expanded="${!!leaving}">Leave the rest…</button></div>${leaving}</div>`;
+    <div class="changeActs"><span class="small"${heading ? '' : ' id="changeAsk"'}>${ask}</span>${fits}${not}${leave}</div>${form}</div>`;
 }
 
 export function wireChange(body, ws) {
   const change = readingChange(ws);
   if (!change) return;
+  if (change.what === CHANGE.SPLIT) wireSplitBar(body, ws, change);
   for (const button of $$('[data-change-decide]', body)) button.onclick = () => {
     const answerId = ws.answer(ws.current).id;
     ws.project.decideChange(change, answerId, button.dataset.changeDecide, ws.studentName(ws.current).toLowerCase());
@@ -91,6 +107,7 @@ export function wireChange(body, ws) {
     ws.project.codingPattern = null;
     ws.focusNext('codeField');
     ws.say('Left the rest of the list.');
+    if (change.what === CHANGE.SPLIT) ws.backToSplitCode(change.label);
     ws.changed();
   };
 }

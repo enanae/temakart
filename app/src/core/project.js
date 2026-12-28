@@ -26,6 +26,7 @@ import { QuoteBook } from './quotes.js';
 import { FrameworkMatrix } from './frameworkMatrix.js';
 import { FindingBook } from './findings.js';
 import { ChangeBook } from './changes.js';
+import { CodeSplits } from './codeSplits.js';
 import { computerSettingsOf } from './computerTools.js';
 import { corpusSettingsOf } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
@@ -37,6 +38,7 @@ import { ProjectExplanations } from './project/explanations.js';
 import { ProjectReview } from './project/review.js';
 import { ProjectCodebook } from './project/codebook.js';
 import { ProjectCoding } from './project/coding.js';
+import { ProjectSplitting } from './project/splitting.js';
 import { wordsFor, codeNoun } from './methodWords.js';
 import { themeReviewsFrom } from './themeReviews.js';
 export { HELP, HELP_NAMES, ROUTES_VERSION } from './project/shared.js';
@@ -51,7 +53,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [] } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -171,6 +173,8 @@ export class Project {
     this.laterAnswers = new Set(laterAnswers);
     this.onLaterCoding = () => false; // set by the workspace, never saved
     this.comparedCodes = Boolean(comparedCodes); // the answers were read code by code, since the last coding round began
+    this.splits = new CodeSplits(splits); // the codes split from another one
+    this.goneThrough = new Set(goneThrough); // the answers gone through after a split (changes.js, goneThroughKey)
     this.leftAtStop = leftAtStop; // what the last step with work still had left, for the project card
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
@@ -334,6 +338,8 @@ export class Project {
       laterAnswers: [...this.laterAnswers],
       leftAtStop: this.leftAtStop,
       comparedCodes: this.comparedCodes,
+      splits: this.splits.toJSON(),
+      goneThrough: [...this.goneThrough],
       currentAnswer: this.currentAnswer,
       readingWays: this.readingWays.toJSON(),
       questionWordings: this.questionWordings,
@@ -346,7 +352,7 @@ export class Project {
 }
 
 // The methods kept in core/project/, one file per area of work.
-for (const part of [ProjectWords, ProjectTheory, ProjectExplanations, ProjectReview, ProjectCodebook, ProjectCoding]) {
+for (const part of [ProjectWords, ProjectTheory, ProjectExplanations, ProjectReview, ProjectCodebook, ProjectCoding, ProjectSplitting]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(Project.prototype, methods);
 }

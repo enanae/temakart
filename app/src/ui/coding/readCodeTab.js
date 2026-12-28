@@ -6,7 +6,7 @@
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { changeHtml, wireChange, CHANGE_SCOPE } from './changeBar.js';
+import { changeHtml, wireChange, readingSplit, CHANGE_SCOPE } from './changeBar.js';
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { keepAnswer } from '../keepDraft.js';
@@ -19,9 +19,6 @@ import { answerSource } from '../../map/mapSources.js';
 import { partsDecorator } from './parts.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
-import { bookChangesSinceTest } from '../../core/coders.js';
-import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
-import { atLatestTest } from '../../core/finalTest.js';
 import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
@@ -37,9 +34,11 @@ import { waitsForPart } from './readCode/unitFirst.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows, wireDefinitionsSwitch } from './readCode/form.js';
 import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
+import { changedBookLine } from './readCode/changedBook.js';
 import { wireDuplicates } from './possibleDuplicates.js';
 import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { compareHere, compareButton } from './answersUnderCode.js';
+import { splitKey } from './splitPass.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
@@ -169,28 +168,6 @@ function sidePanel(ws) {
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="${searching ? 'searchOpen' : `side-${view}`}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
 }
 
-// Design round 54 (expert review Q4): on a coding step after the agreement
-// test, a codebook changed since the test says so beside the work, in
-// counts, with the way back to the test. Before the test, or on a step of
-// the loop that revises the codebook, changes are expected and nothing shows.
-// Nor where the method does not report agreement: Fereday and Muir-Cochrane
-// (2006) add codes from the data after their test, with no new one.
-function afterTest(ws) {
-  const nav = ws.routeNav;
-  const test = nav?.steps?.findIndex((s) => s.home?.tab === 'coders') ?? -1;
-  return test >= 0 && nav.current > test;
-}
-
-function changedBookLine(ws) {
-  if (!afterTest(ws) || agreementRule(ws.project.method).use !== AGREEMENT.ON) return '';
-  const c = bookChangesSinceTest(atLatestTest(ws.project));
-  if (!c || !c.total) return '';
-  const parts = [c.added && plural(c.added, 'code') + ' added', c.removed && plural(c.removed, 'code') + ' removed', c.moved && plural(c.moved, 'code') + ' moved to another variable', c.defined && `${plural(c.defined, 'definition')} or ${c.defined === 1 ? 'rule' : 'rules'} changed`].filter(Boolean);
-  return `<div class="changedBook" role="status"><p class="small"><b>Codebook changed since the agreement test:</b> ${parts.join(', ')}.</p>
-    <p data-help="Codebook changed since the agreement test">The agreement scores describe the codebook as it was tested. Changed codes or definitions need a new test before they are applied to all answers (Krippendorff 2019; Neuendorf 2017).</p>
-    <button class="btn small go" id="toTest" data-focus="toTest">Test again</button></div>`;
-}
-
 // Round 16 re-walk (8 Dec): machine-assisted coding is a second way to do
 // the step's job, so it is a view of the step beside manual coding, in the
 // line above the work where List and Map sit (press in place), not a fourth
@@ -217,6 +194,15 @@ function wireMachineSwitch(ws) {
       ws.render();
     };
   }
+}
+
+// What stands under the answer, the work of the moment first. A split code's
+// answers are gone through by pressing its new codes, so those and Next answer
+// come before the field for writing another one.
+function dockHtml({ form, codesSlot, change, moves, surprise, split }) {
+  if (split) return `${change}${moves}${form}${surprise}${codesSlot}`;
+  if (change) return `${form}${codesSlot}${change}${moves}${surprise}`;
+  return `${form}${moves}${surprise}${codesSlot}`;
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -264,7 +250,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        ${compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${key('D')}</button>`}
+        ${readingSplit(ws) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${key('D')}</button>`}
       </div>
     </div>`;
   const reading = `${answerHead(ws, { inList })}
@@ -309,7 +295,7 @@ export function renderReadCodeTab(body, ws) {
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
     : `<div class="answerRead${readHeight}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${moreLinesHtml}${form}${change ? `${codesSlot}${change}${moves}${surprise}` : `${moves}${surprise}${codesSlot}`}${partUnitsHtml(ws)}
+      <div class="codeDock dockFoot">${moreLinesHtml}${dockHtml({ form, codesSlot, change, moves, surprise, split: Boolean(readingSplit(ws)) })}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${unitCountsHtml(ws)}
       ${keyLine}</div>
@@ -351,7 +337,8 @@ export function renderReadCodeTab(body, ws) {
 function wireList(body, ws, rows) {
   const at = rows.indexOf(ws.current);
   const open = (j) => { if (j === undefined) return; ws.focusNext('codeField'); ws.go(j); };
-  ws.nextInList = () => open(rows[at + 1]);
+  // The answers of a code that was split are spread over the whole file.
+  ws.nextInList = () => { if (readingSplit(ws)) { ws.focusNext('codeField'); ws.goNextInMixedOrder(); } else open(rows[at + 1]); };
   for (const more of $$('[data-whole-list]', body)) {
     more.onclick = () => { ws.wholeList = true; ws.focusNext('codeField'); ws.render(); };
   }
@@ -383,9 +370,11 @@ function wire(body, ws) {
   // keyboard user can press them again; a touch screen keeps its keyboard down.
   // Design round 64: where the kind condenses, the cursor lands in the
   // condensed meaning unit field first, in the method's order.
+  // While a split code's answers are gone through, the next job is pressing
+  // its new codes, and J stays free for the next answer.
   const toCodeField = () => {
     if (!$('#codeField', body) || !matchMedia('(pointer: fine)').matches) return;
-    ws.focusNext(condenses(ws) ? 'condensed-whole' : 'codeField');
+    ws.focusNext(readingSplit(ws) ? 'splitCode-0' : condenses(ws) ? 'condensed-whole' : 'codeField');
   };
   $('#compareCodes', body)?.addEventListener('click', () => ws.compareByCode());
   for (const [id, act] of Object.entries(actions)) if ($(`#${id}`, body)) $(`#${id}`, body).onclick = () => {
@@ -573,7 +562,7 @@ function wire(body, ws) {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
     if (event.key === 'Escape' && $('#besideTitle', body) && !event.target.closest('input, select, textarea')) { event.preventDefault(); closeBeside(ws); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (partKey(event, body, ws)) return;
+    if (partKey(event, body, ws) || splitKey(event, body)) return;
     // Design round 64: M makes the selection a meaning unit (or marks it
     // relevant); N opens the Not relevant reasons.
     const lower = event.key.toLowerCase();
@@ -586,6 +575,7 @@ function wire(body, ws) {
     // so only answers the person saw count as read.
     if (event.repeat) return;
     const button = $(`#${action}`, body);
+    if (!button) return;
     if (!button.disabled) button.focus({ preventScroll: true });
     actions[action]();
   };
