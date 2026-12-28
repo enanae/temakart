@@ -39,7 +39,7 @@
 .answerCard > .quote,.answerCard > .reviewTags{grid-column:1 / -1}
 .answerCard > .reviewActs{grid-area:1 / 2;min-height:36px}
 .answerCard:has([data-borderline]) > .reviewActs{grid-area:2 / 1 / 3 / -1;margin-left:0}
-.answerCard > .quote{grid-row:3}.answerCard > .reviewTags{grid-row:4}
+.answerCard > .quote{grid-row:3}.answerCard > :is(.cutMore,.reviewTags){grid-row:4}.answerCard:has(> .cutMore) > .reviewTags{grid-row:5}
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
@@ -571,3 +571,6 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .wholeDataset .reviewList{list-style:none;padding:0}
 @media (min-width:901px){.wholeSide{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 @media (max-width:900px){.wholeDataset{grid-template-columns:minmax(0,1fr)}}
+/* An answer cut in a list, and the same answer shown in full (ui/cutText.js). */
+.cutMore{justify-self:start;align-self:start;min-height:28px;padding-block:2px}
+:is(.relateQuote,.propAnswer .quote,.reviewCard .quote).inFull{display:block;overflow:visible}

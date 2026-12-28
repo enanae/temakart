@@ -22,7 +22,7 @@ import { selectionHtml, wireSelection } from './selectionRule.js';
 import { researchQuestionHtml, wireResearchQuestion, guidelineDue, guidelineTableHtml, codeAgainHtml, wireGuidelineTable, wireBackToTable, BACK_TO_TABLE } from './guidelineRevision.js';
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
-import { answersHtml } from './codeAnswers.js';
+import { answersHtml, haveBoth } from './codeAnswers.js';
 import { mergeIntoHtml, wireMergeInto } from './mergeInto.js';
 import { answersUnderHtml, inKeptOrder, wireAnswersUnder, whatToLookFor, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
@@ -256,7 +256,9 @@ function mergeOptions(ws, code, chosen) {
 function mergeChosenHtml(ws, code, other) {
   if (!other) return '';
   const [first, second] = codeCounts(ws, [code, other]).map((c) => c.code);
-  return `${showsAnswersUnder(ws) ? `<div class="pairList" data-own>${answersHtml(ws, other, MERGE_SHOWN)}</div>` : ''}
+  const all = ws.answersWithCode(other).length;
+  const howMany = `${all > MERGE_SHOWN ? `${MERGE_SHOWN} of ${plural(all, 'answer')} shown. ` : ''}${haveBoth(ws, code, other)}`;
+  return `${showsAnswersUnder(ws) ? `<p class="small">${howMany}</p><div class="pairList" data-own>${answersHtml(ws, other, MERGE_SHOWN)}</div>` : ''}
     <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('The name that stays')}">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>`;
 }
 

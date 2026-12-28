@@ -10,6 +10,7 @@ import { changeHtml, wireChange, readingSplit, CHANGE_SCOPE } from './changeBar.
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { keepAnswer } from '../keepDraft.js';
+import { BENCH } from '../bench.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
@@ -196,7 +197,7 @@ function wireMachineSwitch(ws) {
   }
 }
 
-// What stands under the answer, the work of the moment first. A split code's
+// What is done with the answer, the work of the moment first. A split code's
 // answers are gone through by pressing its new codes, so those and Next answer
 // come before the field for writing another one.
 function dockHtml({ form, codesSlot, change, moves, surprise, split }) {
@@ -267,7 +268,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>${alsoCodedHtml(ws)}
       </div>`;
-  const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
+  const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? ws.project.words`<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
@@ -283,6 +284,14 @@ export function renderReadCodeTab(body, ws) {
   // question, so it is in the window without scrolling (round 27).
   const surprise = surpriseHtml(ws.project, answer.id);
   const readHeight = condenses(ws) ? ' withUnits' : surprise ? ' withTheories' : '';
+  // The new codes of a split code grow in number. Under the answer they left
+  // two lines of it and pushed the code field out of the window, so there all
+  // that is pressed stands beside the answer (19-user walk, 28 Dec 2026: 16
+  // chose it). In ordinary coding that place is for the similar answers, and
+  // on a narrow window there is no room beside the answer.
+  const split = !inList && Boolean(readingSplit(ws));
+  const beside = split && matchMedia(BENCH).matches;
+  const dock = inList ? '' : dockHtml({ form, codesSlot, change, moves, surprise, split });
   const here = inList
     ? `${reading}
       <div class="codeDock">${form}${codesSlot}${partUnitsHtml(ws)}
@@ -295,7 +304,7 @@ export function renderReadCodeTab(body, ws) {
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
     : `<div class="answerRead${readHeight}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${moreLinesHtml}${dockHtml({ form, codesSlot, change, moves, surprise, split: Boolean(readingSplit(ws)) })}${partUnitsHtml(ws)}
+      <div class="codeDock dockFoot">${moreLinesHtml}${beside ? '' : dock}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${unitCountsHtml(ws)}
       ${keyLine}</div>
@@ -317,6 +326,7 @@ export function renderReadCodeTab(body, ws) {
       ${work}
     </div>
     <div class="side pane" id="side">
+      ${beside ? `<div class="codeDock sideDock">${dock}</div>` : ''}
       ${sideReadHtml(ws)}
       ${changedBookLine(ws)}
       ${similarInRow && searchOpen(ws) ? searchBesideHtml(ws) : similarInRow ? `${besideCode(ws) ? '' : ws.project.words('<h2>Your codes</h2>')}${codesView(ws)}` : sidePanel(ws)}
@@ -445,7 +455,7 @@ function wire(body, ws) {
   };
   field.oninput = () => { $('#codeError', body).textContent = ''; };
   // Esc leaves the field for the answer, so the move keys work again.
-  wireAnswerBox(body);
+  wireAnswerBox(body, ws.current);
   field.onkeydown = (event) => {
     if (scrollAnswerBox(event, body)) return;
     if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
@@ -563,6 +573,7 @@ function wire(body, ws) {
     if (event.key === 'Escape' && $('#besideTitle', body) && !event.target.closest('input, select, textarea')) { event.preventDefault(); closeBeside(ws); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (partKey(event, body, ws) || splitKey(event, body)) return;
+    if ($('.longAnswer', body) && event.target.closest('.answer, .sideDock') && scrollAnswerBox(event, body)) return; // after a move by key the focus is on its button
     // Design round 64: M makes the selection a meaning unit (or marks it
     // relevant); N opens the Not relevant reasons.
     const lower = event.key.toLowerCase();

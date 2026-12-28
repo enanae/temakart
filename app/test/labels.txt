@@ -1106,6 +1106,8 @@ Shared: …	plain: words two answers share (core/sharedWords.js, round 2)
 No words in common	plain: opposite of Shared
 Pattern “…”	field: Nelson 2020 pattern, as in Pattern confirmation (guidelines round 8 Dec, step list things)
 Patterns and codes to check	plain: same as the Pattern or code to check picker (guidelines round 8 Dec, step list things)
+Back to the top of the answer …	software: "Back to top", the standard words for the way back up a long text; shown once its end is in view
+Show fewer lines	plain: opposite of "Show 4 more lines", as Show fewer is of Show all
 Show fewer	plain: opposite of Show all (guidelines round 8 Dec, step list things)
 Ordinal	field: Stevens 1946, levels of measurement; Neuendorf 2017 (design round 51)
 Nominal	field: Stevens 1946, levels of measurement; Neuendorf 2017 (design round 51)

@@ -42,7 +42,7 @@ function codeRows() {
     addEventListener: (type, fn) => { listeners[type] = fn; }, listeners,
   };
 }
-const inside = (list) => ({ querySelectorAll: () => [list] });
+const inside = (list) => ({ querySelectorAll: (selector) => (selector === LONG_LISTS ? [list] : []) });
 
 test('a long list is bounded to the window, keeps its place when drawn again, and fades while more is below', () => {
   laptop();
