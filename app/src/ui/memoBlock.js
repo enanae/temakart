@@ -68,7 +68,7 @@ export function wireMemosInView(root, handlers) {
   }
 }
 
-// handlers: { open(key), cancel(key), draft(key, text), save(key, text, { discussed }) -> error or null }
+// handlers: { open(key), close(key) for Esc where that is not cancel, cancel(key), draft(key, text), save(key, text, { discussed }) -> error or null }
 export function wireMemoBlocks(root, handlers) {
   for (const button of $$('[data-memo-open]', root)) button.onclick = () => handlers.open(button.dataset.memoOpen);
   for (const button of $$('[data-memo-cancel]', root)) button.onclick = () => handlers.cancel(button.dataset.memoCancel);
@@ -78,7 +78,7 @@ export function wireMemoBlocks(root, handlers) {
     if (tick) tick.onchange = () => handlers.draft(area.dataset.memoText, area.value, tick.checked);
     area.onfocus = () => keepWritingAtEnd(area);
     area.onkeydown = (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handlers.cancel(area.dataset.memoText); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); (handlers.close ?? handlers.cancel)(area.dataset.memoText); }
     };
   }
   for (const form of $$('[data-memo-form]', root)) {

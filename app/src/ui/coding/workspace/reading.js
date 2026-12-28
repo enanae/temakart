@@ -1,6 +1,7 @@
 // Which answers to read, and in what order: the first sample, a pattern, a change, a question; Next answer and Most different.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { asksAboutTyped } from '../readCode/typedCode.js';
 import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
@@ -198,7 +199,7 @@ export class WorkspaceReading {
   }
 
   back() {
-    if (this.trail.length) this.go(this.trail.pop(), { remember: false });
+    if (this.trail.length) this.go(this.trail.pop(), { remember: false, keepTyped: true, ahead: [...this.ahead, this.current] });
   }
 
   // The next answer after `from` in the mixed order, unread ones first.
@@ -246,9 +247,14 @@ export class WorkspaceReading {
 
   // The move used last is the filled button (coding screen walk, 2026-12-06).
   goNextInMixedOrder() {
+    if (asksAboutTyped(this, () => this.goNextInMixedOrder())) return;
     this.lastMove = 'mixed';
     const split = readingSplit(this);
     if (split) { this.goNextInSplit(split); return; }
+    // After Back, forward again. Until 28 Dec 2026 a new answer opened, and
+    // the one that was left stayed without its codes (6 of 6 simulated users).
+    const left = this.ahead.at(-1);
+    if (left !== undefined && this.inScope(left)) { this.go(left, { ahead: this.ahead.slice(0, -1) }); return; }
     const i = this.nextInMixedOrder();
     if (i !== null) this.go(i, { way: WAYS.MIXED });
   }
@@ -258,6 +264,7 @@ export class WorkspaceReading {
       this.say(`Next most different: ${waitingWords()}`);
       return;
     }
+    if (asksAboutTyped(this, () => this.goMostDifferent())) return;
     this.lastMove = 'different';
     const i = this.variety.mostDifferent(this.project.codingQuestion === null && this.project.codingPattern === null ? null : (j) => this.inScope(j));
     if (i === null) this.say(this.project.codingPattern === SAMPLE || this.project.codingPattern === RELIABILITY ? 'Every answer in this sample has been read.' : this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');

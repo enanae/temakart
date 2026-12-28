@@ -1,11 +1,13 @@
 // Memos on what is in view; when similar answers show, sealed or open; the spot check.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { $ } from '../../dom.js';
 import { HELP } from '../../../core/project.js';
 import { groupStudents, groupsByStudent } from '../../../core/groups.js';
 import { isOrdinal } from '../../../core/categories.js';
 import { spotCheck } from '../../../core/machineCoding.js';
 import { machineQuestions } from '../machineView.js';
+import { saveReadingMemo } from '../readingMemo.js';
 import { aboutOf, wireMemoBlocks, wireMemosInView } from '../../memoBlock.js';
 import { groupWords } from '../../../core/methods.js';
 import { codeNeighbours } from '../codeSuggestions.js';
@@ -20,6 +22,14 @@ export class WorkspaceMemosSimilar {
         this.memoWriting = this.memoWriting?.key === key ? null : { key, draft: '' };
         this.focusNext(this.memoWriting ? 'memoText' : `memo-${key}`);
         this.render();
+        $('[data-memo-form]', root)?.scrollIntoView({ block: 'nearest' }); // it opened below the window's edge
+      },
+      // Esc closes the field and keeps what is written, as moving on does.
+      close: (key) => {
+        const saved = this.saveMemoWriting();
+        this.focusNext(`memo-${key}`);
+        this.render();
+        if (saved) this.say('Memo saved.');
       },
       cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
       draft: (key, text, discussed = this.memoWriting?.discussed ?? false) => { this.memoWriting = { key, draft: text, discussed }; },
@@ -58,11 +68,35 @@ export class WorkspaceMemosSimilar {
     }
   }
 
-  // A memo written in a field in view and not saved yet is saved when the
-  // step is left, so nothing written is lost.
+  // A memo not saved yet is saved when the step, or the answer it is about,
+  // is left, so nothing written is lost (28 Dec 2026: a memo on an answer was
+  // gone after Next answer; 16 of 19 simulated users want it saved).
   saveMemoDrafts() {
     for (const [key, text] of Object.entries(this.memoDrafts)) if (text.trim()) this.saveMemo(key, text);
     this.memoDrafts = {};
+    this.saveMemoWriting();
+    this.saveReadingMemo();
+  }
+
+  // The memo beside what is read in Familiarisation. Returns whether there was one.
+  saveReadingMemo() {
+    if (!saveReadingMemo(this)) return false;
+    this.memoSaved();
+    return true;
+  }
+
+  memoSaved() {
+    this.changeAbout = { words: 'Memo saved' };
+    this.savedAsChange();
+  }
+
+  // Returns whether there was a memo to save.
+  saveMemoWriting() {
+    const { key, draft = '', discussed } = this.memoWriting ?? {};
+    this.memoWriting = null;
+    if (!draft.trim() || this.saveMemo(key, draft, { discussed })) return false;
+    this.memoSaved();
+    return true;
   }
 
   // What a memo is about: a label for the audit trail and the Memos panel,

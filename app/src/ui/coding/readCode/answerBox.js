@@ -80,30 +80,40 @@ function watch(box, body, mark) {
   fit();
 }
 
-function turnPage(box, direction) {
-  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'; // so the eyes can follow the line they were on
-  box.scrollBy({ top: direction * PAGE * box.clientHeight, behavior });
-}
-
 // How far down the open answer is read. A code draws the screen again, and
 // the answer went back to its top with its last lines hidden once more: the
 // ideas there were read and then not coded (six simulated users, 28 Dec 2026).
-let read = { answer: null, top: 0 };
+// A page turns over some frames; a screen drawn again in that time (the
+// similar answers arrive) goes to where the page was going (`goal`).
+let read = { answer: null, top: 0, goal: null };
+
+function turnPage(box, direction) {
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'; // so the eyes can follow the line they were on
+  const end = box.scrollHeight - box.clientHeight;
+  read.goal = Math.max(0, Math.min(end, box.scrollTop + direction * PAGE * box.clientHeight));
+  box.scrollTo({ top: read.goal, behavior });
+}
+
+function keepPlace(box) {
+  read.top = box.scrollTop;
+  if (read.goal !== null && Math.abs(read.goal - read.top) < 1) read.goal = null;
+}
 
 export function wireAnswerBox(body, answer) {
   const box = $('.answerRead', body);
   if (!box) return;
   const more = $('.moreLines', body);
-  if (read.answer !== answer) read = { answer, top: 0 };
+  if (read.answer !== answer) read = { answer, top: 0, goal: null };
   const mark = () => markCut(box, more);
-  box.addEventListener('scroll', () => { read.top = box.scrollTop; mark(); }, { passive: true });
+  box.addEventListener('scroll', () => { keepPlace(box); mark(); }, { passive: true });
+  box.addEventListener('wheel', () => { read.goal = null; }, { passive: true }); // the reader chose another place
   // The cursor stays in the code field when the button is pressed.
   more.addEventListener('mousedown', (event) => event.preventDefault());
   more.onclick = () => {
     if (linesBelow(box)) turnPage(box, 1);
-    else box.scrollTo({ top: 0 });
+    else { read.goal = null; box.scrollTo({ top: 0 }); }
   };
-  const { top } = read;
+  const top = read.goal ?? read.top;
   watch(box, body, mark);
   if (top) { box.scrollTop = top; mark(); }
 }

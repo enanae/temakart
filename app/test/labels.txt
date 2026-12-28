@@ -1945,7 +1945,7 @@ Search the answers for “…”	software: standard control word (Gmail: "Search
 All …:	plain: which answers the map's dots are, before what each colour means (backlog 13.3)
 No clear match between two sentences	plain: over the similar answers where no two sentences share enough words (backlog 13.2; blind comparison, 27 Dec 2026)
 Compare answers by code	field: constant comparison (Glaser and Strauss 1967; Charmaz 2014: compare data with data within a code)
-Next code	plain: opens the next code of the list; as Next answer beside the answer being coded
+Next code …	plain: opens the next code of the list; as Next answer beside the answer being coded
 Move to another code	field: splitting a code (Saldaña 2021, recoding); software: Move to (Apple HIG)
 The ticked answers	plain: read-aloud name of what the four buttons over the list act on
 Choose a code	plain: first line of the list of codes to merge into, before one is chosen
@@ -1969,3 +1969,6 @@ Go through the … answers	field: going through the answers again after the code
 Go through the … left	field: going through the answers again after the codes change (Mayring 2014; Gale et al. 2013)
 Remove “…” from the … with a new code	software: Uncode (NVivo), Remove code (ATLAS.ti); says from which answers (28 Dec 2026)
 Look at … again	field: going back to earlier answers after a new code (Glaser and Strauss 1967); as “Look at … answers again”
+Apply it and go on	plain: “apply” as in Apply code (guide), “go on” as in “Go on without it”; on a code typed and not applied when the person moves on
+Coded “…” in the part you chose	guide (Applying a code)
+Memo saved	guide (Memos)

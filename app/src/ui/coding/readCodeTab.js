@@ -1,7 +1,9 @@
 // Read and code: one whole answer at a time, without the student's group
 // and without the computer's suggestions, given the reader's own codes.
 // Keys: J next in mixed order, K back, D next most different, each shown
-// on its button. K is Back here, as in every step (round 4, R10).
+// on its button. K is Back here, as in every step (round 4, R10). After every
+// move the cursor is where the next work starts (readCode/landing.js), so in
+// the code field Shift+Enter goes on, and Esc comes before J, K and D.
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
@@ -11,7 +13,6 @@ import { codingWords, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { keepAnswer } from '../keepDraft.js';
 import { BENCH } from '../bench.js';
-import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
 import { whyState, wireWhy, renderInPlace } from './whyThese.js';
@@ -20,24 +21,24 @@ import { answerSource } from '../../map/mapSources.js';
 import { partsDecorator } from './parts.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
-import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
 import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
-import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
+import { moveKey, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
 import { pageTabs, placeScopeOnPhone, refining, scopeWords, sideReadHtml, studentPages, thisStudent } from './readCode/scope.js';
 import { moreLinesHtml, scrollAnswerBox, wireAnswerBox } from './readCode/answerBox.js';
 import { answerHead } from './readCode/answerHead.js';
-import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
-import { waitsForPart } from './readCode/unitFirst.js';
+import { landingPlace } from './readCode/landing.js';
+import { wireCodeField } from './readCode/codeField.js';
+import { codeWhatHtml } from './readCode/chosenPart.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows, wireDefinitionsSwitch } from './readCode/form.js';
 import { wireGuidelineHere } from './readCode/guidelineHere.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { changedBookLine } from './readCode/changedBook.js';
 import { wireDuplicates } from './possibleDuplicates.js';
-import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, codeMeaning, openBeside, wireBeside } from './readCode/codeBeside.js';
+import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { compareHere, compareButton } from './answersUnderCode.js';
 import { splitKey } from './splitPass.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
@@ -107,7 +108,7 @@ function backButton(ws) {
   const to = ws.trail.at(-1);
   const name = to === undefined ? null : ws.studentName(to);
   const label = name ? ` aria-label="Back to ${esc(name)}" title="Back to ${esc(name)} (K)"` : ''; // the name shows on wide screens; the title on hover elsewhere
-  return `<button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K"${label} ${name ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> ${name ? esc(name) : 'Back'}</span> ${key('K')}</button>`;
+  return `<button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K"${label} ${name ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> ${name ? esc(name) : 'Back'}</span> ${moveKey('K')}</button>`;
 }
 
 // Design round 32: one panel beside the answer, with two views a press
@@ -244,14 +245,14 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
-  const keyText = inList ? ws.project.words('Enter applies the code · Shift+Enter, or ↓ in an empty field, opens the next answer') : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer · Esc leaves the field');
+  const keyText = inList ? ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer · in an empty field, Shift+Enter or ↓ opens the next answer · Esc leaves the field; then J opens the next answer, K the one before and D the most different one') : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer, also when the field is empty · Esc leaves the field, and then J, K and D move');
   // Every answer of the step is coded: no unread answer is left to be most
   // different, and the codes are next to be read (compareHere).
   const moves = `<div class="readBar">
       <div class="nav moveBar">
         ${backButton(ws)}
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        ${readingSplit(ws) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${key('D')}</button>`}
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${moveKey('J', '⇧↵')}</button>
+        ${readingSplit(ws) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${moveKey('D')}</button>`}
       </div>
     </div>`;
   const reading = `${answerHead(ws, { inList })}
@@ -346,9 +347,9 @@ export function renderReadCodeTab(body, ws) {
 // Shift+Enter open the next answer in the list.
 function wireList(body, ws, rows) {
   const at = rows.indexOf(ws.current);
-  const open = (j) => { if (j === undefined) return; ws.focusNext('codeField'); ws.go(j); };
+  const open = (j) => { if (j !== undefined) ws.go(j); };
   // The answers of a code that was split are spread over the whole file.
-  ws.nextInList = () => { if (readingSplit(ws)) { ws.focusNext('codeField'); ws.goNextInMixedOrder(); } else open(rows[at + 1]); };
+  ws.nextInList = () => { if (readingSplit(ws)) ws.goNextInMixedOrder(); else open(rows[at + 1]); };
   for (const more of $$('[data-whole-list]', body)) {
     more.onclick = () => { ws.wholeList = true; ws.focusNext('codeField'); ws.render(); };
   }
@@ -374,24 +375,18 @@ function wire(body, ws) {
     mostDifferent: () => ws.goMostDifferent(),
     nextInOrder: () => ws.goNextInMixedOrder(),
   };
-  // 8 Dec (Ane): after pressing Next answer the next job is typing a code,
-  // so the code field takes the cursor, not the button again. The J, K and
-  // D keys call the actions directly and keep their own focus, so a
-  // keyboard user can press them again; a touch screen keeps its keyboard down.
-  // Design round 64: where the kind condenses, the cursor lands in the
-  // condensed meaning unit field first, in the method's order.
-  // While a split code's answers are gone through, the next job is pressing
-  // its new codes, and J stays free for the next answer.
-  const toCodeField = () => {
-    if (!$('#codeField', body) || !matchMedia('(pointer: fine)').matches) return;
-    ws.focusNext(readingSplit(ws) ? 'splitCode-0' : condenses(ws) ? 'condensed-whole' : 'codeField');
+  // A press and a key end in the same place (readCode/landing.js), also when
+  // there was no other answer to go to.
+  const move = (id, { byKey = false } = {}) => {
+    const { current } = ws;
+    ws.movingByKey = byKey;
+    actions[id]();
+    ws.movingByKey = false;
+    const place = landingPlace(ws, { byKey });
+    if (place && ws.current === current && ws.tab === 'code' && !ws.heldMove) ws.refocus(place);
   };
   $('#compareCodes', body)?.addEventListener('click', () => ws.compareByCode());
-  for (const [id, act] of Object.entries(actions)) if ($(`#${id}`, body)) $(`#${id}`, body).onclick = () => {
-    toCodeField();
-    act();
-    if (waitsForPart(ws)) $('.quote', ws.container)?.focus({ preventScroll: true }); // ↓ chooses its first sentence
-  };
+  for (const id of Object.keys(actions)) $(`#${id}`, body)?.addEventListener('click', () => move(id));
   $('#toDetection', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.readyStep), ws)); // F11
   const scope = $('#questionScope', body);
   if (scope) {
@@ -413,63 +408,8 @@ function wire(body, ws) {
     };
   }
 
-  const field = $('#codeField', body);
-  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'), (code) => codeMeaning(ws, code));
-  // Returns whether the code was added.
-  const add = (draw = true) => {
-    if (outsideFixedCodebook()) return false;
-    if (waitsForPart(ws)) {
-      $('#codeError', body).textContent = 'Click a sentence or select the words first, or choose Whole answer.';
-      return false;
-    }
-    const part = ws.chosen;
-    try {
-      const { code, added } = part ? ws.codePart(part, field.value, { draw, focus: 'codeField' }) : ws.addCode(field.value, { draw });
-      const already = part ? `These words already have “${code}”.` : `This answer already has “${code}”.`;
-      ws.say(added ? `Coded “${code}”${part ? ' in the part you chose' : ''}.` : already);
-      if (!added) { $('#codeError', body).textContent = already; field.focus(); }
-      return added;
-    } catch (error) {
-      $('#codeError', body).textContent = error.message;
-      field.focus();
-      return false;
-    }
-  };
-  // In quantitative content analysis a name that is not in the codebook is
-  // asked about before it is added (newCodeQuestion.js).
-  function outsideFixedCodebook() {
-    if (!asksBeforeAdding(ws, field.value)) return false;
-    askBeforeAdding(ws, $('#codeError', body), field.value, {
-      add: (name) => {
-        const { code } = ws.addCode(name);
-        ws.say(`Added “${code}” to the codebook and coded this answer with it.`);
-      },
-      back: () => { field.value = ''; field.focus(); field.dispatchEvent(new Event('input', { bubbles: true })); },
-    });
-    return true;
-  }
-  ws.askAboutCodebook = outsideFixedCodebook; // asked again after the computer redraws
-  $('#newCode', body).onsubmit = (event) => {
-    event.preventDefault();
-    add();
-  };
-  field.oninput = () => { $('#codeError', body).textContent = ''; };
-  // Esc leaves the field for the answer, so the move keys work again.
   wireAnswerBox(body, ws.current);
-  field.onkeydown = (event) => {
-    if (scrollAnswerBox(event, body)) return;
-    if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
-    if (event.key === 'Enter' && event.shiftKey) {
-      event.preventDefault();
-      const part = ws.chosen;
-      if (!add(false)) return;
-      ws.focusNext('codeField'); // the next answer opens with the field ready
-      if (part) { ws.chosen = sentenceAfter(ws, part); ws.changed(); return; }
-      if (listMode(ws)) ws.nextInList?.();
-      else ws.goNextInMixedOrder();
-    }
-  };
-
+  const goOn = wireCodeField(body, ws, { openNext: () => (listMode(ws) ? ws.nextInList() : ws.goNextInMixedOrder()) });
   wireSurprise(body, ws, () => ({ answerId: ws.answer(ws.current).id, label: ws.studentName(ws.current) }));
   wireChange(body, ws);
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
@@ -501,12 +441,12 @@ function wire(body, ws) {
   $('#peekClose', body)?.addEventListener('click', () => ws.openSuggestions(ws.peekCode));
   for (const b of $$('[data-uncode]', body)) b.onclick = () => ws.uncodePart(b.dataset.uncode, ws.peekCode);
   for (const b of $$('[data-quote-seg]', body)) b.onclick = () => ws.quotePart(b.dataset.quoteSeg);
-  wireUnits(body, ws, () => { toCodeField(); actions.nextInOrder(); });
+  wireUnits(body, ws, { afterMark: () => move('nextInOrder'), goOn });
   wirePartLinks(body);
   wireParts(body, ws);
   for (const card of $$('[data-go]', body)) {
     const fromSimilar = card.hasAttribute('data-from-similar');
-    card.onclick = () => { if (fromSimilar) ws.focusNext('codeField'); ws.go(Number(card.dataset.go), { fromSimilar }); };
+    card.onclick = () => ws.go(Number(card.dataset.go), { fromSimilar });
   }
   for (const b of $$('[data-centre]', body)) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') ws.centreSimilarOn(b.dataset.centre || null); };
   for (const b of $$('[data-near-apply]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearApply), true);
@@ -569,11 +509,14 @@ function wire(body, ws) {
   if (ws.similarReady() && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, listedSimilar(ws).entries.map(({ j, similarity }) => [j, similarity]));
 
   document.onkeydown = (event) => {
+    // The field has the cursor after the move, so a J still held down would write there.
+    if (!event.repeat) ws.heldKey = null;
+    else if (event.key === ws.heldKey) { event.preventDefault(); return; }
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
     if (event.key === 'Escape' && $('#besideTitle', body) && !event.target.closest('input, select, textarea')) { event.preventDefault(); closeBeside(ws); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (partKey(event, body, ws) || splitKey(event, body)) return;
-    if ($('.longAnswer', body) && event.target.closest('.answer, .sideDock') && scrollAnswerBox(event, body)) return; // after a move by key the focus is on its button
+    if ($('.longAnswer', body) && event.target.closest('.answer, .sideDock') && scrollAnswerBox(event, body)) return
     // Design round 64: M makes the selection a meaning unit (or marks it
     // relevant); N opens the Not relevant reasons.
     const lower = event.key.toLowerCase();
@@ -587,7 +530,8 @@ function wire(body, ws) {
     if (event.repeat) return;
     const button = $(`#${action}`, body);
     if (!button) return;
-    if (!button.disabled) button.focus({ preventScroll: true });
-    actions[action]();
+    ws.heldKey = event.key;
+    if (button.disabled) actions[action](); // says why it can't
+    else move(action, { byKey: true });
   };
 }

@@ -49,6 +49,7 @@ export class WorkspaceSplitting {
   pressSplitCode({ label }, name, focus) {
     const on = this.project.pressSplitCode(label, this.answers[this.current].id, name);
     this.focusNext(focus);
+    this.aboutThisAnswer(on ? `Coded “${name}”` : `Removed “${name}”`);
     this.changed();
     this.say(on ? `Coded “${name}”.` : `Removed “${name}” from this answer.`);
   }

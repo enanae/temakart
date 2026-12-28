@@ -131,27 +131,29 @@ export function openNotRelevant(ws) {
   return true;
 }
 
-// Enter keeps the words and goes on; Esc only goes on.
-function wireField(field, keep, nextField) {
+// Enter keeps the words and goes to the next field; Esc only goes there.
+// Shift+Enter keeps them and goes on from the answer, as in the code field.
+function wireField(field, keep, nextField, goOn) {
   field.onchange = keep;
   field.onkeydown = (event) => {
     if (event.key !== 'Enter' && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
     if (event.key === 'Enter') keep();
+    if (event.key === 'Enter' && event.shiftKey) { if (!event.repeat) goOn(); return; }
     nextField()?.focus();
   };
 }
 
-// next(): moves on to the next answer after a mark.
-export function wireUnits(body, ws, next) {
+// afterMark(): moves on to the next answer; goOn(): what Shift+Enter does.
+export function wireUnits(body, ws, { afterMark, goOn }) {
   const chosen = $('#condensed-whole', body);
-  if (chosen) wireField(chosen, () => keepChosen(ws, chosen), () => $('#codeField', body));
+  if (chosen) wireField(chosen, () => keepChosen(ws, chosen), () => $('#codeField', body), goOn);
   const parts = $$('[data-part-unit]', body);
   parts.forEach((field, i) => wireField(field, () => {
     const segment = ws.project.codes.segmentById(field.dataset.partUnit);
     if (segment && ws.project.condenseUnit(partUnit(segment), field.value, ws.studentName(ws.current).toLowerCase())) ws.save();
-  }, () => parts[i + 1] ?? $('#codeField', body)));
+  }, () => parts[i + 1] ?? $('#codeField', body), goOn));
   $('#notRelevant', body)?.addEventListener('click', () => {
     ws.notRelevantOpen = !ws.notRelevantOpen;
     ws.focusNext(ws.notRelevantOpen ? 'reason-0' : 'notRelevant');
@@ -165,7 +167,7 @@ export function wireUnits(body, ws, next) {
       ws.notRelevantOpen = false;
       ws.project.markUnit(wholeUnit(answerId), UNIT_ROLES.NOT_RELEVANT, button.dataset.reason, label.toLowerCase());
       ws.say(`Marked not relevant (${REASON_NAMES[button.dataset.reason].toLowerCase()}): the answer from ${label}. It is listed in the analysis table.`);
-      next();
+      afterMark();
     };
   }
   $('#relevantAgain', body)?.addEventListener('click', () => {

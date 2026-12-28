@@ -4,6 +4,7 @@
 // in the side panel now opens there, beside the answer: what it means and
 // the answers that have it (details on demand, Shneiderman 1996; constant
 // comparison, Charmaz 2014; recognition over recall, Nielsen 1994).
+import { forgetTyped } from './typedCode.js';
 import { $, esc } from '../../dom.js';
 import { keepAnswer } from '../../keepDraft.js';
 import { hlName } from '../../highlight.js';
@@ -152,6 +153,7 @@ export function wireBeside(body, ws) {
     const { added } = part ? ws.codePart(part, code, { draw: false }) : ws.addCode(code, { draw: false });
     document.getSelection()?.removeAllRanges(); // the bar over chosen words closes with them
     $('#codeField', body).value = ''; // what was typed to find the code is done with
+    forgetTyped(ws);
     ws.focusNext('besideTitle');
     keepAnswer(() => ws.changed());
     ws.say(added ? `Coded “${code}”${part ? ' in the part you chose' : ''}.` : `These words already have “${code}”.`);

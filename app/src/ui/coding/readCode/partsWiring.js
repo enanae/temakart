@@ -8,6 +8,11 @@ import { chooseCodePart, chooseSentences, wireCodeWhat } from './chosenPart.js';
 
 export const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
+// The key that moves now. In a text field a letter is written, so the letter
+// shows only outside it; inField: the key that does the same there. Both hold
+// their place, so the button keeps its width (styles/reading.css shows one).
+export const moveKey = (letter, inField = '') => `<span class="moveKey">${key(letter)}${inField && `<kbd class="keyHint fromField" aria-hidden="true">${inField}</kbd>`}</span>`;
+
 // Choosing sentences (design round 6, A2). A click on a sentence chooses
 // it, Shift+click chooses up to it; a drag still selects any words. On a
 // touch screen a tap selects one word, as before (selectionBar.js), and the

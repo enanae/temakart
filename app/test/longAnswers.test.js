@@ -26,7 +26,6 @@ function screen(lines) {
     get scrollHeight() { return Math.max(height, this.clientHeight); },
     getBoundingClientRect() { return { top: TOP, bottom: TOP + this.clientHeight }; },
     querySelector: () => quote,
-    scrollBy({ top }) { this.scrollTo({ top: this.scrollTop + top }); },
     scrollTo({ top }) { this.scrollTop = Math.max(0, Math.min(top, this.scrollHeight - this.clientHeight)); this.listeners.scroll(); },
   });
   const quote = { getBoundingClientRect: () => ({ bottom: TOP + height - box.scrollTop }), lineHeight: `${LINE}px` };
@@ -80,6 +79,18 @@ test('Page Down reads on, and a code given at the end of the answer leaves the r
   const next = screen(9);
   wireAnswerBox(next.body, 'R4');
   assert.equal(next.box.scrollTop, 0, 'another answer starts at its top');
+});
+
+test('a screen drawn again while the page turns ends where the page was going', () => {
+  const turning = screen(9);
+  wireAnswerBox(turning.body, 'R5');
+  let goal = 0;
+  turning.box.scrollTo = ({ top }) => { goal = top; }; // smooth: nothing has moved yet
+  scrollAnswerBox({ key: 'PageDown', preventDefault() {} }, turning.body);
+  assert.ok(goal > 0);
+  const again = screen(9);
+  wireAnswerBox(again.body, 'R5');
+  assert.equal(again.box.scrollTop, goal);
 });
 
 test('the button is a real button that the keys can reach', () => {

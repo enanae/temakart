@@ -6,7 +6,7 @@
 // of: the focused field, its text, its cursor, the scroll of the page, and
 // how far down a long answer they had read in its own box.
 const TYPED = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea';
-const READ_IN_BOX = '.answer, .answerRead';
+const READ_IN_BOX = '.answer'; // the box on the coding screen keeps its own place (answerBox.js)
 
 const answerBoxes = (doc) => [...(doc?.querySelectorAll?.(READ_IN_BOX) ?? [])];
 

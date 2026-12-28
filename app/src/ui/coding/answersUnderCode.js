@@ -6,6 +6,7 @@
 // one list, beside the definition, with what can be done to the answers
 // ticked in it. Nothing here says whether a code is good: that is for the
 // person to judge.
+import { kbd, keyHandler } from '../keys.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { quoteSourceHtml } from '../quoteSource.js';
@@ -192,7 +193,7 @@ export function answersUnderHtml(ws, code) {
   ticks.ids = new Set(ids.filter((id) => ticks.ids.has(id)));
   const shown = ticks.all ? ids : ids.slice(0, SHOWN);
   const more = ids.length > SHOWN ? `<button class="btn small show" id="underAll" data-focus="underAll" aria-expanded="${ticks.all}">${ticks.all ? 'Show fewer' : `Show all ${ids.length}`}</button>` : '';
-  const next = openedWhileCoding(ws) ? ws.project.words('<div class="nextCode"><span class="small" id="codePlace"></span><button class="btn small go" id="nextCode" data-focus="nextCode">Next code</button></div>') : '';
+  const next = openedWhileCoding(ws) ? ws.project.words(`<div class="nextCode"><span class="small" id="codePlace"></span><button class="btn small go" id="nextCode" data-focus="nextCode" aria-keyshortcuts="J">Next code ${kbd('J')}</button></div>`) : '';
   return `<section class="underCode pane" aria-labelledby="underTitle">
     <div class="underHead"><div class="underName"><h2 id="underTitle" tabindex="-1" data-focus="underTitle" data-own>${esc(code)}</h2><span class="small">${ticks.order ? `${plural(ids.length, 'answer')}, most similar first` : answerCountWords(ws, ids)}${withNewWords(ws, code)}</span></div>${next}</div>
     ${splitHtml(ws, code, { inView: SHOWN })}
@@ -232,6 +233,8 @@ function wireNextCode(body, ws) {
   $('#codePlace', body).textContent = words;
   button.disabled = !next;
   button.onclick = () => ws.chooseBookCode(next.dataset.book, 'nextCode');
+  // J is Next on every step (backlog 13.14). A held key opens one code.
+  document.onkeydown = keyHandler({ next: (event) => { if (!event.repeat && !button.disabled) button.click(); } });
 }
 
 function wireMoveForm(body, ws, code, ticks) {

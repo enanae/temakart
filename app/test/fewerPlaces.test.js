@@ -34,7 +34,7 @@ test('short answers are coded in the list of every answer to the question', () =
   assert.match(src, /function listMode\(ws\)/);
   assert.match(src, /MODES\.QUESTION/);
   assert.match(src, /class="answerList"/);
-  assert.match(src, /if \(listMode\(ws\)\) ws\.nextInList/);
+  assert.match(src, /listMode\(ws\) \? ws\.nextInList\(\)/);
   assert.match(allCss(), /\.famCols \.famMemo\{order:-1\}/);
 });
 

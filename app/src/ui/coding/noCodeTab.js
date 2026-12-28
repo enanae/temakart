@@ -131,7 +131,15 @@ function wire(body, ws) {
     project.markUnit(unit, role, value, label.toLowerCase());
     done(focus, said, { unit, before, said });
   };
-  attachCodeSuggest($('#noCodeField', body), () => project.codeNames());
+  const field = $('#noCodeField', body);
+  if (field) {
+    // Typed and not applied, it is there again when the answer comes back.
+    ws.noCodeTyped ??= new Map();
+    const place = `${unit.answer}|${unit.segment ?? ''}`;
+    field.value = ws.noCodeTyped.get(place) ?? '';
+    field.addEventListener('input', () => ws.noCodeTyped.set(place, field.value));
+  }
+  attachCodeSuggest(field, () => project.codeNames());
   $('#noCodeForm', body)?.addEventListener('submit', (event) => { event.preventDefault(); apply($('#noCodeField', body).value, 'noCodeField'); });
   for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply, 'noCodeQuote');
   for (const button of $$('[data-reason]', body)) {
@@ -148,6 +156,7 @@ function wire(body, ws) {
     const n = Number(k);
     if ($('#noCodeForm', body) && Number.isInteger(n) && n >= 1 && n <= Math.min(9, codes.length)) { event.preventDefault(); apply(codes[n - 1], 'noCodeQuote'); }
     else if (k === 'n') { const first = $('[data-reason]', body); if (first) { event.preventDefault(); first.focus(); } }
-    else if (k === 'j') { event.preventDefault(); later(); }
+    else if (k === 'c' && field) { event.preventDefault(); field.focus(); } // C is the code field on every step
+    else if (k === 'j' && !event.repeat) { event.preventDefault(); later(); }
   };
 }

@@ -109,7 +109,7 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   assert.match(book, /In no category yet/);
   const ws = sourceOf('ui/coding/codingWorkspace.js');
   assert.match(ws, /noteWorkHere\(\{ carriesOn = true \} = \{\}\) \{\n {4}if \(carriesOn\) \{\n {6}this\.workStep = this\.routeNav\.current;/);
-  assert.match(ws, /changed\(\{ carriesOn = true \} = \{\}\) \{\n {4}this\.changedInPlace\(\{ carriesOn \}\);/);
+  assert.match(ws, /changed\(\{ carriesOn = true, undoable = true \} = \{\}\) \{\n {4}this\.changedInPlace\(\{ carriesOn, undoable \}\);/);
   const exportsSource = fs.readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
   assert.doesNotMatch(exportsSource, /ws\.changed\(\)/, 'a file saved or looked at is not where the work stopped');
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');

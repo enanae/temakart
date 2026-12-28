@@ -43,7 +43,7 @@ export function renderMemosStep(body, { project, memoTarget = null, onChange, st
 // The Memos page (design round 13, 4A): the Memos step's screen, with a
 // heading of its own and a way back when the method has no Memos step.
 export function renderMemosPage(body, ws, ownPage) {
-  renderMemosStep(body, { project: ws.project, memoTarget: ws.memoTarget ? (about) => ws.memoTarget(about) : null, onChange: () => ws.changed(), steps: ws.routeNav?.steps ?? [] });
+  renderMemosStep(body, { project: ws.project, memoTarget: ws.memoTarget ? (about) => ws.memoTarget(about) : null, onChange: () => ws.changedAs('Memo saved'), steps: ws.routeNav?.steps ?? [] });
   if (!ownPage) return;
   const step = ws.routeNav.steps[ws.routeNav.current]; // the step the person came from
   const head = document.createElement('div');

@@ -35,14 +35,19 @@ export function changeWords(lastSaid, saidBefore) {
   return fresh || 'the last change';
 }
 
+// The fields the cursor lands in after each move have nothing of their own to
+// undo until something is typed, so there the keys are the project's.
+const nothingTyped = (field) => field.matches('#codeField, #condensed-whole') && !field.dataset.typedIn && field.value === (field.defaultValue ?? '');
+
 let current = null; // the workspace the keys act on
 function listen() {
   if (listen.on || typeof document === 'undefined') return;
   listen.on = true;
+  document.addEventListener('input', ({ target }) => { if (target.dataset) target.dataset.typedIn = 'yes'; }, true);
   document.addEventListener('keydown', (event) => {
     if (!current?.container?.isConnected || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'z') return;
     const t = event.target;
-    if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return; // text fields keep their own undo
+    if (t?.closest?.('input, textarea, select, [contenteditable="true"]') && !nothingTyped(t)) return; // text fields keep their own undo
     event.preventDefault();
     if (event.shiftKey) current.redo(); else current.undo();
   }, true);
@@ -64,7 +69,21 @@ export class WorkspaceUndo {
   // From changedInPlace, before saving: the state before this change.
   undoPoint() {
     if (this.restoring || !this.undoStack) return;
-    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept, at: this.undoPlace(), saidBefore: this.lastSaid?.at ?? 0 }; // Reviewing themes' decisions of this visit come back with it
+    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept, at: this.undoPlace(), saidBefore: this.lastSaid?.at ?? 0, ...this.changeAbout }; // Reviewing themes' decisions of this visit come back with it
+    this.changeAbout = null;
+  }
+
+  // Before a change to the open answer. The answer may be another one when
+  // Undo is read, so Undo says whose it was (backlog 20.6). words: the change
+  // in its own words, where the next answer is what the screen says last.
+  aboutThisAnswer(words = '') { this.changeAbout = { answerId: this.answers[this.current].id, words }; }
+
+  // A change saved before the next answer opens, without drawing the screen.
+  // Until 28 Dec 2026 it was no change to undo: after Shift+Enter, Undo took
+  // back the code before it.
+  savedAsChange() {
+    this.undoPoint();
+    this.save();
   }
 
   // From save(): keeps a point only if the project's content changed.
@@ -79,7 +98,7 @@ export class WorkspaceUndo {
       this.redoStack = [];
       // The change's own words come right after (say), in the same press.
       setTimeout(() => {
-        point.label = changeWords(this.lastSaid, point.saidBefore);
+        point.label = point.words || changeWords(this.lastSaid, point.saidBefore);
         this.drawUndo();
       }, 0);
     }
@@ -100,7 +119,8 @@ export class WorkspaceUndo {
   step(from, to, record, said) {
     const point = from?.at(-1)?.at === this.undoPlace() ? from.pop() : null;
     if (!point) { this.say(record === 'Undid' ? 'Nothing to undo on this step.' : 'Nothing to redo on this step.'); return; }
-    to.push({ state: this.lastState, label: point.label, kept: new Map(this.reviewKept ?? []), at: point.at });
+    const { answerId } = point;
+    to.push({ state: this.lastState, label: point.label, answerId, kept: new Map(this.reviewKept ?? []), at: point.at });
     const back = JSON.parse(point.state);
     const here = JSON.parse(this.lastState);
     for (const key of KEPT_AS_IS) back[key] = here[key]; // stay where you are; the audit trail keeps what happened
@@ -116,7 +136,14 @@ export class WorkspaceUndo {
     this.restoring = false;
     this.render();
     this.drawUndo();
-    this.say(`${said}: ${point.label}.`);
+    this.toNextWork?.();
+    this.say(`${said}: ${this.changeName(point)}.`);
+  }
+
+  // Whose answer the change was on, when that is not the one that is open.
+  changeName({ label, answerId }) {
+    const i = this.indexById?.get(answerId);
+    return i === undefined || (i === this.current && this.tab === 'code') ? label : `${label} (${this.studentName(i)})`;
   }
 
   // The top bar's Undo names what it brings back, while there is one.
@@ -133,7 +160,7 @@ export class WorkspaceUndo {
     const here = Boolean(last) && last.at === this.undoPlace();
     if (!here && button === document.activeElement) document.getElementById('stepName')?.focus({ preventScroll: true }); // focus is never left on a hidden button
     button.hidden = !here;
-    button.textContent = here ? `Undo: ${last.label || 'the last change'}` : '';
+    button.textContent = here ? `Undo: ${this.changeName({ ...last, label: last.label || 'the last change' })}` : '';
     button.title = `${button.textContent || 'Undo'} (Ctrl+Z)`; // whole, where the bar cuts it
   }
 }
