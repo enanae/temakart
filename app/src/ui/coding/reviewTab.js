@@ -144,8 +144,8 @@ function reviewedIn(ws, theme) {
   const had = new Map(answers.map((a) => [a.id, a]));
   const decisionOn = ({ id }) => ws.reviewKept.get(`${theme.id}|${id}`)
     ?? (checked.has(id) ? (borderline.has(id) ? 'borderline' : 'fits') : null);
-  // In the order of the file, so a box holds the same answers every time.
-  const listed = ws.answers.map((a) => a.id)
+  // In one order that does not follow the work, so a box holds the same answers every time.
+  const listed = ws.answersByNumber.map((a) => a.id)
     .filter((id) => had.has(id) || ws.reviewKept.get(`${theme.id}|${id}`) === 'out')
     .map((id) => had.get(id) ?? { id, codes: [] })
     .map((a) => ({ ...a, decision: decisionOn(a) }));
@@ -214,7 +214,7 @@ function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
   const i = ws.indexById.get(id);
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
   return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
-    <p class="small">${esc(ws.studentName(i))}</p>
+    <p class="small">${ws.answerSourceHtml(i)}</p>
     <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <span class="reviewTags">${tags}</span><span class="reviewActs" role="group" data-arrows aria-label="Does the answer fit?">${kept === 'out' ? '' : kept
       ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${notFitHtml(theme, id, k)}${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`

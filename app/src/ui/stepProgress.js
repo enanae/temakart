@@ -227,7 +227,7 @@ export function stepCount(ws, step) {
   const { project } = ws;
   if (step.tool === 'familiarisation') {
     const p = familiarisationProgress(ws);
-    return p.of ? { done: p.done, of: p.of, unit: p.unit, end: sampleOf(ws) ? 'sample read' : 'all read once' } : null;
+    return p.of ? { done: p.done, of: p.of, unit: p.unit, verb: readingVerb(p.unit), end: sampleOf(ws) ? 'sample read' : 'all read once' } : null;
   }
   if (SOURCE_COUNTS[step.tool]) {
     const rule = enoughRule(step.tool, project.method);
@@ -303,6 +303,10 @@ export function familiarisationProgress(ws) {
   const answers = sampleOf(ws) ?? ws.answers ?? [];
   return readingProgress(fam, answers, fam.modeFor(medianInterviewWords(ws.answers ?? [])), ws.project.readIds?.() ?? fam.seen);
 }
+
+// Answers listed by question are counted when they have been on the screen,
+// and the screen says so; a student opened whole is one read.
+export const readingVerb = (unit) => (unit === 'answer' ? 'shown' : 'read');
 
 export function sampleOf(ws) {
   return ws.project.activeSample && ws.sampleAnswers ? ws.sampleAnswers() : null;

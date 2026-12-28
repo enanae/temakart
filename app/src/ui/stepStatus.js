@@ -9,7 +9,7 @@ import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
-import { sampleOf, familiarisationProgress, codingStepCount, codingVerb, guidelineToRevise, TO_REVISE } from './stepProgress.js';
+import { sampleOf, familiarisationProgress, readingVerb, codingStepCount, codingVerb, guidelineToRevise, TO_REVISE } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -25,7 +25,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
   if (step.tool === 'familiarisation') {
     // Round 16 cause A: the reader's own count, in the unit it reads in.
     const p = familiarisationProgress(ws);
-    return `${num(p.done)} of ${plural(p.of, p.unit)} read${sampleWords}`;
+    return `${num(p.done)} of ${plural(p.of, p.unit)} ${readingVerb(p.unit)}${sampleWords}`;
   }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
     // Design round 31: guided reading of one pattern stops when new answers

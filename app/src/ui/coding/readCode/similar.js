@@ -102,6 +102,9 @@ const waitsForSample = (ws) => Boolean(ws.project.activeSample) && ws.inSample(w
 // button, and nothing about the computer; once asked for, or where the
 // method shows them while reading, the shared ready line says how far the
 // computer is until they are ready.
+// The question is named only where it is not the one on the screen.
+const toOtherQuestion = (ws, about, j) => ws.answers[about].question !== ws.answers[j].question;
+
 export function similarBox(ws, inPanel = false) {
   if (ws.sampleBlind) {
     return `<div class="sealed"><p class="small">Hidden while you code the reliability sample, so that you and your partner both code from the codebook alone.</p>
@@ -120,7 +123,7 @@ export function similarBox(ws, inPanel = false) {
   const list = entries.map(({ j, similarity }) => [j, similarity]);
   let head = null;
   const cards = entries.map(({ j, similarity, match }, k) => {
-    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
+    const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${toOtherQuestion(ws, about, j) ? ws.answerSourceHtml(j) : esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
     const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesOpenedInTurn(ws) ? codesOnHtml(ws, j) : codesToApplyHtml(ws, j, `apply-${k}`) });

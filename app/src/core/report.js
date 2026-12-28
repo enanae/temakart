@@ -129,6 +129,26 @@ export function codesOfQuote(project, quote) {
   return [...whole, ...overlapping.filter((c) => !whole.some((w) => sameName(w, c)))];
 }
 
+// The categories a quote stands under: those that hold one of its codes, and
+// where it was chosen for a theme, only that theme and the ones under it. A
+// quote whose theme is gone, or no longer holds its codes, stands under all.
+export function categoriesOfQuote(project, quote) {
+  const codes = codesOfQuote(project, quote);
+  const holding = project.categories.categories.filter((category) => category.codes.some((c) => codes.some((x) => sameName(x, c))));
+  const chosen = holding.filter((category) => withThoseAbove(project.categories, category).some(({ id }) => quote.themes?.includes(id)));
+  return chosen.length ? chosen : holding;
+}
+
+function withThoseAbove(book, category) {
+  const above = book.parentOf(category);
+  return above ? [category, ...withThoseAbove(book, above)] : [category];
+}
+
+// The quotes chosen for a category or for one under it.
+export function quotesFor(project, category) {
+  return project.quotes.quotes.filter((quote) => categoriesOfQuote(project, quote).some((c) => withThoseAbove(project.categories, c).includes(category)));
+}
+
 // Each category with the quotes from answers that have one of its codes,
 // in the order chosen; then the quotes under no category yet.
 // Returns { groups: [{ category, codes, quotes }], loose: [quote] }.
@@ -137,31 +157,30 @@ export function codesOfQuote(project, quote) {
 // of its own codes, so no quote shows twice.
 export function quotesByCategory(project) {
   const quotes = project.quotes.quotes;
-  const codesOf = (quote) => codesOfQuote(project, quote);
+  const standsUnder = new Map(quotes.map((quote) => [quote, categoriesOfQuote(project, quote)]));
   const book = project.categories;
   const numbers = numberTree(book);
   // Whole accounts placed (Åkerlind): a quote follows its student's place.
   const accounts = placesAccounts(project.method);
   const groups = book.ordered().map((category) => {
-    const inIt = (code) => category.codes.some((c) => sameName(c, code));
-    const belongs = accounts ? (q) => project.placedIn(category).has(String(q.personId)) : (q) => codesOf(q).some(inIt);
+    const belongs = accounts ? (q) => project.placedIn(category).has(String(q.personId)) : (q) => standsUnder.get(q).includes(category);
     return { category, codes: category.codes, quotes: quotes.filter(belongs), number: numbers.get(category.id), depth: book.depthOf(category) };
   });
   const placed = accounts ? project.placedStudents() : null;
-  const loose = quotes.filter((q) => (accounts ? !placed.has(String(q.personId)) : !codesOf(q).some((code) => project.categories.categoryOf(code))));
+  const loose = quotes.filter((q) => (accounts ? !placed.has(String(q.personId)) : !standsUnder.get(q).length));
   return { groups, loose };
 }
 
 // Design round 28: passages to choose quotes from, in the report, for one
 // category: the coded segments and the whole answers that carry one of
-// its codes (or a code of a category under it), in the file's order, not
-// yet quoted. textOf(answerId) gives the answer's original text.
-export function quoteCandidates(project, category, textOf, most = 10) {
+// its codes (or a code of a category under it), not yet quoted.
+// inOrder(answerIds): in the order lists of answers have on the screen. textOf(answerId) gives the answer's original text.
+export function quoteCandidates(project, category, textOf, { most = 10, inOrder = (ids) => ids } = {}) {
   const codes = project.categories.allCodes(category);
   const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
-  const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
+  const quoted = new Set(quotesFor(project, category).map((q) => `${q.answerId}|${q.from}|${q.to}`));
   const found = [];
-  for (const [answerId] of project.codes.byAnswer) {
+  for (const answerId of inOrder([...project.codes.byAnswer.keys()])) {
     const text = textOf(answerId);
     if (text == null) continue;
     if (inIt(project.codes.wholeCodesOf(answerId))) found.push({ answerId, from: 0, to: text.length });

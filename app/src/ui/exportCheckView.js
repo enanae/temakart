@@ -15,7 +15,7 @@ import { leaveOutWhoHtml } from './leaveOutWho.js';
 import { REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
 import { quotesByStudent } from '../core/exportCheck.js';
 import { withoutWho } from '../core/forReaders.js';
-import { cite, LACKS } from '../core/reportFiles.js';
+import { whoIn, LACKS } from '../core/reportFiles.js';
 
 // Embeddings go in only when asked for, with what they are and why to
 // take care with them.
@@ -56,9 +56,9 @@ function leftHtml({ words, groups, quotes, blocks }) {
 // (jigsaw identification; Saunders, Kitzinger and Kitzinger 2015).
 function studentHtml({ rows }, i, all, leftOut) {
   const [first] = rows;
-  const who = leftOut ? `${esc(first.student)} <span class="notInFile">(not in the file)</span>` : esc(cite(first));
+  const who = leftOut ? `${esc(first.student)} <span class="notInFile">(not in the file)</span>` : esc(whoIn(first));
   return `<section class="checkStudent"><h4><span data-own>${who}</span> <span class="small">${rows.length > 1 ? `${rows.length} quotes · ` : ''}${i + 1} of ${all.length}</span></h4>
-    ${rows.map((row) => `<div class="checkQuote" data-quote-shown="${esc(row.quoteId)}"><blockquote data-own>“${esc(row.quote)}”</blockquote>
+    ${rows.map((row) => `<div class="checkQuote" data-quote-shown="${esc(row.quoteId)}"><blockquote data-own>“${esc(row.quote)}”</blockquote>${row.question ? `<p class="small">${esc(row.question)}</p>` : ''}
       ${takeOutHtml(row.quoteId)}</div>`).join('')}</section>`;
 }
 

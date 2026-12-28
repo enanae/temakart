@@ -134,7 +134,8 @@ export function startAnalysis(fromKey, { fileName, firstLabel }) {
   const key = nextAnalysisKey(fromKey, savedWork().map((s) => s.key));
   const from = loadSession(fromKey);
   const deid = from.project.deid.toJSON();
-  const project = new Project({ deid, firstAnalysis: { label: firstLabel, words: Object.keys(deid.replaced ?? {}).length } });
+  const { questionWordings } = from.project;
+  const project = new Project({ deid, questionWordings, firstAnalysis: { label: firstLabel, words: Object.keys(deid.replaced ?? {}).length } });
   const now = Date.now();
   project.history.add(`Started as a separate analysis of this file. The first analysis uses ${firstLabel}. Its de-identification was copied in; its codes and memos were not.`, { at: now });
   from.project.history.add('A separate analysis of this file was started, with its own codes and memos.', { at: now });

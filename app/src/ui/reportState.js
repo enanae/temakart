@@ -6,7 +6,7 @@
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
-import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
+import { stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
 import { groupWords } from '../core/methods.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
@@ -36,12 +36,6 @@ function openCounts(ws) {
       return count?.verb && count.done && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
     } catch { return ''; }
   }).filter(Boolean);
-}
-
-function readCount(ws) {
-  if (!stepsBefore(ws).some((step) => step.tool === 'familiarisation')) return '';
-  const { done, of, unit } = familiarisationProgress(ws);
-  return done && done < of ? `${number(done)} of ${number(of)} ${unit}s read` : '';
 }
 
 // Where the method keeps a codebook, a code is applied by its definition.
@@ -75,7 +69,7 @@ export function reportFacts(ws) {
   const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
   const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [toCheck, readCount(ws), undefinedCount(ws), ungroupedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);
+  return [toCheck, undefinedCount(ws), ungroupedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {

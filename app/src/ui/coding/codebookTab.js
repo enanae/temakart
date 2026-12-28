@@ -192,13 +192,13 @@ export function answerLine(ws, id, code = null) {
   if (i === undefined) return null;
   const answer = ws.answer(i);
   const decorate = code ? partsDecorator(ws, answer, { open: code, sentences: false, only: code }) : undefined;
-  return { i, html: shownHtml(ws.project, answer, decorate), who: ws.studentName(i) };
+  return { i, html: shownHtml(ws.project, answer, decorate), who: ws.answerSourceHtml(i) };
 }
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
   if (!example) return ws.project.words`<div class="example small">No ${exampleName(ws.project.method)} yet. Tick one of the answers with this code to use it.</div>`;
-  return `<div class="example"><span class="t">${example.html}</span> <small>${esc(example.who)}</small></div>`;
+  return `<div class="example"><span class="t">${example.html}</span> <small>${example.who}</small></div>`;
 }
 
 // Design round 30: how many answers got the code from a computer

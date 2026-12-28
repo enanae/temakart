@@ -336,3 +336,5 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .guidelineTable td::before{content:attr(data-label);display:block;font-size:var(--t-foot);color:var(--soft)}
   .codeAgain{position:static}
 }
+.savedHere{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.savedHere p{margin:0}

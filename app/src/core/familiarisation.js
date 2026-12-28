@@ -13,7 +13,12 @@
 // clusters, so one question gives an overview instead of a long list.
 import { kmeans } from './clustering.js';
 import { HELPS } from './methods.js';
-export const ORDERS = Object.freeze({ FILE: 'file', SPREAD: 'spread', LENGTH: 'length', SIMILAR: 'similar' });
+// RANDOM (28 Dec 2026): survey files come in the order the students answered,
+// so classmates stand together: in one real file 60 % of the first ten
+// answers came from a programme with 14 % of the students. The order is that
+// of the blind student numbers, which are drawn at random once, so it is the
+// same every time and the numbers on the screen show it.
+export const ORDERS = Object.freeze({ FILE: 'file', RANDOM: 'random', SPREAD: 'spread', LENGTH: 'length', SIMILAR: 'similar' });
 export const MODES = Object.freeze({ INTERVIEW: 'interview', QUESTION: 'question' });
 
 // When a student's whole interview is shorter than this many words (the
@@ -26,14 +31,12 @@ export class Familiarisation {
   // null. order: one of ORDERS, or null to follow the method's computer
   // help (see orderIn). mode: one of MODES, or null to follow the
   // answers' length. question: the question open in question mode.
-  // questionsRead: questions opened in question mode. groupsRead: per
-  // question and order, the groups (clusters, or runs of GROUP_SIZE
-  // answers) the person has finished, kept for when they come back.
+  // questionsRead: questions opened in question mode.
   // seen: [answerId] shown on this step, in either mode. Round 16 cause A
   // (one count, one place): every count of this step comes from it, so
   // the reader and the list of steps cannot disagree, and switching
   // between reading by student and by question keeps what was read.
-  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [], groupsRead = {}, seen = [] } = {}) {
+  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [], seen = [] } = {}) {
     this.read = new Set(read);
     this.seen = new Set(seen);
     this.current = current;
@@ -41,16 +44,6 @@ export class Familiarisation {
     this.mode = mode;
     this.question = question;
     this.questionsRead = new Set(questionsRead);
-    this.groupsRead = Object.fromEntries(Object.entries(groupsRead).map(([k, v]) => [k, new Set(v)]));
-  }
-
-  // The groups finished in one question read in one order.
-  groupsReadIn(question, order) { return this.groupsRead[groupKey(question, order)] ?? new Set(); }
-
-  finishGroup(question, order, n, answerIds = []) {
-    const key = groupKey(question, order);
-    (this.groupsRead[key] ??= new Set()).add(n);
-    this.markSeen(answerIds);
   }
 
   markSeen(answerIds) {
@@ -71,9 +64,9 @@ export class Familiarisation {
   }
 
   // The order in use: the person's choice, else clusters of similar
-  // answers where the computer helps while reading, else file order.
+  // answers where the computer helps while reading, else random order.
   orderIn(help) {
-    return this.order ?? (help === HELPS.WHILE ? ORDERS.SIMILAR : ORDERS.FILE);
+    return this.order ?? (help === HELPS.WHILE ? ORDERS.SIMILAR : ORDERS.RANDOM);
   }
 
   openQuestion(question) {
@@ -81,7 +74,20 @@ export class Familiarisation {
     this.questionsRead.add(question);
   }
 
-  static fromJSON(json) { return new Familiarisation(json ?? {}); }
+  // The same when reading one student at a time. Whole interviews are read in
+  // the order of the file, as they were held.
+  orderOfStudents(isSurvey) {
+    return this.order ?? (isSurvey ? ORDERS.RANDOM : ORDERS.FILE);
+  }
+
+  // Projects saved before 28 Dec 2026 kept the groups finished per order
+  // (groupsRead). Someone who had begun in file order, then the default,
+  // goes on in it.
+  static fromJSON(json) {
+    const began = Boolean(json?.groupsRead) && (json.read?.length > 0 || Object.keys(json.groupsRead).some((key) => key.startsWith(ORDERS.FILE)));
+    const beganInFileOrder = began && !json.order;
+    return new Familiarisation({ ...json, order: beganInFileOrder ? ORDERS.FILE : json?.order ?? null });
+  }
 
   // answerIds: the student's answers, now shown whole.
   open(personId, answerIds = []) {
@@ -90,7 +96,7 @@ export class Familiarisation {
     this.markSeen(answerIds);
   }
 
-  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead], seen: [...this.seen], groupsRead: Object.fromEntries(Object.entries(this.groupsRead).map(([k, v]) => [k, [...v]])) }; }
+  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead], seen: [...this.seen] }; }
 }
 
 // How far reading is, in the unit of the mode in use: whole students when
@@ -108,7 +114,18 @@ export function readingProgress(fam, answers, mode, read = fam.seen) {
   return { done: answers.filter((a) => read.has(a.id)).length, of: answers.length, unit: 'answer' };
 }
 
-const groupKey = (question, order) => `${order}\u0000${question}`;
+// Where reading goes on from the open group: { group, id }, the first answer
+// not shown yet. First in the open group, then in the groups after it, then
+// back in the ones before it; null when every answer has been shown.
+// groups: [{ ids }].
+export function nextToRead(groups, seen, at) {
+  const order = [...groups.keys()];
+  for (const group of [...order.slice(at), ...order.slice(0, at)]) {
+    const id = groups[group].ids.find((x) => !seen.has(x));
+    if (id !== undefined) return { group, id };
+  }
+  return null;
+}
 
 // Design round 24 (one shape for long lists): a list read through is cut
 // into groups the reader finishes one at a time. Without clusters, the
@@ -138,12 +155,15 @@ export function interviewsOf(answers) {
   return [...byPerson.values()];
 }
 
+const byNumber = (items) => [...items].sort((a, b) => a.number - b.number);
+
 // The interviews in the chosen order. Spread: one from each group in
 // turn, each group in file order, so the first interviews read cover the
 // groups without the reader seeing which is which.
-export function orderInterviews(interviews, order) {
-  if (order !== ORDERS.SPREAD) return interviews;
-  return spread(interviews);
+export function orderInterviews(interviews, order, numberOf = () => 0) {
+  if (order === ORDERS.SPREAD) return spread(interviews);
+  if (order === ORDERS.RANDOM) return byNumber(interviews.map((interview) => ({ ...interview, number: numberOf(interview.personId) })));
+  return interviews;
 }
 
 function spread(items) {
@@ -162,9 +182,10 @@ function spread(items) {
 }
 
 // The answers to one question in the chosen order. answers: [{ id, text,
-// group }] in file order. vectorOf(id): the answer's embedding, or null
+// group, number }] in file order; number: the blind student number. vectorOf(id): the answer's embedding, or null
 // before the similar answers are ready (then SIMILAR keeps file order).
 export function orderAnswers(answers, order, vectorOf = () => null) {
+  if (order === ORDERS.RANDOM) return byNumber(answers);
   if (order === ORDERS.SPREAD) return spread(answers);
   if (order === ORDERS.LENGTH) return [...answers].sort((a, b) => words(a.text) - words(b.text));
   if (order === ORDERS.SIMILAR) {

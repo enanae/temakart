@@ -16,6 +16,7 @@ import { guessSheet, guessColumns, backgroundColumns, toAnswers, textsOf, withou
 import { readKinds, SPLIT } from '../file/columnKinds.js';
 import { sheetFromGrid, columnLetter } from '../file/grid.js';
 import { plural } from './plural.js';
+import { savedHereHtml, wireSavedHere } from './savedHere.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { dataShape } from '../core/dataShape.js';
@@ -46,7 +47,7 @@ const SINGLE = ['person', 'question', 'consent'];
 // isRemembered(answers): resolves true when this browser already keeps a
 // reading of these answers; the box then starts ticked.
 // onTable: when reached from the table check ("This is wrong"), goes back to it.
-export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, onTable = null, isRemembered }) {
+export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, onTable = null, isRemembered, saved = null, onOpenSaved }) {
   let sheet = guessSheet(sheets);
   let kinds = [];
   let roles = new Map(); // variable name -> ans | attr | person | question | consent | off
@@ -260,6 +261,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       ${titleWithHelpHtml('<h1>Check the columns</h1>')}
       <p class="lede colFrom">From <b>${esc(fileName)}</b>, ${sheetPick}: ${plural(sheet.rows.length, 'row')}, ${plural(sheet.columns.length, 'column')}.
         <label>Column names in <select class="field inline" id="headerRow">${headerRowOptions()}</select></label></p>
+      ${savedHereHtml(saved)}
       <p class="colNote" id="consentNote" hidden></p>
       <div class="colsLayout">
         <div class="colList" id="colList" role="region" aria-label="Your columns" tabindex="-1">${listHtml()}</div>
@@ -303,6 +305,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
     if (onTable) $('#toTable', container).onclick = onTable;
+    wireSavedHere(container, onOpenSaved);
     $('#go', container).onclick = () => {
       const { mapping, background } = summary();
       onConfirm({ sheet, mapping, background, shown: withRole('attr'), remembering: remember.remembering });

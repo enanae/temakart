@@ -32,7 +32,7 @@ const deidentified = (ws) => { const words = deidCount(ws); return Boolean(words
 const answersShown = (ws) => Boolean(ws.overviewAnswers) && deidentified(ws);
 
 function quoteHtml(words, who) {
-  return words ? `<p class="findQuote" data-own><q>${esc(words)}</q> <small>${esc(who)}</small></p>` : '';
+  return words ? `<p class="findQuote" data-own><q>${esc(words)}</q> <small>${who}</small></p>` : '';
 }
 
 // The quote chosen last for each theme, its subthemes' quotes included.
@@ -48,7 +48,7 @@ function quotesOfThemes(ws) {
 
 function themeQuoteHtml(ws, quote) {
   const i = quote ? ws.indexById.get(quote.answerId) : undefined;
-  return i === undefined ? '' : quoteHtml(quoteText(ws.project.deid, quote, ws.answer(i).text), ws.studentName(i));
+  return i === undefined ? '' : quoteHtml(quoteText(ws.project.deid, quote, ws.answer(i).text), ws.answerSourceHtml(i));
 }
 
 function themeRow(ws, category, quote) {
@@ -66,7 +66,7 @@ function codeRow(ws, { code, answerId }) {
   const i = ws.indexById.get(answerId);
   return `<li class="findRow">
     <p class="findHead"><button class="btn small" data-home-answer="${i}" data-focus="homeCode-${esc(code)}"><span data-own>${esc(code)}</span></button></p>
-    ${answersShown(ws) ? quoteHtml(codedWords(ws, answerId, code), ws.studentName(i)) : ''}</li>`;
+    ${answersShown(ws) ? quoteHtml(codedWords(ws, answerId, code), ws.answerSourceHtml(i)) : ''}</li>`;
 }
 
 // What stands under the list: why no answer shows, or how one gets there.

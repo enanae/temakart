@@ -195,10 +195,21 @@ export class ProjectTheory {
   }
 
   // Familiarisation: the order whole interviews are read in.
+  // What a question asked, in the words of the survey. Empty takes it away.
+  // Returns whether it changed. name: the question as the file names it.
+  writeWhatWasAsked(question, wording, name) {
+    const words = wording.trim();
+    if (words === (this.questionWordings[question] ?? '')) return false;
+    const { [question]: before, ...others } = this.questionWordings;
+    this.questionWordings = words ? { ...others, [question]: words } : others;
+    this.history.add(words ? `Wrote what ${name} asked: “${words}”` : `Removed the words of ${name}`, METHOD);
+    return true;
+  }
+
   setFamiliarisationOrder(order) {
     if (order === this.familiarisation.order) return;
     this.familiarisation.order = order;
-    const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'in clusters of similar answers', [ORDERS.FILE]: 'in file order' }[order];
+    const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'in clusters of similar answers', [ORDERS.FILE]: 'in file order', [ORDERS.RANDOM]: 'in random order (that of the student numbers)' }[order];
     this.history.add(`Reading before coding: read ${this.familiarisation.mode === 'question' ? 'the answers' : 'the interviews'} ${how}`, METHOD);
   }
 

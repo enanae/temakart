@@ -153,7 +153,7 @@ export function patternHtml(ws, pattern, sample) {
   const decided = sample.length - open.length;
   return `${patternLead(ws, pattern, sample, decided)}
     <div class="flagPair">
-      ${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}
+      ${side('Answer', ws, first.index, null, ws.answerSourceHtml(first.index))}
       <div class="flagSide hiddenSide">
         <h3 class="small">In the cluster or not: shown after you decide</h3>
         <p class="small">So your reading of the name comes first.</p>

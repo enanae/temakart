@@ -9,17 +9,18 @@
 // chosen and not placed yet waits under the text until it is.
 import { heldBelow, condensable } from '../core/categoryHolds.js';
 import { placesAccounts } from '../core/accounts.js';
-import { quoteSourceHtml } from './quoteSource.js';
+import { quoteSourceHtml, sourceLine } from './quoteSource.js';
 import { QUOTE_REMINDER } from '../core/deidentify.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { hlName, hlStyle } from './highlight.js';
 import { memoWhen } from './memoBlock.js';
 import { writingWords, groupWords, levelName } from '../core/methods.js';
-import { writesAnalysis } from '../core/report.js';
+import { writesAnalysis, quotesFor } from '../core/report.js';
 import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../core/analysis.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { sameName } from '../core/names.js';
+import { inNumberOrder } from '../core/answers.js';
 import { subjectsOf, byLine } from '../core/memos.js';
 import { markRailThings, WIDE } from './frameRail.js';
 import { checkWordsHtml, coveredIn, mayIdentify, withUncheckedCovered } from './shownText.js';
@@ -168,15 +169,16 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
 // this visit, shown in place as "In the text".
 // Every coded answer or part with the category's codes; chosen: it is a
 // quote in the report already.
-function codedPiecesOf(ws, category, byId) {
+function codedPiecesOf(ws, category, known) {
   const { project } = ws;
+  const { byId } = known;
   if (placesAccounts(project.method)) return accountPiecesOf(ws, category, byId);
   const codes = findingCodes(ws, category) ?? project.categories.allCodes(category);
   const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
-  const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
+  const quoted = new Set((subjectOf(ws, category.id) ? project.quotes.quotes : quotesFor(project, category)).map(pieceKey));
   const found = [];
   const marked = surprising(ws, category);
-  const ids = marked ? [...marked] : [...project.codes.byAnswer.keys()];
+  const ids = marked ? [...marked] : inNumberOrder(project.codes.byAnswer.keys(), known);
   for (const answerId of ids) {
     const answer = byId.get(answerId);
     if (!answer) continue;
@@ -260,9 +262,10 @@ function emptyAnswers(ws, holder) {
 export function writingSideHtml(ws, known) {
   const category = focusOf(ws);
   if (!category) return '';
-  const byId = known?.byId ?? ws.reportKnown?.byId;
-  if (!byId) return '';
-  const coded = codedPiecesOf(ws, category, byId);
+  const file = known ?? ws.reportKnown;
+  if (!file) return '';
+  const { byId } = file;
+  const coded = codedPiecesOf(ws, category, file);
   const passages = listedOf(ws, coded);
   const memos = memosOf(ws, category);
   // A finding with no coded answers behind it, such as a storyline written
@@ -287,7 +290,7 @@ export function writingSideHtml(ws, known) {
       // in the text it wears the theme's highlighter. The student line under
       // it opens the answer. (Two filled buttons on every quote before.)
       const quote = `“${esc(cut)}”`;
-      const who = esc(ws.quoteWho?.(p.answerId) ?? 'the answer');
+      const who = sourceLine(esc(ws.quoteWho?.(p.answerId) ?? 'the answer'), ws.corpus.questionLabel(answer.question));
       const body = condensing(ws) ? `<blockquote>${quote}</blockquote>`
         : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
@@ -416,7 +419,7 @@ function wireSide(side, ws, known, openAnswer) {
     button.onclick = () => {
       const [answerId, from, to] = button.dataset.useQuote.split('|');
       const answer = known.byId.get(answerId);
-      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to) };
+      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to), theme: subjectOf(ws, category.id) ? null : category.id };
       const words = wordsIn(piecesText(quotePieces(piecesOfAnswer(project.deid, answerId, answer.personId, answer.text), place)));
       const who = ws.quoteWho?.(answerId) ?? `answer ${answerId}`;
       const quote = project.chooseQuote(place, { who, words });

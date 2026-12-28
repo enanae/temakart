@@ -68,16 +68,9 @@ function ticksFor(ws, code) {
 // Answers coded from a suggestion and never opened come first: the person
 // has not judged them in full yet.
 function inReadingOrder(ws, code) {
-  const ids = ws.project.codes.answersWith(code);
+  const ids = ws.answersWithCode(code);
   const unseen = (id) => ws.project.suggested.unseen(id, code);
   return [...ids.filter(unseen), ...ids.filter((id) => !unseen(id))];
-}
-
-// Which question it answers: what is good and what is bad about something can
-// end up under one name.
-function questionOf(ws, i) {
-  const several = new Set(ws.answers.map(({ question }) => question)).size > 1;
-  return several ? ws.corpus.questionShort(ws.answer(i).question) : '';
 }
 
 function rowHtml(ws, code, id, k, ticked) {
@@ -85,11 +78,11 @@ function rowHtml(ws, code, id, k, ticked) {
   if (!line) return '';
   const { example } = ws.project.codeCards.of(code);
   const others = ws.project.codes.codesOf(id).filter((other) => !sameName(other, code));
-  const notes = [line.who, questionOf(ws, line.i)];
+  const notes = [];
   if (others.length) notes.push(`also coded “${others.join('”, “')}”`);
   if (example === id) notes.push(exampleName(ws.project.method));
   if (ws.project.suggested.unseen(id, code)) notes.push('applied from a suggestion, not opened since');
-  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${esc(notes.filter(Boolean).join(' · '))}</small></span></label>`;
+  return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${[line.who, ...notes.map(esc)].filter(Boolean).join(' · ')}</small></span></label>`;
 }
 
 // What to look for, where the buttons for ticked answers come: readers who

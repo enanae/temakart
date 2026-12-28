@@ -65,6 +65,11 @@ Answers in the … “…”	plain: the things in the data file (answer, student
 Answers in “…”	plain: the things in the data file (answer, student, question); interview only on transcript files
 Answers looked at	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Answers no code fits	guide (kept list)
+Removed the words of …	plain: as Remove; the wording of a question written in
+Edit the question	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Wrote what … asked: “…”	plain: the question as the students read it (survey methodology: question wording)
+Write what was asked	plain: the question as the students read it (survey methodology: question wording)
+What was asked, in the words of the survey	plain: the question as the students read it (survey methodology: question wording)
 Answers per bar	guide
 Answers to this question	plain: the things in the data file (answer, student, question); interview only on transcript files
 Answers … to …: …	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
@@ -127,6 +132,7 @@ Choose a method	plain: method choice (design round 25: what you end with, where 
 Choose a student	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Choose one	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Choose the file to continue	plain: start screen and error messages, say what happened
+Chose a quote for … from … (…)	guide
 Choose the whole sentence these words are in	guide (coded segment; plain words for a selection)
 Choose this use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Choose…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -283,6 +289,7 @@ Fereday and Muir-Cochrane	field: citation (Fereday and Muir-Cochrane 2006)
 Fereday and Muir-Cochrane (2006)	field: citation
 Fereday and Muir-Cochrane 2006	field: citation
 File order	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Random order	guide
 Files saved	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Find a word, or the start of one	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Find answers close to this code	plain: semantic search from a code (design round 14), finds similar answers
@@ -533,7 +540,6 @@ Open the codebook	software: standard control word (Apple HIG, Microsoft Windows 
 Your codes and notes	plain: the codes and memos a reflexive analysis keeps (Braun and Clarke 2021: no fixed codebook)
 Open the project	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Open …	plain: opens a route step by its name (design round 24)
-Order File order A spread across groups	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 Order …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Other capitalised words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Outcome space	field: Marton 1986; Åkerlind 2005
@@ -560,6 +566,7 @@ Quantitative content analysis	field: Krippendorff 2019; Neuendorf 2017
 Question	plain: the things in the data file (answer, student, question); interview only on transcript files
 Question number	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Question …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Question … of …	plain: the things in the data file (answer, student, question); interview only on transcript files
 Question: …	plain: the survey question an answer belongs to
 Quotations presented	field: COREQ item 29 (Tong, Sainsbury and Craig 2007)
 Quote	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
@@ -893,9 +900,7 @@ part …	guide (coded segment; plain words for a selection)
 ← Back to the table check	plain: the table check, where the person confirms how the file is laid out (design round 25)
 ← Back …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Answers …–…	plain: a run of answers by number
-Answers read	plain: progress bar name
 read	plain: tick on a finished group
-Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
 ‹ Methods	software: iOS back button names the list it returns to
@@ -1612,6 +1617,7 @@ Write a memo W	plain: "Write a memo" with its key W, the first letter of the but
 Rechecked “…” for …: not this code, removed	guide
 Rating scale (Likert item)	field: Likert item (Likert 1932); software: Nettskjema, Qualtrics rating scale
 Removed the quote from … from the report	guide
+Removed the quote from … from “…”	guide (as “Removed the quote from … from the report”, for one theme)
 Restore my first coding	software: Restore (Word and Google Docs version history)
 Paragraphs embedded	field: embedding (Reimers and Gurevych 2019)
 Confidence, at least: … % …	field: classifier confidence threshold (Schonlau and Couper 2016); software: scikit-learn predict_proba
@@ -1627,6 +1633,7 @@ Removed the account of … from “…”	guide
 Data file fingerprint	plain: the data file, one word for it everywhere (phrasing audit 2026-12-09)
 Removed the relevance mark (…)	guide
 Remove from the report	guide
+Remove from this …	guide (as “Remove from the report”, for one theme)
 Remove … from your steps	guide
 Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)
 The answer	plain: screen reader name of the part where the answer is read and scrolls (design round A2, 9 Dec)

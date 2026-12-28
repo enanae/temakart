@@ -5,6 +5,7 @@ import { QUOTE_REMINDER } from '../../../core/deidentify.js';
 import { otherValues, variableOf } from '../../../core/variables.js';
 import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
+import { quotesFor } from '../../../core/report.js';
 import { snapToWords } from '../parts.js';
 
 export class WorkspaceCoding {
@@ -145,20 +146,20 @@ export class WorkspaceCoding {
     return this.project.codes.segmentWith(answerId, code) ?? { from: 0, to: this.answers[this.indexById.get(answerId)].text.length };
   }
 
-  isQuoted(answerId, code) {
+  isQuoted(answerId, code, theme) {
     const { from, to } = this.quotePlace(answerId, code);
-    return this.project.quotes.ofAnswer(answerId).some((q) => q.from === from && q.to === to);
+    return quotesFor(this.project, theme).some((q) => q.answerId === answerId && q.from === from && q.to === to);
   }
 
   // Plan 10: the words a code stands on, kept as a quote from beside the
   // theme's definition.
-  quoteAnswer(answerId, code, focus) {
-    this.keepQuote(answerId, this.quotePlace(answerId, code), focus);
+  quoteAnswer(answerId, code, theme, focus) {
+    this.keepQuote(answerId, this.quotePlace(answerId, code), focus, theme.id);
   }
 
-  keepQuote(answerId, { from, to }, focus) {
+  keepQuote(answerId, { from, to }, focus, theme = null) {
     const answer = this.answers[this.indexById.get(answerId)];
-    const place = { answerId, personId: answer.personId, from, to };
+    const place = { answerId, personId: answer.personId, from, to, theme };
     this.project.chooseQuote(place, { who: this.quoteWho(answerId), words: wordsIn(quoteText(this.project.deid, place, answer.text)) });
     this.focusNext(focus);
     this.changed();

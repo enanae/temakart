@@ -34,7 +34,7 @@ export function searchBesideHtml(ws) {
 
 function rowHtml(ws, i, k) {
   const found = ws.search.found.includes(ws.current) && i !== ws.current;
-  const text = `<span class="t">${foundTextHtml(ws, ws.search, i)}</span><span class="small"><span class="nearNo" aria-hidden="true">${k + 1}</span>${esc(ws.studentName(i))}</span>`;
+  const text = `<span class="t">${foundTextHtml(ws, ws.search, i)}</span><span class="small"><span class="nearNo" aria-hidden="true">${k + 1}</span>${ws.answerSourceHtml(i)}</span>`;
   if (i === ws.current) return `<li class="studentAnswer here" aria-current="true"><span class="small"><b>Coding now</b></span>${text}</li>`;
   const row = (found && codesToApplyHtml(ws, i, `foundApply-${k}`)) || codesOnHtml(ws, i);
   return `<li><button type="button" class="studentAnswer" data-found="${i}" data-focus="found-${k}">${text}</button>${row}</li>`;

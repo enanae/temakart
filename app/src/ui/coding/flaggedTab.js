@@ -161,7 +161,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
   const how = first.nearest === null ? 'close to the definition' : `${ws.corpus.closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}`;
   const compared = first.nearest === null
     ? `<div class="flagSide"><h3 class="small">Definition of “${esc(code)}”</h3><p>${esc(ws.project.codeCards.of(code).definition)}</p></div>`
-    : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)));
+    : side(`Coded “${esc(code)}”`, ws, first.nearest, code, ws.answerSourceHtml(first.nearest));
   return `${sourceLine(ws, code, source)}<div class="flagPair">
       ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${how} · ${sameNote(ws, first)}`)}
       ${hidden ? HIDDEN_SIDE : compared}
@@ -181,8 +181,8 @@ function negativeHtml(ws, code, list, codedCount, hidden, spread) {
   const [typical] = typicalOrder(others, { vectors: ws.vectors });
   const maybe = ws.maybeOtherCode(first.index, code);
   return `<div class="whyThisOne"><span class="small"><b>Why this one</b></span>${whyThisOneSvg(spread, first.index, code)}</div><div class="flagPair">
-      ${side(`Coded “${esc(code)}”`, ws, first.index, code, hidden ? esc(ws.studentName(first.index)) : `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}`)}
-      ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
+      ${side(`Coded “${esc(code)}”`, ws, first.index, code, hidden ? ws.answerSourceHtml(first.index) : `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${ws.answerSourceHtml(first.index)}`)}
+      ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, ws.answerSourceHtml(typical))}
     </div>
     ${whyField()}
     ${decisionsHtml(NEGATIVE_DECISIONS(code))}
@@ -197,11 +197,10 @@ function outlierHtml(ws, list) {
   const answer = ws.answers[i];
   const surprising = ws.project.theories?.surprisedBy(answer.id) ?? [];
   const surprise = surprising.length ? ` · <b>Surprising for ${esc(surprising.map((t) => t.name).join(', '))}</b>` : '';
-  const question = answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : '';
   const [closest] = ws.similarTo(i);
   return `<div class="flagPair">
-      ${side('Outlier', ws, i, null, `${esc(ws.studentName(i))}${question}${surprise}`)}
-      ${closest ? side('Closest other answer', ws, closest[0], null, `only ${ws.corpus.closenessLabel(best).toLowerCase()} · ${esc(ws.studentName(closest[0]))}`) : ''}
+      ${side('Outlier', ws, i, null, `${ws.answerSourceHtml(i)}${surprise}`)}
+      ${closest ? side('Closest other answer', ws, closest[0], null, `only ${ws.corpus.closenessLabel(best).toLowerCase()} · ${ws.answerSourceHtml(closest[0])}`) : ''}
     </div>
     ${decisionsHtml(OUTLIER_DECISIONS(ws))}
     ${left(list.length, ws)}`;
@@ -303,7 +302,7 @@ function setAside(ws, open, listKey, first, lists, body) {
   ws.flagShown = {
     key: shownKey(ws, open, listKey),
     lead: open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, listKey, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '',
-    html: `<div class="flagPair">${side('Non-answer', ws, index, open === FLAG_KINDS.OUTLIERS ? null : listKey, esc(ws.studentName(index)))}${box}</div>`,
+    html: `<div class="flagPair">${side('Non-answer', ws, index, open === FLAG_KINDS.OUTLIERS ? null : listKey, ws.answerSourceHtml(index))}${box}</div>`,
     note: null,
     after: left(lists[open].length, ws),
     decisions,
@@ -368,7 +367,7 @@ function wire(body, ws, open, code, lists, pattern) {
         : `<div class="flagSide revealedSide" role="status"><h3 class="small">${esc(text)}</h3><p>${markedHtml(ws, ws.answer(first.nearest), code)}</p><small class="small">${esc(ws.studentName(first.nearest))}</small></div>`;
     } else {
       text = `The computer found it the furthest from the rest of “${code}”.`;
-      answer = side(decision ? `Coded “${esc(code)}”` : `Removed “${esc(code)}”`, ws, first.index, code, esc(ws.studentName(first.index)));
+      answer = side(decision ? `Coded “${esc(code)}”` : `Removed “${esc(code)}”`, ws, first.index, code, ws.answerSourceHtml(first.index));
       box = revealedSide(esc(text), '');
     }
     const lead = open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, code, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '';
@@ -407,7 +406,7 @@ function wire(body, ws, open, code, lists, pattern) {
     ws.flagShown = {
       key: shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id),
       lead: patternLead(ws, pattern, sample, decidedBefore),
-      html: `<div class="flagPair">${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
+      html: `<div class="flagPair">${side('Answer', ws, first.index, null, ws.answerSourceHtml(first.index))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
       note: `Pattern confirmation, “${pattern.name}”: ${ws.studentName(first.index)} ${fits ? 'fits' : 'doesn’t fit'} (${where.toLowerCase()})`,
       after: left(lists[FLAG_KINDS.SUGGESTIONS].length, ws),
       decisions: PATTERN_DECISIONS(pattern.name),

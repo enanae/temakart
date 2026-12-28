@@ -13,7 +13,7 @@ import { methodLabel } from './methodScreen.js';
 import { fileKeyOf } from '../core/analysisKey.js';
 import { partsHtml } from './keptData.js';
 
-const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+export const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // Where the project was left: { method, step } in words, and the step's
 // number for the button (null before a method is chosen).
@@ -33,7 +33,7 @@ export function placeOf(key) {
 // not open. Plan 6, week 3: it says in counts what was done last and what is
 // left, never a code name or a memo (data protection adviser: the page shows
 // before the project is opened).
-const OPEN_LABEL = 'Open the project';
+export const OPEN_LABEL = 'Open the project';
 
 // Why the file is asked for again (Ane, 6 Dec 2026, Safari private window):
 // the work is kept, the interview file is not. Said plainly, with what
