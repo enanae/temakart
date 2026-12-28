@@ -38,6 +38,7 @@ function firstCodingEnded(project, steps, { first, later }) {
   if (project.laterAnswers.size) return true;
   const chosen = CODES_FOR_THE_REST[steps[later].tool];
   if (chosen) return chosen(project);
+  if (project.firstSample?.done) return true; // the remaining answers are the later step's (27 Dec 2026)
   return steps.slice(first + 1, later).some(({ label, tool }) => project.workedSteps.has(label) || (tool === 'categories' && project.categories.categories.length > 0));
 }
 

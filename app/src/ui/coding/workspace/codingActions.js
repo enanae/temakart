@@ -17,6 +17,7 @@ export class WorkspaceCoding {
     const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) return { code: name.trim(), added: false };
+    this.reusedCode = isNew ? null : { answerId, code };
     if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
     cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 48: one value per variable, and the audit trail says which one went.
@@ -70,7 +71,7 @@ export class WorkspaceCoding {
     for (const id of ids) this.project.uncodeAnswer(id, code);
     this.project.history.add(`Removed “${code}” from the ${ids.length === 1 ? 'answer' : `${ids.length} answers`} it was applied to from suggestions`);
     this.bookPanel = null;
-    this.focusNext('panel-answers');
+    this.focusNext('underTitle');
     this.changed();
     this.say(`Removed “${code}” from ${ids.length === 1 ? '1 answer' : `${ids.length} answers`}.`);
   }
@@ -113,6 +114,7 @@ export class WorkspaceCoding {
     const { from, to } = snapToWords(answer.text, place.from, place.to);
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
+    this.reusedCode = isNew ? null : { answerId: place.answerId, code };
     if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);
     this.chosen = null;
     this.part = null;
@@ -185,6 +187,7 @@ export class WorkspaceCoding {
     this.peekCode = null;
     this.bookCode = this.project.findCode(code) ?? code;
     this.bookPanel = panel;
+    this.codeOrder = null;
     this.showTab('codebook', 'cardCodeField');
   }
 

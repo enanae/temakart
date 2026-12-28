@@ -16,6 +16,9 @@ import { projectTexts } from '../../../core/deidentify.js';
 import { inOwnWords } from '../../../core/partnerFile.js';
 import { sheetsForPartner } from '../../shownText.js';
 import { cueMotion } from '../../motion.js';
+import { sameName } from '../../../core/names.js';
+import { codeCounts } from '../codeCount.js';
+import { codesToCompare } from '../answersUnderCode.js';
 
 const CLOSE_PAGE = 10; // answers close to a code shown at a time
 
@@ -35,10 +38,10 @@ export class WorkspaceCodebook {
     return chosen ?? names[0] ?? null;
   }
 
-  chooseBookCode(code) {
+  chooseBookCode(code, focus = `book-${code}`) {
     this.bookCode = code;
     this.bookPanel = null;
-    this.focusNext(`book-${code}`);
+    this.focusNext(focus);
     this.render();
   }
 
@@ -224,8 +227,9 @@ export class WorkspaceCodebook {
   renameCodeTo(code, name) {
     try {
       const renamed = this.project.renameCode(code, name);
+      const stillOpen = sameName(this.bookCode ?? this.shownCode() ?? '', code);
       this.renameInView(code, renamed);
-      this.focusNext('cardCodeField');
+      if (stillOpen) this.focusNext('cardCodeField');
       this.changed();
       this.say(`Renamed to “${renamed}”.`);
       return null;
@@ -240,6 +244,7 @@ export class WorkspaceCodebook {
     if (same(this.challengeCode)) this.challengeCode = name;
     if (same(this.chosenCode)) this.chosenCode = name;
     if (same(this.codeRead)) this.codeRead = name;
+    this.codeOrder = this.codeOrder?.map((c) => (same(c) ? name : c));
     this.picked = this.picked.map((c) => (same(c) ? name : c));
   }
 
@@ -261,12 +266,32 @@ export class WorkspaceCodebook {
     this.say(`Merged “${from}” into “${result.into}”.${lost}`);
   }
 
+  // The first code with answers to compare, opened from the coding step once
+  // its answers are coded (answersUnderCode.js).
+  compareByCode() {
+    this.codeOrder = null; // most used first, as of now
+    this.bookCode = codeCounts(this, codesToCompare(this))[0].code;
+    this.bookPanel = null;
+    this.showTab('codebook', 'underTitle');
+  }
+
+  // Takes a code off the answers ticked under it.
+  removeFromAnswers(code, answerIds) {
+    for (const id of answerIds) this.project.uncodeAnswer(id, code);
+    const count = answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`;
+    this.project.history.add(this.project.words`Removed the code “${code}” from ${count}, reading its answers together`);
+    this.focusNext('underTitle');
+    this.changed();
+    this.say(`Removed “${code}” from ${count}.`);
+  }
+
+  // Moves the answers ticked under a code to a new code or another one.
   // Returns an error message for the person, or null when moved.
-  splitCode(code, answerIds, name) {
+  moveAnswers(code, answerIds, name) {
     try {
       const to = this.project.splitCode(code, answerIds, name);
-      this.bookPanel = null;
-      this.focusNext('panel-split');
+      this.answerTicks = null;
+      this.focusNext('underTitle');
       this.changed();
       this.say(`Moved ${answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`} to “${to}”.`);
       return null;
