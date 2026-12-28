@@ -277,6 +277,7 @@ export class CodingWorkspace {
 
   showTab(tab, focusKey = null) {
     this.tab = tab;
+    if (tab !== 'codebook') this.openedFromGrouping = null;
     this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
     this.projectBar?.close();
     if (focusKey) this.focusNext(focusKey);

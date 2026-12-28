@@ -9,6 +9,9 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { hlName } from '../highlight.js';
 import { answerLine } from './codebookTab.js';
+import { mergeIntoHtml } from './mergeInto.js';
+import { showsAnswersUnder } from './answersUnderCode.js';
+import { codeCounts } from './codeCount.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { groupWords } from '../../core/methods.js';
 import { rulesFor } from '../../core/kindRules.js';
@@ -105,9 +108,23 @@ function whereHtml(ws, code, themes) {
   return `In ${names}${canShare ? `. For one more ${g.one}, open it and press Also here.` : ''}`;
 }
 
+// Two codes pressed together are compared where they were pressed, and merged
+// there if their answers say the same (28 Dec 2026: that two codes are one
+// is noticed while grouping, and could only be mended on another step).
+function twoCodesHtml(ws, codes) {
+  const [first, second] = codeCounts(ws, codes).map(({ code }) => code);
+  const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
+  return `<section class="focusView codeAnswers pressed twoCodes" aria-label="${ws.project.words('The two codes pressed')}">
+    ${part(first)}${part(second)}
+    <div class="codePairs" data-arrows role="group" aria-label="If their answers say the same">${mergeIntoHtml(first, second, 'If they say the same, merge and keep the name')}</div>
+  </section>`;
+}
+
 // The grouping board's third column.
 export function codeAnswersHtml(ws, code) {
   if (!code) return '';
+  const picked = ws.pickedCodes();
+  if (picked.length === 2) return twoCodesHtml(ws, picked);
   const count = ws.project.codes.answersWith(code).length;
   const all = ws.codeReadAll === code;
   const about = { kind: 'code', ref: code };
@@ -115,6 +132,8 @@ export function codeAnswersHtml(ws, code) {
   return `<section class="focusView codeAnswers${pressed ? ' pressed' : ''}" aria-labelledby="codeAnswersTitle">
     <h2 id="codeAnswersTitle" data-own>${esc(code)}</h2>
     <p class="small codeWhere">${whereHtml(ws, code, ws.project.categories.categoriesOf(code))}${ws.project.countsShown() ? ` · ${plural(count, 'answer')}` : ''}</p>
+    ${count && showsAnswersUnder(ws) ? `<div class="nav"><button class="btn small go" id="openTheCode" data-focus="openTheCode">${ws.project.words('Rename, merge or split')}</button></div>` : ''}
+    ${picked.length === 1 ? ws.project.words('<p class="small codeWhere">Press another code to compare the two.</p>') : ''}
     <div class="focusAnswers" data-least-room="240"><div class="answersRead" data-own>${answersHtml(ws, code, all ? Infinity : SHOWN) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>
     ${count > SHOWN ? `<button class="btn small show" id="codeAnswersAll" data-focus="codeAnswersAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : ''}</div>
     ${memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: ws.project.words('Memos on this code') })}
@@ -122,6 +141,7 @@ export function codeAnswersHtml(ws, code) {
 }
 
 export function wireCodeAnswers(body, ws) {
+  $('#openTheCode', body)?.addEventListener('click', () => ws.openCodeFromGrouping($('#codeAnswersTitle', body).textContent));
   $('#codeAnswersAll', body)?.addEventListener('click', () => {
     const code = $('#codeAnswersTitle', body).textContent;
     ws.codeReadAll = ws.codeReadAll === code ? null : code;

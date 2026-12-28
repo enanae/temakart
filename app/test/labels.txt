@@ -457,8 +457,6 @@ Memos on the project	field: memo writing (Charmaz 2014; Braun and Clarke 2006 fa
 Memos on this answer	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 Memos that quote an answer	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Merge with another code	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
-Merge “…” into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
-Merge …	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
 Merged the code “…” into “…” (…)…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Merged “…” into “…”.…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
@@ -1902,7 +1900,6 @@ The codes you used last	plain: heading of the codes on the overview before there
 Show answers	plain: whether answers show under the themes and codes on the overview (plan 10, 25 Dec)
 The … was first tried out on	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Made the code “…” in the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
-Use as the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 New code for the …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Choose an anchor example	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 … entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
@@ -1948,7 +1945,17 @@ No clear match between two sentences	plain: over the similar answers where no tw
 Compare answers by code	field: constant comparison (Glaser and Strauss 1967; Charmaz 2014: compare data with data within a code)
 Next code	plain: opens the next code of the list; as Next answer beside the answer being coded
 Move to another code	field: splitting a code (Saldaña 2021, recoding); software: Move to (Apple HIG)
-Remove from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); as Remove from this answer on the coding screen
 The ticked answers	plain: read-aloud name of what the four buttons over the list act on
-← Back to coding	plain: from a code opened while coding to the answer being coded
 Choose a code	plain: first line of the list of codes to merge into, before one is chosen
+Show similar answers first	plain: orders the answers under a code by how similar they are to the ticked ones; Similar answers is the guide’s term (28 Dec 2026)
+Original order	plain: back from the order by similarity
+Also keep “…”, for answers with more than one idea	plain: the answers moved to another code keep this one as well; field: simultaneous coding (Saldaña 2021)
+Use the ticked answer	plain: makes the one ticked answer the example of the code (28 Dec 2026)
+The two codes pressed	plain: read-aloud name of the column that shows two codes together
+Rename, merge or split	software: Rename, Merge codes, Split code (ATLAS.ti); field: recoding (Saldaña 2021)
+The name that stays	plain: read-aloud name of the two merge buttons in a code's entry
+Merge “…” with	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
+Merge into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA); followed by the two names to choose from
+If their answers say the same	plain: read-aloud name of the two merge buttons
+Remove code from answer	software: Uncode (NVivo), Remove code (ATLAS.ti); says from where, since Remove from answer did not say what (walk of 28 Dec 2026)
+Add to …	plain: with the number of answers that get the second code and keep the first; field: simultaneous coding (Saldaña 2021)

@@ -341,11 +341,12 @@ export class ProjectCoding {
     return { into: target, answers, lost };
   }
 
-  // Moves some answers from a code to a new or existing code. Returns the
-  // code they moved to.
-  splitCode(code, answerIds, name) {
+  // Moves some answers from a code to a new or existing code, or adds that
+  // code beside it (keep: the answers hold both ideas). Returns the code.
+  splitCode(code, answerIds, name, { keep = false } = {}) {
     const source = this.findCode(code) ?? code;
     const isNew = !this.findCode(name);
+    if (keep) return this.addBesideCode(source, answerIds, name, isNew);
     const moved = this.codes.move(source, name, answerIds);
     const to = this.findCode(name);
     const now = Date.now();
@@ -354,6 +355,15 @@ export class ProjectCoding {
     this.splitBroughtIn(source, moved);
     const count = `${moved.length} ${moved.length === 1 ? 'answer' : 'answers'}`;
     this.history.add(this.words`Split “${source}”: moved ${count} to ${isNew ? this.words('the new code') : this.words('the code')} “${to}”`);
+    return to;
+  }
+
+  addBesideCode(source, answerIds, name, isNew) {
+    const added = this.codes.addBeside(source, name, answerIds);
+    const to = this.findCode(name);
+    const now = Date.now();
+    for (const id of added) this.codingTimes.mark(id, to, now);
+    this.history.add(this.words`Split “${source}”: added ${isNew ? this.words('the new code') : this.words('the code')} “${to}” to ${added.length} ${added.length === 1 ? 'answer' : 'answers'}, still coded “${source}” too`);
     return to;
   }
 

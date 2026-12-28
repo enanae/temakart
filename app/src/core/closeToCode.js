@@ -40,6 +40,16 @@ export function closestAnswers(vectors, search, skip = new Set()) {
   return found.sort((a, b) => b.closeness - a.closeness);
 }
 
+// indexes: some answers, in the order they stand. The examples first, then the
+// others by how similar they are to the examples.
+export function similarFirst(vectors, indexes, examples) {
+  const search = searchVector(null, examples.map((i) => vectors[i]));
+  if (!search) return indexes;
+  const isExample = new Set(examples);
+  const others = indexes.filter((i) => !isExample.has(i)).map((i) => [i, dot(vectors[i], search)]).sort((a, b) => b[1] - a[1]);
+  return [...indexes.filter((i) => isExample.has(i)), ...others.map(([i]) => i)];
+}
+
 // What the search was made from, in words, for the panel and the audit trail.
 export function searchedWith(hasDefinition, codedCount) {
   const parts = [];
