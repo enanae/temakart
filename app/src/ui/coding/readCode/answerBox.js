@@ -72,8 +72,9 @@ let watched = null; // the box on the screen now
 function watch(box, body, mark) {
   if (watched) { watched.observer.disconnect(); window.removeEventListener('resize', watched.fit); }
   const fit = () => { fitAnswerBox(box, body); markLong(box); mark(); };
-  const observer = new ResizeObserver(() => requestAnimationFrame(fit)); // a frame later: it changes a size it watches, which WebKit reports as an error
-  for (const part of [box, ...$$(OVER_THE_BOX)]) observer.observe(part);
+  const observer = new ResizeObserver(fit);
+  observer.observe(box, { box: 'border-box' }); // not its content: the room for the button changes that, and it would call itself
+  for (const part of $$(OVER_THE_BOX)) observer.observe(part);
   window.addEventListener('resize', fit);
   watched = { observer, fit };
   fit();
