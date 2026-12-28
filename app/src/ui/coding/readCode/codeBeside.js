@@ -156,7 +156,7 @@ export function wireBeside(body, ws) {
     forgetTyped(ws);
     ws.focusNext('besideTitle');
     keepAnswer(() => ws.changed());
-    ws.say(added ? `Coded “${code}”${part ? ' in the part you chose' : ''}.` : `These words already have “${code}”.`);
+    ws.say(added ? `Coded “${code}”${part ? ' in the chosen part' : ''}.` : `These words already have “${code}”.`);
   };
   $('#besideAll', body)?.addEventListener('click', () => {
     ws.besideAll = !ws.besideAll;

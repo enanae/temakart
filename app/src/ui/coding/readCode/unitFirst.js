@@ -1,13 +1,13 @@
 // Plan 6, week 4 (teacher of Graneheim and Lundman; option A of the walk):
 // where the meaning unit is chosen first, an answer of three sentences or
-// more opens on "Part of the answer" with nothing chosen, and goes back
-// there after each part is coded, so no code lands on the whole answer
-// unasked. A shorter answer often is one meaning unit, so it opens whole.
-// Either choice holds for the answer it was made on.
+// more waits for a part, so no code lands on the whole answer unasked. A
+// shorter answer often is one meaning unit, so it opens whole. Either choice
+// holds for the answer it was made on. The fields take what is typed before
+// that (28 Dec 2026: it was lost), and ask which part it is for.
 import { rulesFor } from '../../../core/kindRules.js';
 import { sentencesOf } from '../parts.js';
 
-// Said in the first field that waits.
+// Said on a button that waits.
 export const FIRST_CHOOSE = 'First choose a part of the answer';
 const LONG_ANSWER = 3; // sentences
 

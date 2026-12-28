@@ -71,7 +71,7 @@ const OVER_THE_BOX = '#stepHead, .workInfo, .projectPanels';
 let watched = null; // the box on the screen now
 function watch(box, body, mark) {
   if (watched) { watched.observer.disconnect(); window.removeEventListener('resize', watched.fit); }
-  const fit = () => { fitAnswerBox(box, body); markLong(box); mark(); };
+  const fit = () => { fitAnswerBox(box, body); markLong(box); if (read.atEnd) stayAtEnd(box); mark(); };
   const observer = new ResizeObserver(fit);
   observer.observe(box, { box: 'border-box' }); // not its content: the room for the button changes that, and it would call itself
   for (const part of $$(OVER_THE_BOX)) observer.observe(part);
@@ -85,7 +85,14 @@ function watch(box, body, mark) {
 // ideas there were read and then not coded (six simulated users, 28 Dec 2026).
 // A page turns over some frames; a screen drawn again in that time (the
 // similar answers arrive) goes to where the page was going (`goal`).
-let read = { answer: null, top: 0, goal: null };
+// A reader at the end stays there: the screen drawn again can leave the box a
+// line lower for a moment, and its last line was then hidden by every code.
+let read = { answer: null, top: 0, goal: null, atEnd: false };
+
+function stayAtEnd(box) {
+  box.scrollTop = box.scrollHeight - box.clientHeight;
+  read.top = box.scrollTop;
+}
 
 function turnPage(box, direction) {
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'; // so the eyes can follow the line they were on
@@ -95,7 +102,9 @@ function turnPage(box, direction) {
 }
 
 function keepPlace(box) {
+  if (read.atEnd && box.scrollTop === read.top) return; // moved by stayAtEnd, not by the reader
   read.top = box.scrollTop;
+  read.atEnd = read.top > 0 && read.top + box.clientHeight >= box.scrollHeight - SLACK;
   if (read.goal !== null && Math.abs(read.goal - read.top) < 1) read.goal = null;
 }
 
@@ -103,7 +112,7 @@ export function wireAnswerBox(body, answer) {
   const box = $('.answerRead', body);
   if (!box) return;
   const more = $('.moreLines', body);
-  if (read.answer !== answer) read = { answer, top: 0, goal: null };
+  if (read.answer !== answer) read = { answer, top: 0, goal: null, atEnd: false };
   const mark = () => markCut(box, more);
   box.addEventListener('scroll', () => { keepPlace(box); mark(); }, { passive: true });
   box.addEventListener('wheel', () => { read.goal = null; }, { passive: true }); // the reader chose another place
@@ -115,7 +124,7 @@ export function wireAnswerBox(body, answer) {
   };
   const top = read.goal ?? read.top;
   watch(box, body, mark);
-  if (top) { box.scrollTop = top; mark(); }
+  if (top && !read.atEnd) { box.scrollTop = top; mark(); }
 }
 
 // Page Down and Page Up read on from the code field, so the hands stay on

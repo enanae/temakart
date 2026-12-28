@@ -115,24 +115,6 @@ export function placeWords(answer, segments) {
 
 export const sentencesOf = (answer) => sentenceRanges(answer.text);
 
-// Selects sentences i..j of the answer on screen (as if the person had
-// dragged over them), so the selection bar offers Code for them.
-export function selectSentences(root, i, j) {
-  const [a, b] = [Math.min(i, j), Math.max(i, j)];
-  const spans = $$('.quote [data-s]', root).filter((el) => {
-    const s = Number(el.dataset.s);
-    return s >= a && s <= b;
-  });
-  if (!spans.length) return false;
-  const range = document.createRange();
-  range.setStartBefore(spans[0]);
-  range.setEndAfter(spans.at(-1));
-  const selection = document.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-  return true;
-}
-
 // The sentences that cover characters from..to: [first, last] indexes.
 export function sentencesCovering(answer, from, to) {
   const sentences = sentencesOf(answer);
@@ -156,3 +138,14 @@ export function snapToWords(text, from, to) {
   while (to < text.length && inWord(to - 1) && inWord(to)) to += 1;
   return { from, to };
 }
+
+// A drag over a sentence often stops before its full stop; the part then
+// takes it, and is that whole sentence.
+function withFullStop(answer, { from, to }) {
+  const sentence = sentencesOf(answer).find((s) => s.end >= to);
+  const rest = sentence ? answer.text.slice(to, sentence.end) : '';
+  return { from, to: /^[^\p{L}\p{N}\s]+$/u.test(rest) ? sentence.end : to };
+}
+
+// The part that a drag from..to means.
+export const partMeant = (answer, { from, to }) => withFullStop(answer, snapToWords(answer.text, from, to));

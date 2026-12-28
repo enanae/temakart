@@ -259,9 +259,10 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .read2 .sideDock{position:static;box-shadow:none;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sideDock .readBar{margin:0;padding:0;border:0}
 
 /* What the code field codes: the whole answer or a part of it. */
-.codeWhat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.codeWhat{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-height:36px;font-size:var(--t-sub);line-height:18px} /* as high with one line, two lines or its buttons */
 .codeWhat .small{color:var(--soft)}
-.chosenPart{background-color:var(--shown);text-decoration:underline 2px var(--ink)}
+.codeWhatMoves{display:flex;gap:6px;flex:none}.codeWhatMoves[hidden]{display:none}
+.chosenPart{background-color:var(--shown);text-decoration:underline 2px var(--ink)}.chosenPart mark.coded{background:none} /* chosen shows over coded, for as long as it lasts */
 .prompt{display:inline-block;font:600 var(--t-foot)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
 /* The same student's answers as page tabs on the answer (coding screen walk, 2026-12-06). */
 /* A long similar answer is cut (cutLongNear in readCode/similar.js) and fades where it goes on. */

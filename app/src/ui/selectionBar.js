@@ -96,6 +96,7 @@ function selection() {
   if (!isWords && !quote) return null;
   const tools = workspace.partTools;
   const codable = Boolean(quote && tools && box.closest('.quote') && quote.answerId === tools.answerId);
+  if (codable) Object.assign(quote, tools.meant(quote)); // the same place for the bar's tools and the code field
   return { words: isWords ? text : null, quote, codable, rect: range.getBoundingClientRect(), range: range.cloneRange(), box, answer: box.closest('[tabindex], button') };
 }
 
@@ -118,12 +119,17 @@ function place() {
   words.querySelectorAll('[data-words]').forEach((b) => { b.hidden = !selected.words; });
   bar.querySelector('#barUses').hidden ||= !corpusToolOn(workspace.project, 'concordance');
   bar.querySelector('#useQuote').hidden = !selected.quote;
-  bar.querySelector('#barCode').hidden = !selected.codable;
+  // With a mouse the first letter typed goes to the code field, a click
+  // chooses a sentence, and the line above the field keeps a quote: the bar
+  // holds only what is for these words, so it covers less of the text.
+  const touch = window.matchMedia('(pointer:coarse)').matches;
+  if (selected.codable && !touch) bar.querySelector('#useQuote').hidden = true;
+  bar.querySelector('#barCode').hidden = !selected.codable || !touch;
   // The bar outlives a change of method, so its hints take the method's words here.
   const inVivo = bar.querySelector('#barInVivo');
   inVivo.title = workspace.project.words('Name a code with these words and apply it to them');
   inVivo.hidden = !selected.codable || !inVivoName(selected.words);
-  bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
+  bar.querySelector('#barSentence').hidden = !selected.codable || !touch || workspace.partTools.isWhole(selected.quote);
   const unit = selected.codable ? unitButtonOf(workspace.project) : null;
   const unitButton = bar.querySelector('#barUnit');
   unitButton.title = workspace.project.words('Make the selection a unit of its own, with no code yet (M)');
@@ -133,6 +139,7 @@ function place() {
   bar.querySelector('#barNotIdentifying').hidden = !toDecide;
   if (toDecide) for (const b of words.children) if (!['barHide', 'barNotIdentifying'].includes(b.id)) b.hidden = true;
   if (selected.codable && !toDecide) workspace.partTools.choose(selected.quote, selected.range);
+  bar.hidden = [...words.children].every((button) => button.hidden);
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
   moveTo(selected.rect, selected.box);
@@ -219,21 +226,30 @@ function keepNote() {
 function makeUnit() {
   const unit = unitButtonOf(workspace.project);
   if (!unit || !selected?.codable) return false;
-  const { answerId, from, to } = selected.quote;
-  workspace.project.makeUnit(answerId, from, to, { relevant: unit.relevant });
+  makeUnitOf(workspace, selected.quote);
+  return true;
+}
+
+// place: { answerId, from, to }. A meaning unit stays chosen, to be condensed
+// and coded; after a relevant part the next one is looked for.
+export function makeUnitOf(ws, { answerId, from, to }) {
+  const { relevant } = unitButtonOf(ws.project);
+  ws.project.makeUnit(answerId, from, to, { relevant });
   bar.hidden = true;
   document.getSelection()?.removeAllRanges();
-  workspace.part = null;
-  workspace.chosen = null;
-  workspace.say(unit.relevant ? workspace.project.words('Marked relevant. Code it now, or later in Answers no code fits.') : 'A meaning unit of its own. Condense it and code it under the answer.');
-  workspace.changed();
-  return true;
+  if (relevant) { ws.chosen = null; ws.part = null; }
+  ws.say(relevant ? ws.project.words('Marked relevant. Code it now, or later in Answers no code fits.') : 'A meaning unit of its own. Condense it and code it under the answer.');
+  ws.focusNext(relevant ? 'quote' : 'condensed-whole');
+  ws.changed();
 }
 
 export function openUnit() {
   if (!bar || !workspace || !noting.hidden) return false;
   selected = selection();
-  return makeUnit();
+  if (makeUnit()) return true;
+  if (!workspace.chosen || !unitButtonOf(workspace.project)) return false;
+  makeUnitOf(workspace, workspace.chosen);
+  return true;
 }
 
 // The words selected in the answer become the part the code field codes

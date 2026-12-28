@@ -538,8 +538,8 @@ body:not(.keysInUse) .paletteOpen{display:none}
   .stepMoves .nextWarn{right:72px;top:66px}
 }
 /* Six-week plan, week 5: where meaning units are made, a sentence fills on hover, so it reads as a piece that can be chosen */
-.answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
-.answerRead .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
+.answerRead.withUnits .quote .sent:not(.chosenPart){text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
+.answerRead .quote .sent:not(.chosenPart):hover{background:var(--hover);border-radius:var(--r-s)}
 /* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
 .ruleSeg button .tag{flex:none;margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
 .ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px;flex:none}

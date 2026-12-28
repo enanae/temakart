@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { codingScreen, key, press, settle } from './lib/screen.js';
 import { capitalOnly, wordsToCheckIn } from '../src/core/deidentify.js';
 import { withUncheckedCovered, checkWordsHtml, coveredIn } from '../src/ui/shownText.js';
-import { sentenceAfter } from '../src/ui/coding/readCode/chosenPart.js';
 
 const LONG = 'Vi jobbet sammen med studenter fra andre fag hele høsten, og det var lærerikt på mange ulike måter for oss. ';
 const interviews = Array.from({ length: 4 }, (_, i) => ({
@@ -26,44 +25,19 @@ async function applyCode(screen, name, more = {}) {
 test('the code field codes the whole answer until a part is chosen', async () => {
   const screen = await openCoding();
   const answerId = screen.ws.answer(screen.ws.current).id;
-  assert.equal(screen.$('[data-code-what="whole"]').getAttribute('aria-pressed'), 'true');
+  assert.match(screen.$('#partWhere').textContent, /^Code for the whole answer/);
   await applyCode(screen, 'samarbeid');
   assert.deepEqual(screen.project.codes.wholeCodesOf(answerId), ['samarbeid']);
   assert.equal(screen.project.codes.segmentsOf(answerId).length, 0);
 });
 
-test('Part of the answer chooses the first sentence, and the same field codes it', async () => {
-  const screen = await openCoding();
-  const answer = screen.ws.answer(screen.ws.current);
-  press(screen.$('[data-code-what="part"]'));
-  assert.equal(screen.$('[data-code-what="part"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(screen.$('#codeField').getAttribute('aria-label'), 'Code for the chosen part of the answer');
-  assert.match(screen.$('#partWhere').textContent, /^sentence 1 of \d+$/);
-  await applyCode(screen, 'glede');
-  const [part] = screen.project.codes.segmentsOf(answer.id);
-  assert.equal(answer.text.slice(part.from, part.to), 'Det var gøy å jobbe med Kari.');
-  assert.deepEqual(screen.project.codes.wholeCodesOf(answer.id), []);
-  assert.equal(screen.$('[data-code-what="whole"]').getAttribute('aria-pressed'), 'true', 'back to the whole answer');
-});
-
-test('Shift+Enter on a part goes to the next sentence, then back to the whole answer', async () => {
-  const screen = await openCoding();
-  const { current } = screen.ws;
-  press(screen.$('[data-code-what="part"]'));
-  await applyCode(screen, 'glede', { shiftKey: true });
-  assert.equal(screen.ws.current, current, 'the same answer stays open');
-  assert.match(screen.$('#partWhere').textContent, /^sentence 2 of \d+$/);
-  const { text, id } = screen.ws.answer(current);
-  assert.equal(sentenceAfter(screen.ws, { answerId: id, from: 0, to: text.length }), null);
-});
-
 test('another answer opens with the whole answer chosen', async () => {
   const screen = await openCoding();
-  press(screen.$('[data-code-what="part"]'));
+  press(screen.$('.quote [data-s="0"]'));
   press(screen.$('#nextInOrder'));
   await settle();
   assert.equal(screen.ws.chosen, null);
-  assert.equal(screen.$('[data-code-what="whole"]').getAttribute('aria-pressed'), 'true');
+  assert.match(screen.$('#partWhere').textContent, /^Code for the whole answer/);
 });
 
 test('what was asked stands above the answer, in the words of the file', async () => {
@@ -117,10 +91,10 @@ test('a condensed meaning unit is kept on what is chosen: a part of its own, or 
   const { ws, project } = screen;
   const { id } = ws.answer(ws.current);
   const write = (text) => { const field = screen.$('#condensed-whole'); field.value = text; key('Enter', field); };
-  press(screen.$('[data-code-what="whole"]')); // a longer answer opens on a part of it (plan 6, week 4)
+  press(screen.$('#codeWhole')); // a longer answer opens on a part of it (plan 6, week 4)
   write('Glad i samarbeid');
   assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
-  press(screen.$('[data-code-what="part"]'));
+  press(screen.$('.quote [data-s="0"]'));
   assert.equal(screen.$('#condensed-whole').value, '', 'the part has no condensed words yet');
   assert.equal(project.codes.segmentsOf(id).length, 0, 'choosing a part alone keeps nothing');
   write('Gøy med Kari');
@@ -129,8 +103,8 @@ test('a condensed meaning unit is kept on what is chosen: a part of its own, or 
   assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
   await applyCode(screen, 'glede');
   assert.deepEqual(project.codes.segmentsOf(id).map((s) => s.codes), [['glede']], 'the code goes on the same meaning unit');
-  assert.equal(screen.$('[data-code-what="part"]').getAttribute('aria-pressed'), 'true', 'the next code is for a part too');
-  assert.equal(screen.$('#condensed-whole').value, '', 'and waits for the next part');
+  assert.match(screen.$('#partWhere').textContent, /^Code for sentence 1 of/, 'the part stays chosen');
+  assert.equal(screen.$('#condensed-whole').value, 'Gøy med Kari', 'with its condensed words');
 });
 
 test('the names of the method\'s steps are not taken for names of people in a memo', async () => {

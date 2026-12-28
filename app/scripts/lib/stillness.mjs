@@ -19,6 +19,8 @@ function snapshot(focusId) {
   // The box that scrolls around a text, by its place and size: text
   // replaced inside a box that keeps its place and size pushes nothing
   // outside it (design round A2: the answer reads in a box of one height).
+  // So does the line over the code field, with its buttons or without: it
+  // keeps one height, and a change of that is still seen here.
   // Known by its first class: a later one can be a state (the answer's
   // fade where it is cut, plan 5 week 3), and says nothing of its place.
   const holders = new Map();
@@ -27,7 +29,7 @@ function snapshot(focusId) {
       if (!holders.has(p)) {
         const o = getComputedStyle(p).overflowY;
         const r = p.getBoundingClientRect();
-        holders.set(p, o === 'auto' || o === 'scroll' ? `${p.tagName}.${p.classList[0] ?? ''}|${Math.round(r.top)}|${Math.round(r.height)}` : null);
+        holders.set(p, o === 'auto' || o === 'scroll' || p.matches('.codeWhat') ? `${p.tagName}.${p.classList[0] ?? ''}|${Math.round(r.top)}|${Math.round(r.height)}` : null);
       }
       if (holders.get(p)) return holders.get(p);
     }

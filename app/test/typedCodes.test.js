@@ -264,13 +264,13 @@ test('J opens the next code where the codes are read against their answers', asy
   assert.ok($('#nextCode').disabled);
 });
 
-test('Graneheim and Lundman: the cursor is on the answer while a part has to be chosen', async () => {
+test('Graneheim and Lundman: the cursor is where the part is written about, also before it is chosen', async () => {
   const { $, ws } = await codingScreen({ method: { id: 'qca', kind: 'graneheim' }, answers: interviews(), step: 'readCode' });
   ws.showTab('code');
   press($('#nextInOrder'));
-  assert.equal(cursor(), 'quote');
-  key('j');
-  assert.equal(cursor(), 'quote');
+  assert.equal(cursor(), 'condensed-whole');
+  key('j', document.body);
+  assert.equal(cursor(), 'condensed-whole');
 });
 
 test('no code fits: C goes to the code field, and a typed code is there again when the answer comes back', async () => {

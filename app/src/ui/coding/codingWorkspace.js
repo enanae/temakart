@@ -155,6 +155,9 @@ export class CodingWorkspace {
     this.memoWriting = null; // { key, draft }: the memo being written
     this.typedCodes = new Map(); // answer id -> a code typed and not applied yet (readCode/typedCode.js)
     this.ahead = []; // the answers left with Back, the last one last: Next answer returns to them
+    this.typedUnits = new Map(); // condensed meaning units typed before their part was chosen
+    this.asksWhichPart = false; // the line under the code field asks what is typed there is for
+    this.arrowsChoose = false; // ↓ and ↑ choose sentences though a field holds words
     this.heldMove = null; // the move that waits for an answer about it
     this.memoDrafts = {}; // memo key -> what is written in a memo field in view, not saved yet
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button

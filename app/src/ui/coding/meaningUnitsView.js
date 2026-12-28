@@ -11,7 +11,8 @@ import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
 import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, condensedOf, relevanceOf, unitCounts, wholeUnit, partUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
-import { FIRST_CHOOSE, waitsForPart } from './readCode/unitFirst.js';
+import { waitsForPart } from './readCode/unitFirst.js';
+import { askWhichPart, keepTypedUnit, takeTypedUnit, typedUnitHere } from './readCode/typedCode.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
@@ -52,19 +53,31 @@ export function chosenUnitHtml(ws) {
 const segmentOf = (ws, place) => ws.project.codes.segmentsOf(place.answerId).find((s) => s.from === place.from && s.to === place.to);
 
 function condensedChosen(ws) {
+  if (waitsForPart(ws)) return typedUnitHere(ws);
   if (!ws.chosen) return condensedOf(ws.project.judgements, wholeUnit(ws.answer(ws.current).id));
   const segment = segmentOf(ws, ws.chosen);
   return segment ? condensedOf(ws.project.judgements, partUnit(segment)) : '';
 }
 
-// The field follows when another part, or the whole answer, is chosen.
+const LONGEST_CODE = 60; // characters; longer condensed words are not a code
+
+// The condensed words, where the chosen unit has no code yet and they are
+// short enough to be one; otherwise ''.
+export function wordsForCode(ws) {
+  if (!condenses(ws) || waitsForPart(ws)) return '';
+  const words = condensedChosen(ws).trim();
+  const coded = ws.chosen ? segmentOf(ws, ws.chosen)?.codes.length : ws.project.codes.wholeCodesOf(ws.answer(ws.current).id).length;
+  return coded || words.length > LONGEST_CODE ? '' : words;
+}
+
+// The field follows when another part, or the whole answer, is chosen. Words
+// typed before the choice are for what is chosen now, after any it has.
 export function showChosenUnit(body, ws) {
   const field = $('#condensed-whole', body);
   if (!field) return;
-  const waits = waitsForPart(ws);
-  field.value = waits ? '' : condensedChosen(ws);
-  field.readOnly = waits;
-  field.placeholder = waits ? FIRST_CHOOSE : IN_FEWER_WORDS;
+  const typed = waitsForPart(ws) ? '' : takeTypedUnit(ws).trim();
+  field.value = [condensedChosen(ws), typed].filter(Boolean).join('; ');
+  if (typed) keepChosen(ws, field);
 }
 
 // Keeps what is written for the chosen unit. A part becomes a meaning unit
@@ -133,12 +146,14 @@ export function openNotRelevant(ws) {
 
 // Enter keeps the words and goes to the next field; Esc only goes there.
 // Shift+Enter keeps them and goes on from the answer, as in the code field.
-function wireField(field, keep, nextField, goOn) {
+// asks(): whether Enter first asks about the words.
+function wireField(field, keep, nextField, goOn, asks = () => false) {
   field.onchange = keep;
   field.onkeydown = (event) => {
     if (event.key !== 'Enter' && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
+    if (event.key === 'Enter' && asks()) return;
     if (event.key === 'Enter') keep();
     if (event.key === 'Enter' && event.shiftKey) { if (!event.repeat) goOn(); return; }
     nextField()?.focus();
@@ -148,7 +163,14 @@ function wireField(field, keep, nextField, goOn) {
 // afterMark(): moves on to the next answer; goOn(): what Shift+Enter does.
 export function wireUnits(body, ws, { afterMark, goOn }) {
   const chosen = $('#condensed-whole', body);
-  if (chosen) wireField(chosen, () => keepChosen(ws, chosen), () => $('#codeField', body), goOn);
+  if (chosen) {
+    wireField(chosen, () => keepChosen(ws, chosen), () => $('#codeField', body), goOn, () => {
+      if (!waitsForPart(ws) || !chosen.value.trim()) return false;
+      askWhichPart(ws);
+      return true;
+    });
+    chosen.oninput = () => { ws.arrowsChoose = false; if (waitsForPart(ws)) keepTypedUnit(ws, chosen.value); };
+  }
   const parts = $$('[data-part-unit]', body);
   parts.forEach((field, i) => wireField(field, () => {
     const segment = ws.project.codes.segmentById(field.dataset.partUnit);

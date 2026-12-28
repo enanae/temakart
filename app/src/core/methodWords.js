@@ -52,7 +52,7 @@ export function groupWords(method) {
 // A code as a noun. After these words "codes" is the verb ("the answers your
 // partner codes"); a course code is not a code of the analysis.
 const CODES = /(?<!\b(?:course|partner|coder|who|each|code) )\bcodes\b/gi;
-const CODE = /(?<=\b(?:an?|the|this|that|each|every|any|another|one|other|no|new|same|its|your|apply|in vivo|for each main category and) )code\b|\bcode(?= (?:names?|definition)\b| “| for (?:the|these)\b)|(?<=^|>)Code(?=$|<)/gi;
+const CODE = /(?<=\b(?:an?|the|this|that|each|every|any|another|one|other|no|new|same|its|your|apply|in vivo|for each main category and) )code\b|\bcode(?= (?:names?|definition)\b| “| for (?:the|these|sentences?|part)\b)|(?<=^|>)Code(?=$|<)/gi;
 const GROUP = /(?<!\b(?:core|main) )\b(category|categories)\b(?! of description)/gi;
 const likeCase = (word, model) => (model[0] === model[0].toUpperCase() ? word.charAt(0).toUpperCase() + word.slice(1) : word);
 

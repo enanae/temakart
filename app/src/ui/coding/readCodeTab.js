@@ -245,7 +245,8 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
-  const keyText = inList ? ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer · in an empty field, Shift+Enter or ↓ opens the next answer · Esc leaves the field; then J opens the next answer, K the one before and D the most different one') : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer, also when the field is empty · Esc leaves the field, and then J, K and D move');
+  const emptyField = sentences ? 'Shift+Enter' : 'Shift+Enter or ↓';
+  const keyText = inList ? ws.project.words(`Enter applies the code · Shift+Enter applies it and opens the next answer · in an empty field, ${emptyField} opens the next answer · Esc leaves the field; then J opens the next answer, K the one before and D the most different one`) : ws.project.words('Enter applies the code · Shift+Enter applies it and opens the next answer, also when the field is empty · Esc leaves the field, and then J, K and D move');
   // Every answer of the step is coded: no unread answer is left to be most
   // different, and the codes are next to be read (compareHere).
   const moves = `<div class="readBar">
@@ -270,7 +271,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>${alsoCodedHtml(ws)}
       </div>`;
   const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? ws.project.words`<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
+      ${sentences ? ws.project.words`<p class="small" id="partKeys"><span class="keyLine">↓ and ↑ choose a sentence, also in an empty field, and Shift+↓ takes more. Alt+↓ opens the list of codes in the field.</span></p>` : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
   // what follows it never moves between answers: the condensed field where
