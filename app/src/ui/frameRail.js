@@ -18,7 +18,7 @@ import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, OPTIONAL } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -337,6 +337,7 @@ function markStepRule(container, ws, step, input = -1) {
   // walk: a rule about step 6 on the Report read as the Report's own).
   if (from) rule = '';
   else if (sampleLeft(ws)) rule = sampleLeft(ws);
+  else if (count?.coded && rule === EVERY_ANSWER) rule = ''; // "196 of 262 answers" says it from the first code on
   if (!line) {
     line = document.createElement('p');
     line.id = 'stepRule';
@@ -350,7 +351,7 @@ function markStepRule(container, ws, step, input = -1) {
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
-  const withCode = saysCoded(count) ? `<span>, ${codedWords(count)}</span>` : '';
+  const withCode = saysCoded(count) ? `<span>, ${codedWords(from ? { coded: count.coded, uncoded: null } : count)}</span>` : ''; // the whole account is on the step itself
   const sample = ofSample ? 'First sample: ' : '';
   // The first answers of a method that codes the others later have no total:
   // it grew with each answer opened ("897 of 897", "898 of 898").

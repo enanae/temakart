@@ -26,7 +26,7 @@ export const isAboutUncoded = (fact) => [NOT_OPENED, NOT_RELEVANT, WITHOUT_CODE]
 // code on, those without one are always counted, also when there are none, so
 // the line does not change its length each time an answer is opened and coded.
 export const codedWords = ({ coded = 0, notRelevant = 0, uncoded = 0 }) => [`${num(coded)} coded`,
-  notRelevant && `${num(notRelevant)} ${NOT_RELEVANT}`, coded + notRelevant > 0 && `${num(uncoded)} ${WITHOUT_CODE}`].filter(Boolean).join(', ');
+  notRelevant && `${num(notRelevant)} ${NOT_RELEVANT}`, uncoded !== null && coded + notRelevant > 0 && `${num(uncoded)} ${WITHOUT_CODE}`].filter(Boolean).join(', ');
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.

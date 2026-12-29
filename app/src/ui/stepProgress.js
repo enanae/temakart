@@ -300,6 +300,9 @@ export const ruleAfterSample = (rule) => rule.replace(/^([^:]+: )?.*, then /, (_
 
 const remainingIn = (later) => (!later ? 'the remaining answers are coded in a later step' : later.left ? `the ${plural(later.left, 'answer')} not opened yet ${later.left === 1 ? 'is' : 'are'} coded in step ${later.number}` : `the other answers were opened in step ${later.number}`);
 
+// The rule of a method whose source gives no other.
+export const EVERY_ANSWER = 'go through every answer';
+
 export function stepRule(method, count) {
   if (!count) return '';
   if (count.rule) return count.rule;
@@ -321,7 +324,7 @@ export function stepRule(method, count) {
   if (codesEveryAnswer(method)) return 'code every answer, each as a whole';
   // That an answer may get no code is said until the first code; then the count says how many have none.
   const [rule, mayBeEmpty] = method?.id === 'ta' && method.kind === 'reflexive'
-    ? ['Braun and Clarke 2021: code the whole dataset', '; an answer may get no code'] : ['go through every answer', '; some may get no code'];
+    ? ['Braun and Clarke 2021: code the whole dataset', '; an answer may get no code'] : [EVERY_ANSWER, '; some may get no code'];
   return count.coded ? rule : rule + mayBeEmpty;
 }
 
