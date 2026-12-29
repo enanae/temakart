@@ -9,6 +9,7 @@ import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS, startsFromCodebook } from 
 import { HELP } from './project.js';
 import { sampleEndOf } from './firstSample.js';
 import { whyAdded } from './stepOrigin.js';
+import { whyOptional } from './stepNeed.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 
@@ -231,6 +232,7 @@ function joinLoop(steps) {
 // their step, but get no number and are skipped by Next (round 4, R17).
 // sameAs: the earlier step that opens the same screen, if any (R1).
 // added: why temakart adds the step, or null for the method's own.
+// optional: what the method's source says where it lets the step be left out.
 export function routeOf(project, options = {}) {
   const steps = project.method ? methodSteps(project, options) : LEGACY[project.help];
   let shown = 0;
@@ -245,7 +247,7 @@ export function routeOf(project, options = {}) {
     const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
-    return { label, tool, home, inLoop, number, sameAs, allAnswers: i === sampleEnd, added: whyAdded(project.method, tool), purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
+    return { label, tool, home, inLoop, number, sameAs, allAnswers: i === sampleEnd, added: whyAdded(project.method, tool), optional: whyOptional(project.method, tool), purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
   });
 }
 

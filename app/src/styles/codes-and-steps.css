@@ -416,9 +416,10 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
   .work:not(.atHome,.offRoute) #nextStep.clipped{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .timeToday select{min-height:40px;width:184px;font-size:var(--t-sub)}
   .stepTop .helpBtn{order:1;margin-left:0}
-  #stepHead > .helpPanel,#stepHead > .stepSame,#stepHead > .nextWarn{order:2}
+  #stepHead > .helpPanel,#stepHead > .stepSame,#stepHead > .stepLeftOut,#stepHead > .nextWarn{order:2}
 }
 .stepSame{flex:1 1 100%;margin:0}
+.stepLeftOut{flex:1 1 100%;padding-top:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* Design round 23: one Help per screen. Explanations marked data-help are
    read in the panel under the title, never in place. */
 [data-help]{display:none!important}

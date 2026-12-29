@@ -163,7 +163,17 @@ const KINDS = [
   [null, 'Coding and categories'],
 ];
 
-export function trailText(project, { title, answers = [], leaveOutWho = false }) {
+// Which steps are not done, for the supervisor or examiner who reads the file
+// (backlog 29.3). own(text, where): the person's words, as a file holds them.
+function stepsNotDone({ notDone = [], leftOut = [] }, own) {
+  const named = ({ label, reason }) => (reason ? `${label} (${own(reason, 'reason for leaving a step out')})` : label);
+  return [
+    ...(notDone.length ? [`Steps not started: ${notDone.join(', ')}.`] : []),
+    ...(leftOut.length ? [`Steps left out: ${leftOut.map(named).join(', ')}.`] : []),
+  ];
+}
+
+export function trailText(project, { title, answers = [], leaveOutWho = false, draftFacts = {} }) {
   const { texts, add } = collector();
   const plain = leaveOutWho ? withoutWho(answers) : (text) => text;
   const own = (text, where) => add(plain(project.deid.shown(text, null)), where);
@@ -177,7 +187,7 @@ export function trailText(project, { title, answers = [], leaveOutWho = false })
     if (!days.has(day)) days.set(day, []);
     days.get(day).push(entry);
   }
-  const lines = [title, `${entries.length} entries, from the project's audit trail. Times are UTC.`, ''];
+  const lines = [title, `${entries.length} entries, from the project's audit trail. Times are UTC.`, ...stepsNotDone(draftFacts, own), ''];
   for (const list of days.values()) {
     lines.push('', longDay(list[0].at).toUpperCase());
     for (const [kind, name] of [...KINDS, ['memo', 'Memos']]) {

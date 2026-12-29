@@ -108,7 +108,7 @@ function onlySampleBox(ws) {
 // "N of 108 opened for coding": three numbers in two units. The sentence names no
 // number; the sample's count beside Code the sample is the one, in "opened for coding".
 function fileHolds(ws, kept) {
-  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have opened for coding (not its text), your codes and a check that your files match. Your codebook, judgements and memos go with it, and a memo can quote an answer.`;
+  return ws.testProject.words`The coding file holds the id of each ${kept ? 'sample answer' : 'answer'} you have opened for coding (not its text), your codes, codebook, judgements and memos, and a check that your files match. A memo can quote an answer.`;
 }
 
 function savePart(ws) {

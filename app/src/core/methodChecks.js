@@ -124,7 +124,7 @@ const ON_LEAVING = [
     tools: ['intercoder'],
     unmet: untested,
     words: 'Agreement between two codings is not tested yet.',
-    says: ({ method }) => (method.kind === 'mayringInductive' ? 'Mayring 2019: agreement between coders is checked on the categories’ meaning, as their words can differ.' : 'Krippendorff 2019: data are shown to be reliable before conclusions are drawn from them.'),
+    says: 'Krippendorff 2019: data are shown to be reliable before conclusions are drawn from them.',
     go: 'Go on without it',
   },
   {

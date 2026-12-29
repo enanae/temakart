@@ -67,10 +67,33 @@ const RULES = {
   },
 };
 
+// What finishes a step that nobody can count (backlog 29.1): what the source
+// says about its end, or, with no name put to it, what temakart waits for.
+const ENDS = {
+  // Mayring 2014, p. 83 (I7) for inductive categories: code again, compare, and
+  // decide which coding is adequate; p. 113 for every kind: compare.
+  intercoder: {
+    'qca/mayringInductive': 'Mayring 2014: code part of the answers again, compare, and settle the differences',
+    'dca/mayringDeductive': 'Mayring 2014: code part of the answers again, and compare the two codings',
+    any: 'done when two codings are compared',
+  },
+  finalReliability: { any: 'done when two codings are compared' },
+  // Braun and Clarke 2006, figures 2 to 4: an initial, a developed and a final map.
+  relate: { 'ta/reflexive': 'Braun and Clarke 2006: a first map, which changes as you review the themes' },
+  reviewThemes: { 'ta/reflexive': 'Braun and Clarke 2006: stop when refining the themes adds nothing substantial' },
+  compare: { any: 'a table to read' },
+};
+
+export const endRule = (tool, method) => ruleIn(ENDS, tool, method);
+
 // The source's rule for a step, or '' when its source names no point of
 // "enough". method: { id, kind }.
 export function enoughRule(tool, method) {
-  const table = RULES[tool];
+  return ruleIn(RULES, tool, method);
+}
+
+function ruleIn(rules, tool, method) {
+  const table = rules[tool];
   if (!table || !method) return '';
   return table[`${method.id}/${method.kind}`] ?? table[method.id] ?? table.any ?? '';
 }
