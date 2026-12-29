@@ -578,15 +578,16 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
   // Only on a similar answer the last code fits too, as a person would.
   const fitting = await page.evaluate((source) => {
     const like = new RegExp(source.pattern, source.flags);
-    const buttons = [...document.querySelectorAll('button[data-apply][aria-pressed="false"]')].filter((b) => b.getClientRects().length);
-    return buttons.findIndex((b) => b.dataset.code === source.code && like.test((b.closest('[data-arrow-item]') ?? b.parentElement).querySelector('.t')?.textContent.trim() ?? ''));
-  }, { code: fit.at(-1).code, pattern: fit.at(-1).cue.source, flags: fit.at(-1).cue.flags });
-  const apply = page.locator('button[data-apply][aria-pressed="false"]').filter({ visible: true });
+    const buttons = [...document.querySelectorAll('button[data-code-here]')].filter((b) => b.getClientRects().length);
+    return buttons.findIndex((b) => like.test((b.closest('[data-arrow-item]') ?? b.parentElement).querySelector('.t')?.textContent.trim() ?? ''));
+  }, { pattern: fit.at(-1).cue.source, flags: fit.at(-1).cue.flags });
+  const code = page.locator('button[data-code-here]').filter({ visible: true });
   if (fitting >= 0) {
     seen.add('Apply code on a similar answer');
-    await apply.nth(fitting).click();
+    await code.nth(fitting).click();
+    await page.locator('.answerInUse button[data-apply][aria-pressed="false"]').filter({ hasText: fit.at(-1).code }).first().click();
     await sleep(500);
-  } else if (await apply.count()) seen.add('Apply code on a similar answer: none of those shown fits, left as they are');
+  } else if (await code.count()) seen.add('Apply code on a similar answer: none of those shown fits, left as they are');
   if (await onScreen(page, 'Why these?').count()) {
     await press(page, run, 'Why these?');
     await sleep(500);

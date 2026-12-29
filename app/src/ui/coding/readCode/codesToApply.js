@@ -9,15 +9,17 @@
 //
 // Of the similar answers in the made-up files, 3 in 4 hold an idea that none of
 // the open answer's codes names. With only those to press, the nearest one was
-// pressed or the idea was left out, so another code, new or one the person
-// has, is typed in the same row (29 Dec 2026).
+// pressed or the idea was left out, so a code, new or one the person has, is
+// typed there too (29 Dec 2026).
 import { codeTint, codeTintWords } from '../../highlight.js';
 import { $, $$, esc } from '../../dom.js';
 import { codingWords } from '../../../core/methods.js';
+import { sameName } from '../../../core/names.js';
 import { typedOn } from './typedCode.js';
 import { wireOwnCode } from './ownCode.js';
 
 const MOST_SHOWN = 4; // line-by-line coding can leave ten codes on one answer
+const MOST_TYPED = 3; // a long list, as on the map, can bring many
 
 // centre: the answer whose codes they are, the open one or the one picked on
 // the map.
@@ -41,7 +43,8 @@ const hasHtml = (ws, code) => `<span class="code"${codeTint(ws.project.categorie
 const othersOn = (ws, j, but) => ws.project.codes.codesOf(ws.answer(j).id).filter((code) => !but.includes(code));
 
 // The codes answer j has, as they stand on it.
-function codesOn(ws, j, codes = othersOn(ws, j, [])) {
+function codesOn(ws, j) {
+  const codes = ws.project.codes.codesOf(ws.answer(j).id);
   return codes.length ? `<span class="srOnly">${ws.project.words('Codes')}: </span>${codes.map((code) => hasHtml(ws, code)).join('')}` : '';
 }
 
@@ -50,34 +53,64 @@ export function codesOnHtml(ws, j) {
   return on ? `<div class="applyCodes">${on}</div>` : '';
 }
 
-// A code that is none of these. Typed and not applied, it is still there when
-// the list is drawn again (typedCode.js).
-function anotherHtml(ws, j, key) {
-  const isOpen = ws.anotherFor === j || Boolean(typedOn(ws, ws.answer(j).id).trim());
-  if (!isOpen) return `<button type="button" class="code applyOne" data-another="${j}" data-focus="${key}-another" aria-expanded="false"><span aria-hidden="true">+</span> ${ws.project.words('Another code')}</button>`;
-  return ws.project.words`<form class="newTheme anotherCode" data-another-for="${j}" data-key="${key}">
-      <input class="field" data-focus="${key}-own" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Another code for ${esc(ws.studentName(j).toLowerCase())}" aria-describedby="${key}-error" autocomplete="off" enterkeyhint="done">
+// The answer in use is coded like the open one (29 Dec 2026, design round
+// "Help people keep their own codes"): its field first, then its codes and the
+// ones to press. With a row of codes under every answer, the nearest one ended
+// the question of what the answer says (satisficing: Simon 1956), and all 30
+// ideas that three simulated users missed stood on answers that had a code. So
+// one answer is in use at a time, the others show their text and their codes,
+// and the field stays open after a code, since one code is seldom all.
+// What is typed and not applied waits on its answer (typedCode.js).
+const inUse = (ws, j) => ws.codingHere === j || Boolean(typedOn(ws, ws.answer(j).id).trim());
+
+function fieldHtml(ws, j, key) {
+  return ws.project.words`<form class="newTheme codeHere" data-code-here-for="${j}" data-key="${key}">
+      <input class="field" data-focus="${key}-own" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for ${esc(ws.studentName(j).toLowerCase())}" aria-describedby="${key}-error" autocomplete="off" enterkeyhint="done">
       <button class="btn small make" type="submit">Apply code</button>
       <p class="formError" id="${key}-error" role="alert"></p>
     </form>`;
 }
 
-// The row under answer j: the codes it has, then the open answer's, those
-// just applied to it and another one. '' while
-// the open answer has no code: another answer's codes would steer the first
-// one (anchoring). key: tells this list's buttons from another's, for focus.
-export function codesToApplyHtml(ws, j, key, centre = ws.current) {
+const startHtml = (ws, j, key) => `<button type="button" class="btn small codeThis" data-code-here="${j}" data-focus="${key}-start" aria-label="Code this answer: ${esc(ws.studentName(j).toLowerCase())}">Code this answer</button>`;
+
+// Which of the two shows depends on what stands after it (wireAnswerInUse).
+const nextHtml = (key) => `<p class="small" data-last-in-list hidden>This is the last answer in the list.</p><button type="button" class="btn small nextInList" data-next-in-list data-focus="${key}-next" aria-keyshortcuts="Shift+Enter">Next in the list <kbd class="keyHint fromField" aria-hidden="true">⇧↵</kbd></button>`;
+
+// The codes typed under answers of this list, newest last: the next one may
+// say the same (backlog 28.3).
+const typedInList = (ws, centre) => (ws.typedInList?.centre === centre ? ws.typedInList.codes.filter((code) => ws.project.findCode(code)) : []);
+
+function rememberTyped(ws, centre, code) {
+  const before = typedInList(ws, centre).filter((other) => !sameName(other, code));
+  ws.typedInList = { centre, codes: [...before, code] };
+}
+
+// The row for answer j: the codes it has, then the centre's, those typed in
+// this list and those just applied to it.
+function pressRowHtml(ws, j, key, centre) {
   const codes = codesToApply(ws, centre);
-  if (!codes.length) return '';
-  const shown = ws.allCodesFor === centre || codes.length <= MOST_SHOWN + 1 ? codes : codes.slice(0, MOST_SHOWN);
-  const left = codes.length - shown.length;
+  const typed = j === centre ? [] : typedInList(ws, centre).filter((code) => !codes.some((other) => sameName(other, code)));
+  const all = ws.allCodesFor === centre;
+  const shown = all || codes.length <= MOST_SHOWN + 1 ? codes : codes.slice(0, MOST_SHOWN);
+  const lastTyped = all || typed.length <= MOST_TYPED + 1 ? typed : typed.slice(-MOST_TYPED);
+  const left = codes.length + typed.length - shown.length - lastTyped.length;
   const more = left ? `<button type="button" class="btn small" data-more-codes data-focus="${key}-more">${left} more</button>` : '';
   const { id } = ws.answer(j);
-  const others = othersOn(ws, j, codes);
+  const others = othersOn(ws, j, [...codes, ...lastTyped]);
   const press = (code, n) => pressHtml(ws, j, code, `${key}-${n}`);
-  const justApplied = others.filter((code) => canRemove(ws, id, code)).map((code, n) => press(code, codes.length + n)).join('');
-  const another = j === centre ? '' : anotherHtml(ws, j, key); // the picked answer has its own field
-  return `<div class="applyCodes" role="group" aria-label="${ws.project.words('Codes')}">${codesOn(ws, j, others.filter((code) => !canRemove(ws, id, code)))}${shown.map(press).join('')}${more}${justApplied}${another}</div>`;
+  const own = others.filter((code) => !canRemove(ws, id, code)).map((code, n) => press(code, `own${n}`)).join('');
+  const added = [...lastTyped, ...others.filter((code) => canRemove(ws, id, code))].map((code, n) => press(code, codes.length + n)).join('');
+  return `<div class="applyCodes" role="group" aria-label="${ws.project.words('Codes')}">${own}${shown.map(press).join('')}${more}${added}</div>`;
+}
+
+// What stands under answer j. '' while the open answer has no code: another
+// answer's codes would steer the first one (anchoring). key: tells this
+// list's buttons from another's, for focus.
+export function codesToApplyHtml(ws, j, key, centre = ws.current) {
+  if (!codesToApply(ws, centre).length) return '';
+  if (j === centre) return pressRowHtml(ws, j, key, centre); // the picked answer has its own field
+  if (inUse(ws, j)) return `<div class="answerInUse">${fieldHtml(ws, j, key)}${pressRowHtml(ws, j, key, centre)}${nextHtml(key)}</div>`;
+  return `<div class="applyCodes">${codesOn(ws, j)}${startHtml(ws, j, key)}</div>`;
 }
 
 // foundAs(j): what the audit trail calls the answer. The button pressed
@@ -90,13 +123,13 @@ export function wireCodesToApply(body, ws, foundAs, { centre = ws.current, chang
     ws.focusNext(focus);
     change(() => ws.render());
   };
-  wireAnother(body, ws, foundAs, { change, redraw, draw });
+  wireAnswerInUse(body, ws, { foundAs, centre, change, redraw, draw });
   for (const button of $$('[data-apply]', body)) {
     const j = Number(button.dataset.apply);
     const { code, focus } = button.dataset;
-    button.onclick = () => change(() => {
-      if (button.getAttribute('aria-pressed') === 'true') ws.removeFound(j, code, focus, foundAs(j), redraw);
-      else ws.applyCode(j, code, focus, foundAs(j), redraw);
+    button.onclick = (event) => change(() => {
+      if (button.getAttribute('aria-pressed') === 'true') ws.removeFound(j, code, codesToApply(ws, centre).includes(code) ? focus : ownField(button) ?? focus, foundAs(j), redraw);
+      else ws.applyCode(j, code, backInField(event, button) ?? focus, foundAs(j), redraw);
     });
   }
   for (const button of $$('[data-more-codes]', body)) {
@@ -107,22 +140,45 @@ export function wireCodesToApply(body, ws, foundAs, { centre = ws.current, chang
   }
 }
 
-function wireAnother(body, ws, foundAs, { change, redraw, draw }) {
-  for (const button of $$('[data-another]', body)) {
-    button.onclick = () => {
-      ws.anotherFor = Number(button.dataset.another);
-      const own = button.dataset.focus.replace('another', 'own');
-      draw(own);
-      // Room for the list of codes below the field: above it, it would lie
-      // over the answer being judged.
-      ws.container.querySelector(`[data-focus="${own}"]`)?.scrollIntoView?.({ block: 'nearest' });
-    };
-  }
-  for (const form of $$('[data-another-for]', body)) wireAnotherForm(form, ws, foundAs, { change, redraw, draw });
+// After a code pressed with the mouse, the cursor is where the next one is
+// typed; with the keyboard it stays on the button. On touch no keyboard opens.
+function backInField(event, button) {
+  if (!event.detail || matchMedia('(pointer: coarse)').matches) return null;
+  return ownField(button);
 }
 
-function wireAnotherForm(form, ws, foundAs, { change, redraw, draw }) {
-  const j = Number(form.dataset.anotherFor);
+// The field of the answer the button is for. A code made here and removed is
+// gone, and its button with it, so the cursor goes there too.
+const ownField = (button) => button.closest('.answerInUse')?.querySelector('.field').dataset.focus ?? null;
+
+function wireAnswerInUse(body, ws, { foundAs, centre, change, redraw, draw }) {
+  const use = (j, key) => {
+    ws.codingHere = j;
+    ws.nearInFull.add(j); // it is judged whole
+    draw(`${key}-own`);
+    // Room for the list of codes below the field: above it, it would lie
+    // over the answer being judged.
+    const field = ws.container.querySelector(`[data-focus="${key}-own"]`);
+    field?.closest('.nearCard, li')?.scrollIntoView?.({ block: 'nearest' });
+    field?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const answers = $$('[data-code-here], [data-code-here-for]', body);
+  const keyOf = (place) => place.dataset.key ?? place.dataset.focus.replace(/-start$/, '');
+  const indexOf = (place) => Number(place.dataset.codeHere ?? place.dataset.codeHereFor);
+  for (const [at, place] of answers.entries()) {
+    if (place.dataset.codeHere) { place.onclick = () => use(indexOf(place), keyOf(place)); continue; }
+    const next = answers[at + 1];
+    const goOn = next && (() => use(indexOf(next), keyOf(next)));
+    const button = $('[data-next-in-list]', place.closest('.answerInUse'));
+    button.hidden = !next;
+    $('[data-last-in-list]', place.closest('.answerInUse')).hidden = Boolean(next);
+    if (next) button.onclick = goOn;
+    wireField(place, ws, { foundAs, centre, change, redraw, draw, goOn });
+  }
+}
+
+function wireField(form, ws, { foundAs, centre, change, redraw, draw, goOn }) {
+  const j = Number(form.dataset.codeHereFor);
   const { key } = form.dataset;
   const field = $('.field', form);
   wireOwnCode(ws, {
@@ -132,15 +188,17 @@ function wireAnotherForm(form, ws, foundAs, { change, redraw, draw }) {
     index: j,
     apply: (name) => (ws.project.codes.hasCode(ws.answers[j].id, name) ? null : ws.codeFound(j, name, foundAs(j))),
     done: (code) => {
-      ws.anotherFor = null;
-      change(() => ws.changedAt(`${key}-another`, redraw));
+      rememberTyped(ws, centre, code);
+      ws.codingHere = j;
+      change(() => ws.changedAt(`${key}-own`, redraw));
       ws.say(`Coded “${code}”.`);
     },
+    goOn,
   });
   field.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || field.value.trim()) return;
     event.preventDefault();
-    ws.anotherFor = null;
-    draw(`${key}-another`);
+    ws.codingHere = null;
+    draw(`${key}-start`);
   });
 }

@@ -106,6 +106,8 @@ function rowHtml(ws, code, id, k, ticks) {
   const { example } = ws.project.codeCards.of(code);
   const others = ws.project.codes.codesOf(id).filter((other) => !sameName(other, code));
   const notes = [];
+  const firstWords = ws.project.firstWords.at(id, code);
+  if (firstWords) notes.push(`you first wrote “${firstWords}”`);
   if (others.length) notes.push(`also coded “${others.join('”, “')}”`);
   if (example === id) notes.push(exampleName(ws.project.method));
   if (ws.project.suggested.unseen(id, code)) notes.push('applied from a suggestion, not opened since');

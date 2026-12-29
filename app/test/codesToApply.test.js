@@ -29,6 +29,7 @@ async function similarScreen({ codes = [], before = () => {}, inSample = false }
   for (const code of codes) ws.addCode(code);
   ws.render();
   const row = () => $$('.nearCard')[0];
+  if (row().querySelector('[data-code-here]')) press(row().querySelector('[data-code-here]'));
   const button = (code) => [...row().querySelectorAll('[data-apply]')].find((b) => b.dataset.code === code);
   return { ...screen, id: firstSimilar(ws), button, row };
 }
@@ -85,47 +86,101 @@ test('in the first sample no code is applied from the list: every answer is open
   assert.match(row().textContent, /takes time/, 'the codes it has still show');
 });
 
-// 29 Dec 2026: 3 in 4 similar answers hold an idea that no offered code names.
-const openAnother = (row) => press(row().querySelector('[data-another]'));
-const field = (row) => row().querySelector('.anotherCode .field');
-const submit = (row) => row().querySelector('.anotherCode').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
-function type(row, text) {
-  field(row).value = text;
-  field(row).dispatchEvent(new window.Event('input', { bubbles: true }));
+// 29 Dec 2026: 3 in 4 similar answers hold an idea that no offered code names,
+// and every idea simulated users missed stood on an answer that had a code. So
+// one answer is in use at a time, with its field first and open.
+const cards = ($$) => $$('.nearCard');
+const field = (card) => card.querySelector('.codeHere .field');
+const submit = (card) => card.querySelector('.codeHere').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+function type(card, text) {
+  field(card).value = text;
+  field(card).dispatchEvent(new window.Event('input', { bubbles: true }));
+}
+function pressKey(element, key, options = {}) {
+  element.dispatchEvent(Object.assign(new window.Event('keydown', { bubbles: true, cancelable: true }), { key, ...options }));
 }
 
-test('another code is typed under a similar answer and goes on that answer alone', async () => {
-  const { ws, id, row, button } = await similarScreen({ codes: ['takes time'] });
-  const open = ws.answer(0).id;
-  openAnother(row);
-  type(row, 'agreeing at last');
-  submit(row);
-  assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing at last']);
-  assert.deepEqual(ws.project.codes.codesOf(open), ['takes time']);
-  assert.match(lastEntry(ws), /“agreeing at last” to a similar answer/);
-  assert.ok(row().querySelector('[data-another]'), 'the field closes');
-  press(button('agreeing at last'));
-  assert.deepEqual(ws.project.codes.codesOf(id), [], 'a slip is put right where it was made');
+test('codes to press stand only under the answer in use, after its field', async () => {
+  const { $$ } = await similarScreen({ codes: ['takes time'] });
+  const [first, second] = cards($$);
+  assert.ok(field(first) && first.querySelector('[data-apply]'));
+  assert.ok(first.innerHTML.indexOf('class="field"') < first.innerHTML.indexOf('data-apply'), 'what it says comes before the codes there are');
+  assert.ok(!field(second) && !second.querySelector('[data-apply]'));
+  press(second.querySelector('[data-code-here]'));
+  assert.ok(!field(cards($$)[0]) && field(cards($$)[1]), 'one at a time');
 });
 
-test('what is typed for another code stays when the list is drawn again', async () => {
+test('a code typed under a similar answer goes on that answer alone, and the field stays open for the next', async () => {
+  const { ws, id, row, button } = await similarScreen({ codes: ['takes time'] });
+  type(row(), 'agreeing at last');
+  submit(row());
+  assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing at last']);
+  assert.deepEqual(ws.project.codes.codesOf(ws.answer(0).id), ['takes time']);
+  assert.match(lastEntry(ws), /“agreeing at last” to a similar answer/);
+  assert.equal(field(row()).value, '');
+  press(button('agreeing at last'));
+  assert.deepEqual(ws.project.codes.codesOf(id), [], 'a slip is put right where it was made');
+  assert.equal(document.activeElement, field(row()), 'the cursor stays with this answer, though the button is gone');
+});
+
+test('a code typed under one similar answer can be pressed on the next', async () => {
+  const { ws, row, $$ } = await similarScreen({ codes: ['takes time'] });
+  type(row(), 'agreeing at last');
+  submit(row());
+  press(row().querySelector('[data-next-in-list]'));
+  const offered = [...cards($$)[1].querySelectorAll('[data-apply]')].map((b) => b.dataset.code);
+  assert.deepEqual(offered, ['takes time', 'agreeing at last']);
+  ws.go(3);
+  ws.addCode('takes time');
+  press(cards($$)[0].querySelector('[data-code-here]'));
+  assert.ok(![...cards($$)[0].querySelectorAll('[aria-pressed="false"]')].some((b) => b.dataset.code === 'agreeing at last'), 'another list starts without it');
+});
+
+test('Shift+Enter applies the code and goes to the next in the list, and the last has none', async () => {
+  const { ws, id, row, $$ } = await similarScreen({ codes: ['takes time'] });
+  Object.getPrototypeOf(row().querySelector('.codeHere')).requestSubmit ??= function requestSubmit() { this.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); };
+  type(row(), 'agreeing at last');
+  pressKey(field(row()), 'Enter', { shiftKey: true });
+  assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing at last']);
+  assert.ok(!field(cards($$)[0]) && field(cards($$)[1]));
+  press(cards($$).at(-1).querySelector('[data-code-here]'));
+  assert.ok(cards($$).at(-1).querySelector('[data-next-in-list]').hidden);
+  assert.ok(!cards($$).at(-1).querySelector('[data-last-in-list]').hidden);
+});
+
+test('Esc in an empty field ends the coding of that answer', async () => {
+  const { row } = await similarScreen({ codes: ['takes time'] });
+  pressKey(field(row()), 'Escape');
+  assert.ok(!field(row()));
+});
+
+test('what is typed for a similar answer stays when the list is drawn again', async () => {
   const { ws, row } = await similarScreen({ codes: ['takes time'] });
-  openAnother(row);
-  type(row, 'agreeing at');
+  type(row(), 'agreeing at');
   ws.render();
-  assert.equal(field(row).value, 'agreeing at');
+  assert.equal(field(row()).value, 'agreeing at');
 });
 
 test('a code the similar answer has already is said, not applied twice', async () => {
   const { ws, id, row } = await similarScreen({ codes: ['takes time'], before: codeFirstSimilar('agreeing') });
-  openAnother(row);
-  type(row, 'agreeing');
-  submit(row);
+  type(row(), 'agreeing');
+  submit(row());
   assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing']);
   assert.match(row().querySelector('.formError').textContent, /already has “agreeing”/);
 });
 
-test('another code is not offered in the first sample', async () => {
+test('similar answers are not coded in the list in the first sample', async () => {
   const { row } = await similarScreen({ codes: ['takes time'], inSample: true });
-  assert.ok(!row().querySelector('[data-another]'));
+  assert.ok(!row().querySelector('[data-code-here]'));
+});
+
+test('of many codes typed in the list the last three show, and the others are counted', async () => {
+  const { row } = await similarScreen({ codes: ['takes time'] });
+  for (const name of ['one idea', 'two ideas', 'three ideas', 'four ideas', 'five ideas']) { type(row(), name); submit(row()); }
+  press(row().querySelector('[data-next-in-list]'));
+  const second = () => document.querySelector('.codeHere').closest('.nearCard');
+  assert.equal(second().querySelectorAll('[data-apply]').length, 4);
+  assert.match(second().textContent, /2 more/);
+  press(second().querySelector('[data-more-codes]'));
+  assert.equal(second().querySelectorAll('[data-apply]').length, 6);
 });

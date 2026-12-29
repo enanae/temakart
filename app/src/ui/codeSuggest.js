@@ -99,14 +99,27 @@ export function noAutofill(field) {
   field.removeAttribute('list');
 }
 
+// Where the list is cut off: the window's edge, or that of a column that
+// scrolls on its own (29 Dec 2026: under the last similar answer the lower
+// codes were out of reach).
+function bottomEdge(element) {
+  let edge = window.innerHeight;
+  for (let el = element; el && el !== document.body; el = el.parentElement) {
+    if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) edge = Math.min(edge, el.getBoundingClientRect().bottom);
+  }
+  return edge;
+}
+
 // Adds the list to a field. names: the codes, or a function that returns
 // them when the list opens. describe: what decides whether a code fits (its
 // definition and rule), shown under the name; empty for none. similarTo(typed):
 // resolves to codes like the typed one in other words, listed last under
-// similarLabel once the person stops typing. pressApplies:
+// similarLabel once the person stops typing. ownLabel: with it, what is typed
+// stands over them as a choice, described by it. onSimilar(typed, code): a code
+// like the typed one was chosen instead. pressApplies:
 // a press on a code does all that Enter on it does, where that is undone with
 // one press (three of three simulated users asked why a second press was needed).
-export function attachCodeSuggest(field, names, { label = 'Codes you have', describe = () => '', similarTo = null, similarLabel = '', pressApplies = false } = {}) {
+export function attachCodeSuggest(field, names, { label = 'Codes you have', describe = () => '', similarTo = null, similarLabel = '', ownLabel = '', onSimilar = () => {}, pressApplies = false } = {}) {
   if (!field || field.dataset.suggest) return;
   noAutofill(field);
   const listId = `codeSuggest${next++}`;
@@ -136,6 +149,7 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
   };
 
   let shown = [];
+  let firstSimilar = 0; // where the similar codes start in shown
   let active = -1;
   let similar = { typed: '', codes: [] }; // found for these words
   let waiting = null; // the timer until the typing has stopped
@@ -159,7 +173,7 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
     list.style.left = `${field.offsetLeft}px`;
     list.style.width = `${field.offsetWidth}px`;
     const box = field.getBoundingClientRect();
-    const below = window.innerHeight - box.bottom;
+    const below = bottomEdge(holder) - box.bottom;
     const up = below < 180 && box.top > below; // near the bottom of the screen, as on a phone
     // Ends inside the window, so that no code is cut off below it.
     const room = (up ? box.top : below) - EDGE;
@@ -173,11 +187,13 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
     const close = all || exact ? [] : closeCodes(getNames(), field.value, matching);
     const listed = new Set([...matching, ...close].map(plain));
     const alike = !all && !exact && similar.typed === field.value ? similar.codes.filter((code) => !listed.has(plain(code))) : [];
-    shown = [...matching, ...close, ...alike];
+    const own = alike.length && ownLabel ? [field.value.trim()] : [];
+    shown = [...own, ...matching, ...close, ...alike];
+    firstSimilar = shown.length - alike.length;
     if (!shown.length) { closeList(); return; }
     list.innerHTML = '';
     shown.forEach((code, i) => {
-      if (alike.length && i === shown.length - alike.length) {
+      if (alike.length && i === firstSimilar) {
         const head = document.createElement('li');
         head.className = 'similarHead';
         head.setAttribute('role', 'presentation');
@@ -188,18 +204,19 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
       li.id = `${listId}-${i}`;
       li.setAttribute('role', 'option');
       li.textContent = code;
-      const meaning = describe(code);
+      const isOwn = i < own.length;
+      const meaning = isOwn ? ownLabel : describe(code);
       if (meaning) {
         const line = document.createElement('small');
         line.textContent = meaning;
         li.append(line);
       }
-      if (i >= matching.length && i < matching.length + close.length) {
+      if (i >= firstSimilar - close.length && i < firstSimilar) {
         li.classList.add('closeName');
         li.insertAdjacentHTML('beforeend', '<span class="srOnly">, close to what you typed</span>');
       }
       li.addEventListener('mousedown', (event) => event.preventDefault()); // keeps focus in the field
-      li.addEventListener('click', () => take(code));
+      li.addEventListener('click', () => take(i));
       list.append(li);
     });
     active = -1;
@@ -227,11 +244,18 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
     }, TYPING_STOPPED);
     waiting = timer;
   };
-  const take = (code) => {
-    stopLooking();
+  const choose = (i) => {
+    const typed = field.value.trim();
+    const code = shown[i];
+    const isSimilar = i >= firstSimilar;
     field.value = code;
-    closeList();
     field.dispatchEvent(new Event('input', { bubbles: true }));
+    stopLooking();
+    closeList();
+    if (isSimilar) onSimilar(typed, code);
+  };
+  const take = (i) => {
+    choose(i);
     field.focus();
     if (pressApplies) field.form.requestSubmit();
   };
@@ -256,7 +280,7 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
       event.stopImmediatePropagation();
       closeList();
     } else if (event.key === 'Enter' && isOpen) {
-      if (active >= 0) field.value = shown[active];
+      if (active >= 0) choose(active);
       closeList(); // Enter then adds, as it does without the list
     } else if (event.key === 'Tab') closeList();
   }, true);

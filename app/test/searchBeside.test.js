@@ -45,7 +45,7 @@ test('the found answers stand beside the answer being coded, and open one after 
   press(row);
   assert.equal(ws.current, opened);
   assert.ok($('.foundAnswers [aria-current="true"]'), 'the open answer is marked in the list');
-  assert.equal($$('[data-apply]').length, 0, 'nothing to apply before it has a code');
+  assert.equal($$('[data-code-here]').length, 0, 'nothing to apply before it has a code');
 });
 
 test('a sentence typed in the search of steps and codes can be searched for in the answers', async () => {
@@ -67,6 +67,7 @@ test('the code given to one found answer can be applied to the next in the list'
   await searchFor($, 'the groups lacked a common language');
   press($('[data-found]'));
   ws.addCode('no common language');
+  press($('[data-code-here]'));
   const apply = $('[data-apply]');
   const other = ws.answers[Number(apply.dataset.apply)].id;
   press(apply);
@@ -81,7 +82,7 @@ test('a code on an answer the search did not find is not offered', async () => {
   press($('#searchOpen'));
   await searchFor($, 'common language');
   assert.ok($$('[data-found]').length);
-  assert.equal($$('[data-apply]').length, 0);
+  assert.equal($$('[data-code-here]').length, 0);
 });
 
 test('a tab closes the search, and the button brings its answers back', async () => {

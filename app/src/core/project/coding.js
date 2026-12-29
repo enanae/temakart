@@ -131,10 +131,17 @@ export class ProjectCoding {
     return ids;
   }
 
+  // The words written for the answer before this code was chosen instead.
+  keepFirstWords(answerId, code, words, who) {
+    this.firstWords.mark(answerId, code, words);
+    this.history.add(this.words`Chose the code “${code}” instead of the words “${words}” (${who})`);
+  }
+
   uncodeAnswer(answerId, code) {
     if (this.codes.hasCode(answerId, code)) this.codingChanges.mark(answerId, code);
     this.codes.remove(answerId, code);
     this.codingTimes.forget(answerId, code);
+    this.firstWords.forget(answerId, code);
     this.suggested.forget(answerId, code);
   }
 
@@ -142,7 +149,7 @@ export class ProjectCoding {
   uncodeWhole(answerId, code) {
     this.codes.removeWhole(answerId, code);
     this.codingChanges.mark(answerId, code);
-    if (!this.codes.hasCode(answerId, code)) { this.codingTimes.forget(answerId, code); this.suggested.forget(answerId, code); }
+    if (!this.codes.hasCode(answerId, code)) { this.codingTimes.forget(answerId, code); this.firstWords.forget(answerId, code); this.suggested.forget(answerId, code); }
   }
 
   // Codes part of an answer (design round 6): characters from..to of its
@@ -163,7 +170,7 @@ export class ProjectCoding {
 
   uncodeSegment(segmentId, code) {
     const segment = this.codes.removeFromSegment(segmentId, code);
-    if (segment && !this.codes.hasCode(segment.answerId, code)) { this.codingTimes.forget(segment.answerId, code); this.suggested.forget(segment.answerId, code); }
+    if (segment && !this.codes.hasCode(segment.answerId, code)) { this.codingTimes.forget(segment.answerId, code); this.firstWords.forget(segment.answerId, code); this.suggested.forget(segment.answerId, code); }
     return segment;
   }
 
@@ -303,6 +310,7 @@ export class ProjectCoding {
     const renamed = this.codes.rename(old, name);
     if (renamed === old) return renamed;
     this.codingTimes.move(old, renamed, ids);
+    this.firstWords.move(old, renamed, ids);
     this.suggested.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
     this.memos.moveCode(old, renamed);
@@ -329,6 +337,7 @@ export class ProjectCoding {
     const hadTarget = new Set(this.codes.answersWith(target).filter((id) => !this.suggested.has(id, target)));
     this.suggested.move(source, target, this.codes.answersWith(source), (id) => hadTarget.has(id));
     this.codingTimes.move(source, target, this.codes.answersWith(source));
+    this.firstWords.move(source, target, this.codes.answersWith(source));
     const answers = this.codes.merge(source, target);
     const lost = this.codeCards.merge(source, target);
     this.codeCards.commit(target);
