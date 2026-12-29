@@ -101,8 +101,17 @@ export function splitBarHtml(ws, { label, listed }, answerId, { leave, form }) {
   const state = ws.project.splitState(label);
   if (!state || !listed.includes(answerId)) return '';
   return ws.project.words`<div class="changeBar splitBar" role="group" aria-labelledby="changeAsk">
-    <div class="splitHead"><p class="small" id="changeAsk"><b>“${esc(label)}”: ${state.gone.length} of ${state.all.length} answers gone through</b></p>${leave}</div>${stripHtml(state)}
-    <div class="changeActs"><span class="small">Press those that fit:</span><span class="applyCodes" role="group" data-arrows aria-label="New codes">${state.into.map((code, k) => newCodeButton(ws, answerId, code, k)).join('')}</span></div>${form}</div>`;
+    <div class="splitHead"><p class="small" id="changeAsk"><b>“${esc(label)}”: ${state.gone.length} of ${state.all.length} answers gone through</b></p>${leave}</div>${stripHtml(state)}${form}</div>`;
+}
+
+// The new codes to press on this answer. They stand under the field for a code
+// in one's own words, as one choice in one place: over the moves and apart from
+// the field, the nearest of them was pressed when none fitted (29 Dec 2026).
+// Under it, one more code does not move Next answer either.
+export function splitCodesHtml(ws, change, answerId) {
+  const state = change && ws.project.splitState(change.label);
+  if (!state || !change.listed.includes(answerId)) return '';
+  return ws.project.words`<div class="changeActs splitCodes"><span class="small">Press those that fit:</span><span class="applyCodes" role="group" data-arrows aria-label="New codes">${state.into.map((code, k) => newCodeButton(ws, answerId, code, k)).join('')}</span></div>`;
 }
 
 export function wireSplitBar(body, ws, change) {

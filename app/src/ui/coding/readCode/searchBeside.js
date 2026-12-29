@@ -6,7 +6,7 @@
 // list, as under similar answers (codesToApply.js).
 import { $, $$, esc } from '../../dom.js';
 import { registerOtherwise } from '../../palette.js';
-import { keepAnswer } from '../../keepDraft.js';
+import { keepAnswer, keepPlaces } from '../../keepDraft.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { FOUND_AS, FOUND_PAGE, foundTextHtml, foundWords, moreFoundHtml, runSearch, searchFormHtml, searchLineHtml, wireSearchForm } from '../answerSearch.js';
 import { codesOnHtml, codesToApplyHtml, wireCodesToApply } from './codesToApply.js';
@@ -70,7 +70,7 @@ export function wireSearchBeside(body, ws) {
       ws.go(Number(row.dataset.found), { fromSimilar: true });
     };
   }
-  wireCodesToApply(body, ws, () => FOUND_AS, { change: keepAnswer });
+  wireCodesToApply(body, ws, () => FOUND_AS, { change: keepPlaces });
   $('#moreFound', body)?.addEventListener('click', () => {
     const from = ws.search.shown;
     ws.search.shown = from + FOUND_PAGE;

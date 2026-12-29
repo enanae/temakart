@@ -11,7 +11,7 @@ import { $, $$, esc } from '../dom.js';
 import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { quoteSourceHtml } from '../quoteSource.js';
-import { attachCodeSuggest } from '../codeSuggest.js';
+import { attachCodes } from './similarNames.js';
 import { exampleName } from '../../core/methods.js';
 import { sameName } from '../../core/names.js';
 import { rulesFor } from '../../core/kindRules.js';
@@ -234,7 +234,7 @@ function wireMoveForm(body, ws, code, ticks) {
   const field = $('#moveTo', body);
   const error = $('#moveError', body);
   bringIntoList(() => $('.underAnswers input:checked', body)?.closest('.pickAnswer')); // the form took room above it
-  attachCodeSuggest(field, () => ws.project.codeNames().filter((name) => name !== code));
+  attachCodes(field, ws, { except: code });
   const keep = $('#moveKeep', body);
   if (keep) keep.onchange = () => { $('#moveGo', body).textContent = moveWords(ticks.ids.size, keep.checked); };
   field.oninput = () => { error.textContent = ''; };

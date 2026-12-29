@@ -557,6 +557,7 @@ export class CodingWorkspace {
     this.notRelevantOpen = false;
     this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
     this.nearInFull.clear();
+    this.anotherFor = null; // whose field for another code is open
     this.peekCode = null;
     this.ahead = ahead;
     if (fresh) this.besideCode = null; // the next answer starts from all the codes

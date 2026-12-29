@@ -1,10 +1,9 @@
 // The code field of the coding step: applying what is typed, and going on
 // from it with the keyboard. Split out of ui/coding/readCodeTab.js.
 import { $ } from '../../dom.js';
-import { attachCodeSuggest } from '../../codeSuggest.js';
 import { asksBeforeAdding, askBeforeAdding } from '../newCodeQuestion.js';
 import { scrollAnswerBox } from './answerBox.js';
-import { codeMeaning } from './codeBeside.js';
+import { attachCodes } from '../similarNames.js';
 import { askWhichPart, drawTypedQuestion, forgetTyped, goOnAndDraw, keepTyped, moveKeyWords, onlyMoveKeys, typedHere, whichPartAnswered } from './typedCode.js';
 import { FIRST_CHOOSE, waitsForPart } from './unitFirst.js';
 import { entersRelevant, showCodePlaceholder } from './chosenPart.js';
@@ -77,7 +76,7 @@ export function wireCodeField(body, ws, { openNext }) {
 
   field.value = typedHere(ws);
   field.addEventListener('focus', () => showCodePlaceholder(field, ws));
-  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'), (code) => codeMeaning(ws, code));
+  attachCodes(field, ws, { index: ws.current, pressApplies: true });
   ws.askAboutCodebook = outsideFixedCodebook; // asked again after the computer redraws
   ws.applyTyped = () => apply({ draw: false });
   $('#newCode', body).onsubmit = (event) => {

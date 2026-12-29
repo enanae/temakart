@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { codingScreen, press, settle } from './lib/screen.js';
-import { bySimilarity } from '../src/core/similarCodes.js';
+import { bySimilarity, codesLikeTyped } from '../src/core/similarCodes.js';
 import { KeptBoth } from '../src/core/keptBoth.js';
 import { Project } from '../src/core/project.js';
 
@@ -22,6 +22,13 @@ test('a code without answers is placed by its name', () => {
   const codes = [...PAIRED.slice(0, 3), { name: 'not used yet', words: embedding(1, 0.2), answers: [] }];
   const order = bySimilarity(codes);
   assert.equal(Math.abs(order.indexOf('not used yet') - order.indexOf('idea 1')), 1);
+});
+
+test('the code most like the typed one comes first, by its name, its answers and the answer it is typed for', () => {
+  assert.equal(codesLikeTyped(PAIRED, { typed: embedding(3) })[0], 'idea 3');
+  const unclear = embedding(2).map((x, i) => x + embedding(4)[i]);
+  assert.match(codesLikeTyped(PAIRED, { typed: unclear, answer: embedding(4) })[0], /^idea 4/);
+  assert.deepEqual(codesLikeTyped([{ name: 'new', words: embedding(0), answers: [] }], { typed: embedding(1), answer: embedding(1) }), ['new']);
 });
 
 test('no codes, one and two are left as they are', () => {
