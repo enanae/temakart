@@ -1,0 +1,3 @@
+# Words that Norsk ordbank misses or files under another form, in bokmål,
+# nynorsk or dialect: found as names only with a capital letter.
+andre andres anna andor inga liva minna lina kaia gitte hjelm trapp råde bryne meister endre anar masar class rasa ruta fox tali atte dana

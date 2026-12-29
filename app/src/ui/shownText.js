@@ -4,7 +4,9 @@
 // nobody has decided on is underlined wherever the answers are read, and
 // shows as a placeholder in the report and in saved files (plan 5, week 3).
 import { esc } from './dom.js';
+import { plural } from './plural.js';
 import { HIDES, capitalOnly, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
+import { columnsLeft, columnsOf } from './besideAnswers.js';
 import { paragraphId } from '../core/units.js';
 import { coveredSheets, namesSheet } from '../core/partnerFile.js';
 
@@ -98,6 +100,20 @@ export function refreshWordsToCheck(ws) {
   const left = wordRows(ws).filter((r) => r.uses && !deid.isChecked(r.key));
   deid.toCheck = new Map(left.map((r) => [r.key, capitalOnly(r)]));
   ws.wordsLeft = left.length;
+  ws.columnsLeft = columnsLeft(ws).length;
+}
+
+// What De-identify still asks about: "18 words to check, 2 columns".
+export function leftToCheck({ wordsLeft = 0, columnsLeft: columns = 0 }) {
+  if (!wordsLeft) return columns ? `${plural(columns, 'column')} to check` : '';
+  return `${plural(wordsLeft, 'word')} to check${columns ? `, ${plural(columns, 'column')}` : ''}`;
+}
+
+// The same in the narrow list of steps, where every word counts: with both
+// left it is "18 words, 2 columns", under the step they are to be checked in.
+export function leftToCheckShort({ wordsLeft = 0, columnsLeft: columns = 0 }) {
+  if (wordsLeft && columns) return `${plural(wordsLeft, 'word')}, ${plural(columns, 'column')}`;
+  return leftToCheck({ wordsLeft, columnsLeft: columns });
 }
 
 // Text that is not one answer on its own (a line of a list, a passage), as
@@ -112,8 +128,8 @@ export const markedTextHtml = (project, text) => plainHtml(project.deid, text, e
 export function withUncheckedCovered(ws, make) {
   const { project } = ws;
   const own = project.deid;
-  if (!wordRows(ws).some((r) => !own.isChecked(r.key))) return make();
-  project.deid = own.withUncheckedCovered(wordRows(ws), projectTexts(project, ws.corpus.units));
+  if (!wordRows(ws).some((r) => !own.isChecked(r.key)) && !columnsLeft(ws).length) return make();
+  project.deid = own.withUncheckedCovered(wordRows(ws), projectTexts(project, ws.corpus.units), columnsOf(ws));
   try { return make(); } finally { project.deid = own; }
 }
 

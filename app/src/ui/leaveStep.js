@@ -3,7 +3,7 @@
 // what the method's source asks for that is missing (core/methodChecks.js),
 // or that nothing is done on it. Split from frameRail.js in plan 5, week 4.
 import { unmetOnLeaving } from '../core/methodChecks.js';
-import { deidCount, stepProgress, isView, stepCount, stepRule } from './stepProgress.js';
+import { deidCount, notCheckedYet, stepProgress, isView, stepCount, stepRule } from './stepProgress.js';
 import { warnWords, emptyWords, methodSays, FAR, LATER } from './nextWarn.js';
 import { sourceOnStep } from '../core/stepNeed.js';
 import { canLeaveOut, isWaitedFor } from './passedSteps.js';
@@ -60,8 +60,7 @@ function untouched(ws, step) {
 function uncheckedWords(ws) {
   const count = deidCount(ws);
   if (!count?.of || count.done / count.of >= FAR) return '';
-  const left = count.of - count.done;
-  return `${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet.`;
+  return `${notCheckedYet(count)}.`;
 }
 
 function beforeCoding(ws, step) {

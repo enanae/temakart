@@ -8,40 +8,10 @@
 // "my mother is the mayor of the town", which is why the person can add
 // their own words.
 import { analysisTexts } from './analysis.js';
+import { ColumnDecisions } from './besideAnswers.js';
+import { KINDS, isOrdinaryToo, keyOf, kindFor, lower, reasonsFor } from './identifyingWords.js';
 
-// Common Norwegian first names (Statistics Norway's most used names, plus
-// some older ones). Those that are also ordinary words ("per", "rune") are
-// only matched with a capital letter (ALSO_ORDINARY).
-const FIRST_NAMES = `Aleksander Alexander Alf Alfred Ali Amalie Amanda Andrea Andreas Anders Anette Anita Anja Ann Anna Anne Arne Asbjørn Astrid Atle Audun
-Bente Berit Birgit Bjørn Bodil Brage Camilla Caroline Cecilie Christian Daniel Dag David Ebba Edvard Eilif Einar Eirik Elias Elin Elisabeth Ella Ellen Emil Emilie Emma Erik Erling Espen Eva Even
-Filip Frida Fredrik Geir Gro Gunnar Gunn Guro Halvard Hanna Hanne Hans Harald Hedda Heidi Helene Helga Helge Henrik Hilde Hogne Ida Inga Inger Ingrid Ingvild Isak Ivar
-Jakob Jan Jens Jo Johannes Johanne John Jon Jonas Jonas Jørgen Julie Kai Kari Karin Karl Karoline Kasper Katrine Kirsti Kjell Knut Kristian Kristin Kristine
-Lars Leah Leif Lene Linn Linnea Liv Lotte Lucas Lukas Magne Magnus Maja Marit Markus Martin Martine Mathias Mats Mia Mohammed Mona Morten Nils Nina Nora Odd Oda Olav Ole Oliver Oskar
-Pål Per Petter Ragnhild Randi Rune Sander Sara Sarah Selma Sigrid Silje Simen Sindre Siri Sofie Solveig Stian Stine Svein Synne Sølvi Tarjei Terje Thea Theo Thomas Tiril Tobias Tone Tor Tore Torunn Trine Trond Tuva
-Ulrik Vegard Vilde Vilja William Øystein Åse Åsmund`.split(/\s+/);
-
-// Places, universities and colleges a student could be traced through.
-const PLACES = `Oslo Bergen Trondheim Stavanger Tromsø Kristiansand Drammen Bodø Ålesund Lillehammer Hamar Gjøvik Molde Kongsberg Halden Volda Harstad Narvik Alta
-Kautokeino Karasjok Levanger Steinkjer Fredrikstad Sarpsborg Tønsberg Sandefjord Larvik Porsgrunn Skien Arendal Grimstad Haugesund Førde Sogndal Elverum Rena
-Bærum Asker Sandnes Moss Horten Hønefoss Kongsvinger Hammerfest Vadsø Kirkenes Svalbard Longyearbyen Finnmark Nordland Troms Vestland Rogaland Agder Innlandet Viken Trøndelag`.split(/\s+/);
-
-const INSTITUTIONS = `UiO UiB UiT UiS UiA NTNU NMBU OsloMet USN HVL HiØ HiMolde HINN NHH BI MF VID NIH NMH AHO KHiO Nord`.split(/\s+/);
-
-// A course code: letters then three or four digits, such as EXPHIL1000 or
-// SOS1001.
-const COURSE_CODE = /^[A-ZÆØÅ]{2,8}-?\d{3,4}[A-Z]?$/;
-
-export const KINDS = Object.freeze({ PERSON: 'person', PLACE: 'place', COURSE: 'course', DETAIL: 'detail' });
-
-export const REASONS = Object.freeze({
-  name: 'on the list of first names',
-  place: 'on the list of places',
-  institution: 'on the list of universities and colleges',
-  course: 'looks like a course code',
-  only: 'can point to one person',
-  capital: 'a capital letter in the middle of a sentence',
-  own: 'added by you',
-});
+export { KINDS, LIST_VERSION, REASONS, keyOf, kindFor, reasonsFor } from './identifyingWords.js';
 
 // What a saved file says about its placeholders, and what no rule looks
 // for (plan 5, week 6: the wording must not promise more than is checked).
@@ -49,26 +19,13 @@ export const NOT_LOOKED_FOR = 'details that together point to one student, or di
 // Where a quote is chosen (plan 6, week 1; University of Oslo on
 // transcribing: dialect may identify). The app never says it found any.
 export const QUOTE_REMINDER = 'Dialect and unusual details can show who said this.';
-export const PLACEHOLDER_NOTE = `Words replaced in De-identify, and words found there but not checked yet, are shown as placeholders such as [person 1]. temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}.`;
-
-// The versions of the lists, for the audit trail (B4).
-export const LIST_VERSION = '2026-12-28';
-
-const lower = (word) => word.toLowerCase(); // the same as in Norwegian, and much faster than asking for its locale at every word
-const NAME_SET = new Set(FIRST_NAMES.map(lower));
-const PLACE_SET = new Set(PLACES.map(lower));
-const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
-// "Karis" is Kari's name too: with a capital letter at the start of a
-// sentence no other rule finds it.
-const nameIn = (key) => NAME_SET.has(key) || (key.endsWith('s') && NAME_SET.has(key.slice(0, -1)));
-// Names, places and institutions that are also ordinary words, in Norwegian
-// ("fra nord", "hans", "i helga"; backlog 14.1) or English ("even", "odd").
-// These need a capital letter. Every other name is a name in small letters
-// too: three of three test users took "kari" to be replaced with "Kari" (28 Dec
-// 2026).
-const ALSO_ORDINARY = new Set(`nord vid bi mf moss skien rena hamar førde molde asker viken innlandet
-alf bjørn brage dag even gro hans helga helge inga jan jo kai lene liv mats mia odd per rune sander tone tor tore vilja åse`.split(/\s+/));
-const isOrdinaryToo = (key) => ALSO_ORDINARY.has(key) || (!NAME_SET.has(key) && nameIn(key) && ALSO_ORDINARY.has(key.slice(0, -1)));
+const WORDS_NOTE = 'Words replaced in De-identify, and words found there but not checked yet, are shown as placeholders such as [person 1].';
+const COLUMNS_NOTE = 'Background columns that were replaced or not checked yet show [group 1] or the researcher’s own label.';
+const LIMITS_NOTE = `temakart can miss a name, and it does not look for ${NOT_LOOKED_FOR}.`;
+// The note at the end of a saved file. A file without background columns says
+// nothing about them: beside "no background information stands beside a quote"
+// a reader wondered which of the two was true (29 Dec 2026).
+export const placeholderNote = ({ columns }) => [WORDS_NOTE, columns ? COLUMNS_NOTE : '', LIMITS_NOTE].filter(Boolean).join(' ');
 
 // Words that say someone was the only one ("den eneste fra mitt studium"):
 // with a study programme or a background beside it, one person is left
@@ -86,31 +43,6 @@ const onlyOneIn = (text) => ONLY_ONE.flatMap((pattern) => [...text.matchAll(patt
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
 const SENTENCE_END = /[.!?:;\n«"“(]\s*$/;
-
-// The key a word is decided by: the same word in any case is one word.
-export const keyOf = (word) => lower(word.trim());
-
-// Why one word was found, or [] when nothing points to it. atStart: the
-// word starts a sentence, where a capital letter says nothing.
-export function reasonsFor(word, atStart) {
-  const key = lower(word);
-  const capital = /^\p{Lu}/u.test(word);
-  const reasons = [];
-  const ordinary = !capital && isOrdinaryToo(key);
-  if (nameIn(key) && !ordinary) reasons.push('name');
-  if (PLACE_SET.has(key) && !ordinary) reasons.push('place');
-  if (INSTITUTION_SET.has(key) && !ordinary) reasons.push('institution');
-  if (COURSE_CODE.test(word)) reasons.push('course');
-  if (capital && !atStart && !reasons.length && word.length > 1) reasons.push('capital');
-  return reasons;
-}
-
-export function kindFor(reasons) {
-  if (reasons.includes('name')) return KINDS.PERSON;
-  if (reasons.includes('place') || reasons.includes('institution')) return KINDS.PLACE;
-  if (reasons.includes('course')) return KINDS.COURSE;
-  return KINDS.DETAIL;
-}
 
 // Every word in one text that a rule finds: [{ word, start, reasons }].
 export function wordsIn(text) {
@@ -311,11 +243,12 @@ export class Deidentification {
   // notIdentifying: { key: true }; own: [word or phrase]. toCheck, the
   // words marked while reading (key: whether only its uses with a capital
   // letter count), is worked out by the workspace and never saved.
-  constructor({ notIdentifying = {}, own = [], replaced = {} } = {}) {
+  constructor({ notIdentifying = {}, own = [], replaced = {}, columns = {} } = {}) {
     this.notIdentifying = { ...notIdentifying };
     this.toCheck = null;
     this.own = [...own];
     this.replaced = structuredClone(replaced);
+    this.columns = new ColumnDecisions(columns); // what stands beside the answers
   }
 
   static fromJSON(json) { return new Deidentification(json ?? {}); }
@@ -406,9 +339,10 @@ export class Deidentification {
   // Plan 5, week 3: a copy in which every word nobody has decided on shows
   // as a placeholder too, for text that leaves the analysis (the report and
   // saved files). rows: from findWords; texts: as given to findWords. The
-  // project's own decisions are not touched.
-  withUncheckedCovered(rows, texts) {
+  // project's own decisions are not touched. columns: from columnsToCheck.
+  withUncheckedCovered(rows, texts, columns = []) {
     const copy = new Deidentification(this.toJSON());
+    copy.columns = this.columns.withUncheckedCovered(columns);
     for (const row of rows.filter((r) => !this.isChecked(r.key))) {
       if (!copy.isReplaced(row.key)) copy.replace(row, texts);
       copy.replaced[row.key].unchecked = true;
@@ -529,7 +463,7 @@ export class Deidentification {
     return entry.numbers[scope];
   }
 
-  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced }; }
+  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced, columns: this.columns.toJSON() }; }
 }
 
 // Whether a use has the capital letter the word was found by.

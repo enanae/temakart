@@ -5,6 +5,7 @@
 // steps hold no work yet. Nothing is judged and nothing blocks.
 import { esc } from './dom.js';
 import { plural } from './plural.js';
+import { leftToCheck } from './shownText.js';
 import { codebookCounts } from '../core/overview.js';
 import { stepCount, unitOf } from './stepProgress.js';
 import { nothingDone, isLeftOut, reasonLeftOut } from './passedSteps.js';
@@ -77,7 +78,7 @@ function uncomparedCoding({ coders }) {
 // The facts, in the order of the route; empty when every step is finished.
 export function reportFacts(ws) {
   // De-identify says how many words are left, as the list of steps does.
-  const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
+  const toCheck = stepsBefore(ws).some((step) => step.tool === 'deidentify') ? leftToCheck(ws) : '';
   const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
   return [toCheck, undefinedCount(ws), ungroupedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);

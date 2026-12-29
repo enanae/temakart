@@ -8,6 +8,8 @@ import { LEXICON_NAME } from '../lemmas.js';
 import { FIXES_VERSION } from '../lexiconFixes.js';
 import { DEID } from './shared.js';
 
+const whyColumn = ({ values, reasons, few }) => [`${values.length} ${values.length === 1 ? 'value' : 'values'}`, ...reasons.map((r) => REASONS[r]), few.length ? `${few.length} with fewer than five students` : ''].filter(Boolean).join('; ');
+
 export class ProjectWords {
   // Epic B: a word the person decided does not identify anyone. The trail
   // gives the reason it was found, never the word itself.
@@ -157,6 +159,28 @@ export class ProjectWords {
     if (on === this.corpusTools.leaveOutFillers) return;
     this.corpusTools.leaveOutFillers = on;
     this.history.add(on ? 'Word frequencies: spoken fillers left out as well' : 'Word frequencies: spoken fillers counted again', CORPUS);
+  }
+
+  // A background column that stands beside the answers, decided on as a whole.
+  // The trail names the column, as the methods section does, never a value.
+  replaceColumn(column) {
+    this.deid.columns.replace(column);
+    this.history.add(`De-identification: replaced the values of “${column.name}” with placeholders (${whyColumn(column)})`, DEID);
+  }
+
+  markColumnNotIdentifying(column) {
+    this.deid.columns.markNotIdentifying(column);
+    this.history.add(`De-identification: marked the values of “${column.name}” as not identifying (${whyColumn(column)})`, DEID);
+  }
+
+  undoColumn(name) {
+    this.deid.columns.undo(name);
+    this.history.add(`De-identification: undid the decision on “${name}”`, DEID);
+  }
+
+  labelColumn(name, labels) {
+    this.deid.columns.relabel(name, labels);
+    this.history.add(`De-identification: wrote labels for the values of “${name}”`, DEID);
   }
 
   // Epic B2: the person decides each use of a word on its own.

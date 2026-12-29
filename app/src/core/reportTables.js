@@ -4,11 +4,12 @@
 // where }] }. Everything the person wrote passes through De-identify's
 // placeholders too. Pure functions; the screen saves the result.
 import { writesDefinitions, ideaLabel } from './themeTexts.js';
-import { PLACEHOLDER_NOTE } from './deidentify.js';
+import { placeholderNote } from './deidentify.js';
 import { sameName } from './names.js';
 import { studentsReadForCoding } from './readForCoding.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
+import { idForFile, withoutNamedIds } from './besideAnswers.js';
 import { cooccurrenceRows } from './cooccurrence.js';
 import { withoutWho } from './forReaders.js';
 import { inMethodWords, startsFromCodebook } from './methods.js';
@@ -81,12 +82,12 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   }
   sheets.push({ name: 'By student', rows: [
     ['Student', 'Id in the file', ...groupNames, ...things.map((t) => `${t.name} (${t.kind.toLowerCase()})`)],
-    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, p.personId, ...groupNames.map((n) => String(p.background?.[n] || '(none)')),
+    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, idForFile(p), ...groupNames.map((n) => String(p.background?.[n] || '(none)')),
       ...things.map((t) => answersOf(p.personId).filter(t.has).length)]),
   ] });
   sheets.push({ name: 'By answer', rows: [
     ['Answer id', 'Student', 'Id in the file', 'Codes', 'Categories'],
-    ...answers.map((a) => [a.id, `Student ${numbers.get(a.personId)}`, a.personId,
+    ...answers.map((a) => [a.id, `Student ${numbers.get(a.personId)}`, idForFile(a),
       project.codes.codesOf(a.id).map((c) => own(c, 'code name')).join('; '),
       categoriesOf(project, a.id).map((c) => own(c.name, 'category name')).join('; ')]),
   ] });
@@ -97,7 +98,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
     ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
     ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students in the group with an answer opened for coding, as in the app. Each column name shows the group size and how many students in it have an answer opened for coding.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
-    ['De-identification', PLACEHOLDER_NOTE],
+    ['De-identification', placeholderNote({ columns: true })],
   ] });
   return { sheets: inOwnWords(sheets, project.method), texts };
 }
@@ -173,10 +174,11 @@ function stepsNotDone({ notDone = [], leftOut = [] }, own) {
   ];
 }
 
-export function trailText(project, { title, answers = [], leaveOutWho = false, draftFacts = {} }) {
+export function trailText(project, { title, answers = [], numbers = new Map(), leaveOutWho = false, draftFacts = {} }) {
   const { texts, add } = collector();
   const plain = leaveOutWho ? withoutWho(answers) : (text) => text;
-  const own = (text, where) => add(plain(project.deid.shown(text, null)), where);
+  const beside = withoutNamedIds(answers, numbers);
+  const own = (text, where) => add(plain(project.deid.shown(project.deid.columns.shownInText(beside(text)), null)), where);
   const entries = [
     ...project.history.entries.map((e) => ({ ...e, kind: KINDS.some(([k]) => k === e.about) ? e.about : null })),
     ...project.memos.memos.map((m) => ({ at: m.at, kind: 'memo', text: m.text, memo: true })),
@@ -225,7 +227,7 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   for (let d = 0; d < dims; d += 1) head.push(`v${d + 1}`);
   const rows = answers.map((a, i) => {
     const hidden = leaveOut.has(groupKeyOf(a.background, groupNames));
-    return [a.id, numbers.get(a.personId), a.personId, a.question ?? '', ...groupNames.map((n) => (hidden ? 'left out' : String(a.background?.[n] || ''))),
+    return [a.id, numbers.get(a.personId), idForFile(a), a.question ?? '', ...groupNames.map((n) => (hidden ? 'left out' : String(a.background?.[n] || ''))),
       project.codes.codesOf(a.id).map(own).join('; '), categoriesOf(project, a.id).map((c) => own(c.name)).join('; '),
       project.quotes.ofAnswer(a.id).length, add(shownAnswer(a), 'answer'),
       ...measured.map((c) => c.valueOf(a.id)),
@@ -259,7 +261,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     'Settings for the answers file from temakart',
     `Made: ${isoDay(at)}, temakart version ${version}`,
     '',
-    'Columns: answer_id and id_in_file are from the data file; student is the student’s number in this project;',
+    'Columns: answer_id and id_in_file are from the data file (an id that names the student is left out); student is the student’s number in this project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for the words replaced in De-identify and for words found there but not checked yet.',
     'codes: every code of the answer, on the whole answer or on part of it. Every code is also in the analysis-table file, one row per judgement: a code on a whole answer or on part of one (with start and end as character places in the answer), a theme an answer fits, a student’s account placed in a category, a framework cell.',

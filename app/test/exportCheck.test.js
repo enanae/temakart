@@ -57,7 +57,8 @@ test('a word found with a capital letter does not flag the ordinary word', () =>
 test('a group of fewer than five students beside a quote is flagged, and can be left out', () => {
   const p = project();
   const quoted = quoteRows(p, context).map((r) => r.answer);
-  assert.deepEqual(smallGroups(answers, quoted, ['Fakultet']), [{ key: 'Fakultet: HF', students: 1, quotes: 1 }]);
+  assert.deepEqual(smallGroups(answers, quoted, ['Fakultet', 'Year']), [{ key: 'Fakultet: HF · Year: (none)', students: 1, quotes: 1 }]);
+  assert.deepEqual(smallGroups(answers, quoted, ['Fakultet']), [], 'one column is decided on in De-identify');
   assert.deepEqual(smallGroups(answers, quoted, []), []);
   p.decideSmallGroup(groupKeyOf({ Fakultet: 'HF' }, ['Fakultet']), 'leave', 1);
   const rows = quoteRows(p, { ...context, leaveOut: new Set(['Fakultet: HF']) });
@@ -87,7 +88,7 @@ const checkOf = (over = {}) => {
   const quotes = quoteRows(project(), context);
   return exportCheckHtml({
     entry: { id: 'quotesText', leaves: 'who' }, formats: [{ id: 'quotesText' }], context: { ...context, answers },
-    found: { words: [], groups: [], quotes, texts: quoteFileTexts(quotes) }, sample: null, leftOut: false, embeddings: null, ...over,
+    found: { words: [], columns: [], groups: [], quotes, texts: quoteFileTexts(quotes) }, sample: null, leftOut: false, embeddings: null, ...over,
   });
 };
 
@@ -109,7 +110,7 @@ test('the check’s heading keeps the capitals of the programs it names', () => 
 });
 
 test('a file with no quotes keeps the check in one column', () => {
-  assert.doesNotMatch(checkOf({ found: { words: [], groups: [], quotes: [], texts: [] } }), /checkWide|checkQuotes/);
+  assert.doesNotMatch(checkOf({ found: { words: [], columns: [], groups: [], quotes: [], texts: [] } }), /checkWide|checkQuotes/);
 });
 
 test('no file promises that every identifying detail is a placeholder', () => {
@@ -122,7 +123,7 @@ test('the findings show as the file that is saved, with what is missing as a but
   const blocks = [{ kind: 'title', text: 'Themes' }, { kind: 'heading', text: 'TIME' }, { kind: 'text', text: 'What I found.' }, { kind: 'lacks', categoryId: 'c1', parts: ['definition', 'quote'] }];
   const check = (reading, quotes = []) => exportCheckHtml({
     entry: { id: 'quotesText', format: 'Text' }, formats: [{ id: 'quotesText', format: 'Text' }], context: { answers: [], groupNames: [] },
-    found: { words: [], groups: [], quotes, texts: [], blocks }, reading, sample: null, leftOut: false, embeddings: null, g: { one: 'theme', many: 'themes' },
+    found: { words: [], columns: [], groups: [], quotes, texts: [], blocks }, reading, sample: null, leftOut: false, embeddings: null, g: { one: 'theme', many: 'themes' },
   });
   const file = check(READING.FILE);
   assert.match(file, /What I found\./);

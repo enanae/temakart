@@ -46,8 +46,10 @@ export const MAIN_MOVES = [
   // Two coders (design round 43): code the sample, then compare.
   '#drawSample.go', '#codeSample.go', '#compareFirst',
   // De-identify: the first names, places or codes not decided on yet. Words
-  // with only a capital letter are not put forward for replacing (14.1).
-  '[data-group-replace]:not([data-weak]), .deidGroup:not([data-weak]) [data-replace]',
+  // with only a capital letter are not put forward for replacing (14.1). The
+  // columns are in the same line, so the first on the page comes first: after
+  // the places, a user followed the button past the columns (29 Dec 2026).
+  '[data-group-replace]:not([data-weak]), .deidGroup:not([data-weak]) [data-replace], [data-column-replace]',
   '[data-group-open][data-weak]',
   // Nothing left to do here: the next step.
   '#nextStep:not(.second):not([data-not-ready])',

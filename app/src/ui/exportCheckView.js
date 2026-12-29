@@ -13,6 +13,7 @@ import { plural } from './plural.js';
 import { choicePickHtml } from './choicePick.js';
 import { leaveOutWhoHtml } from './leaveOutWho.js';
 import { REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
+import { whyHtml } from './deidentifyColumns.js';
 import { quotesByStudent } from '../core/exportCheck.js';
 import { withoutWho } from '../core/forReaders.js';
 import { whoIn, LACKS } from '../core/reportFiles.js';
@@ -33,6 +34,14 @@ function wordItemHtml({ row, where, context: c, uses }) {
       <button class="btn small decide" data-check-not="${key}" data-focus="checkNot-${key}">Not identifying</button></div></li>`;
 }
 
+// A background column beside the quotes that nobody has decided on.
+function columnItemHtml(column) {
+  const name = esc(column.name);
+  return `<li class="checkItem"><p><b>${name}</b> <span class="small">a column beside the answers: ${whyHtml(column)}</span></p>
+      <div class="nav"><button class="btn small decide" data-check-column-replace="${name}" data-focus="checkColumnReplace-${name}">Replace with placeholders</button>
+      <button class="btn small decide" data-check-column-not="${name}" data-focus="checkColumnNot-${name}">Not identifying</button></div></li>`;
+}
+
 function groupItemHtml({ key, students, quotes }) {
   return `<li class="checkItem"><p><b>${esc(key)}</b> <span class="small">a group of ${plural(students, 'student')} in the file · ${plural(quotes, 'quote')}</span></p>
       <p class="small">With fewer than five students, naming the group beside a quote can point to the student.</p>
@@ -43,12 +52,13 @@ function groupItemHtml({ key, students, quotes }) {
 // What is still to decide, and in the same breath what temakart cannot find:
 // on their own, the words "nothing left to check" were read as "the file is
 // safe" (3 of 19).
-function leftHtml({ words, groups, quotes, blocks }) {
+function leftHtml({ words, columns, groups, quotes, blocks }) {
   const cannot = `miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.${blocks && quotes.length ? ' Quotes by student puts each student’s words together.' : ''}`;
-  const left = words.length + groups.length;
-  if (!left) return `<p class="small">temakart has no more words to ask about in this file. It can ${cannot}</p>`;
-  return `<p class="small">${plural(left, 'thing')} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${words.map(wordItemHtml).join('')}${groups.map(groupItemHtml).join('')}</ul>
+  const left = words.length + columns.length + groups.length;
+  const covered = [words.length && 'word', columns.length && 'column'].filter(Boolean).join(' or ');
+  if (!left) return `<p class="small">temakart has nothing more to ask about in this file. It can ${cannot}</p>`;
+  return `<p class="small">${plural(left, 'thing')} to look at. ${covered ? `A ${covered} not checked is saved with placeholders.` : 'You can save the file as it is.'}</p>
+      <ul class="checkList">${words.map(wordItemHtml).join('')}${columns.map(columnItemHtml).join('')}${groups.map(groupItemHtml).join('')}</ul>
       <p class="small">temakart can ${cannot}</p>`;
 }
 
@@ -115,7 +125,7 @@ function quotesHtml(quotes, texts, { leftOut, answers }) {
 // g: the method's word for a category; sample: a quote as the file names it, or null; leftOut: whether the
 // file leaves out who said what; embeddings: { on, dims } or null.
 export function exportCheckHtml({ entry, formats, context, found, reading, sample, leftOut, embeddings, g }) {
-  const { words, quotes, blocks } = found;
+  const { words, columns, quotes, blocks } = found;
   const { answers, groupNames } = context;
   return `<div class="exportCheck${quotes.length || blocks ? ' checkWide' : ''}" role="region" aria-label="Check before saving">
     <div class="checkChoices">
@@ -124,7 +134,7 @@ export function exportCheckHtml({ entry, formats, context, found, reading, sampl
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample: quotes.length ? null : sample, groupNames, on: leftOut, answers }) : ''}
     ${leftHtml(found)}</div>
     ${quotes.length || blocks ? readingHtml(found, reading, { leftOut, answers, g }) : ''}
-    <div class="nav checkFoot">${quotes.length ? '<p class="small" id="checkShown"></p>' : ''}<button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
+    <div class="nav checkFoot">${quotes.length ? '<p class="small" id="checkShown"></p>' : ''}<button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length || columns.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
 

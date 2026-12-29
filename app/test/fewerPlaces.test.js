@@ -25,7 +25,8 @@ test('the overview lists the steps with how far each is, and holds the loop', ()
   assert.match(home, /data-home-step/);
   assert.match(home, /id="loopBox"/);
   assert.match(home, /statusWithLeft\(ws, stop.step\)/);
-  assert.match(read('ui/stepStatus.js'), /to check/);
+  assert.match(read('ui/stepStatus.js'), /leftToCheck\(ws\)/);
+  assert.match(read('ui/shownText.js'), /to check/);
   assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
 });
 

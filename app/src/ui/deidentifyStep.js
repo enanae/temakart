@@ -2,7 +2,7 @@
 // lists the words that may identify a student, each with the reason it was
 // found and how often it is used. All of it runs on this computer.
 // Design round 10 (cause K3): the words come in groups by the rule that
-// found them (first names, places and institutions, course codes, words
+// found them (names, places and institutions, course codes, words
 // you added, other capitalised words), because that is how a person
 // judges them: "first names here are friends and teachers". Each group is
 // one decision; "Decide one by one" opens the group's words, each with its
@@ -21,7 +21,10 @@ import { keepTyped, usesTyped } from './typedFields.js';
 import { contextAt, markedWord, tag, times, labelsHtml } from './deidentifyWords.js';
 import { fieldHtml, wireField } from './deidentifyField.js';
 import { projectTexts, REASONS, KINDS } from '../core/deidentify.js';
+import { isName } from '../core/identifyingWords.js';
 import { foundWords } from './shownText.js';
+import { columnsLeft, columnsOf } from './besideAnswers.js';
+import { columnsCardHtml, decideColumnByKey, wireColumns } from './deidentifyColumns.js';
 
 const PAGE = 50;
 // A capital letter alone says little ("Teams", "Platon"): these words are
@@ -29,7 +32,7 @@ const PAGE = 50;
 const CAPITAL = 'capital';
 // The groups, in the order shown; a word goes in the first that fits.
 const GROUPS = Object.freeze([
-  { id: 'name', title: 'First names', fits: (r) => r.reasons.includes('name') },
+  { id: 'name', title: 'Names', fits: (r) => isName(r.reasons) },
   { id: 'place', title: 'Places and institutions', fits: (r) => r.reasons.includes('place') || r.reasons.includes('institution') },
   { id: 'course', title: 'Course codes', fits: (r) => r.reasons.includes('course') },
   { id: 'only', title: 'Words that say someone was the only one', fits: (r) => r.reasons.includes('only') },
@@ -232,6 +235,19 @@ function groupHtml(group, texts, ws, standing) {
   </section>`;
 }
 
+// What stands beside the answers comes after the names and places in them.
+const COLUMNS = 'columns';
+const BEFORE_COLUMNS = new Set(['name', 'place']);
+function inOrder(cards, columns) {
+  const at = cards.findLastIndex(({ id }) => BEFORE_COLUMNS.has(id)) + 1;
+  return [...cards.slice(0, at), columns, ...cards.slice(at)];
+}
+// The columns as a card to move to, at the first one not decided on.
+function columnsCard(ws) {
+  const [first] = columnsLeft(ws);
+  return { id: COLUMNS, open: Boolean(first), focus: `column-${(first ?? columnsOf(ws).at(-1))?.name}` };
+}
+
 export function renderDeidentifyStep(body, ws) {
   const { project } = ws;
   const texts = projectTexts(project, ws.corpus.units);
@@ -243,16 +259,16 @@ export function renderDeidentifyStep(body, ws) {
   body.innerHTML = `<div class="deidStep">
     <h2 class="toolHead">De-identify</h2>
     <p data-help="">The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
-    <p data-help="How the words are found" data-computer="deidentify">The rules look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “my mother is the mayor of the town”, so replace those yourself, in the field here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
+    <p data-help="How the words are found" data-computer="deidentify">The rules look at the answers and at your own text: memos, code names, definitions and what separates your categories. The lists hold about 9,500 first names, 2,200 surnames and 450 places. A name that is not on them is found only by a capital letter in the middle of a sentence, and a name that is also an ordinary word, such as Per, only with a capital letter. The rules can miss things, such as “my mother is the mayor of the town”, so replace those yourself, in the field here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
     ${USUAL_HELP}
-    <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
+    <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. A column beside the answers shows [group 1], the same for every student in the group. The original file keeps the word, and similar answers are found from the original words.</p>
     <p data-help="Words not checked yet">Here and while you read and code, a word not checked yet is underlined in red: it can be read in the answers. Press it to decide there. In the report and in the files you save from it, it shows as a placeholder until you decide.</p>
     <div class="deidCols"><div class="deidSide">
     ${USUAL_HTML}
     ${fieldHtml(ws)}
     <p class="small keyLine"><kbd>J</kbd> and <kbd>K</kbd> move through the lists and words.</p>
     </div>
-    <div class="deidGroups">${rows.length ? groups.map((g) => groupHtml(g, texts, ws, standing)).join('') : '<p>temakart found no names, places or other words to ask about. It can miss some: type those in the field beside this.</p>'}</div>
+    <div class="deidGroups">${rows.length ? inOrder(groups.map((g) => ({ id: g.id, html: groupHtml(g, texts, ws, standing) })), { html: columnsCardHtml(ws) }).map((card) => card.html).join('') : `${columnsCardHtml(ws)}<p>temakart found no names, places or other words to ask about in the answers. It can miss some: type those in the field beside this.</p>`}</div>
     </div>
   </div>`;
   wire(body, ws, rows, texts);
@@ -261,16 +277,16 @@ export function renderDeidentifyStep(body, ws) {
 function wire(body, ws, rows, texts) {
   const { project } = ws;
   const byKey = new Map(rows.map((r) => [r.key, r]));
-  const listed = () => $$('.deidGroupHead, .deidRow', body);
+  const listed = () => $$('.deidGroupHead, .deidRow, .deidColumn', body);
   const groups = groupRows(rows);
   const groupOf = (id) => groups.find((g) => g.id === id);
-  // After a group's choice, focus moves to the next group with words left.
+  // After a choice, focus moves to the next card on the page with something
+  // left to decide: a group of words, or the columns.
   const nextGroupAfter = (id) => {
-    const ids = groups.map((g) => g.id);
-    const from = ids.indexOf(id);
-    const open = (g) => g.rows.some((r) => isOpen(r, project.deid));
-    const next = [...groups.slice(from + 1), ...groups.slice(0, from)].find(open);
-    return `group-${next?.id ?? id}`;
+    const cards = inOrder(groups.map((g) => ({ ...g, open: g.rows.some((r) => isOpen(r, project.deid)), focus: `group-${g.id}` })), columnsCard(ws));
+    const from = cards.findIndex((card) => card.id === id);
+    const next = [...cards.slice(from + 1), ...cards.slice(0, from)].find((card) => card.open);
+    return (next ?? cards[from]).focus;
   };
   const decideGroup = (id, choice) => {
     const left = groupOf(id).rows.filter((r) => isOpen(r, project.deid));
@@ -416,12 +432,13 @@ function wire(body, ws, rows, texts) {
     };
   }
   wireField(body, ws, texts);
+  wireColumns(body, ws, () => nextGroupAfter(COLUMNS));
 
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const key = event.key.toLowerCase();
     const items = listed();
-    const at = items.indexOf(document.activeElement.closest('.deidGroupHead, .deidRow'));
+    const at = items.indexOf(document.activeElement.closest('.deidGroupHead, .deidRow, .deidColumn'));
     if (key === 'a') {
       event.preventDefault();
       $('#deidAdd', body).focus();
@@ -429,6 +446,9 @@ function wire(body, ws, rows, texts) {
       event.preventDefault();
       const to = key === 'j' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
       items[at < 0 ? 0 : to]?.focus();
+    } else if ((key === 'n' || key === 'r') && at >= 0 && items[at].dataset.column) {
+      event.preventDefault();
+      decideColumnByKey(items[at], key);
     } else if ((key === 'n' || key === 'r') && at >= 0 && items[at].dataset.group) {
       event.preventDefault();
       const group = groupOf(items[at].dataset.group);

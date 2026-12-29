@@ -5,6 +5,7 @@
 // visibility of system status). In the design walk a number without its unit
 // was misread by 15 of 18 simulated users, so the unit always stands.
 import { plural } from './plural.js';
+import { leftToCheckShort } from './shownText.js';
 import { analysisCount } from '../core/report.js';
 import { unmetOnStep } from '../core/methodChecks.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
@@ -35,7 +36,7 @@ function groupingLeft(ws) {
 }
 
 const LEFT = {
-  deidentify: (ws) => orNone(ws.wordsLeft, (n) => `${plural(n, 'word')} to check`),
+  deidentify: leftToCheckShort,
   familiarisation: (ws) => { const { done, of, unit } = familiarisationProgress(ws); return orNone(of - done, (n) => `${plural(n, unit)} to read`); },
   preliminaryCoding: codingLeft,
   readCode: codingLeft,

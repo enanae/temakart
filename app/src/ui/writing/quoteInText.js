@@ -6,7 +6,8 @@
 // demand: Shneiderman 1996).
 import { $, $$, esc } from '../dom.js';
 import { hlStyle } from '../highlight.js';
-import { groupNamesOf, studentLine } from '../quoteSource.js';
+import { studentLine } from '../quoteSource.js';
+import { groupsBeside, shownId } from '../besideAnswers.js';
 import { checkWordsHtml, coveredIn, ownHtml, piecesHtml } from '../shownText.js';
 import { QUOTE_REMINDER } from '../../core/deidentify.js';
 import { holds, placeOf, stretchesOf, withSentence, withoutSentence } from '../../core/quotedParts.js';
@@ -26,8 +27,7 @@ function foldedHtml(ws, holder, quote, answer, known) {
 
 function openedHtml(ws, holder, quote, answer, known) {
   const number = known.numbers.get(answer.personId);
-  const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
-  const who = [studentLine(number, answer.personId, ws.corpus.questionLabel(answer.question)), ...groups].join(' · ');
+  const who = [studentLine(number, shownId(ws, answer.personId), ws.corpus.questionLabel(answer.question)), ...groupsBeside(ws, answer)].join(' · ');
   const pieces = quotePiecesOf(ws, answer, quote);
   return `<div class="quoteOpened" role="group" aria-label="Quote from student ${number}">
     ${sentencesHtml(ws, answer, { held: stretchesOf(quote), label: `The whole answer of student ${number}`, key: `opened-${quote.id}` })}

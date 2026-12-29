@@ -17,13 +17,14 @@
 //   note on the project.
 // Every text goes out as it shows in the project, with placeholders.
 import { writesDefinitions, definitionOf } from './themeTexts.js';
-import { PLACEHOLDER_NOTE } from './deidentify.js';
+import { placeholderNote } from './deidentify.js';
 import { condensedOf, partUnit } from './meaningUnits.js';
 import { element, textElement, readXml } from '../file/xml.js';
 import { zipStored } from '../file/zip.js';
 import { piecesOfAnswer, piecesText } from './quotes.js';
 import { trailText } from './reportTables.js';
 import { LEFT_OUT, groupKeyOf } from './exportCheck.js';
+import { idForFile } from './besideAnswers.js';
 import { sameName } from './names.js';
 
 const PROJECT_NS = 'urn:QDA-XML:project:1.0';
@@ -202,7 +203,7 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
       notesAbout.set(key, [...(notesAbout.get(key) ?? []), noteGuid]);
     }
   });
-  const trail = trailText(project, { title: 'Audit trail' });
+  const trail = trailText(project, { title: 'Audit trail', answers, numbers });
   texts.push(...trail.texts);
   const trailGuid = note('Audit trail', trail.text, at);
   const noteRefs = (kind, ref) => (notesAbout.get(keyOf(kind, ref)) ?? []).map((target) => element('NoteRef', { targetGUID: target }));
@@ -263,13 +264,13 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
       ...noteRefs('interview', personId),
       ...variableValues(personId),
     ]));
-    cases.push(element('Case', { guid: guid(), name }, [textElement('Description', `Id in the file: ${personId}`), ...variableValues(personId), element('SourceRef', { targetGUID: sourceGuid })]));
+    cases.push(element('Case', { guid: guid(), name }, [textElement('Description', `Id in the file: ${idForFile(answersOf.get(personId)[0])}`), ...variableValues(personId), element('SourceRef', { targetGUID: sourceGuid })]));
   }
 
   const days = answers.length ? `${people.length} students, ${answers.length} answers` : 'no answers';
   const users = [{ guid: userGuid, name: partner ? project.coders.me.trim() || 'Coder 1' : 'temakart' }, ...(partner ? [{ guid: partner.guid, name: partner.name }] : [])];
   const coders = partner ? ` Coded by two coders, ${users[0].name} and ${users[1].name}, each alone: every coding names its coder as its creating user.` : '';
-  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. ${PLACEHOLDER_NOTE}${coders}`;
+  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. ${placeholderNote({ columns: true })}${coders}`;
   const qde = `${XML_HEAD}${element('Project', {
     xmlns: PROJECT_NS, name: fileName ? `${fileName.replace(/\.[^.]+$/, '')} (temakart)` : 'temakart project', origin,
     creatingUserGUID: userGuid, creationDateTime: isoTime(at), modifiedDateTime: isoTime(at),
