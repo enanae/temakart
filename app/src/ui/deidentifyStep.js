@@ -64,8 +64,9 @@ const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 // replacing, after Sikt, the Norwegian agency for research data (Personvern-
 // ordbok, "pseudonymised" and "indirectly identifiable"; What is personal
 // data?). It says which of them the rules look for and which they do not.
-const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">Look for these yourself</h3>
-    <ul><li>names temakart did not find</li><li>exact age</li><li>workplace, municipality</li><li>details that together point to one person</li></ul></section>`;
+const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">Look for these while you read</h3>
+    <ul><li>names temakart did not find</li><li>exact age</li><li>workplace, municipality</li><li>details that together point to one person</li></ul>
+    <p>Select the words in an answer and choose Replace with a placeholder.</p></section>`;
 const USUAL_HELP = `<p data-help="What usually needs replacing">The rules look for names, places, institutions, course codes and a few ways to say that someone was the only one. Replace an exact age with an age range, and a workplace or a municipality with the part of the country. Details can also point to one person together, such as gender, age, nationality and workplace. The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p>`;
 
 // The words around the first use.

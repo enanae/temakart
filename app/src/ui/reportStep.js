@@ -380,7 +380,7 @@ function contextOf(ws) {
   const answers = answersShown(ws, asInFile);
   const byId = new Map(answers.map((a) => [a.id, a]));
   return {
-    questionLabel: (question) => ws.corpus.questionLabel(question), answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
+    questionLabel: (question) => ws.corpus.questionLabel(question), answers, asInFile, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
     shownAnswer: (a) => piecesText(piecesOfAnswer(ws.project.deid, a.id, a.personId, a.text)),
     draftFacts: draftFacts(ws),
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,

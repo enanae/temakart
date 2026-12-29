@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { wordsLeft, smallGroups, quotesByStudent, groupKeyOf, LEFT_OUT } from '../src/core/exportCheck.js';
+import { wordsLeft, quotesByStudent } from '../src/core/exportCheck.js';
 import { exportCheckHtml, checkTitle, READING } from '../src/ui/exportCheckView.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../src/core/reportFiles.js';
 import { findWords, projectTexts } from '../src/core/deidentify.js';
@@ -54,18 +54,6 @@ test('a word found with a capital letter does not flag the ordinary word', () =>
   assert.deepEqual(wordsLeft(named, p.deid, [{ text: 'Saved counts per group', where: 'audit trail' }]), []);
 });
 
-test('a group of fewer than five students beside a quote is flagged, and can be left out', () => {
-  const p = project();
-  const quoted = quoteRows(p, context).map((r) => r.answer);
-  assert.deepEqual(smallGroups(answers, quoted, ['Fakultet', 'Year']), [{ key: 'Fakultet: HF · Year: (none)', students: 1, quotes: 1 }]);
-  assert.deepEqual(smallGroups(answers, quoted, ['Fakultet']), [], 'one column is decided on in De-identify');
-  assert.deepEqual(smallGroups(answers, quoted, []), []);
-  p.decideSmallGroup(groupKeyOf({ Fakultet: 'HF' }, ['Fakultet']), 'leave', 1);
-  const rows = quoteRows(p, { ...context, leaveOut: new Set(['Fakultet: HF']) });
-  assert.deepEqual(rows[0].groups, [['Fakultet', LEFT_OUT]]);
-  assert.ok(!p.history.entries.at(-1).text.includes('HF'), 'the trail does not name the small group');
-});
-
 test('the quotes file has a heading per category and cites each quote', () => {
   const rows = quoteRows(project(), context);
   const text = quotesText(rows, { title: 'Categories with quotes', groupNames: ['Fakultet'] });
@@ -87,8 +75,9 @@ test('every student quoted is listed, the most quoted first, a quote under two t
 const checkOf = (over = {}) => {
   const quotes = quoteRows(project(), context);
   return exportCheckHtml({
+    ws: {},
     entry: { id: 'quotesText', leaves: 'who' }, formats: [{ id: 'quotesText' }], context: { ...context, answers },
-    found: { words: [], columns: [], groups: [], quotes, texts: quoteFileTexts(quotes) }, sample: null, leftOut: false, embeddings: null, ...over,
+    found: { words: [], columns: [], small: null, quotes, texts: quoteFileTexts(quotes) }, sample: null, leftOut: false, embeddings: null, ...over,
   });
 };
 
@@ -110,7 +99,7 @@ test('the check’s heading keeps the capitals of the programs it names', () => 
 });
 
 test('a file with no quotes keeps the check in one column', () => {
-  assert.doesNotMatch(checkOf({ found: { words: [], columns: [], groups: [], quotes: [], texts: [] } }), /checkWide|checkQuotes/);
+  assert.doesNotMatch(checkOf({ found: { words: [], columns: [], small: null, quotes: [], texts: [] } }), /checkWide|checkQuotes/);
 });
 
 test('no file promises that every identifying detail is a placeholder', () => {
@@ -121,9 +110,9 @@ test('no file promises that every identifying detail is a placeholder', () => {
 
 test('the findings show as the file that is saved, with what is missing as a button on the side of the person', () => {
   const blocks = [{ kind: 'title', text: 'Themes' }, { kind: 'heading', text: 'TIME' }, { kind: 'text', text: 'What I found.' }, { kind: 'lacks', categoryId: 'c1', parts: ['definition', 'quote'] }];
-  const check = (reading, quotes = []) => exportCheckHtml({
+  const check = (reading, quotes = []) => exportCheckHtml({ ws: {},
     entry: { id: 'quotesText', format: 'Text' }, formats: [{ id: 'quotesText', format: 'Text' }], context: { answers: [], groupNames: [] },
-    found: { words: [], columns: [], groups: [], quotes, texts: [], blocks }, reading, sample: null, leftOut: false, embeddings: null, g: { one: 'theme', many: 'themes' },
+    found: { words: [], columns: [], small: null, quotes, texts: [], blocks }, reading, sample: null, leftOut: false, embeddings: null, g: { one: 'theme', many: 'themes' },
   });
   const file = check(READING.FILE);
   assert.match(file, /What I found\./);

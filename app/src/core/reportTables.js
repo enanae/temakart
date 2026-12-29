@@ -8,7 +8,7 @@ import { placeholderNote } from './deidentify.js';
 import { sameName } from './names.js';
 import { studentsReadForCoding } from './readForCoding.js';
 import { groupStudents } from './groups.js';
-import { groupKeyOf } from './exportCheck.js';
+import { groupKeyOf, LEFT_OUT } from './columnsTogether.js';
 import { idForFile, withoutNamedIds } from './besideAnswers.js';
 import { cooccurrenceRows } from './cooccurrence.js';
 import { withoutWho } from './forReaders.js';
@@ -52,9 +52,14 @@ const categoriesOf = (project, answerId) => {
   return book.ordered().filter((c) => found.has(c));
 };
 
+const SMALL_GROUPS = 'All groups of fewer than five students';
+
 // D2: counts of students per group, and codes per student and per answer.
-// context: { answers, numbers, groupNames }.
-export function countSheets(project, { answers, numbers, groupNames }) {
+// context: { answers, numbers, groupNames, leaveOut (groups left out beside a
+// student, and counted together in one column) }.
+export function countSheets(project, { answers, numbers, groupNames, leaveOut = new Set() }) {
+  const isLeftOut = (p) => leaveOut.has(groupKeyOf(p.background, groupNames));
+  const groupsBeside = (p) => groupNames.map((n) => (isLeftOut(p) ? LEFT_OUT : String(p.background?.[n] || '(none)')));
   const read = studentsReadForCoding(project, answers);
   const { texts, add } = collector();
   const own = (text, where) => add(project.deid.shown(text, null), where);
@@ -70,7 +75,10 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   ];
   const sheets = [];
   if (groupNames.length) {
-    const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), groupNames);
+    const groups = groupStudents(people.filter((p) => !isLeftOut(p)).map((a) => ({ id: a.personId, groups: a.background ?? {} })), groupNames);
+    // A column for one student would tell which row by student is theirs.
+    const inSmallGroups = people.filter(isLeftOut).map((p) => p.personId);
+    if (inSmallGroups.length) groups.push({ label: SMALL_GROUPS, students: inSmallGroups });
     // Design round 14: counted as in the app, out of the students read.
     const readIn = (ids) => ids.filter((id) => read.has(id));
     const withIt = (thing, ids) => readIn(ids).filter((id) => answersOf(id).some(thing.has)).length;
@@ -82,7 +90,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   }
   sheets.push({ name: 'By student', rows: [
     ['Student', 'Id in the file', ...groupNames, ...things.map((t) => `${t.name} (${t.kind.toLowerCase()})`)],
-    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, idForFile(p), ...groupNames.map((n) => String(p.background?.[n] || '(none)')),
+    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, idForFile(p), ...groupsBeside(p),
       ...things.map((t) => answersOf(p.personId).filter(t.has).length)]),
   ] });
   sheets.push({ name: 'By answer', rows: [
@@ -96,7 +104,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   sheets.push({ name: 'About', rows: [
     ['About', ''],
     ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
-    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students in the group with an answer opened for coding, as in the app. Each column name shows the group size and how many students in it have an answer opened for coding.'],
+    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students in the group with an answer opened for coding, as in the app. Each column name shows the group size and how many students in it have an answer opened for coding. Groups of fewer than five students are counted together unless you chose to show their columns.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', placeholderNote({ columns: true })],
   ] });

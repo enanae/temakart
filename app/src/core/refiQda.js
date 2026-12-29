@@ -23,7 +23,7 @@ import { element, textElement, readXml } from '../file/xml.js';
 import { zipStored } from '../file/zip.js';
 import { piecesOfAnswer, piecesText } from './quotes.js';
 import { trailText } from './reportTables.js';
-import { LEFT_OUT, groupKeyOf } from './exportCheck.js';
+import { LEFT_OUT, groupKeyOf } from './columnsTogether.js';
 import { idForFile } from './besideAnswers.js';
 import { sameName } from './names.js';
 
@@ -222,12 +222,13 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
     return String(first.background?.[name] ?? '').trim();
   };
   const variables = groupNames.map((name) => {
-    const values = people.map((id) => valueOf(id, name)).filter(Boolean);
+    const values = people.map((id) => valueOf(id, name)).filter((value) => value && value !== LEFT_OUT);
     return { name, guid: guid(), integer: values.length > 0 && values.every((v) => /^-?\d+$/.test(v)) };
   });
   const variableValues = (personId) => variables.map((v) => {
     const value = valueOf(personId, v.name);
-    if (!value) return '';
+    // A column of numbers stays one: a value left out is a missing value there.
+    if (!value || (v.integer && value === LEFT_OUT)) return '';
     return element('VariableValue', {}, [element('VariableRef', { targetGUID: v.guid }), v.integer ? textElement('IntegerValue', value) : textElement('TextValue', value)]);
   });
 

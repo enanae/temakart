@@ -15,6 +15,8 @@ import { leaveOutWhoHtml } from './leaveOutWho.js';
 import { REASONS, NOT_LOOKED_FOR } from '../core/deidentify.js';
 import { whyHtml } from './deidentifyColumns.js';
 import { quotesByStudent } from '../core/exportCheck.js';
+import { fieldHtml } from './deidentifyField.js';
+import { smallGroupsInFileHtml } from './smallGroups.js';
 import { withoutWho } from '../core/forReaders.js';
 import { whoIn, LACKS } from '../core/reportFiles.js';
 
@@ -42,23 +44,16 @@ function columnItemHtml(column) {
       <button class="btn small decide" data-check-column-not="${name}" data-focus="checkColumnNot-${name}">Not identifying</button></div></li>`;
 }
 
-function groupItemHtml({ key, students, quotes }) {
-  return `<li class="checkItem"><p><b>${esc(key)}</b> <span class="small">a group of ${plural(students, 'student')} in the file · ${plural(quotes, 'quote')}</span></p>
-      <p class="small">With fewer than five students, naming the group beside a quote can point to the student.</p>
-      <div class="nav"><button class="btn small decide" data-group-leave="${esc(key)}" data-students="${students}" data-focus="groupLeave-${esc(key)}">Leave the group out</button>
-      <button class="btn small decide" data-group-keep="${esc(key)}" data-students="${students}" data-focus="groupKeep-${esc(key)}">Keep it</button></div></li>`;
-}
-
 // What is still to decide, and in the same breath what temakart cannot find:
 // on their own, the words "nothing left to check" were read as "the file is
 // safe" (3 of 19).
-function leftHtml({ words, columns, groups, quotes, blocks }) {
+function leftHtml({ words, columns, quotes, blocks }) {
   const cannot = `miss a name, and it does not look for ${NOT_LOOKED_FOR}. Read the file for these before you share it.${blocks && quotes.length ? ' Quotes by student puts each student’s words together.' : ''}`;
-  const left = words.length + columns.length + groups.length;
+  const left = words.length + columns.length;
   const covered = [words.length && 'word', columns.length && 'column'].filter(Boolean).join(' or ');
   if (!left) return `<p class="small">temakart has nothing more to ask about in this file. It can ${cannot}</p>`;
-  return `<p class="small">${plural(left, 'thing')} to look at. ${covered ? `A ${covered} not checked is saved with placeholders.` : 'You can save the file as it is.'}</p>
-      <ul class="checkList">${words.map(wordItemHtml).join('')}${columns.map(columnItemHtml).join('')}${groups.map(groupItemHtml).join('')}</ul>
+  return `<p class="small">${plural(left, 'thing')} to look at. A ${covered} not checked is saved with placeholders.</p>
+      <ul class="checkList">${words.map(wordItemHtml).join('')}${columns.map(columnItemHtml).join('')}</ul>
       <p class="small">temakart can ${cannot}</p>`;
 }
 
@@ -97,14 +92,20 @@ function fileHtml(blocks, g) {
     <div class="checkRead filePage" tabindex="0" role="region" aria-label="The file as it will be saved" data-arrows>${blocks.map(blockHtml).join('')}</div>`;
 }
 
+// What the person can do about words that no rule finds, where the words are:
+// "so it is not anonymous" left people uneasy with nothing more to do, and
+// "Look for these yourself" had no answers to look in (backlog 32.4, 32.5).
+export const CHECK_FIELD = 'checkReplace';
+const replaceHere = (ws) => `<div class="checkReplace"><p class="small">Read the quotes as somebody who knows the students would. Select words that show who a student is, and replace them.</p>${fieldHtml(ws, CHECK_FIELD)}</div>`;
+
 function readingHtml({ blocks, quotes, texts }, reading, how) {
   const students = quotes.length > 0;
-  if (!blocks) return `<section class="checkQuotes" aria-labelledby="checkQuotes">${quotesHtml(quotes, texts, how)}</section>`;
+  if (!blocks) return `<section class="checkQuotes" aria-labelledby="checkQuotes">${quotesHtml(quotes, texts, how)}${replaceHere(how.ws)}</section>`;
   const byStudent = students && reading === READING.STUDENTS;
   const items = [{ value: READING.FILE, text: 'The file', on: !byStudent }, { value: READING.STUDENTS, text: 'Quotes by student', on: byStudent }];
   return `<section class="checkQuotes" aria-labelledby="${byStudent ? 'checkQuotes' : 'checkFile'}">
     ${students ? choicePickHtml({ label: 'Show', attr: 'check-reading', items }) : ''}
-    ${byStudent ? quotesHtml(quotes, [], how) : fileHtml(blocks, how.g)}</section>`;
+    ${byStudent ? quotesHtml(quotes, [], how) : fileHtml(blocks, how.g)}${students ? replaceHere(how.ws) : ''}</section>`;
 }
 
 function quotesHtml(quotes, texts, { leftOut, answers }) {
@@ -113,27 +114,27 @@ function quotesHtml(quotes, texts, { leftOut, answers }) {
   const own = texts.filter(({ where }) => OWN_TEXT.has(where));
   const count = students.reduce((n, { rows }) => n + rows.length, 0);
   return `<h3 id="checkQuotes" tabindex="-1" data-focus="checkQuotes">${plural(count, 'quote')} from ${plural(students.length, 'student')} in this file</h3>
-    <p class="small">Read each student’s quotes together: small details can point to one person.</p>
     <div class="checkRead" tabindex="0" role="region" aria-label="Quotes in this file" data-arrows>${students.map((s, i) => studentHtml(s, i, students, leftOut)).join('')}
       ${own.length ? `<section class="checkStudent"><h4>Your own text in this file</h4>${own.map(({ text }) => `<p data-own>${esc(plain(text))}</p>`).join('')}</section>` : ''}</div>`;
 }
 
 // formats: the item's files that can be made now, the first the item. With
 // several, the format is chosen first and the check reads that file (select,
-// then act). found: { words, groups, quotes, texts, blocks } in the file as it
+// then act). found: { words, columns, small, quotes, texts, blocks } in the file as it
 // will be saved; reading: which of READING the person has open;
 // g: the method's word for a category; sample: a quote as the file names it, or null; leftOut: whether the
 // file leaves out who said what; embeddings: { on, dims } or null.
-export function exportCheckHtml({ entry, formats, context, found, reading, sample, leftOut, embeddings, g }) {
-  const { words, columns, quotes, blocks } = found;
+export function exportCheckHtml({ ws, entry, formats, context, found, reading, sample, leftOut, embeddings, g }) {
+  const { words, columns, small, quotes, blocks } = found;
   const { answers, groupNames } = context;
   return `<div class="exportCheck${quotes.length || blocks ? ' checkWide' : ''}" role="region" aria-label="Check before saving">
     <div class="checkChoices">
     ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
     ${embeddings ? embeddingsHtml(embeddings) : ''}
     ${sample ? leaveOutWhoHtml({ leaves: entry.leaves, sample: quotes.length ? null : sample, groupNames, on: leftOut, answers }) : ''}
+    ${smallGroupsInFileHtml(small)}
     ${leftHtml(found)}</div>
-    ${quotes.length || blocks ? readingHtml(found, reading, { leftOut, answers, g }) : ''}
+    ${quotes.length || blocks ? readingHtml(found, reading, { ws, leftOut, answers, g }) : ''}
     <div class="nav checkFoot">${quotes.length ? '<p class="small" id="checkShown"></p>' : ''}<button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length || columns.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }

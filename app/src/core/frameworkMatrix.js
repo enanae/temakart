@@ -7,7 +7,7 @@
 import { placeholderNote } from './deidentify.js';
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
-import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { groupKeyOf, LEFT_OUT } from './columnsTogether.js';
 import { idForFile } from './besideAnswers.js';
 import { lettersFor, withoutWho } from './forReaders.js';
 import { studentsReadForCoding } from './readForCoding.js';

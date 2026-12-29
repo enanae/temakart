@@ -12,7 +12,7 @@ const short = (text) => (text.length > SHOWN_CHARS ? `${text.slice(0, SHOWN_CHAR
 
 // What each kind of file for readers leaves out, and what that means for
 // the person and the reader.
-const QUOTES = { what: whoWords, means: 'With this ticked, quotes from the same student are not linked in the file. Their words can still show who is speaking, so it is not anonymous. Your project keeps who said what.' };
+const QUOTES = { what: whoWords, means: 'With this ticked, quotes from the same student are not linked in the file. Their words can still show who is speaking. Read them before you share the file, and replace or remove what only one student could have said. When in doubt, leave the quote out or ask your supervisor. Your project keeps who said what.' };
 export const LEAVES_OUT = Object.freeze({
   quotes: QUOTES,
   lines: { ...QUOTES, means: `${QUOTES.means} Counts for each group are left out too.` },

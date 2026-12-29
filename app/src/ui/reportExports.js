@@ -7,10 +7,10 @@ import { wordHeadOf } from './lexicon.js';
 import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
 import { withUncheckedCovered, wordRows } from './shownText.js';
-import { columnsLeft, columnsOf } from './besideAnswers.js';
+import { columnsLeft, columnsOf, leftOutGroups, smallGroupsShown, togetherOf } from './besideAnswers.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts } from '../core/deidentify.js';
-import { wordsLeft, smallGroups } from '../core/exportCheck.js';
+import { wordsLeft } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, sampleQuote, findingsBlocks, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
@@ -25,7 +25,9 @@ import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { groupWords, inMethodWords } from '../core/methods.js';
 import { bindChoicePick } from './choicePick.js';
 import { namedIn, LEAVES_OUT } from './leaveOutWho.js';
-import { exportCheckHtml, checkTitle, watchShown, READING } from './exportCheckView.js';
+import { exportCheckHtml, checkTitle, watchShown, CHECK_FIELD, READING } from './exportCheckView.js';
+import { wireSmallGroups } from './smallGroups.js';
+import { fillFromSelection, wireField } from './deidentifyField.js';
 import { goToWrite } from './goToWrite.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
@@ -222,12 +224,10 @@ const exportById = (id) => EXPORTS.find((e) => e.id === id);
 // thing in other formats.
 const formatsFor = (ws, context, id) => EXPORTS.filter((e) => (e.id === id || e.inside === id) && (!e.shown || e.shown(ws, context)) && !e.disabled?.(ws));
 
-const groupsLeftOut = (ws) => new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
-
 // Whether this file leaves out who said what: ticked in the open check.
 const leavesOutWho = (ws, entry) => Boolean(entry.leaves && ws.reportLeaveOutWho);
 
-const settled = (ws, entry, context) => ({ ...context, leaveOut: groupsLeftOut(ws), leaveOutWho: leavesOutWho(ws, entry) });
+const settled = (ws, entry, context) => ({ ...context, leaveOut: leftOutGroups(ws, context.asInFile), leaveOutWho: leavesOutWho(ws, entry) });
 
 // The file to save: a word nobody has checked shows as a placeholder.
 const fileOf = (ws, entry, context) => withUncheckedCovered(ws, () => entry.make(ws, settled(ws, entry, context)));
@@ -235,19 +235,29 @@ const fileOf = (ws, entry, context) => withUncheckedCovered(ws, () => entry.make
 // What a file for readers says about a student, or null.
 const sampleOf = (ws, entry, context) => (entry.leaves ? withUncheckedCovered(ws, () => namedIn(entry.make(ws, { ...settled(ws, entry, context), leaveOutWho: false }), context.answers)) : null);
 
+// The students in a file who are in a group of fewer than five, from the
+// background columns together, or null. quoted: the answers a file quotes; a
+// file that quotes none and names the groups is about every student.
+function smallGroupsIn(ws, { asInFile }, quoted) {
+  const together = togetherOf(ws);
+  const ids = new Set(quoted.map((a) => a.id));
+  const about = ids.size ? asInFile.filter((a) => ids.has(a.id)) : asInFile;
+  const studentsOf = (answers) => new Set(answers.map((a) => a.personId)).size;
+  const students = studentsOf(about.filter(together.isSmall));
+  return students ? { names: together.names, students, of: studentsOf(about), together, shown: smallGroupsShown(ws) } : null;
+}
+
 // What the check finds in one export, as it stands now: the words are
 // looked for in the text as it is before unchecked words are covered.
 function checkOf(ws, entry, context) {
   const made = entry.make(ws, settled(ws, entry, context));
   const words = wordsLeft(wordRows(ws), ws.project.deid, made.texts);
-  const decided = ws.project.report.smallGroups;
-  // With the groups left out of the whole file there is no group to ask about.
-  const groups = leavesOutWho(ws, entry) ? [] : smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
   // What the file quotes and what the person wrote in it, as it will be saved.
   const saved = made.quotes ? fileOf(ws, entry, context) : null;
   // Columns nobody has decided on, where this file names the students' groups.
   const columns = !leavesOutWho(ws, entry) && (made.quoted.length || entry.namesGroups) ? columnsLeft(ws) : [];
-  return { words, columns, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [], blocks: saved?.blocks ?? null };
+  const small = !leavesOutWho(ws, entry) && (made.quoted.length || entry.namesGroups) ? smallGroupsIn(ws, context, made.quoted) : null;
+  return { words, columns, small, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [], blocks: saved?.blocks ?? null };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
@@ -262,7 +272,7 @@ export function openCheckHtml(ws, context) {
   if (!formats.length) return '';
   const entry = chosenOf(ws, formats);
   return exportCheckHtml({
-    entry, formats, context,
+    ws, entry, formats, context,
     found: checkOf(ws, entry, context), reading: ws.reportReading, g: groupWords(ws.project.method),
     sample: sampleOf(ws, entry, context),
     leftOut: leavesOutWho(ws, entry),
@@ -309,19 +319,19 @@ function deidLeftHtml(ws) {
 
 // What the audit trail says about a file saved before everything in its
 // check was decided.
-function savedUnchecked(words, columns, groups) {
-  const parts = [words && `${plural(words, 'word')} not checked, saved as ${words === 1 ? 'a placeholder' : 'placeholders'}`, columns && `${plural(columns, 'column')} not checked, saved with placeholders`, groups && `${plural(groups, 'small group')} not decided on`].filter(Boolean);
+function savedUnchecked(words, columns) {
+  const parts = [words && `${plural(words, 'word')} not checked, saved as ${words === 1 ? 'a placeholder' : 'placeholders'}`, columns && `${plural(columns, 'column')} not checked, saved with placeholders`].filter(Boolean);
   return parts.length ? `From the export check: ${parts.join('; ')}` : '';
 }
 
 function save(ws, entry, context, after = () => {}) {
-  const { words, columns, groups } = checkOf(ws, entry, context);
+  const { words, columns } = checkOf(ws, entry, context);
   const made = fileOf(ws, entry, context);
   made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
   const name = made.files.map((f) => f.name).join(' and ');
   const without = leavesOutWho(ws, entry) ? `, without ${LEAVES_OUT[entry.leaves].what(context.groupNames)}` : '';
   ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}${without}) to this computer`,
-    { about: 'export', flag: savedUnchecked(words.length, columns.length, groups.length) });
+    { about: 'export', flag: savedUnchecked(words.length, columns.length) });
   ws.reportCheck = null;
   ws.reportSaved = name;
   const item = `export-${entry.inside ?? entry.id}`;
@@ -342,16 +352,16 @@ export function wireExports(body, ws, context, after = () => {}) {
       const formats = formatsFor(ws, context, entry.id);
       ws.reportFormat = null;
       ws.reportLeaveOutWho = false; // each file has its own readers
-      const { words, columns, groups } = checkOf(ws, formats[0], context);
+      const { words, columns, small } = checkOf(ws, formats[0], context);
       ws.reportSaved = null;
       // With one format, nothing to check and nobody named, Save saves;
       // otherwise the check opens.
       const named = sampleOf(ws, formats[0], context);
-      if (!words.length && !columns.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
+      if (!words.length && !columns.length && !small && !named && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
       ws.reportShown = new Set();
       ws.reportReading = READING.FILE;
-      const left = words.length + columns.length + groups.length;
+      const left = words.length + columns.length;
       redraw('checkTitle', left ? `${left} things to look at before saving.` : formats.length > 1 ? 'Choose the format to save.' : 'Check before saving.');
     };
   }
@@ -369,13 +379,7 @@ export function wireExports(body, ws, context, after = () => {}) {
   for (const button of $$('[data-check-column-not]', body)) {
     button.onclick = () => { project.markColumnNotIdentifying(columnOf(button.dataset.checkColumnNot)); redraw('checkTitle', 'Marked as not identifying.'); };
   }
-  for (const button of $$('[data-group-leave], [data-group-keep]', body)) {
-    button.onclick = () => {
-      const leave = button.dataset.groupLeave !== undefined;
-      project.decideSmallGroup(leave ? button.dataset.groupLeave : button.dataset.groupKeep, leave ? 'leave' : 'keep', Number(button.dataset.students));
-      redraw('checkTitle', leave ? 'The group is left out of this file.' : 'The group stays in the file.');
-    };
-  }
+  wireSmallGroups(body, ws, (said) => redraw('smallGroups', said));
   bindChoicePick(body, 'export-format', (id, focus) => { ws.reportFormat = id; redraw(focus); });
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context, after);
   for (const button of $$('[data-check-out]', body)) {
@@ -388,6 +392,10 @@ export function wireExports(body, ws, context, after = () => {}) {
   }
   bindChoicePick(body, 'check-reading', (value, focus) => { ws.reportReading = value; redraw(focus); });
   for (const button of $$('[data-lacks]', body)) button.onclick = () => goToWrite(ws, button.dataset.lacks);
+  if ($(`#${CHECK_FIELD}`, body)) {
+    wireField(body, ws, projectTexts(project, ws.corpus.units), { id: CHECK_FIELD, done: (id) => redraw(id) });
+    fillFromSelection($('.checkRead', body), $(`#${CHECK_FIELD}`, body));
+  }
   watchShown(body, ws.reportShown ?? new Set());
   const who = $('#leaveOutWho', body);
   if (who) who.onchange = () => { ws.reportLeaveOutWho = who.checked; redraw('leaveOutWho'); };

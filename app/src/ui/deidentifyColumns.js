@@ -7,7 +7,8 @@
 import { $, $$, esc } from './dom.js';
 import { keepTyped } from './typedFields.js';
 import { plural } from './plural.js';
-import { columnsOf, groupsBeside, idsNamed, shownId } from './besideAnswers.js';
+import { columnsLeft, columnsOnCard, groupsBeside, idsNamed, shownId, togetherOf } from './besideAnswers.js';
+import { effectHtml, smallGroupsHtml, wireSmallGroups } from './smallGroups.js';
 import { studentLine } from './quoteSource.js';
 import { tag } from './deidentifyWords.js';
 import { REASONS } from '../core/deidentify.js';
@@ -21,14 +22,19 @@ export function whyHtml({ reasons, few }) {
   return [...reasons.map((r) => REASONS[r]), small].filter(Boolean).join('; ');
 }
 
+// A column that only makes small groups together with others needs no decision:
+// it is left out beside the students concerned until something else is chosen.
+const isToDecide = ({ reasons, few }) => reasons.length > 0 || few.length > 0;
+
 const labelsOf = (column, columns) => [...new Set(column.values.map(({ value }) => columns.labelFor(column.name, value)))];
 
 function decisionHtml(column, columns, open) {
   const name = esc(column.name);
-  const toggle = `<button class="btn small show showHide" data-column-open="${name}" data-focus="columnOpen-${name}" aria-expanded="${open}">${open ? 'Close the list' : 'Your own labels'}</button>`;
+  const toggle = `<button class="btn small show showHide" data-column-open="${name}" data-focus="columnOpen-${name}" aria-expanded="${open}">${open ? 'Close the list' : 'Wider groups'}</button>`;
   if (!columns.isChecked(column.name)) {
-    return `<button class="btn small decide" data-column-replace="${name}" data-focus="columnReplace-${name}">Replace ${column.values.length === 1 ? 'with a placeholder' : `all ${column.values.length} with placeholders`} <kbd>R</kbd></button>
-      <button class="btn small" data-column-not="${name}" data-focus="columnNot-${name}">Not identifying <kbd>N</kbd></button>`;
+    const isAsked = isToDecide(column);
+    return `<button class="btn small${isAsked ? ' decide' : ''}" data-column-replace="${name}" data-focus="columnReplace-${name}">Replace ${column.values.length === 1 ? 'with a placeholder' : `all ${column.values.length} with placeholders`} <kbd>R</kbd></button>
+      ${isAsked ? `<button class="btn small" data-column-not="${name}" data-focus="columnNot-${name}">Not identifying <kbd>N</kbd></button>` : toggle}`;
   }
   const undo = `<button class="btn small back" data-column-undo="${name}" data-focus="columnUndo-${name}">Undo</button>`;
   return columns.isReplaced(column.name) ? `${undo}${toggle}` : undo;
@@ -38,7 +44,7 @@ function decisionHtml(column, columns, open) {
 // what is shown instead, or left as they are.
 function valuesHtml(column, columns, deid) {
   const values = some(column.values.map(({ value }) => esc(value)));
-  if (!columns.isChecked(column.name)) return `<u class="notChecked">${values}</u>`;
+  if (!columns.isChecked(column.name)) return isToDecide(column) ? `<u class="notChecked">${values}</u>` : values;
   if (columns.isReplaced(column.name)) return `<span class="deidGone">${values} <span aria-hidden="true">→</span><span class="srOnly">replaced with</span> ${some(labelsOf(column, columns).map(tag))}</span>`;
   const replaced = columns.readableHere(column, (key) => deid.isReplaced(key));
   return `<span class="deidGone">${values}<span class="small">, not identifying</span></span>${replaced.length ? `<span class="small deidStill">${some(replaced.map(esc))}: replaced in the answers, but readable here.</span>` : ''}`;
@@ -54,27 +60,32 @@ function mergedHtml(column, labelOf) {
   return [...groups].filter(([, list]) => list.length > 1).map(([label, list]) => `${esc(list.map((v) => v.value).join(' and '))} become one group, “${esc(label)}”, with ${plural(list.reduce((n, v) => n + v.students, 0), 'student')}.`).join('<br>');
 }
 
+// The placeholders the values have, or would get.
+const numbersOf = ({ name, values }, columns) => columns.byName[name]?.numbers ?? Object.fromEntries(values.map(({ value }, i) => [value, i + 1]));
+
 function labelsFormHtml(column, columns) {
   const name = esc(column.name);
-  const { labels } = columns.byName[column.name];
-  const numbered = (value) => `[group ${columns.byName[column.name].numbers[value]}]`;
+  const labels = columns.byName[column.name]?.labels ?? {};
+  const numbers = numbersOf(column, columns);
+  const numbered = (value) => `[group ${numbers[value]}]`;
   const rows = column.values.map(({ value, students }, i) => `<tr><th scope="row"><label for="columnValue-${i}">${esc(value)}</label></th><td>${students}</td>
       <td><input class="field" id="columnValue-${i}" data-value="${esc(value)}" data-focus="columnValue-${i}" ${keepTyped()} value="${esc(labels[value] ?? '')}" placeholder="${esc(numbered(value))}" autocomplete="off"></td></tr>`).join('');
   return `<form class="columnLabels" data-column-labels="${name}">
       <p class="small">Type a wider group, such as “Northern Norway”. Values with the same label become one group. An empty field keeps the numbered placeholder.</p>
       <table><thead><tr><th scope="col">${name}</th><th scope="col">Students</th><th scope="col">Shown as</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="small" role="status" data-merged>${mergedHtml(column, (value) => columns.labelFor(column.name, value))}</p>
+      <p class="small" role="status" data-merged>${mergedHtml(column, (value) => labels[value] ?? numbered(value))}</p>
       <button class="btn small make" data-focus="columnLabels-${name}">Use labels</button></form>`;
 }
 
-function columnHtml(ws, column) {
+function columnHtml(ws, column, together) {
   const { deid } = ws.project;
   const { columns } = deid;
   const name = esc(column.name);
-  const open = ws.deidColumnOpen === column.name && columns.isReplaced(column.name);
+  const open = ws.deidColumnOpen === column.name && (columns.isReplaced(column.name) || !isToDecide(column));
   return `<li class="deidColumn${columns.isChecked(column.name) ? ' done' : ''}" tabindex="0" data-focus="column-${name}" data-column="${name}">
       <p class="deidWords"><span class="columnName">${name}:</span> ${valuesHtml(column, columns, deid)}</p>
-      <p class="small">${whyHtml(column)}</p>
+      ${isToDecide(column) ? `<p class="small">${whyHtml(column)}</p>` : ''}
+      ${effectHtml(together, column.name)}
       <div class="nav">${decisionHtml(column, columns, open)}</div>
       ${open ? labelsFormHtml(column, columns) : ''}</li>`;
 }
@@ -90,25 +101,27 @@ const ID_HTML = '<p class="small">The ids in your data file hold names or e-mail
 
 // '' where nothing beside the answers needs a decision or a word about it.
 export function columnsCardHtml(ws) {
-  const list = columnsOf(ws);
+  const list = columnsOnCard(ws);
+  const together = togetherOf(ws);
   if (!list.length && !idsNamed(ws)) return '';
-  const left = list.filter(({ name }) => !ws.project.deid.columns.isChecked(name)).length;
+  const left = columnsLeft(ws).length;
   return `<section class="deidGroup deidBeside${left ? '' : ' done'}" aria-labelledby="besideTitle">
     <h3 id="besideTitle">Columns beside the answers${left ? ` <span class="small">· ${plural(left, 'column')} to check</span>` : ''}</h3>
     ${readerLineHtml(ws)}
+    ${smallGroupsHtml(ws, together)}
     ${idsNamed(ws) ? ID_HTML : ''}
-    ${list.length ? `<ul class="deidColumns">${list.map((column) => columnHtml(ws, column)).join('')}</ul>` : ''}
-    <p data-help="Columns beside the answers">A background column shown with the answers can point to a student as much as a word in them. temakart asks about a column when a value is on its lists of names, places and institutions, looks like a course code, or is shared by fewer than five students. The whole column is replaced, since one covered value can be worked out from the others. Until you decide, the report and the files you save show placeholders. On your own screens, such as Compare groups, you see the real values. temakart does not look at what several columns say together until you save a file.</p>
+    ${list.length ? `<ul class="deidColumns">${list.map((column) => columnHtml(ws, column, together)).join('')}</ul>` : ''}
+    <p data-help="Columns beside the answers">A background column shown with the answers can point to a student as much as a word in them. temakart asks about a column when a value is on its lists of names, places and institutions, looks like a course code, or is shared by fewer than five students. The whole column is replaced, since one covered value can be worked out from the others. Until you decide, the report and the files you save show placeholders. On your own screens, such as Compare groups, you see the real values. Several columns can point to a student together, such as faculty and year of study. temakart counts the students who share the same values in all the columns a reader can read. Fewer than five is a common limit, not a guarantee: a reader who knows more can recognise somebody in a larger group too. Put values together into wider groups, such as year 1 and 2, to keep a column and get larger groups.</p>
   </section>`;
 }
 
 // Once every column is decided on, the focus goes where nextCard() says.
 export function wireColumns(body, ws, nextCard) {
   const { project } = ws;
-  const byName = new Map(columnsOf(ws).map((c) => [c.name, c]));
+  const byName = new Map(columnsOnCard(ws).map((c) => [c.name, c]));
   const nextColumn = () => {
-    const next = [...byName.keys()].find((other) => !project.deid.columns.isChecked(other));
-    return next === undefined ? nextCard() : `column-${next}`;
+    const [next] = columnsLeft(ws);
+    return next ? `column-${next.name}` : nextCard();
   };
   const decided = (said) => {
     ws.say(said);
@@ -126,17 +139,20 @@ export function wireColumns(body, ws, nextCard) {
     ws.focusNext(ws.deidColumnOpen ? 'columnValue-0' : `columnOpen-${name}`);
     ws.render();
   });
+  wireSmallGroups(body, ws, (said) => { ws.say(said); ws.focusNext('smallGroups'); ws.changed(); });
   for (const form of $$('[data-column-labels]', body)) {
     const { columnLabels: name } = form.dataset;
     const typed = () => Object.fromEntries($$('[data-value]', form).map((field) => [field.dataset.value, field.value]));
     form.oninput = () => {
       const labels = typed();
-      const { numbers } = project.deid.columns.byName[name];
+      const numbers = numbersOf(byName.get(name), project.deid.columns);
       $('[data-merged]', form).innerHTML = mergedHtml(byName.get(name), (value) => labels[value].trim() || `[group ${numbers[value]}]`);
     };
     form.onsubmit = (event) => {
       event.preventDefault();
-      project.labelColumn(name, typed());
+      const labels = typed();
+      if (!project.deid.columns.isReplaced(name)) project.replaceColumn(byName.get(name));
+      project.labelColumn(name, labels);
       ws.deidColumnOpen = null;
       ws.say('Labels saved.');
       ws.focusNext(`columnOpen-${name}`);
