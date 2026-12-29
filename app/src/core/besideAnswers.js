@@ -34,14 +34,16 @@ function valuesOf(answers, name) {
   return [...people].map(([value, ids]) => ({ value, students: ids.size, reasons: reasonsIn(value) }));
 }
 
-// The columns to decide on: [{ name, values, reasons, few }], few being the
+// The columns beside the answers: [{ name, values, reasons, few }], few being the
 // values that fewer than five students share. answers: [{ personId, background }].
-export function columnsToCheck(answers, names) {
-  return names.map((name) => {
-    const values = valuesOf(answers, name);
-    return { name, values, reasons: [...new Set(values.flatMap((v) => v.reasons))], few: values.filter((v) => v.students < FEW_STUDENTS) };
-  }).filter(({ reasons, few }) => reasons.length || few.length);
-}
+export const columnsBeside = (answers, names) => names.map((name) => {
+  const values = valuesOf(answers, name);
+  return { name, values, reasons: [...new Set(values.flatMap((v) => v.reasons))], few: values.filter((v) => v.students < FEW_STUDENTS) };
+});
+
+// Those that can identify a student on their own, to decide on.
+const isAsked = ({ reasons, few }) => reasons.length > 0 || few.length > 0;
+export const columnsToCheck = (answers, names) => columnsBeside(answers, names).filter(isAsked);
 
 // An id such as "kari.nordmann@uni.no" or "Interview Kari.docx" names the
 // student. Only names on the lists count, and only where a word of the id is
@@ -108,6 +110,24 @@ export class ColumnDecisions {
     if (!this.isReplaced(name) || !String(value ?? '')) return value;
     if (value instanceof Ticks) return new Ticks([...new Set(value.labels.map((label) => this.labelFor(name, label)))]);
     return this.labelFor(name, String(value));
+  }
+
+  // Whether a reader can read anything in this column, and what: a numbered
+  // placeholder says nothing about the student, a label the person wrote does.
+  isReadable(name) { return !this.isReplaced(name) || Object.keys(this.byName[name].labels).length > 0; }
+
+  readable(name, value) {
+    if (!this.isReplaced(name)) return String(value ?? '');
+    const { labels } = this.byName[name];
+    const values = value instanceof Ticks ? value.labels : [String(value ?? '')];
+    return values.map((one) => (Object.hasOwn(labels, one) ? labels[one] : '')).join('; ');
+  }
+
+  // A copy with one more column replaced, to see what that would change.
+  withReplaced(name) {
+    const copy = new ColumnDecisions(this.byName);
+    copy.replace({ name, values: [] });
+    return copy;
   }
 
   // Text the app wrote about a group ("Studiested: Alta") as a reader sees it.

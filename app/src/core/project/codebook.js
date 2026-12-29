@@ -14,6 +14,7 @@ import { wordKey } from '../studiedWords.js';
 import { termLabel, termCheckOf } from '../termCheck.js';
 import { CHANGE } from '../changes.js';
 import { revisionState } from '../revision.js';
+import { listedNames } from '../columnsTogether.js';
 
 // A codebook table's Category column as a code tree: one category per
 // name, holding the codes in its rows; null when the column is empty.
@@ -201,12 +202,18 @@ export class ProjectCodebook {
     return quote;
   }
 
-  // Epic B3: a group of fewer than five students named beside a quote in
-  // an export is left out or kept. The trail names neither the group nor
-  // the quote, since the trail can be exported too.
-  decideSmallGroup(key, choice, students) {
-    this.report.smallGroups = { ...this.report.smallGroups, [key]: choice };
-    this.history.add(`Export check: ${choice === 'leave' ? 'left out' : 'kept'} the group of a quote from a group of ${students} ${students === 1 ? 'student' : 'students'}`, DEID);
+  // Whether the background columns also show for students in groups of fewer
+  // than five. together: from columnsTogether. The trail names the columns,
+  // never a value.
+  showSmallGroups(together) {
+    this.report.shownTogether = { names: together.names, small: together.small };
+    this.history.add(`De-identification: chose to show ${listedNames(together.names)} also for the ${together.small} ${together.small === 1 ? 'student' : 'students'} in groups of fewer than five`, DEID);
+  }
+
+  leaveOutSmallGroups() {
+    this.report.shownTogether = null;
+    this.report.smallGroups = {};
+    this.history.add('De-identification: left out the background columns for students in groups of fewer than five', DEID);
   }
 
   // Every category and finding whose text holds the quote.

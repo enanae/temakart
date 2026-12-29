@@ -6,7 +6,7 @@ import { aboutCategory, definitionOf, writesDefinitions } from './themeTexts.js'
 import { placeholderNote } from './deidentify.js';
 import { quotesByCategory, writesAnalysis } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
-import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { groupKeyOf, groupTexts, LEFT_OUT } from './columnsTogether.js';
 import { ID_LEFT_OUT, idForFile } from './besideAnswers.js';
 import { quotesNote, withoutWho } from './forReaders.js';
 import { analysisOf, analysisTexts, hasAnalysis } from './analysis.js';
@@ -70,7 +70,7 @@ export function quoteFileTexts(rows) {
   return texts;
 }
 
-export const whoIn = (row) => [row.student, row.idInFile === ID_LEFT_OUT ? '' : row.idInFile, ...row.groups.map(([name, value]) => `${name}: ${value}`)].filter(Boolean).join(', ');
+export const whoIn = (row) => [row.student, row.idInFile === ID_LEFT_OUT ? '' : row.idInFile, ...groupTexts(row.groups)].filter(Boolean).join(', ');
 export const cite = (row) => [whoIn(row), row.question].filter(Boolean).join(', ');
 function quoteLine(row, leaveOutWho) {
   const source = leaveOutWho ? row.question : cite(row);

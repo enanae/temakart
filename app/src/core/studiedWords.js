@@ -8,7 +8,7 @@
 import { keywordInContext } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
-import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { groupKeyOf, LEFT_OUT } from './columnsTogether.js';
 import { idForFile } from './besideAnswers.js';
 import { quotesNote, withoutWho } from './forReaders.js';
 import { termCheckOf, joinedFormsOf } from './termCheck.js';

@@ -38,3 +38,7 @@
 .filePage .file-codes{color:var(--soft)}
 .filePage .lacks{justify-self:start}
 .filePage .file-note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--soft)}
+/* Words that show who a student is are replaced where they are read. */
+.checkReplace{display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line)}
+.checkReplace .deidAdd{margin:0}
+.checkReplace .deidFound{min-height:3em}

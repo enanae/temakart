@@ -350,3 +350,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .columnLabels{display:grid;gap:8px;justify-items:start}
 .columnLabels table{border-collapse:collapse}
 .columnLabels th,.columnLabels td{text-align:left;padding:4px 14px 4px 0;font-weight:400}
+/* What the columns say together (smallGroups.js). */
+.smallGroups{display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.exportCheck .smallGroups{border-top:0;padding-top:0}
+.smallBar{display:inline-block;width:200px;height:8px;border-radius:var(--round);background:var(--line);overflow:hidden;flex:none}
+.smallBar i{display:block;height:100%;background:var(--ink)}
+.smallEffect{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}

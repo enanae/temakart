@@ -6,10 +6,11 @@
 // extracts together can recognise them; and readers must be told that the
 // extracts are not linked. Pure functions.
 
+import { listedNames } from './columnsTogether.js';
+
 // The columns and labels left out, as the person reads them: "student
 // number, id and Studieprogram".
-const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
-export const whoWords = (groupNames) => listed(['student number', 'id', ...groupNames]);
+export const whoWords = (groupNames) => listedNames(['student number', 'id', ...groupNames]);
 
 // What a file of quotes says about its quotes, as its last line.
 export function quotesNote(groupNames, leaveOutWho) {

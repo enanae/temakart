@@ -411,7 +411,6 @@ Leave out as a stop word	field: stop word (corpus linguistics); backlog 2.2, lea
 Leave out spoken fillers too: …. Fillers and hedges can be data, so they are counted until you tick this.	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Leave out stop words: common words such as “og”, “det” and “jeg” (list of …)	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Leave out words used by fewer than students	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
-Leave the group out	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Leave them out	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
 Light model	plain: the smaller embedding model (PR 58)
@@ -1694,7 +1693,6 @@ Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4;
 Go on without a memo	field: memos on categories, Charmaz 2014, Strauss and Corbin 1990, Glaser 1978 (plan 5 week 4)
 Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)
 Short definition	field: Gale et al. 2013, framework codes “clearly defined” (plan 5 week 4)
-Look for these yourself	plain: heading over the details the rules do not look for in De-identify, after Sikt’s advice (plan 5 week 4)
 Personvernordbok	field: Sikt, the name of its glossary on personal data (plan 5 week 4)
 Name a theme	field: Graneheim and Lundman 2004, themes are named from the latent content (plan 5 week 4)
 Not checked in De-identify yet. Press to decide.	guide (De-identify): what a red underline means, on the pointer (plan 5 week 4)
@@ -2029,9 +2027,14 @@ Continue the memo	plain: heading while an earlier memo is continued
 Move here	plain: on the category open beside the answer; as on the grouping board (design round 9 Dec)
 Next answer	plain: as in the first coding; goes on once the answer has a code
 Columns beside the answers…	guide (Columns: the background columns shown with an answer); plain: what the card is about, with how many are left to check (29 Dec 2026)
-Your own labels	guide (De-identify, Placeholder, Not identifying)
 Use labels	guide (De-identify, Placeholder, Not identifying)
 Shown as	plain: head of the column with what stands for each value in the report
 Replace with placeholders	guide (Hiding a name from a selection: Replace with a placeholder)
 De-identification: undid the decision on “…”	software: Undo (every editor)
 De-identification: wrote labels for the values of “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wider groups	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
+Replace a word or phrase	guide (The field in De-identify)
+Look for these while you read	guide (Details the rules do not look for in De-identify)
+Leave the columns out for these students	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
+Show the columns for these students too	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
+All groups of fewer than five students	field: statistical disclosure control (small groups counted together); plain words

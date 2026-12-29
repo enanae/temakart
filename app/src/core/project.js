@@ -100,8 +100,10 @@ export class Project {
     this.termNames = { ...termNames }; // design round 61: { word: the search term's own name }
     this.termChecks = { ...termChecks }; // design round 61: { word: { sample: [{ id, hit }], words, bar, drawnAt } }
     // epic D4: the method choices draft as the person edited it, or null;
-    // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
-    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups }, examples: [...(report.examples ?? [])] }; // design round 64: example rows of the analysis table
+    // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students,
+    // as decided until 29 Dec 2026; since then one decision for all of them:
+    // shownTogether, { names, small }, or null (core/columnsTogether.js)
+    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups }, shownTogether: report.shownTogether ?? null, examples: [...(report.examples ?? [])] }; // design round 64: example rows of the analysis table
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
