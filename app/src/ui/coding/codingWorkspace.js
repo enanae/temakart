@@ -93,6 +93,8 @@ const TABS = [
   ['patterns', 'Clusters and topic models', renderPatternsTab],
 ];
 
+const ROOM_ABOVE = 12; // px over an answer brought back into view
+
 export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
@@ -577,7 +579,15 @@ export class CodingWorkspace {
     if (row) { keepInView(row); return; }
     const answerBox = $('.answer', this.container);
     if (answerBox?.closest('.work.fit')) answerBox.scrollTop = 0; // a new answer starts at its top
-    if (answerBox?.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
+    if (!answerBox) return;
+    const showTop = () => {
+      const { top } = answerBox.getBoundingClientRect();
+      if (answerBox.isConnected && top < 0) window.scrollBy(0, top - ROOM_ABOVE);
+    };
+    showTop();
+    // The lists beside it get their height a frame later (bench.js), and a
+    // shorter column can take the answer up with it.
+    requestAnimationFrame(() => requestAnimationFrame(showTop));
   }
 }
 
