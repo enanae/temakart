@@ -334,3 +334,15 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* The key signs fit beside the three buttons, so the cards below stay still when they appear. */
 .deidGroup > .deidGroupHead > .nav{gap:6px}
 .deidGroup > .deidGroupHead > .nav .btn{padding-inline:8px}
+/* What stands beside the answers (deidentifyColumns.js). */
+.deidBeside h3,.deidBeside p{margin:0}
+.deidBeside h3{font-size:var(--t-body)}
+.deidColumns{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.deidColumn{display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+.deidColumn:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--r-s)}
+.deidColumn .nav{gap:6px}
+.deidStill{display:block}
+.columnName{font-weight:400}
+.columnLabels{display:grid;gap:8px;justify-items:start}
+.columnLabels table{border-collapse:collapse}
+.columnLabels th,.columnLabels td{text-align:left;padding:4px 14px 4px 0;font-weight:400}

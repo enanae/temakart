@@ -6,6 +6,7 @@
 // replaced the shading by share, which made 3 of 7 look weightier than 20
 // of 52, and the dot rows under the table). Choosing a cell shows the
 // answers beside the grid, next to what the person expected to find.
+import { columnsOf } from '../besideAnswers.js';
 import { rulesOf } from '../../core/kindRules.js';
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
@@ -137,7 +138,7 @@ function sizesNote(ws, groups, seen) {
 function answerLine(ws, i) {
   const answer = ws.answer(i);
   const groups = ws.hidden.map((name) => answer.background[name]).filter(Boolean);
-  return `<p>${markedHtml(ws, answer)}<small>${sourceLine([ws.personInFile(answer.personId), ...groups].map(esc).join(' · '), ws.corpus.questionLabel(answer.question))}</small></p>`;
+  return `<p>${markedHtml(ws, answer)}<small>${sourceLine([ws.personInFile(answer.personId), ...groups.map(esc)].join(' · '), ws.corpus.questionLabel(answer.question))}</small></p>`;
 }
 
 function answersBox(ws, groups) {
@@ -179,6 +180,14 @@ function wireViews(body, ws) {
   for (const button of $$('[data-view]', body)) button.onclick = () => { ws.compareView = button.dataset.view; ws.focusNext(button.dataset.focus); ws.render(); };
 }
 
+// The groups keep their real values on this screen only, so a screenshot is
+// not what the report shows.
+function readersNote(ws) {
+  const { columns } = ws.project.deid;
+  const covered = columnsOf(ws).map(({ name }) => name).filter((name) => columns.isReplaced(name) || !columns.isChecked(name));
+  return covered.length ? `<p class="small groupsNote">${esc(covered.join(' and '))} ${covered.length === 1 ? 'shows' : 'show'} real values here. The report and saved files show placeholders or your own labels.</p>` : '';
+}
+
 export function renderCompareTab(body, ws) {
   if (ws.compareView === 'map') ws.compareView = 'categories'; // the Map view was dropped (round 5, G5)
   // The framework matrix shows them already, so there only the second half is true.
@@ -186,6 +195,7 @@ export function renderCompareTab(body, ws) {
   // Abductive analysis codes with the groups in view (rulesOf groupsIn).
   const inView = rulesOf(ws.project.method).groupsIn.includes('code');
   const intro = inView ? '' : `<p class="small groupsNote">${matrix ? 'Groups' : '<b>Groups are shown from here on.</b> They'} stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
+  const readers = readersNote(ws);
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
     return;
@@ -193,7 +203,7 @@ export function renderCompareTab(body, ws) {
   if (ws.compareView === 'counts' && corpusToolOn(ws.project, 'wordCounts')) {
     const groups = groupStudents(ws.students(), ws.compareBy);
     if (ws.project.useCorpusTool('counts')) ws.save();
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${countsView(ws, groups)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${countsView(ws, groups)}`;
     wireViews(body, ws);
     wireCounts(body, ws);
     for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
@@ -202,7 +212,7 @@ export function renderCompareTab(body, ws) {
   if (ws.compareView === 'words' && corpusToolOn(ws.project, 'keywords')) {
     const groups = groupStudents(ws.students(), ws.compareBy);
     if (ws.project.useCorpusTool('keyness')) ws.save();
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${wordsView(ws, groups)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${wordsView(ws, groups)}`;
     wireViews(body, ws);
     wireWords(body, ws);
     for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
@@ -210,35 +220,35 @@ export function renderCompareTab(body, ws) {
   }
   if (viewOf(ws) === 'clusters') {
     const groups = groupStudents(ws.students(), ws.compareBy);
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${clustersView(ws, groups)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${clustersView(ws, groups)}`;
     wireViews(body, ws);
     for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
     return;
   }
   if (viewOf(ws) === 'variables') {
     const groups = groupStudents(ws.students(), ws.compareBy);
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws, againstButton(ws), !againstOf(ws))}</div>${variablesView(ws, groups)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws, againstButton(ws), !againstOf(ws))}</div>${variablesView(ws, groups)}`;
     wireViews(body, ws);
     wireVariables(body, ws);
     for (const button of $$('[data-by]', body)) button.onclick = () => { ws.compareAgainst = null; ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus); };
     return;
   }
   if (viewOf(ws) === 'codes' && !ws.project.codes.names().length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, ws.project.words('Codes are counted by group here. You have no codes yet.'), { tab: 'code' })}${expectationBox(ws)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, ws.project.words('Codes are counted by group here. You have no codes yet.'), { tab: 'code' })}${expectationBox(ws)}`;
     wireViews(body, ws);
     wireReadyLine(body, ws);
     return;
   }
   if (viewOf(ws) === 'categories' && !ws.project.categories.categories.length) {
     const codes = ws.project.codes.names().length;
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, `${ws.project.words('Categories')} are compared by group here. You have ${plural(codes, ...ws.project.codeNoun)} ${ws.project.words(' and no categories yet. Keywords need no categories.')}`)}${expectationBox(ws)}`;
+    body.innerHTML = `${intro}${readers}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, `${ws.project.words('Categories')} are compared by group here. You have ${plural(codes, ...ws.project.codeNoun)} ${ws.project.words(' and no categories yet. Keywords need no categories.')}`)}${expectationBox(ws)}`;
     wireViews(body, ws);
     wireReadyLine(body, ws);
     return;
   }
   const groups = groupStudents(ws.students(), ws.compareBy);
   const seen = ws.studentsRead();
-  body.innerHTML = `${intro}
+  body.innerHTML = `${intro}${readers}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
       <div><h2>Your ${rowWord(ws) === 'code' ? ws.project.codeNoun[1] : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those with an answer opened for coding (under each group’s name)${cautions(groups, seen).map((line) => `<br>${line}`).join('')}</span></div>

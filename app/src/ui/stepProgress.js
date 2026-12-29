@@ -12,6 +12,7 @@ import { codebookCounts, medianInterviewWords } from '../core/overview.js';
 import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
+import { columnsLeft, columnsOf } from './besideAnswers.js';
 import { hasAnalysis } from '../core/analysis.js';
 import { keepsImportedApart, answersToRefine } from '../core/patterns.js';
 import { sampleRuleOf } from '../core/firstSample.js';
@@ -347,10 +348,21 @@ export function sampleOf(ws) {
   return ws.project.activeSample && ws.sampleAnswers ? ws.sampleAnswers() : null;
 }
 
-// De-identify's found words: how many are checked, of how many.
+// De-identify's found words and columns: how many are checked, of how many, and
+// how many of each are left.
 export function deidCount(ws) {
   const rows = safeRows(ws)?.filter((r) => r.uses); // a word that is nowhere needs no decision
-  return rows ? { done: rows.filter((r) => ws.project.deid.isChecked(r.key)).length, of: rows.length } : null;
+  if (!rows) return null;
+  const words = rows.filter((r) => !ws.project.deid.isChecked(r.key)).length;
+  const columns = columnsLeft(ws).length;
+  const of = rows.length + columnsOf(ws).length;
+  return { done: of - words - columns, of, words, columns };
+}
+
+// "18 found words not checked yet, and 2 columns".
+export function notCheckedYet({ words, columns }) {
+  if (!words) return `${plural(columns, 'column')} not checked yet`;
+  return `${plural(words, 'found word')} not checked yet${columns ? `, and ${plural(columns, 'column')}` : ''}`;
 }
 
 function safeRows(ws) {

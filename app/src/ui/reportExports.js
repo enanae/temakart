@@ -2,11 +2,12 @@
 // export (B3), which is drawn in exportCheckView.js and takes the place of
 // the list; it warns and never blocks. A file is made in this browser and
 // saved to this computer only.
-import { deidCount } from './stepProgress.js';
+import { deidCount, notCheckedYet } from './stepProgress.js';
 import { wordHeadOf } from './lexicon.js';
 import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
 import { withUncheckedCovered, wordRows } from './shownText.js';
+import { columnsLeft, columnsOf } from './besideAnswers.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
@@ -105,6 +106,7 @@ const EXPORTS = [
   },
   {
     id: 'counts',
+    namesGroups: true,
     label: 'Counts per group, student and answer',
     format: 'Counts for Excel (.xlsx)',
     short: 'Counts for Excel, one sheet per table; or one row per answer, for SPSS or R, with a file that names the settings and the embedding model.',
@@ -243,7 +245,9 @@ function checkOf(ws, entry, context) {
   const groups = leavesOutWho(ws, entry) ? [] : smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
   // What the file quotes and what the person wrote in it, as it will be saved.
   const saved = made.quotes ? fileOf(ws, entry, context) : null;
-  return { words, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [], blocks: saved?.blocks ?? null };
+  // Columns nobody has decided on, where this file names the students' groups.
+  const columns = !leavesOutWho(ws, entry) && (made.quoted.length || entry.namesGroups) ? columnsLeft(ws) : [];
+  return { words, columns, groups, quotes: saved?.quotes ?? [], texts: saved?.texts ?? [], blocks: saved?.blocks ?? null };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
@@ -300,25 +304,24 @@ export function exportsHtml(ws, context) {
 // the data leaves the tool, not only on step 1. A warning; nothing waits on it.
 function deidLeftHtml(ws) {
   const count = deidCount(ws);
-  const left = count ? count.of - count.done : 0;
-  return left ? `De-identify has ${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet. ` : '';
+  return count && count.done < count.of ? `De-identify has ${notCheckedYet(count)}. ` : '';
 }
 
 // What the audit trail says about a file saved before everything in its
 // check was decided.
-function savedUnchecked(words, groups) {
-  const parts = [words && `${plural(words, 'word')} not checked, saved as ${words === 1 ? 'a placeholder' : 'placeholders'}`, groups && `${plural(groups, 'small group')} not decided on`].filter(Boolean);
+function savedUnchecked(words, columns, groups) {
+  const parts = [words && `${plural(words, 'word')} not checked, saved as ${words === 1 ? 'a placeholder' : 'placeholders'}`, columns && `${plural(columns, 'column')} not checked, saved with placeholders`, groups && `${plural(groups, 'small group')} not decided on`].filter(Boolean);
   return parts.length ? `From the export check: ${parts.join('; ')}` : '';
 }
 
 function save(ws, entry, context, after = () => {}) {
-  const { words, groups } = checkOf(ws, entry, context);
+  const { words, columns, groups } = checkOf(ws, entry, context);
   const made = fileOf(ws, entry, context);
   made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
   const name = made.files.map((f) => f.name).join(' and ');
   const without = leavesOutWho(ws, entry) ? `, without ${LEAVES_OUT[entry.leaves].what(context.groupNames)}` : '';
   ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}${without}) to this computer`,
-    { about: 'export', flag: savedUnchecked(words.length, groups.length) });
+    { about: 'export', flag: savedUnchecked(words.length, columns.length, groups.length) });
   ws.reportCheck = null;
   ws.reportSaved = name;
   const item = `export-${entry.inside ?? entry.id}`;
@@ -339,16 +342,16 @@ export function wireExports(body, ws, context, after = () => {}) {
       const formats = formatsFor(ws, context, entry.id);
       ws.reportFormat = null;
       ws.reportLeaveOutWho = false; // each file has its own readers
-      const { words, groups } = checkOf(ws, formats[0], context);
+      const { words, columns, groups } = checkOf(ws, formats[0], context);
       ws.reportSaved = null;
       // With one format, nothing to check and nobody named, Save saves;
       // otherwise the check opens.
       const named = sampleOf(ws, formats[0], context);
-      if (!words.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
+      if (!words.length && !columns.length && !groups.length && !named && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
       ws.reportShown = new Set();
       ws.reportReading = READING.FILE;
-      const left = words.length + groups.length;
+      const left = words.length + columns.length + groups.length;
       redraw('checkTitle', left ? `${left} things to look at before saving.` : formats.length > 1 ? 'Choose the format to save.' : 'Check before saving.');
     };
   }
@@ -358,6 +361,13 @@ export function wireExports(body, ws, context, after = () => {}) {
   }
   for (const button of $$('[data-check-not]', body)) {
     button.onclick = () => { project.markNotIdentifying(rowOf(button.dataset.checkNot)); redraw('checkTitle', 'Marked as not identifying.'); };
+  }
+  const columnOf = (name) => columnsOf(ws).find((c) => c.name === name);
+  for (const button of $$('[data-check-column-replace]', body)) {
+    button.onclick = () => { project.replaceColumn(columnOf(button.dataset.checkColumnReplace)); redraw('checkTitle', 'Replaced with placeholders.'); };
+  }
+  for (const button of $$('[data-check-column-not]', body)) {
+    button.onclick = () => { project.markColumnNotIdentifying(columnOf(button.dataset.checkColumnNot)); redraw('checkTitle', 'Marked as not identifying.'); };
   }
   for (const button of $$('[data-group-leave], [data-group-keep]', body)) {
     button.onclick = () => {

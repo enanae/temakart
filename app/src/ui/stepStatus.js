@@ -2,6 +2,7 @@
 // overview's route line and the side list of steps both show it (moved out
 // of the overview, design round 27/29).
 import { plural } from './plural.js';
+import { leftToCheck } from './shownText.js';
 import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
 import { definesEachCode } from '../core/kindRules.js';
@@ -31,7 +32,7 @@ export const codedWords = ({ coded = 0, notRelevant = 0, uncoded = 0 }) => [`${n
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
 export function stepStatus(ws, step, { underBracket = false } = {}) {
-  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words found are checked';
+  if (step.tool === 'deidentify') return leftToCheck(ws) || 'all words found are checked';
   const inSample = sampleOf(ws);
   const sampleWords = inSample && !underBracket ? ' in the first sample' : '';
   if (step.tool === 'familiarisation') {

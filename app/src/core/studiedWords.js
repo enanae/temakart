@@ -9,6 +9,7 @@ import { keywordInContext } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { idForFile } from './besideAnswers.js';
 import { quotesNote, withoutWho } from './forReaders.js';
 import { termCheckOf, joinedFormsOf } from './termCheck.js';
 
@@ -163,7 +164,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
   const lines = [['Word', 'Concordance line', ...(leaveOutWho ? [] : ['Student', 'Id in the file', ...groupNames]), 'Why this concordance line'],
     ...tables.flatMap((t) => t.lines.map((q) => {
       const answer = answersById.get(q.answerId);
-      const who = [`Student ${numbers.get(answer.personId)}`, answer.personId,
+      const who = [`Student ${numbers.get(answer.personId)}`, idForFile(answer),
         ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : String(answer.background?.[n] || '(none)')))];
       return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), ...(leaveOutWho ? [] : who), add(plain(project.deid.shown(q.note, null)), 'note on a quote')];
     }))];

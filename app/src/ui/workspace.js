@@ -27,6 +27,7 @@ import { LoopBar } from './loopBar.js';
 import { memoScreenOf, nameOf } from './memosStep.js';
 import { memoDraftOf } from './memoDraft.js';
 import { restoreTyped, watchTyped } from './typedFields.js';
+import { idsNamed } from './besideAnswers.js';
 import { TypedText } from '../core/typedText.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
 
@@ -91,7 +92,7 @@ export class Workspace {
     return `${n(answers)} of ${n(this.answerTotal)} answers read`;
   }
 
-  personName(personId) { return this.blind ? `Student ${this.numbers.get(personId)}` : personId; }
+  personName(personId) { return this.blind || idsNamed(this) ? `Student ${this.numbers.get(personId)}` : personId; }
 
   startAt(savedId) {
     const saved = savedId === null ? undefined : this.corpus.indexOf(savedId);

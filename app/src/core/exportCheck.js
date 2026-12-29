@@ -5,8 +5,8 @@
 // file names the group. It warns and never blocks; every choice goes in
 // the audit trail.
 import { capitalOnly, wordsToCheckIn } from './deidentify.js';
+import { FEW_STUDENTS } from './besideAnswers.js';
 
-export const FEW_STUDENTS = 5;
 const AROUND = 40;
 
 // rows: from findWords over the whole project; deid: project.deid;
@@ -49,9 +49,11 @@ export const groupKeyOf = (background, groupNames) => groupNames.map((name) => `
 
 // Groups named in the file with fewer than five students in the whole
 // data. answers: every answer, { personId, background }; quoted: the
-// answers the file quotes. Returns [{ key, students, quotes }].
+// answers the file quotes. Returns [{ key, students, quotes }]. A small group
+// in one column is decided on in De-identify; this is about the groups that
+// several columns make together.
 export function smallGroups(answers, quoted, groupNames) {
-  if (!groupNames.length) return [];
+  if (groupNames.length < 2) return [];
   const people = new Map();
   for (const answer of answers) {
     const key = groupKeyOf(answer.background, groupNames);

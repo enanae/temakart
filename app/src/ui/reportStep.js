@@ -14,7 +14,8 @@ import { studentsOutOf } from './readBase.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
-import { groupNamesOf, quoteSourceHtml, studentLine } from './quoteSource.js';
+import { quoteSourceHtml, studentLine } from './quoteSource.js';
+import { answersShown, groupNamesOf, groupsBeside, shownId } from './besideAnswers.js';
 import { checkWordsHtml, coveredIn, ownHtml, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers, inNumberOrder } from '../core/answers.js';
 import { hasLatentThemes } from './coding/categoryViews.js';
@@ -67,13 +68,12 @@ function quoteHtml(ws, quote, where) {
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
   const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
-  const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
   // One set of buttons in view, for the quote in use (version 1.3): the
   // student line opens the answer, as in the side panel; what changes the
   // report shows when the quote is pointed at or reached with Tab.
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
-    ${quoteSourceHtml([studentLine(numbers.get(answer.personId), answer.personId, ws.corpus.questionLabel(answer.question)), ...groups].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
+    ${quoteSourceHtml([studentLine(numbers.get(answer.personId), shownId(ws, answer.personId), ws.corpus.questionLabel(answer.question)), ...groupsBeside(ws, answer)].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav">${removeHtml(ws, quote, where, key)}</div></li>`;
 }
@@ -374,8 +374,11 @@ function condenseEmptyHtml(ws) {
 // exports belong to the project, not to the last step. They are one sheet,
 // "Draft and exports", opened from the side list on every step (and from
 // the Report step). draw() draws the sheet again after a change in it.
+// The answers in it are as a reader sees what stands beside them.
 function contextOf(ws) {
-  const { answers, byId, numbers } = answersOf(ws);
+  const { answers: asInFile, numbers } = answersOf(ws);
+  const answers = answersShown(ws, asInFile);
+  const byId = new Map(answers.map((a) => [a.id, a]));
   return {
     questionLabel: (question) => ws.corpus.questionLabel(question), answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
     shownAnswer: (a) => piecesText(piecesOfAnswer(ws.project.deid, a.id, a.personId, a.text)),

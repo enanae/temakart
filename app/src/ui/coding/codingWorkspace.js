@@ -19,7 +19,8 @@ import { SCREENS } from '../../core/route.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder, inNumberOrder } from '../../core/answers.js';
-import { sourceLine } from '../quoteSource.js';
+import { sourceLine, studentLine } from '../quoteSource.js';
+import { shownId } from '../besideAnswers.js';
 import { carryThemesIntoCodes } from '../../core/themes.js';
 import { renderPatternsTab } from './patternsTab.js';
 import { VarietyTracker } from '../../core/variety.js';
@@ -496,15 +497,14 @@ export class CodingWorkspace {
   // One name per student in Read and code, the history and Compare.
   personName(personId) { return `Student ${this.numbers.get(personId)}`; }
 
-  // In Compare, where groups are shown, the name also says where the
-  // student is in the file, so answers can be found again in the sheet.
   // How the audit trail names an answer a quote is from (epic D1).
   quoteWho(answerId) {
     const i = this.indexById.get(answerId);
     return i === undefined ? `answer ${answerId}` : `${this.studentName(i).toLowerCase()}'s answer`;
   }
 
-  personInFile(personId) { return `${this.personName(personId)} · ${personId} in your data file`; }
+  // In Compare, with the id, so answers can be found again in the sheet (HTML).
+  personInFile(personId) { return studentLine(this.numbers.get(personId), shownId(this, personId)); }
 
   // The same student's other answers, in file order.
   otherAnswers(i) {

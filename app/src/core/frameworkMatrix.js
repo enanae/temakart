@@ -4,10 +4,11 @@
 // writes while charting. Codes are grouped by category: the
 // method keeps one sheet per category. A cell is kept by student and code
 // name, never with interview text: the summary is the person's own words.
-import { PLACEHOLDER_NOTE } from './deidentify.js';
+import { placeholderNote } from './deidentify.js';
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { idForFile } from './besideAnswers.js';
 import { lettersFor, withoutWho } from './forReaders.js';
 import { studentsReadForCoding } from './readForCoding.js';
 import { quoteText } from './quotes.js';
@@ -258,6 +259,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
       });
       return {
         personId,
+        idInFile: idForFile(p),
         student: `Student ${numbers.get(personId)}`,
         groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
         states,
@@ -287,7 +289,7 @@ export function sheetNames(names) {
 function sampleRow(tables) {
   const row = tables.flatMap((t) => t.rows).find((r) => r.cells.some(Boolean));
   if (!row) return null;
-  return { text: row.cells.find(Boolean), who: [row.student, row.personId, ...row.groups].join(', '), without: 'A letter for this student, such as “Student A”' };
+  return { text: row.cells.find(Boolean), who: [row.student, row.idInFile, ...row.groups].join(', '), without: 'A letter for this student, such as “Student A”' };
 }
 
 // The spreadsheet: one sheet per category, as Gale et al. lay it
@@ -310,7 +312,7 @@ export function matrixWorkbook(project, context) {
     ...[...letters].flatMap(([personId, letter]) => t.rows.filter((r) => r.personId === personId).map((r) => [letter, ...r.cells])),
   ] : [
     ['Student', 'Id in the file', ...context.groupNames, ...t.codes],
-    ...t.rows.map((r) => [r.student, r.personId, ...r.groups, ...r.cells]),
+    ...t.rows.map((r) => [r.student, r.idInFile, ...r.groups, ...r.cells]),
   ] }));
   sheets.push({ name: 'About', rows: [
     ['About', ''],
@@ -320,7 +322,7 @@ export function matrixWorkbook(project, context) {
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
     ...(letters ? [['Letters', 'Each student has a letter, the same on every sheet and in no order. Student numbers, ids and background information are left out; the researcher’s project keeps them.']] : []),
-    ['De-identification', PLACEHOLDER_NOTE],
+    ['De-identification', placeholderNote({ columns: !letters })],
   ] });
   // The answers of the students named beside a group, for the check.
   const named = new Set(tables.flatMap((t) => t.rows.map((r) => r.personId)));

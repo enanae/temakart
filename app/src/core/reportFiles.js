@@ -3,10 +3,11 @@
 // the project, with placeholders in, including the person's own words
 // (code and category names, notes). Made in the browser; nothing is sent.
 import { aboutCategory, definitionOf, writesDefinitions } from './themeTexts.js';
-import { PLACEHOLDER_NOTE } from './deidentify.js';
+import { placeholderNote } from './deidentify.js';
 import { quotesByCategory, writesAnalysis } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { ID_LEFT_OUT, idForFile } from './besideAnswers.js';
 import { quotesNote, withoutWho } from './forReaders.js';
 import { analysisOf, analysisTexts, hasAnalysis } from './analysis.js';
 
@@ -31,6 +32,7 @@ export function quoteRows(project, { answersById, numbers, groupNames, leaveOut 
       question: questionLabel(answer.question),
       student: `Student ${numbers.get(answer.personId)}`,
       personId: answer.personId,
+      idInFile: idForFile(answer),
       groups: groupNames.map((name) => [name, hidden ? LEFT_OUT : String(answer.background?.[name] || '(none)')]),
       why: own(quote.note),
       answerId: answer.id,
@@ -68,7 +70,7 @@ export function quoteFileTexts(rows) {
   return texts;
 }
 
-export const whoIn = (row) => [row.student, row.personId, ...row.groups.map(([name, value]) => `${name}: ${value}`)].join(', ');
+export const whoIn = (row) => [row.student, row.idInFile === ID_LEFT_OUT ? '' : row.idInFile, ...row.groups.map(([name, value]) => `${name}: ${value}`)].filter(Boolean).join(', ');
 export const cite = (row) => [whoIn(row), row.question].filter(Boolean).join(', ');
 function quoteLine(row, leaveOutWho) {
   const source = leaveOutWho ? row.question : cite(row);
@@ -94,7 +96,7 @@ export function quotesText(rows, { title, groupNames, leaveOutWho = false }) {
     if (row.why) lines.push(`Why this quote: ${row.why}`);
     lines.push('');
   }
-  lines.push('', `${quotesNote(groupNames, leaveOutWho)} ${PLACEHOLDER_NOTE}`);
+  lines.push('', `${quotesNote(groupNames, leaveOutWho)} ${placeholderNote({ columns: groupNames.length > 0 && !leaveOutWho })}`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 
@@ -105,7 +107,7 @@ export function quotesSheet(rows, groupNames, leaveOutWho = false) {
   if (leaveOutWho) return [['Category or theme', 'Quote', ...asked('Question'), 'Why this quote'], ...rows.map((row) => [row.heading, row.quote, ...asked(row.question), row.why])];
   return [
     ['Category or theme', 'Quote', ...asked('Question'), 'Student', 'Id in the file', ...groupNames, 'Why this quote', 'Answer id'],
-    ...rows.map((row) => [row.heading, row.quote, ...asked(row.question), row.student, row.personId, ...row.groups.map(([, value]) => value), row.why, row.answerId]),
+    ...rows.map((row) => [row.heading, row.quote, ...asked(row.question), row.student, row.idInFile, ...row.groups.map(([, value]) => value), row.why, row.answerId]),
   ];
 }
 
@@ -160,7 +162,7 @@ export function findingsBlocks(project, rows, { title, groupNames, answersById =
     ...findings.flatMap((holder) => [...headBlocks(own(holder.name)), ...writtenBlocks(holder, rows).blocks]),
     ...quotesByCategory(project).groups.flatMap(categoryBlocks),
     ...(loose.length ? [...headBlocks(`Not under any of the ${project.method?.called ?? 'themes'} yet`), ...loose.map(quoteBlock)] : []),
-    { kind: 'note', text: `${quotesNote(groupNames, leaveOutWho)} ${PLACEHOLDER_NOTE}` },
+    { kind: 'note', text: `${quotesNote(groupNames, leaveOutWho)} ${placeholderNote({ columns: groupNames.length > 0 && !leaveOutWho })}` },
   ];
 }
 

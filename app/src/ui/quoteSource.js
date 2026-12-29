@@ -4,9 +4,6 @@
 // the quotes).
 import { esc } from './dom.js';
 
-// The background columns named beside a quote.
-export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
-
 // attributes: what the press opens, e.g. data-open-answer="R12".
 export const quoteSourceHtml = (who, attributes) => `<button class="quoteWho small" ${attributes}>${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button>`;
 
@@ -15,4 +12,5 @@ export const quoteSourceHtml = (who, attributes) => `<button class="quoteWho sma
 // (data-own, screenLoad), not words the app asks people to read.
 export const sourceLine = (who, question) => [who, question && `<span data-own>${esc(question)}</span>`].filter(Boolean).join(' · ');
 
-export const studentLine = (number, personId, question = '') => sourceLine(`Student ${number} · ${esc(personId)} in your data file`, question);
+// id: null when it may not be shown (shownId, besideAnswers.js).
+export const studentLine = (number, id, question = '') => sourceLine(`Student ${number}${id === null ? '' : ` · ${esc(id)} in your data file`}`, question);
