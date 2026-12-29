@@ -10,6 +10,7 @@ import { hlStyle } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { keepTyped, usesTyped } from '../typedFields.js';
 import { wholeMemos } from '../../core/memos.js';
+import { keepInView } from '../bench.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, EARLY, notReadyToJudge } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
@@ -160,7 +161,19 @@ function judgeCells(ws, row, answers) {
     : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}">Theoretical sampling</button> ${noPropertyYet(ws, row) ? '' : `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> `}${notYetLine(ws, row, answers)}`;
   const missing = judged ? '' : ws.project.missingIn({ id: row.id });
   const notYet = missing ? `<p class="satMissing"><b>Not saturated yet</b> <span class="small">(${day(ws.project.notSaturated[row.id].at)})</span><span class="small" data-own>${esc(missing)}</span></p>` : '';
-  return `<td>${memoCell}</td><td>${notYet}${judge}</td>`;
+  return `<td>${memoCell}</td><td>${notYet}${judge}${judged ? '' : readForIt(ws, row)}</td>`;
+}
+
+// What was read for the category since it was sampled, and whether that added
+// anything. Nobody has to say "nothing new" (3 of 4 simulated students looked
+// for a place to): it is seen from what they wrote.
+function readForIt(ws, row) {
+  const { codingSample: sample, readAnswers } = ws.project;
+  if (sample?.categoryId !== row.id || sample.again) return '';
+  const read = sample.ids.filter((id) => readAnswers.has(id)).length;
+  if (!read) return '';
+  const added = row.changes.filter(({ at, kind }) => kind !== CHANGE.CARD && at > sample.at).length;
+  return `<span class="small satRead">Read ${read} of ${sample.ids.length} answers chosen for it: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
 }
 
 // Design round 44: where categories have properties, a column says when
@@ -398,6 +411,17 @@ function wireJudging(body, ws) {
   });
 }
 
+// A form opens under its row, and coming from the answers read for a category
+// the row itself can be far down: both are brought into view, once.
+function bringIntoView(body, ws) {
+  const opened = ws.samplingCategory ?? ws.saturationJudge ?? ws.saturationRow ?? ws.judgeRow ?? null;
+  if (opened === ws.saturationInView) return;
+  ws.saturationInView = opened;
+  const row = opened && $(`[data-row="${CSS.escape(opened)}"]`, body)?.closest('tr');
+  const target = row && (row.nextElementSibling?.matches('.satFormRow') ? row.nextElementSibling : row);
+  if (target) requestAnimationFrame(() => target.isConnected && keepInView(target, 'nearest'));
+}
+
 export function renderSaturationTab(body, ws) {
   const { project } = ws;
   const step = ws.saturationStep ?? DEFAULT_STEP;
@@ -430,6 +454,7 @@ export function renderSaturationTab(body, ws) {
     ${gt ? '' : rowsSection(ws, curve.answers)}
   </div>`;
   wireJudging(body, ws);
+  bringIntoView(body, ws);
   wireReadyLine(body, ws);
   for (const button of $$('[data-row]', body)) {
     button.onclick = () => {

@@ -34,7 +34,7 @@ export const MAIN_MOVES = [
   // Coming back: continue where you stopped.
   '#homeCarryOn', '[data-carry]',
   // Working through the data, in the way you last moved.
-  '#nextInOrder.go, #mostDifferent.go', '#flagNext',
+  '#nextInOrder.go, #mostDifferent.go', '#flagNext', '#recodeNext[data-coded]',
   // Plan 10: answers to this question are waiting, so reading on comes
   // before the next question (its button skipped 313 answers of a survey).
   '#famMore', '#famNext', '#nextUnread', '#ctNextGroup',

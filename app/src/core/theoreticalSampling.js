@@ -17,6 +17,9 @@ export const SAMPLE_SIZE = 20;
 // person is finishing.
 export const readsSample = ({ codingPattern }) => codingPattern === SAMPLE;
 
+// Read once more, no answer among them is unread, so none is most different.
+export const readsAgain = (project) => readsSample(project) && Boolean(project.codingSample?.again);
+
 // Expert review GT4: theoretical sampling seeks variation and the
 // category's boundaries, not only more of the same (Glaser and Strauss
 // 1967: maximise differences; Charmaz 2014: look for variation). CLOSE

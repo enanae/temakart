@@ -88,8 +88,8 @@ export function wireProperties(body, ws) {
       if (event.key !== 'Enter') return;
       event.preventDefault();
       const row = input.closest('.propRow');
-      const next = field === 'to' ? row.nextElementSibling?.querySelector('input') : input.nextElementSibling;
-      next?.focus(); // leaving the box writes it, as on Tab
+      const next = field === 'to' ? row?.nextElementSibling?.querySelector('input') : input.nextElementSibling;
+      if (next) next.focus(); else input.blur(); // leaving the box writes it, as on Tab
     };
   }
   for (const input of $$('[data-prop-new]', body)) {

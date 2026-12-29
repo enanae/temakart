@@ -4,7 +4,8 @@
 // means, so nobody has to remember a list chosen on another part of the step
 // (29 Dec 2026: 4 of 4 simulated students looked them up again); an answer that
 // holds something else can get a new code in the same place.
-// Keys: a number applies that code, N says none fits, J skips.
+// Applying a code stays on the answer, as in the first coding, so it can get
+// one more. Keys: a number applies that code, N says none fits, J goes on.
 //
 // pass, what a step says about its own remaining answers:
 //   name            keeps the answers skipped, and the one open, apart by step
@@ -20,6 +21,7 @@ import { markedHtml } from './parts.js';
 import { codeMeaning } from './readCode/codeBeside.js';
 import { codingWords } from '../../core/methods.js';
 import { newMaterialFirst } from '../../core/remainingOrder.js';
+import { attachCodeSuggest } from '../codeSuggest.js';
 import { keepTyped } from '../typedFields.js';
 
 const NUMBERED = 9; // codes with a number key
@@ -29,7 +31,7 @@ const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>
 // Where the person is among the remaining answers, for this visit.
 function placeIn(ws, name) {
   ws.remainingPlaces ??= {};
-  ws.remainingPlaces[name] ??= { skipped: new Set(), open: null, added: null };
+  ws.remainingPlaces[name] ??= { skipped: new Set(), open: null, coded: null, added: null };
   return ws.remainingPlaces[name];
 }
 
@@ -38,9 +40,12 @@ export function inOrder(ws) {
   return newMaterialFirst(ws.order.map((i) => ws.answers[i].id), { isOpened: (id) => readAnswers.has(id), isCoded: (id) => codes.codesOf(id).length > 0 });
 }
 
-// The answer that is open stays open while it is still left, also when a new
-// code would move it down the list.
+// The answer that is open stays open until the person goes on, also when a
+// code has taken it out of the answers left.
+const isCodedNow = ({ open, coded }) => open !== null && open === coded;
+
 function openAnswer(place, left) {
+  if (isCodedNow(place)) return place.open;
   if (!left.includes(place.open) || place.skipped.has(place.open)) place.open = left.find((id) => !place.skipped.has(id)) ?? null;
   return place.open;
 }
@@ -48,13 +53,14 @@ function openAnswer(place, left) {
 export function remainingHtml(ws, pass) {
   const place = placeIn(ws, pass.name);
   const status = `<p class="small" role="status">${pass.status}</p>`;
-  if (!pass.left.length) return `${status}<p>${pass.allDone}</p>`;
+  if (!pass.left.length && !isCodedNow(place)) return `${status}<p>${pass.allDone}</p>`;
   const id = openAnswer(place, pass.left);
   if (id === null) return `${status}<p>You skipped the ${plural(pass.left.length, 'answer')} left.</p><button class="btn small" id="skippedAgain" data-focus="skippedAgain">Go through the skipped answers again</button>`;
-  return `${status}<div class="recodeCard" data-answer="${esc(id)}">${answerHtml(ws, pass, id, place)}${codesHtml(ws, pass)}</div>`;
+  return `${status}<div class="recodeCard" data-answer="${esc(id)}">${answerHtml(ws, pass, id, place)}${codesHtml(ws, pass, ws.project.codes.codesOf(id))}</div>`;
 }
 
-function answerHtml(ws, pass, id, { added }) {
+function answerHtml(ws, pass, id, place) {
+  const { added } = place;
   const i = ws.indexById.get(id);
   const had = ws.project.codes.codesOf(id);
   const { field } = codingWords(ws.project.method, 'readCode');
@@ -67,18 +73,18 @@ function answerHtml(ws, pass, id, { added }) {
         <button class="btn make" type="submit" data-focus="recodeField">Apply code</button>
       </form>
       <div class="nav">
-        <button class="btn small" id="noneFits" data-focus="noneFits" aria-keyshortcuts="N">${pass.none.label} ${key('N')}</button>
-        <button class="btn small go" id="recodeSkip" data-focus="recodeSkip" aria-keyshortcuts="J">Skip ${key('J')}</button>
+        ${pass.left.includes(id) ? `<button class="btn small" id="noneFits" data-focus="noneFits" aria-keyshortcuts="N">${pass.none.label} ${key('N')}</button>` : ''}
+        <button class="btn small go" id="recodeNext" data-focus="recodeNext"${isCodedNow(place) ? ' data-coded' : ''} aria-keyshortcuts="J">${isCodedNow(place) ? 'Next answer' : 'Skip'} ${key('J')}</button>
       </div>
       ${added?.id === id && had.includes(added.code) ? `<p class="small">New code: “<span data-own>${esc(added.code)}</span>” <button class="btn small" id="recodePromote" data-focus="recodePromote">${pass.promote.label}</button></p>` : ''}
     </div>`;
 }
 
-function codesHtml(ws, { codes, codesTitle }) {
+function codesHtml(ws, { codes, codesTitle }, had) {
   const row = (code, k) => {
     const numbered = k < NUMBERED;
     const meaning = codeMeaning(ws, code);
-    return `<li><button class="btn make recodeCode" data-apply="${esc(code)}" data-focus="apply-${k}"${numbered ? ` aria-keyshortcuts="${k + 1}"` : ''}><span data-own>${esc(code)}</span>${numbered ? ` ${key(k + 1)}` : ''}</button>${meaning ? `<span class="small codeWords" data-own>${esc(meaning)}</span>` : ''}</li>`;
+    return `<li><button class="btn make recodeCode" data-apply="${esc(code)}" data-focus="apply-${k}"${had.includes(code) ? ' disabled' : ''}${numbered ? ` aria-keyshortcuts="${k + 1}"` : ''}><span data-own>${esc(code)}</span>${numbered ? ` ${key(k + 1)}` : ''}</button>${meaning ? `<span class="small codeWords" data-own>${esc(meaning)}</span>` : ''}</li>`;
   };
   return `<div class="recodeCodes"><h3 id="recodeCodesTitle">${codesTitle}</h3>
       <ul class="recodeButtons" data-list-key="recode" aria-labelledby="recodeCodesTitle">${codes.map(row).join('')}</ul></div>`;
@@ -101,12 +107,21 @@ export function wireRemaining(body, ws, pass) {
     ws.changed();
     ws.say(said);
   };
-  const apply = (code) => work(() => project.codeAnswer(id, code), `Coded the answer from ${who} “${code}”.`);
-  const none = () => work(() => pass.none.mark(id, who), pass.none.said);
-  const skip = () => { place.skipped.add(id); ws.focusNext(QUOTE); ws.render(); };
+  const apply = (code) => {
+    if (project.codes.hasCode(id, code)) return;
+    work(() => { project.codeAnswer(id, code); place.coded = id; }, `Coded the answer from ${who} “${code}”.`, 'recodeNext');
+  };
+  const none = () => work(() => { pass.none.mark(id, who); place.coded = null; }, pass.none.said);
+  const goOn = () => {
+    if (pass.left.includes(id)) place.skipped.add(id);
+    Object.assign(place, { open: null, coded: null });
+    ws.focusNext(QUOTE);
+    ws.render();
+  };
   for (const button of $$('[data-apply]', card)) button.onclick = () => apply(button.dataset.apply);
-  $('#noneFits', card).onclick = none;
-  $('#recodeSkip', card).onclick = skip;
+  $('#noneFits', card)?.addEventListener('click', none);
+  $('#recodeNext', card).onclick = goOn;
+  attachCodeSuggest($('#recodeField', card), () => project.codeNames(), { describe: (code) => codeMeaning(ws, code) });
   $('#recodeNew', card).onsubmit = (event) => {
     event.preventDefault();
     const typed = $('#recodeField', card).value.trim();
@@ -115,14 +130,15 @@ export function wireRemaining(body, ws, pass) {
     work(() => {
       const code = project.codeAnswer(id, typed) ?? project.findCode(typed);
       place.added = isNew ? { id, code } : null;
-    }, `Coded the answer from ${who} “${typed}”.`, isNew ? 'recodePromote' : QUOTE);
+      place.coded = id;
+    }, `Coded the answer from ${who} “${typed}”.`, isNew ? 'recodePromote' : 'recodeNext');
   };
-  $('#recodePromote', card)?.addEventListener('click', () => { const { code } = place.added; work(() => pass.promote.run(code), `${pass.promote.label}: “${code}”.`); });
+  $('#recodePromote', card)?.addEventListener('click', () => { const { code } = place.added; work(() => pass.promote.run(code), `${pass.promote.label}: “${code}”.`, 'recodeNext'); });
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const pressed = event.key.toLowerCase();
     const code = /^[1-9]$/.test(pressed) ? pass.codes[Number(pressed) - 1] : null;
-    const act = code ? () => apply(code) : { n: none, j: skip }[pressed];
+    const act = code ? () => apply(code) : { n: $('#noneFits', card) && none, j: goOn }[pressed];
     if (!act) return;
     event.preventDefault();
     act();

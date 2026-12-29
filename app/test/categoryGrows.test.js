@@ -97,6 +97,49 @@ test('what is missing is written once beside the answer, and its memo can be con
   assert.ok(beside.querySelector('[data-memo-continue]'));
 });
 
+test('the person’s own memo comes before the one that only says what is missing', async () => {
+  const screen = await screenWith();
+  screen.project.writeMemo({ kind: 'category', ref: language(screen).id }, 'Hiding saves face', 'it');
+  readFor(screen, ['a2']);
+  assert.match(screen.$('.categoryBeside .memoList').textContent, /Hiding saves face/);
+});
+
+test('a new code made beside the category is moved into it from there', async () => {
+  const screen = await screenWith();
+  readFor(screen, ['a2']);
+  screen.project.codeAnswer('a2', 'asking twice');
+  screen.ws.render();
+  press(screen.$('[data-move-here="asking twice"]'));
+  assert.equal(screen.project.categories.categoryOf('asking twice').id, language(screen).id);
+  assert.equal(screen.$('[data-move-here]'), null);
+});
+
+test('Enter in the last box of a range keeps the range', async () => {
+  const screen = await screenWith();
+  readFor(screen, ['a2']);
+  type(screen.$('[data-prop-beside]'), 'who explains');
+  submit(screen.$('.besideNew'));
+  press(screen.$('[data-beside-range]'));
+  const to = screen.$('[data-prop-field="to"]');
+  type(to, 'everybody');
+  let left = false;
+  to.blur = () => { left = true; to.dispatchEvent(new globalThis.window.Event('change', { bubbles: true })); };
+  const enter = new globalThis.window.Event('keydown', { bubbles: true, cancelable: true });
+  enter.key = 'Enter';
+  to.dispatchEvent(enter);
+  assert.ok(left);
+  assert.equal(language(screen).properties[0].to, 'everybody');
+  assert.equal(screen.$('[data-prop-field="to"]'), null, 'the boxes close: it is saved');
+});
+
+test('the title says that this is theoretical sampling, and the table what it gave', async () => {
+  const screen = await screenWith();
+  readFor(screen, ['a2', 'a3']);
+  assert.equal(document.querySelector('#stepName').textContent, 'Initial coding: theoretical sampling');
+  screen.ws.openStepWithTab('saturation');
+  assert.match(screen.$('.satRead').textContent, /Read 1 of 2 answers chosen for it: no new code or property/);
+});
+
 test('a category is judged not saturated yet, until it is judged saturated', () => {
   const project = new Project();
   project.chooseMethod(CHARMAZ);
@@ -160,15 +203,20 @@ test('a new code keeps the answer open, and can join the focused codes', async (
   assert.equal($('.recodeCard').dataset.answer, answer);
   press($('#recodePromote'));
   assert.ok(project.focused.isFocused('left alone'));
+  assert.equal($('.recodeCard').dataset.answer, answer);
+  press($('#recodeNext'));
   assert.notEqual($('.recodeCard').dataset.answer, answer);
 });
 
-test('a number applies a code, N says none fits, J skips', async () => {
+test('a number applies a code and stays, N says none fits, J goes on', async () => {
   const { $, project } = await focusing();
   const open = () => $('.recodeCard').dataset.answer;
   const [first] = [open()];
   key('1', document.body);
   assert.ok(project.codes.hasCode(first, 'no shared words'));
+  assert.equal(open(), first, 'one more code can be added');
+  assert.match($('#recodeNext').textContent, /Next answer/);
+  key('j', document.body);
   const second = open();
   key('n', document.body);
   assert.ok(project.focused.noneFits.has(second));

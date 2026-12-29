@@ -2022,3 +2022,5 @@ It relates to the core	field: Glaser 1978, selective coding around the core
 Continue	plain: as on the Overview; write on under an earlier memo
 Continue the memo of …	plain: the same button, read aloud with the memo’s date
 Continue the memo	plain: heading while an earlier memo is continued
+Move here	plain: on the category open beside the answer; as on the grouping board (design round 9 Dec)
+Next answer	plain: as in the first coding; goes on once the answer has a code

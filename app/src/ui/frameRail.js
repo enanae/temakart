@@ -65,6 +65,7 @@ export function markRail(container, ws) {
   markLeft(container, ws);
   markLeftOut(container, ws, steps[current]);
   markCountLine(container, ws);
+  markSampling(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   placeLeftWords(container); // after the bracket, which makes its rows narrower
@@ -402,6 +403,17 @@ function markCountLine(container, ws) {
   const line = $('#progress', container);
   if (!line || line.hidden || !ws.answers) return;
   line.textContent = measureOf(ws, ws.routeNav.steps[ws.routeNav.current]).split(', ')[0];
+}
+
+// Theoretical sampling is chosen on a later step and read on the first coding
+// step: 4 of 4 simulated students thought they had been sent back. The title
+// says what is being done there.
+function markSampling(container, ws) {
+  const step = ws.routeNav.steps[ws.routeNav.current];
+  const title = $('#stepName', container);
+  if (!title || !step) return;
+  const words = ws.tab === 'code' && readsSample(ws.project) ? `${step.label}: theoretical sampling` : step.label;
+  if (title.textContent !== words) title.textContent = words;
 }
 
 // The coding screen knows its counts; the other screen has none to give.

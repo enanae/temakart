@@ -217,7 +217,8 @@ export class ProjectReview {
   judgeNotSaturated(category, missing) {
     const text = missing.trim();
     if (text === this.missingIn(category)) return;
-    const memo = this.writeMemo({ kind: 'category', ref: category.id }, text, `the category “${category.name}”`);
+    // Written anew it is the same thought, so it goes on in the same memo.
+    const memo = this.writeMemo({ kind: 'category', ref: category.id }, text, `the category “${category.name}”`, [], { continues: this.notSaturated[category.id]?.memo ?? null });
     this.notSaturated[category.id] = { at: memo.at, memo: memo.id };
     delete this.saturated[category.id];
     this.history.add(`Judged the category “${category.name}” not saturated yet: “${memo.text}”`, METHOD);

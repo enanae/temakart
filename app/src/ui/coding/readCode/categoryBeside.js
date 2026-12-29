@@ -21,7 +21,7 @@ import { answerLine } from '../codebookTab.js';
 import { choiceHtml, wirePlaces } from '../propertyAnswers.js';
 import { wireProperties } from '../categoryAspects.js';
 import { keepTyped } from '../../typedFields.js';
-import { hasRange } from '../../../core/propertyAnswers.js';
+import { PLACES, hasRange } from '../../../core/propertyAnswers.js';
 
 const EARLIER = 5; // answers shown before "Show all"
 
@@ -52,6 +52,7 @@ export function categoryBesideHtml(ws, category, back) {
     ${sampleHtml(ws, category)}
     <label class="besideField"><b>Definition</b>
       <textarea class="field" data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>
+    ${looseCodesHtml(ws)}
     ${parts.join('')}
     ${earlierHtml(ws, category)}
     ${codesHtml(ws, category)}
@@ -77,10 +78,14 @@ const memoHtml = (ws, category) => {
   const about = { kind: 'category', ref: category.id };
   const all = ws.memosAbout(about);
   // The memo worked on last; the button says how many there are. A memo that
-  // only says what is missing stands above already: here it can be continued.
+  // only says what is missing stands above already, and comes here only to be
+  // continued while there is no other (2 of 4 simulated students wrote in it,
+  // looking for their own).
   const asked = ws.project.notSaturated[category.id]?.memo;
-  const [latest] = wholeMemos(all);
-  const saidAbove = latest?.id === asked && latest?.parts.length === 1;
+  const onlyAsks = ({ parts }) => parts.length === 1 && parts[0].id === asked;
+  const whole = wholeMemos(all);
+  const latest = whole.find((memo) => !onlyAsks(memo)) ?? whole[0];
+  const saidAbove = Boolean(latest) && onlyAsks(latest);
   return `<div class="memos"><div class="memoHead"><b>Memos</b>${saidAbove ? continueMemoHtml(latest) : ''}${memoButtonHtml([about], all, { open: false })}</div>${latest && !saidAbove ? `<ul class="memoList"><li>${wholeMemoHtml(latest)}</li></ul>` : ''}</div>`;
 };
 
@@ -95,6 +100,16 @@ function propertiesHtml(ws, category) {
       <form class="besideNew"><input class="field small" data-prop-beside="${category.id}" data-focus="besideProp-${category.id}" placeholder="New property" aria-label="New property of “${esc(category.name)}”" ${keepTyped(id)} autocomplete="off" enterkeyhint="done"></form>
       <p class="formError" id="propError-${category.id}" role="alert"></p></div>`;
 }
+
+// A code made while reading for the category does not belong to it by itself:
+// the person says so, here where they see both (2 of 4 simulated students found
+// their new codes outside the category later).
+const inNoCategory = (ws) => {
+  const { codes, categories } = ws.project;
+  return categories.loose(codes.codesOf(ws.answer(ws.current).id));
+};
+
+const looseCodesHtml = (ws) => inNoCategory(ws).map((code, k) => `<p class="small besideLoose">“<span data-own>${esc(code)}</span>” is in no category yet <button class="btn small" data-move-here="${esc(code)}" data-focus="moveHere-${k}">Move here</button></p>`).join('');
 
 const rangeFieldsHtml = (category, property) => `<div class="besideRange">${['from', 'to'].map((end) => `<input class="field small" value="${esc(property[end])}" data-prop="${property.id}" data-prop-field="${end}" data-cat="${category.id}" data-focus="prop-${property.id}-${end}" placeholder="${end}" aria-label="Range of “${esc(property.name)}” ${end}" autocomplete="off">`).join('')}</div>`;
 
@@ -135,7 +150,7 @@ export function wireCategoryBeside(body, ws) {
   const category = besideCategory(ws);
   if (!section || !category) return;
   $('#besideBack', section).onclick = () => closeCategoryBeside(ws, category);
-  $('#besideJudge', section)?.addEventListener('click', () => { ws.saturationRow = null; ws.focusNext(`judge-${category.id}`); ws.openStepWithTab('saturation'); });
+  $('#besideJudge', section)?.addEventListener('click', () => { ws.saturationRow = null; ws.judgeRow = category.id; ws.saturationInView = null; ws.focusNext(`judge-${category.id}`); ws.openStepWithTab('saturation'); });
   $('#besideAll', section)?.addEventListener('click', () => { ws.besideAll = !ws.besideAll; draw(ws, 'besideAll'); });
   const definition = $('[data-diff]', section);
   definition.oninput = () => ws.writeDifference(category, definition.value);
@@ -143,7 +158,12 @@ export function wireCategoryBeside(body, ws) {
   wireProperties(section, ws);
   wirePlaces(section, ws);
   for (const button of $$('[data-beside-range]', section)) button.onclick = () => { ws.besideRange = button.dataset.besideRange; draw(ws, `prop-${ws.besideRange}-from`); };
-  for (const input of $$('[data-prop-field="to"]', section)) input.addEventListener('change', () => { ws.besideRange = null; draw(ws, 'besideTitle'); });
+  for (const input of $$('[data-prop-field="to"]', section)) input.addEventListener('change', () => {
+    const k = ws.project.categories.propertiesOf(category).findIndex(({ id }) => id === input.dataset.prop);
+    ws.besideRange = null;
+    draw(ws, `place-beside-${k}-${PLACES.FROM}`); // the range is there: where does this answer fall?
+  });
+  for (const button of $$('[data-move-here]', section)) button.onclick = () => keepAnswer(() => ws.moveCode(button.dataset.moveHere, category.id, null, { travel: false }));
   const fresh = $('[data-prop-beside]', section);
   $('.besideNew', section).onsubmit = (event) => {
     event.preventDefault();
