@@ -105,7 +105,7 @@ export function noAutofill(field) {
 // resolves to codes like the typed one in other words, listed last under
 // similarLabel once the person stops typing. pressApplies:
 // a press on a code does all that Enter on it does, where that is undone with
-// one press (six of six simulated users met the second press as a surprise).
+// one press (three of three simulated users asked why a second press was needed).
 export function attachCodeSuggest(field, names, { label = 'Codes you have', describe = () => '', similarTo = null, similarLabel = '', pressApplies = false } = {}) {
   if (!field || field.dataset.suggest) return;
   noAutofill(field);
