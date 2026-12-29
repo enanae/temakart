@@ -456,7 +456,7 @@ function wireSide(side, ws, known, openAnswer) {
 function writingThings(ws) {
   const { categories } = ws.project;
   const thing = (holder, words, more) => ({ id: holder.id, spoken: words ? plural(words, 'word') : 'not started', share: [words ? 1 : 0, 1], left: words ? 0 : 1, ...more });
-  const group = (c, words) => thing(c, words, { nameHtml: esc(c.name), colour: c.colour, depth: categories.depthOf(c) });
+  const group = (c, words) => thing(c, words, { nameHtml: esc(ws.project.deid.shown(c.name, null)), colour: c.colour, depth: categories.depthOf(c) });
   if (condensing(ws)) return condensable(ws.project).map((c) => group(c, String(c.condensate ?? '').split(/\s+/).filter(Boolean).length));
   const findings = findingHolders(ws).map(({ holder }) => thing(holder, wordCount(holder), { nameHtml: esc(ws.project.deid.shown(holder.name, null)), colour: null }));
   return [...findings, ...categories.ordered().map((c) => group(c, wordCount(c)))];

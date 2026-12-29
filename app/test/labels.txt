@@ -34,10 +34,8 @@ About	plain: name of a sheet, column or part in a file or report the app saves; 
 About the fingerprint	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 About the fingerprints	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 About this file	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
-Add	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Add a code, in your own words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Add a form of your own, such as nynorsk “tverrfagleg”	guide (Code the uses: one use is one occurrence of a search term; Search terms)
-Add a word or phrase to check A	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Add form	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Add relation	software: NVivo relationships
 Add steps	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
@@ -609,7 +607,6 @@ Renamed the code “…” to “…”	field: audit trail line (Lincoln and Gub
 Replace with a placeholder R	guide (Hiding a name from a selection); the letter is its key (round 20 cause 4: Replace all, with what?)
 Replace here	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Replace with a placeholder	guide
-Replace … with placeholders R	guide (Hiding a name from a selection: Replace with a placeholder); the letter is its key (round 20 cause 4: Replace all 5, with what?)
 Replaced with …	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Report	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Report with quotes	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
@@ -811,7 +808,6 @@ Frequency here	guide (Frequency)
 Similarity	field: cosine similarity (Manning, Raghavan and Schütze 2008)
 Similarity to …, from … to 1	field: cosine similarity (Manning, Raghavan and Schütze 2008); screen reader name of the ruler
 Apply code	guide (Applying a code; ATLAS.ti Apply codes)
-… · …, found …	guide (Frequency, not Uses; plain count of how often the word is found)
 Remove … from this memo	guide (Remove)
 Why (optional, kept in the audit trail)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
 Recode the sample yourself, after a few days	field: intracoder agreement, Mayring 2014; some days between the codings, Schreier 2012 (plan 2 B3)
@@ -838,7 +834,6 @@ Word frequencies: spoken fillers left out as well	field: audit trail line (Linco
 Word frequencies: stop words counted	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Word frequencies: stop words left out again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Words after	plain: right context of a concordance line
-Words and phrases you added	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Words before	plain: left context of a concordance line
 Working analytical framework	field: Gale et al. 2013, working analytical framework
 Works	plain: parts of the Help on how similar answers are found (design round 13)
@@ -1985,3 +1980,7 @@ Move to …	software: Move to (Apple HIG, Windows app guidelines); condensed wor
 Moved the condensed meaning unit	field: Graneheim and Lundman 2004, condensed meaning unit; what Undo names
 Not applied yet: “…”, …	plain: a code typed and left on an answer; “apply” is the guide’s word for giving an answer a code (19-user walk, 28 Dec 2026)
 Remove all	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Words and phrases you typed	plain: what the person typed in the field to replace
+Replace in small letters too	software: Match case in Find and Replace (Microsoft Word), said as what it does
+Replace … R	guide (Hiding a name from a selection: Replace with a placeholder; the letter is its key)
+Replace a word or phrase A	software: Replace (Microsoft Word, Find and Replace); the letter is its key

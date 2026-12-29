@@ -109,18 +109,23 @@ async function openStep(page, label) {
   return true;
 }
 
-// De-identify done as a person would: every group of found words replaced
-// with numbered placeholders, by its own button.
+// De-identify done as a person would: every group of found names replaced
+// with numbered placeholders, by its own button, and the words with only a
+// capital letter to go by ("Canvas") left as they are.
 async function deidentifyAll(page) {
   if (!(await openStep(page, 'De-identify'))) return 0;
-  let pressed = 0;
-  for (; pressed < 40; pressed++) {
-    const replace = page.locator('[data-group-replace]').filter({ visible: true }).first();
-    if (!(await replace.count())) break;
-    await replace.click();
-    await sleep(250);
-  }
-  return pressed;
+  const pressEach = async (button) => {
+    let pressed = 0;
+    for (; pressed < 40; pressed++) {
+      const next = page.locator(button).filter({ visible: true }).first();
+      if (!(await next.count())) break;
+      await next.click();
+      await sleep(250);
+    }
+    return pressed;
+  };
+  const replaced = await pressEach('[data-group-replace]:not([data-weak])');
+  return replaced + await pressEach('[data-group-not]');
 }
 
 // Nelson (2020): the clusters come first, so the page finds them, in the

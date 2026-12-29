@@ -7,6 +7,7 @@
 // (APA 7 table form). Tables by group and the tests stay on the step that
 // counts by group (one way per job).
 import { esc } from './dom.js';
+import { ownHtml } from './shownText.js';
 import { isReadForCoding } from '../core/readForCoding.js';
 import { measures, crossTab, appliesTo } from '../core/variables.js';
 import { questionsOf, questionOf, questionPickHtml } from './coding/variablesView.js';
@@ -19,7 +20,7 @@ const overNote = (what) => `<span class="small overNote">An answer can have more
 
 function tableHtml(ws, measure, tab, question) {
   const total = tab.totals[0];
-  const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th><td>${r.counts[0]}</td><td>${percent(r.counts[0], total)}</td></tr>`).join('');
+  const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${ownHtml(ws, r.label)}</th><td>${r.counts[0]}</td><td>${percent(r.counts[0], total)}</td></tr>`).join('');
   // Plan 4, week 3 (quant teacher, two rounds): where an answer has more
   // than one value of a variable, the shares add to more than 100 %; said
   // under the table (Neuendorf 2017: multiple-response variables).
@@ -27,7 +28,7 @@ function tableHtml(ws, measure, tab, question) {
   // Re-measure: said in the caption, where it is seen before the shares.
   const over = !measure.yesNo && total && sum > total ? overNote('value') : '';
   const empty = tab.noValue?.[0] ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the %)</span></th><td>${tab.noValue[0]}</td><td></td></tr>` : '';
-  const caption = `${esc(measure.name)}${measure.yesNo ? ' (code, present or absent)' : measure.ordinal ? ' (ordinal, lowest first)' : ' (nominal)'}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
+  const caption = `${ownHtml(ws, measure.name)}${measure.yesNo ? ' (code, present or absent)' : measure.ordinal ? ' (ordinal, lowest first)' : ' (nominal)'}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
   // The rows are the person's values and their counts, read by position
   // (data-own, screenLoad; week 3: the Report's tables at real size).
   return `<table class="freqTable"><caption>${caption}${over}</caption>
@@ -43,7 +44,7 @@ function codesTableHtml(ws, list, tabs, question) {
   const total = tabs[0]?.totals[0] ?? 0;
   const rows = list.map((m, k) => {
     const n = tabs[k].rows[0].counts[0];
-    return `<tr><th scope="row">${esc(m.name)}</th><td>${n}</td><td>${percent(n, total)}</td></tr>`;
+    return `<tr><th scope="row">${ownHtml(ws, m.name)}</th><td>${n}</td><td>${percent(n, total)}</td></tr>`;
   }).join('');
   const sum = list.reduce((n, m, k) => n + tabs[k].rows[0].counts[0], 0);
   const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}${sum > total ? overNote('code') : ''}`;

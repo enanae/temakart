@@ -145,7 +145,7 @@ function segmentSentence(ws, context) {
 function variableAgreementHtml(project, test) {
   const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
   const rare = rareVariables(project);
-  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : v.yesNo ? ' <span class="small">(code outside the variables)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}${rare.includes(v.name) ? ' (too few)' : ''}</td></tr>`).join('');
+  const rows = lowestFirst(variableAgreementOf(project)).map((v) => `<tr><th scope="row">${esc(project.deid.shown(v.name, null))}${v.ordinal ? ' <span class="small">(ordinal)</span>' : v.yesNo ? ' <span class="small">(code outside the variables)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}${rare.includes(v.name) ? ' (too few)' : ''}</td></tr>`).join('');
   if (!rows) return '';
   return `<table class="freqTable"><caption>${test ? `${test}: ` : ''}${project.coders.partner.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
       <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${rare.length ? `<p class="small">${TOO_FEW}</p>` : ''}`;
@@ -158,7 +158,7 @@ const times = (n) => (n === 1 ? 'once' : `${n.toLocaleString('en-GB')} times`);
 function themeAgreementHtml(project) {
   const themes = themeAgreementOf(project);
   if (!themes.length) return '';
-  const rows = themes.map((t) => `<tr><th scope="row" data-own>${esc(t.code)}</th><td>${t.both + t.onlyMine + t.onlyTheirs}</td><td>${t.alpha === null ? 'too few to judge' : t.alpha.toFixed(2)}</td></tr>`).join('');
+  const rows = themes.map((t) => `<tr><th scope="row" data-own>${esc(project.deid.shown(t.code, null))}</th><td>${t.both + t.onlyMine + t.onlyTheirs}</td><td>${t.alpha === null ? 'too few to judge' : t.alpha.toFixed(2)}</td></tr>`).join('');
   return `<table class="small"><thead><tr><th scope="col">Theme</th><th scope="col">Answers</th><th scope="col">Krippendorff’s alpha</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 

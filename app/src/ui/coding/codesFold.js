@@ -4,8 +4,8 @@
 import { $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 
-export const codesFoldHtml = (ws, codes) => (codes.length
-  ? `<details class="codesFold"${ws.codesUnfolded ? ' open' : ''}><summary class="btn small show">${plural(codes.length, ...ws.project.codeNoun)}</summary><p class="small" data-own>${codes.map(esc).join(', ')}</p></details>` : '');
+export const codesFoldHtml = (ws, codes, shown = (code) => code) => (codes.length
+  ? `<details class="codesFold"${ws.codesUnfolded ? ' open' : ''}><summary class="btn small show">${plural(codes.length, ...ws.project.codeNoun)}</summary><p class="small" data-own>${codes.map((code) => esc(shown(code))).join(', ')}</p></details>` : '');
 
 export function wireCodesFold(body, ws) {
   for (const fold of $$('.codesFold', body)) fold.ontoggle = () => { ws.codesUnfolded = fold.open; };

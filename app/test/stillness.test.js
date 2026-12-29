@@ -17,7 +17,7 @@ test('cause 1: a decision keeps its own frame (pattern check, de-identify, revie
   assert.match(flagged, /decisions, chosen/, 'the decided buttons stay, the chosen one marked');
   const deid = read('ui/deidentifyStep.js');
   assert.match(deid, /data-group-undo/, 'a settled group keeps a button where the decision was');
-  assert.match(deid, /: wordList\(group\.rows\);/, 'a settled group lists the same words, so its line keeps its height');
+  assert.match(deid, /list\(replaced\)/, 'a settled group lists the same words, so its line keeps its height');
   const review = read('ui/coding/reviewTab.js');
   assert.match(review, /ws\.reviewKept\.set\(/, 'an answer checked with Fits or Borderline stays in its column on this visit');
   assert.match(review, /themeColumnHtml\(/, 'every theme is in view in the column: no sideways scroll to keep');

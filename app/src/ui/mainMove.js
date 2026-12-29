@@ -43,8 +43,10 @@ export const MAIN_MOVES = [
   '.themeColumn [data-next]',
   // Two coders (design round 43): code the sample, then compare.
   '#drawSample.go', '#codeSample.go', '#compareFirst',
-  // De-identify: the first word not decided yet.
-  '[data-group-replace], [data-replace]',
+  // De-identify: the first names, places or codes not decided on yet. Words
+  // with only a capital letter are not put forward for replacing (14.1).
+  '[data-group-replace]:not([data-weak]), .deidGroup:not([data-weak]) [data-replace]',
+  '[data-group-open][data-weak]',
   // Nothing left to do here: the next step.
   '#nextStep:not(.second):not([data-not-ready])',
 ];

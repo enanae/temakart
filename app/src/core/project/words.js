@@ -26,7 +26,7 @@ export class ProjectWords {
   // on. The original file keeps the word, and so do the embeddings.
   replaceWord(row, texts) {
     this.deid.replace(row, texts);
-    this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; found ${row.uses} ${row.uses === 1 ? 'time' : 'times'})`,
+    this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; found ${row.uses} ${row.uses === 1 ? 'time' : 'times'}; word lists of ${LIST_VERSION})`,
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
   }
 
@@ -43,6 +43,13 @@ export class ProjectWords {
     this.deid.notIdentifying = rest;
     this.replaceWord(row, texts);
     return row;
+  }
+
+  // The same name in small letters, which the rules leave alone since "per"
+  // is also an ordinary word.
+  replaceSmallLetters(key, texts, uses) {
+    this.deid.replaceSmallLetters(key, texts);
+    this.history.add(`De-identification: replaced a word also where it is written in small letters (found ${uses} ${uses === 1 ? 'time' : 'times'})`, DEID);
   }
 
   // Epic C1: a form of a word the person adds to its search, such as
@@ -163,8 +170,11 @@ export class ProjectWords {
     this.history.add(choice === 'replace' ? 'De-identification: replaced one use of a word with its placeholder' : 'De-identification: kept one use of a word as written', DEID);
   }
 
+  // A word the person typed goes off the list too: it was only there to be
+  // replaced.
   unreplaceWord(key) {
     this.deid.unreplace(key);
+    this.deid.own = this.deid.own.filter((word) => keyOf(word) !== key);
     this.history.add('De-identification: undid a placeholder; the word shows again', DEID);
   }
 
@@ -178,15 +188,5 @@ export class ProjectWords {
   unlabelWord(key) {
     this.deid.unlabel(key);
     this.history.add('De-identification: went back to the numbered placeholder', DEID);
-  }
-
-  // A word or phrase of the person's own to check. Throws for an empty one
-  // or one already listed.
-  addWordToCheck(text) {
-    const clean = text.trim();
-    if (!clean) throw new Error('Type a word or phrase first.');
-    if (this.deid.own.some((w) => w.toLocaleLowerCase('nb') === clean.toLocaleLowerCase('nb'))) throw new Error('That one is on the list already.');
-    this.deid.own = [...this.deid.own, clean];
-    this.history.add(`De-identification: added a word or phrase of your own to check (word lists of ${LIST_VERSION})`, DEID);
   }
 }

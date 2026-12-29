@@ -71,10 +71,10 @@ test('the decisions of the project come back when making a file fails', async ()
 
 test('a name that is also a common word is marked only with its capital letter', () => {
   const text = 'Jeg snakket med Per om det. Vi møttes en gang per uke.';
-  const found = { word: 'Per', reasons: ['name'] };
+  const found = { key: 'per', word: 'Per', reasons: ['name'] };
   const marked = wordsToCheckIn(text, new Map([['per', capitalOnly(found)]])).filter((p) => p.check).map((p) => p.text);
   assert.deepEqual(marked, ['Per']);
-  assert.equal(capitalOnly({ word: 'Per', reasons: ['own'] }), false, 'a word of your own list is marked in any case');
+  assert.equal(capitalOnly({ key: 'per', word: 'Per', reasons: ['own'] }), false, 'a word of your own list is marked in any case');
 });
 
 test('a quote says how many of its words are not checked, and nothing when all are', () => {
