@@ -7,7 +7,7 @@ import { $, $$, esc } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
 import { hlName, hlStyle } from '../ui/highlight.js';
 import { topRows, topRowsButton } from '../ui/topRows.js';
-import { attachCodeSuggest } from '../ui/codeSuggest.js';
+import { attachCodes } from '../ui/coding/similarNames.js';
 import { asksBeforeAdding } from '../ui/coding/newCodeQuestion.js';
 import { sameName } from '../core/names.js';
 import { HELP } from '../core/project.js';
@@ -172,7 +172,7 @@ function wireCodeField(side, ws, redraw) {
   const form = $('#mapCodeForm', side);
   if (!form) return;
   const field = $('#mapCodeField', form);
-  attachCodeSuggest(field, () => ws.project.codeNames(), ws.project.words('Codes you have'));
+  attachCodes(field, ws);
   // The buttons under the answers follow what is typed; Enter goes to the first.
   field.oninput = () => {
     const typed = field.value.trim();

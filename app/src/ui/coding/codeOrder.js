@@ -13,6 +13,7 @@ import { countUnit } from './codeCount.js';
 import { plural } from '../plural.js';
 import { bringIntoList } from './intoList.js';
 import { WAITS } from '../computerWait.js';
+import { embeddedNames } from './similarNames.js';
 
 export const SORT = Object.freeze({ COUNT: 'count', SIMILAR: 'similar' });
 const LONG_LIST = 10; // a shorter list is read whole
@@ -60,15 +61,9 @@ function showSorted(ws, sort) {
   if (ws.codeRead) bringIntoList(() => $$('.loose [data-drag]', ws.container).find((chip) => chip.dataset.drag === ws.codeRead));
 }
 
-// Every code's name is embedded once, for as long as the file is open.
 async function similarOrder(ws, onProgress) {
-  const known = (ws.codeNameEmbeddings ??= new Map());
   const names = ws.project.codeNames();
-  for (const [done, name] of names.entries()) {
-    if (known.has(name)) continue;
-    onProgress(done / names.length);
-    known.set(name, await ws.readOne(name));
-  }
+  const known = await embeddedNames(ws, names, onProgress);
   return bySimilarity(names.map((name) => ({ name, words: known.get(name), answers: codedIndexes(ws, name).map((i) => ws.vectorOf(i)) })));
 }
 

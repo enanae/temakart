@@ -2,6 +2,9 @@
 # Read the top of test/labels.test.js before adding a line. Sources: guide | field: … | software: … | plain: …
 # Since 9 Dec 2026 every row names a real source; "baseline" is no longer accepted (phrasing audit).
 (empty)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Another code	plain: a code (NVivo, ATLAS.ti, MAXQDA) other than the ones on the buttons beside it (29 Dec 2026)
+Another code for …	plain: the field “Another code” opens, read aloud with the student it is for
+Similar codes you have	guide (Similar codes; Codes you have)
 Your data by question and …s	plain: screen reader name for the overview's strips (design round 27); students on a survey file, interviews otherwise (backlog 7.7)
 Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
 (no label)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)

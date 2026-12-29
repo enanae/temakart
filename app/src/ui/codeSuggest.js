@@ -10,6 +10,8 @@
 // does with Enter, Esc closes the list, a click takes a code.
 
 const MOST = 8; // codes shown at once; the list scrolls for more
+const SHORTEST = 4; // letters typed before similar codes are looked for
+const TYPING_STOPPED = 300; // ms without a key
 const EDGE = 12; // px between the list and the window's edge
 let next = 1; // for unique list ids
 
@@ -99,8 +101,12 @@ export function noAutofill(field) {
 
 // Adds the list to a field. names: the codes, or a function that returns
 // them when the list opens. describe: what decides whether a code fits (its
-// definition and rule), shown under the name; empty for none.
-export function attachCodeSuggest(field, names, label = 'Codes you have', describe = () => '') {
+// definition and rule), shown under the name; empty for none. similarTo(typed):
+// resolves to codes like the typed one in other words, listed last under
+// similarLabel once the person stops typing. pressApplies:
+// a press on a code does all that Enter on it does, where that is undone with
+// one press (six of six simulated users met the second press as a surprise).
+export function attachCodeSuggest(field, names, { label = 'Codes you have', describe = () => '', similarTo = null, similarLabel = '', pressApplies = false } = {}) {
   if (!field || field.dataset.suggest) return;
   noAutofill(field);
   const listId = `codeSuggest${next++}`;
@@ -116,6 +122,8 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
   list.setAttribute('role', 'listbox');
   list.setAttribute('aria-label', label);
   list.hidden = true;
+  // A code the list opened under the pointer is not marked as if it was chosen.
+  list.addEventListener('mousemove', () => list.classList.remove('unpointed'));
   const holder = field.parentElement;
   field.after(list);
   // Round 6 (T5): nothing here reads the layout while the screen is drawn;
@@ -129,6 +137,8 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
 
   let shown = [];
   let active = -1;
+  let similar = { typed: '', codes: [] }; // found for these words
+  let waiting = null; // the timer until the typing has stopped
   const getNames = () => (typeof names === 'function' ? names() : names);
 
   const closeList = () => {
@@ -139,8 +149,9 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
     field.removeAttribute('aria-activedescendant');
   };
   const mark = () => {
-    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
-    const li = list.children[active];
+    const options = [...list.querySelectorAll('[role="option"]')];
+    options.forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const li = options[active];
     if (li) { field.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); }
     else field.removeAttribute('aria-activedescendant');
   };
@@ -160,10 +171,19 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
     const matching = matchingCodes(getNames(), field.value, { all });
     const exact = getNames().some((n) => plain(n) === plain(field.value));
     const close = all || exact ? [] : closeCodes(getNames(), field.value, matching);
-    shown = [...matching, ...close];
+    const listed = new Set([...matching, ...close].map(plain));
+    const alike = !all && !exact && similar.typed === field.value ? similar.codes.filter((code) => !listed.has(plain(code))) : [];
+    shown = [...matching, ...close, ...alike];
     if (!shown.length) { closeList(); return; }
     list.innerHTML = '';
     shown.forEach((code, i) => {
+      if (alike.length && i === shown.length - alike.length) {
+        const head = document.createElement('li');
+        head.className = 'similarHead';
+        head.setAttribute('role', 'presentation');
+        head.textContent = similarLabel;
+        list.append(head);
+      }
       const li = document.createElement('li');
       li.id = `${listId}-${i}`;
       li.setAttribute('role', 'option');
@@ -174,7 +194,7 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
         line.textContent = meaning;
         li.append(line);
       }
-      if (i >= matching.length) {
+      if (i >= matching.length && i < matching.length + close.length) {
         li.classList.add('closeName');
         li.insertAdjacentHTML('beforeend', '<span class="srOnly">, close to what you typed</span>');
       }
@@ -184,22 +204,44 @@ export function attachCodeSuggest(field, names, label = 'Codes you have', descri
     });
     active = -1;
     mark();
-    if (list.hidden) { hold(); place(); } // the field does not move while you type
+    if (list.hidden) { // the field does not move while you type
+      hold();
+      place();
+      list.classList.add('unpointed');
+    }
     list.hidden = false;
     field.setAttribute('aria-expanded', 'true');
   };
+  // Codes in other words are looked for when the typing stops, and shown only
+  // if nothing happened meanwhile: a list being chosen from does not change.
+  const stopLooking = () => { clearTimeout(waiting); waiting = null; };
+  const lookForSimilar = () => {
+    stopLooking();
+    const typed = field.value;
+    if (!similarTo || typed.trim().length < SHORTEST || similar.typed === typed || getNames().some((n) => plain(n) === plain(typed))) return;
+    const timer = setTimeout(async () => {
+      const codes = await similarTo(typed.trim()).catch(() => []);
+      if (waiting !== timer) return;
+      similar = { typed, codes };
+      if (field.isConnected && document.activeElement === field && active < 0) open();
+    }, TYPING_STOPPED);
+    waiting = timer;
+  };
   const take = (code) => {
+    stopLooking();
     field.value = code;
     closeList();
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.focus();
+    if (pressApplies) field.form.requestSubmit();
   };
 
-  field.addEventListener('input', () => { if (document.activeElement === field && !list.contains(document.activeElement)) open(); });
-  field.addEventListener('blur', closeList);
+  field.addEventListener('input', () => { if (document.activeElement === field && !list.contains(document.activeElement)) { open(); lookForSimilar(); } });
+  field.addEventListener('blur', () => { stopLooking(); closeList(); });
   // Capture, so these keys reach the list before the field's own keys.
   field.addEventListener('keydown', (event) => {
     const isOpen = !list.hidden;
+    if (['Escape', 'Enter', 'Tab'].includes(event.key)) stopLooking();
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       if (!isOpen) { open(true); if (!list.hidden) { active = 0; mark(); } return; }

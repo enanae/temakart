@@ -11,7 +11,7 @@ import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { changeHtml, wireChange, readingSplit, CHANGE_SCOPE } from './changeBar.js';
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
-import { keepAnswer } from '../keepDraft.js';
+import { keepAnswer, keepPlaces } from '../keepDraft.js';
 import { BENCH } from '../bench.js';
 import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
@@ -40,7 +40,7 @@ import { changedBookLine } from './readCode/changedBook.js';
 import { wireDuplicates } from './possibleDuplicates.js';
 import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, openBeside, wireBeside } from './readCode/codeBeside.js';
 import { compareHere, compareButton } from './answersUnderCode.js';
-import { splitKey } from './splitPass.js';
+import { splitCodesHtml, splitKey } from './splitPass.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
 import { wireRememberOffer } from '../rememberChoice.js';
 import { searchBesideHtml, searchOpen, wireSearchBeside } from './readCode/searchBeside.js';
@@ -265,7 +265,7 @@ export function renderReadCodeTab(body, ws) {
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
-      </form>`;
+      </form>${splitCodesHtml(ws, readingSplit(ws), answer.id)}`;
   const codesSlot = ws.project.words`<div class="codesSlot${coded ? '' : ' noCodes'}">
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>${alsoCodedHtml(ws)}
@@ -450,7 +450,7 @@ function wire(body, ws) {
   for (const b of $$('[data-centre]', body)) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') ws.centreSimilarOn(b.dataset.centre || null); };
   for (const b of $$('[data-near-apply]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearApply), true);
   for (const b of $$('[data-near-not]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearNot), false);
-  if (!searchOpen(ws)) wireCodesToApply(body, ws, (j) => ws.nearFoundAs(j, 'a similar answer'));
+  if (!searchOpen(ws)) wireCodesToApply(body, ws, (j) => ws.nearFoundAs(j, 'a similar answer'), { change: keepPlaces });
   const cardOf = (j) => $(`[data-near-full="${j}"]`, body);
   const showInFull = (j) => {
     const card = $(`[data-near-more="${j}"]`, body)?.previousElementSibling ?? cardOf(j);

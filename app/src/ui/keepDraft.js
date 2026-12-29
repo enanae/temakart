@@ -39,3 +39,12 @@ export function keepAnswer(redraw, doc = globalThis.document) {
   for (const field of fields()) if (!field.value && typed.has(nameOf(field))) field.value = typed.get(nameOf(field));
   answerBoxes(doc).forEach((box, i) => { if (readTo[i]) box.scrollTop = readTo[i]; });
 }
+
+// The same for a press inside the list in the side panel: the list stays where
+// it was read to, so that the next answer in it is still under the eye.
+export function keepPlaces(redraw, doc = globalThis.document) {
+  const list = () => doc.querySelector('#side');
+  const readTo = list()?.scrollTop;
+  keepAnswer(redraw, doc);
+  if (readTo && list()) list().scrollTop = readTo;
+}

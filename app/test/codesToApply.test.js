@@ -84,3 +84,48 @@ test('in the first sample no code is applied from the list: every answer is open
   assert.equal(row().querySelectorAll('[data-apply]').length, 0);
   assert.match(row().textContent, /takes time/, 'the codes it has still show');
 });
+
+// 29 Dec 2026: 3 in 4 similar answers hold an idea that no offered code names.
+const openAnother = (row) => press(row().querySelector('[data-another]'));
+const field = (row) => row().querySelector('.anotherCode .field');
+const submit = (row) => row().querySelector('.anotherCode').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+function type(row, text) {
+  field(row).value = text;
+  field(row).dispatchEvent(new window.Event('input', { bubbles: true }));
+}
+
+test('another code is typed under a similar answer and goes on that answer alone', async () => {
+  const { ws, id, row, button } = await similarScreen({ codes: ['takes time'] });
+  const open = ws.answer(0).id;
+  openAnother(row);
+  type(row, 'agreeing at last');
+  submit(row);
+  assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing at last']);
+  assert.deepEqual(ws.project.codes.codesOf(open), ['takes time']);
+  assert.match(lastEntry(ws), /“agreeing at last” to a similar answer/);
+  assert.ok(row().querySelector('[data-another]'), 'the field closes');
+  press(button('agreeing at last'));
+  assert.deepEqual(ws.project.codes.codesOf(id), [], 'a slip is put right where it was made');
+});
+
+test('what is typed for another code stays when the list is drawn again', async () => {
+  const { ws, row } = await similarScreen({ codes: ['takes time'] });
+  openAnother(row);
+  type(row, 'agreeing at');
+  ws.render();
+  assert.equal(field(row).value, 'agreeing at');
+});
+
+test('a code the similar answer has already is said, not applied twice', async () => {
+  const { ws, id, row } = await similarScreen({ codes: ['takes time'], before: codeFirstSimilar('agreeing') });
+  openAnother(row);
+  type(row, 'agreeing');
+  submit(row);
+  assert.deepEqual(ws.project.codes.codesOf(id), ['agreeing']);
+  assert.match(row().querySelector('.formError').textContent, /already has “agreeing”/);
+});
+
+test('another code is not offered in the first sample', async () => {
+  const { row } = await similarScreen({ codes: ['takes time'], inSample: true });
+  assert.ok(!row().querySelector('[data-another]'));
+});

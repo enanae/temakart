@@ -14,6 +14,7 @@
 //   and the dots move (a perturbation explanation, Ribeiro et al. 2016).
 // How closeness is measured and where it goes wrong stay in the Method
 // sheet, one press away under Help.
+import { keepPlaces } from '../keepDraft.js';
 import { $, $$, esc } from '../dom.js';
 
 const MOST_WORDS = 8;
@@ -119,7 +120,7 @@ const dot = (a, b) => a.reduce((s, x, d) => s + x * b[d], 0);
 export function renderInPlace(ws, pressed) {
   const before = pressed?.getBoundingClientRect().top;
   const focus = pressed?.dataset.focus;
-  ws.render();
+  keepPlaces(() => ws.render());
   const now = focus && document.querySelector(`#tabBody [data-focus="${CSS.escape(focus)}"]`);
   if (before !== undefined && now) window.scrollBy(0, now.getBoundingClientRect().top - before);
   const panel = document.getElementById('whyThese-panel');

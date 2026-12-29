@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { keepDraft } from '../src/ui/keepDraft.js';
+import { keepDraft, keepPlaces } from '../src/ui/keepDraft.js';
 
 globalThis.CSS ??= { escape: (s) => s };
 
@@ -31,6 +31,13 @@ test('a long answer stays at the line the person had read to', () => {
   const page = { activeElement: null, querySelectorAll: () => boxes };
   keepDraft(() => { boxes = [{ scrollTop: 0 }, { scrollTop: 0 }]; }, page);
   assert.deepEqual(boxes.map((box) => box.scrollTop), [0, 120]);
+});
+
+test('the list beside the answer stays where it was read to after a press in it', () => {
+  let side = { scrollTop: 500 };
+  const page = { querySelectorAll: () => [], querySelector: () => side };
+  keepPlaces(() => { side = { scrollTop: 0 }; }, page);
+  assert.equal(side.scrollTop, 500);
 });
 
 test('nothing focused: the redraw just runs', () => {
