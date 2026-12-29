@@ -38,7 +38,6 @@
 .underAnswers .sent.pressed{background:var(--shown);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
 .underAnswers{display:grid;gap:6px;align-content:start}
 .cmpTop .nav{align-items:center}.cmpTop .toolHead{margin:0}
-.mergeAnswers{display:grid;gap:8px}
 .alsoCoded{display:grid;gap:4px;margin-top:8px;padding-left:8px;border-left:3px solid var(--line);justify-items:start}
 @media (min-width:861px){.book.withAnswers{grid-template-columns:minmax(0,.6fr) minmax(0,1.5fr)}.book.withAnswers > .bookList{grid-row:1 / 3}}
 @media (min-width:1280px){.book.withAnswers{grid-template-columns:minmax(0,.62fr) minmax(0,1.45fr) minmax(0,1fr);gap:20px}.book.withAnswers > .bookList{grid-row:auto}}
@@ -48,6 +47,10 @@
 /* How a long list of codes is sorted, and which were opened (ui/coding/codeOrder.js): regular weight, as an opened message */
 .sortCodes{display:flex;align-items:center;gap:8px}.sortCodes .small{flex:none}.sortCodes .seg button{padding:0 8px}
 .loose .code.opened,.bookRow.opened b{font-weight:400}.loose .looseOpened{margin:0}
+/* What stands over the codes takes one row, not four: at 650 px of height the codes and their answers had 160 px left (whole-app walk, 29 Dec 2026) */
+@media (min-width:1280px){.cmpTop:has(#whatToLookFor){flex-wrap:nowrap;align-items:center}.cmpTop:has(#whatToLookFor) > .nav:first-child{flex:1 1 0;min-width:0}
+  .bookFields{display:flex;gap:8px 24px;align-items:end}.bookFields > *{position:relative;flex:1 1 0;min-width:0;margin:0 0 8px}
+  .bookFields #defineError{position:absolute;bottom:100%;left:0;margin:0 0 4px}} /* beside the label of the research question, so nothing moves when it comes */
 /* Two codes pressed while grouping, compared and merged there (ui/coding/codeAnswers.js) */
 .twoCodes{display:grid;gap:8px;align-content:start}
 @media (min-width:1024px){ /* the comparison takes the themes' width while two are pressed; the codes stay where they are */
@@ -55,9 +58,17 @@
   .twoCodes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 20px}.twoCodes > :not(.pairAnswers){grid-column:1 / -1}
   .twoCodes .pairList{max-height:max(160px,calc(100vh - 480px))}
 }
-.codeAnswers .codePairs,.mergeAnswers .codePairs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
-.codeAnswers .codePairs .pairInto,.mergeAnswers .codePairs .pairInto{flex:1 0 100%;white-space:normal}
-.codeAnswers .codePairs .pairKeep,.mergeAnswers .codePairs .pairKeep{max-width:100%}
+@media (min-width:1024px){ /* on the code's own page it takes the place of the answers and the entry, and its buttons stay in view */
+  .book > .twoCodes{grid-column:2 / -1;grid-template-rows:auto minmax(0,1fr)}
+  .book > .twoCodes .pairAnswers{grid-template-rows:auto minmax(0,1fr);min-height:0}
+  .work.fit .book > .twoCodes .pairList{max-height:none}
+  .book > .twoCodes .pairList small{display:inline} /* there is room here to say who said it */
+  .twoCodes > .bookForm{display:flex;align-items:center;gap:8px 12px;border:0;padding:0}.twoCodes > .bookForm > label{flex:0 1 auto;margin:0}.twoCodes > .bookForm > .nav{flex:1 1 0;min-width:0;flex-wrap:nowrap}
+}
+.codeAnswers .codePairs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.codeAnswers .codePairs .pairInto{flex:1 0 100%;white-space:normal}
+.codeAnswers .codePairs .pairKeep{max-width:100%}
+.pairAbout{margin:0}.pairAnswers > h2 .small{font-weight:400}
 .pairAnswers{display:grid;gap:6px;min-width:0}
 .pairList{display:grid;gap:8px;align-content:start;max-height:max(120px,calc(50vh - 262px));overflow:auto}
 .pairList small{display:none} /* room for the words that are compared; who said them shows with one code pressed */
@@ -66,8 +77,6 @@
 #lookFor .btn{margin-left:6px}
 [data-under="similar"]{min-width:13.5em} /* its words change while the sentences are compared */
 .underNotes{display:block}
-.mergeAnswers .pairList{max-height:24vh}
-@media (min-height:700px){.mergeAnswers .codePairs{position:sticky;bottom:0;padding:6px 0;background:var(--paper)}} /* lower than this the names would cover the answers they are judged by */
 #whatToLookFor{margin:0;flex:1 1 20em;max-width:62em}
 #similarWait .meaningStatus{margin:0;align-self:center}
 /* How far a split code is (splitPass.js): dark for a new code, hatched for gone through without one, empty for not gone through yet, so the last two are never taken for one another. */

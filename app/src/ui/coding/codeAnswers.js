@@ -126,12 +126,17 @@ function whereHtml(ws, code, themes) {
 // stand side by side with room to read, and keeping both is a result as good
 // as merging: with merging as the only button, three simulated users merged 5
 // pairs that say different things (backlog 17.3).
-function twoCodesHtml(ws, codes) {
+// The same view opens from a code's own page (codebookTab.js), which says above
+// it which code is held against which.
+export function twoCodesHtml(ws, codes, { above = '', className = '', withAnswers = true } = {}) {
   const [first, second] = codeCounts(ws, codes).map(({ code }) => code);
-  const part = (code) => `<div class="pairAnswers"><h2 data-own>${esc(code)}</h2><div class="pairList" data-list-key="pair-${esc(code)}" data-own>${answersHtml(ws, code, SHOWN, { clearest: true }) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div></div>`;
-  return `<section class="focusView codeAnswers pressed twoCodes" aria-label="${ws.project.words('The two codes pressed')}">
-    ${part(first)}${part(second)}
-    <div class="thingHead"><p class="small">${haveBoth(ws, first, second)}${ws.project.keptBoth.of(first, second) ? ' You compared them before and kept both.' : ''}</p>${pairMemoHtml(ws, first, second)}</div>
+  const about = (code) => ws.project.codeCards.of(code).definition.trim();
+  const shownOf = (code) => { const all = ws.answersWithCode(code).length; return all > SHOWN ? ` <span class="small">${SHOWN} of ${plural(all, 'answer')} shown</span>` : ''; };
+  const listHtml = (code) => (withAnswers ? `<div class="pairList" data-list-key="pair-${esc(code)}" data-own>${about(code) ? `<p class="small pairAbout">${esc(about(code))}</p>` : ''}${answersHtml(ws, code, SHOWN, { clearest: true }) || ws.project.words('<p class="small">No answer has this code yet.</p>')}</div>` : '');
+  const part = (code) => `<div class="pairAnswers"><h2><span data-own>${esc(code)}</span>${withAnswers ? shownOf(code) : ''}</h2>${listHtml(code)}</div>`;
+  return `<section class="focusView codeAnswers pressed twoCodes${className}" aria-label="${ws.project.words('The two codes compared')}">
+    ${above}${part(first)}${part(second)}
+    <div class="thingHead"><p class="small">${withAnswers ? haveBoth(ws, first, second) : ''}${ws.project.keptBoth.of(first, second) ? ' You compared them before and kept both.' : ''}</p>${pairMemoHtml(ws, first, second)}</div>
     <div class="codePairs" data-arrows role="group" aria-label="${ws.project.words('What to do with the two codes')}"><button type="button" class="btn small" id="keepBoth" data-focus="keepBoth" data-arrow-cell>Keep both</button>${mergeAndKeepHtml(first, second)}</div>
   </section>`;
 }

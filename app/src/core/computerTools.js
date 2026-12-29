@@ -57,6 +57,8 @@ export function modelTrailLine({ id, version }, previous, texts) {
     : `Embedding model: ${what}, embedded ${count}`;
 }
 
+export const isModelTrailLine = (text) => /^Embedding model(:| changed from) /.test(text);
+
 // settings: computerSettingsOf; history: ProjectHistory. Returns true when
 // a line was written.
 export function noteModel(settings, history, model, texts) {

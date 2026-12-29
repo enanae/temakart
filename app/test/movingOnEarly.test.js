@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { codingScreen, madeUp } from './lib/screen.js';
+import { JudgementBook } from '../src/core/judgements.js';
 
 globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {} });
 const { thinInput } = await import('../src/ui/frameRail.js');
@@ -20,7 +21,7 @@ const ws = (steps, current, { coded = [], expectation = '' } = {}) => ({
     expectation: { text: expectation }, theories: new Map(), workedSteps: new Set(),
     codesToGroup: () => [],
     codes: { names: () => [], codesOf: (id) => (coded.includes(id) ? ['x'] : []), byAnswer: new Map(coded.map((id) => [id, ['x']])) },
-    categories: { categories: [] }, memos: { memos: [] }, quotes: new Map(),
+    categories: { categories: [] }, memos: { memos: [] }, quotes: new Map(), judgements: new JudgementBook(),
   },
 });
 

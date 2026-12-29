@@ -16,9 +16,9 @@ import { analysisCount } from '../core/report.js';
 import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
-import { stepStatus, codedWords } from './stepStatus.js';
-import { passedSteps, passedWithNothingDone, NOT_STARTED, OPTIONAL, isOptional } from './passedSteps.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise } from './stepProgress.js';
+import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
+import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, OPTIONAL } from './passedSteps.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -145,17 +145,22 @@ function viewReady(ws, step) {
   } catch { return true; }
 }
 
+// Steps with no count whose work is one piece: once it is there, it is done.
+const ONE_PIECE = new Set(['preconceptions', 'hypotheses', 'interpretMatrix', 'intercoder', FINAL_TEST]);
+
 // Design round 33: Next is the filled (main) button only once this step's
-// work is done: its ring is full, or a step with no count holds work. Until
-// then it is plain like Overview, and still pressable, so the method's
-// order guides without stopping anyone.
+// work is done. Until then it is plain like Overview, and still pressable, so
+// the method's order guides without stopping anyone. Where nobody can count
+// the work (reviewing themes, relating categories) it stays plain: filled
+// after the first answer marked, it read as "you are done here" with 1 of 142
+// answers looked at (whole-app walk, 29 Dec 2026).
 function markNext(container, ws) {
   const next = $('#nextStep', container);
   const step = ws.routeNav.steps[ws.routeNav.current];
   if (!next || !step) return;
   let progress = { worked: false };
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
-  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
+  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
@@ -332,6 +337,7 @@ function markStepRule(container, ws, step, input = -1) {
   // walk: a rule about step 6 on the Report read as the Report's own).
   if (from) rule = '';
   else if (sampleLeft(ws)) rule = sampleLeft(ws);
+  else if (count?.coded && rule === EVERY_ANSWER) rule = ''; // "196 of 262 answers" says it from the first code on
   if (!line) {
     line = document.createElement('p');
     line.id = 'stepRule';
@@ -341,19 +347,22 @@ function markStepRule(container, ws, step, input = -1) {
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
   if (firstFew) { line.textContent = firstFew; line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
-  const full = share >= 1;
+  const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
-  const withCode = saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
+  const withCode = saysCoded(count) ? `<span>, ${codedWords(from ? { coded: count.coded, uncoded: null } : count)}</span>` : ''; // the whole account is on the step itself
   const sample = ofSample ? 'First sample: ' : '';
+  // The first answers of a method that codes the others later have no total:
+  // it grew with each answer opened ("897 of 897", "898 of 898").
+  const total = count.later?.left ? '' : ` of ${count.of.toLocaleString('en-GB')}`;
   // Where the codes are compared here first, "now make the first template"
   // sent people past it (second comparison, 27 Dec 2026).
   if (full && ofSample && ruleAfterSample(rule) !== rule) rule = ws.keepsCodebook() ? ruleAfterSample(rule) : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
-    + `<b>${sample}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>${withCode}`
-    + `${full && !ofSample ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc(unit + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
+    + `${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   line.classList.toggle('full', full);
 }
 
@@ -405,13 +414,16 @@ function measureOf(ws, step) {
 // else the step knows ("5 codes"). (Frame word limit, laptopSurvey
 // hyb/fereday: "1 of 62 answers" stood twice on one screen.)
 export function factsBesideHeader(ws, step) {
-  const facts = measureOf(ws, step);
-  if (!matchMedia(WIDE).matches) return facts;
+  const measure = measureOf(ws, step);
+  if (!matchMedia(WIDE).matches) return measure;
+  const facts = measure.split(', ').filter((fact) => !isAboutUncoded(fact)).join(', ');
   let count = null;
   try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
   if (!count || !stepRule(ws.project.method, count)) return facts;
-  const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} `;
-  return facts.split(', ').filter((fact) => !fact.startsWith(said) && fact !== codedWords(count.coded ?? 0)).join(', ');
+  const done = count.done.toLocaleString('en-GB');
+  const said = [`${done} of ${count.of.toLocaleString('en-GB')} `, `${done} answer`];
+  const [coded] = codedWords(count).split(', ');
+  return facts.split(', ').filter((fact) => !said.some((start) => fact.startsWith(start)) && fact !== coded).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,
@@ -478,7 +490,6 @@ export function markWritten(container, ws) {
 // While the first sample is open, two coding steps count the same answers, so
 // only the open one says what is left (its own line, under the title).
 const sameWork = (ws, a, b) => Boolean(sampleOf(ws)) && a.sameAs?.label === b.label;
-const notStartedWords = (ws, step) => (step.tool === 'deidentify' && whatIsLeft(ws, step)) || NOT_STARTED;
 const leftOn = new WeakMap(); // container -> { current, steps, left, untouched, gaveWay, tight }
 const NOT_STARTED_MEANS = 'No work here yet, and you have gone on to a later step';
 const NOT_STARTED_HTML = (words) => `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${words}</span>`;
@@ -504,7 +515,7 @@ function markLeft(container, ws) {
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
     const untold = untouched.has(i) && i !== current; // the open step is being worked on, and its own line says how far it is
-    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i < current && isOptional(steps[i]) ? OPTIONAL : '';
+    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well

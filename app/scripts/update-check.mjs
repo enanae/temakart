@@ -101,7 +101,7 @@ async function shown(page, version) {
   await page.getByRole('button', { name: 'Overview' }).filter({ visible: true }).first().click().catch(() => {});
   await page.waitForSelector('.atHome', { timeout: 10000 });
   const text = await page.locator('main').innerText();
-  check(/620 coded, 91 codes/.test(text), `${version}: the Overview counts the 620 coded answers and the 91 codes`);
+  check(/620 coded, \d+ without a code, 91 codes/.test(text), `${version}: the Overview counts the 620 coded answers and the 91 codes`);
   await page.getByRole('button', { name: /Report/ }).filter({ visible: true }).first().click();
   const go = page.locator('#nextWarnGo').filter({ visible: true });
   if (await go.waitFor({ timeout: 1000 }).then(() => true, () => false)) await go.click();

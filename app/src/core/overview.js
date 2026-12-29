@@ -5,6 +5,7 @@
 // trail, the coding times, the read answers and the codes. It adds no new
 // kind of record. Pure functions: the page is ui/coding/homeTab.js.
 
+import { isModelTrailLine } from './computerTools.js';
 import { definesEachCode } from './kindRules.js';
 
 // Entries closer together than this belong to one working session.
@@ -44,7 +45,9 @@ function codesStillMade(inSession, noun) {
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
 // noun: what the method calls a code in the audit trail.
-export function lastSession(entries, codingTimes = {}, { gap = SESSION_GAP, noun = 'code' } = {}) {
+export function lastSession(trail, codingTimes = {}, { gap = SESSION_GAP, noun = 'code' } = {}) {
+  // What the computer wrote by itself on opening the file is nobody's work.
+  const entries = trail.filter((entry) => !isModelTrailLine(entry.text));
   if (!entries.length) return null;
   // Round 78 re-measure (9 Dec): the audit trail names only new codes, so a
   // two-hour session spent coding with codes already made read as "about 7

@@ -8,7 +8,8 @@ import { routeOf } from '../src/core/route.js';
 import { METHODS } from '../src/core/methods.js';
 import { answersOfCodingStep, isLaterCoding } from '../src/core/codingPasses.js';
 import { lastSession } from '../src/core/overview.js';
-import { stepProgress, stepCount, isFull, progressWords } from '../src/ui/stepProgress.js';
+import { modelTrailLine } from '../src/core/computerTools.js';
+import { stepProgress, stepCount, isFull, progressWords, ringSvg } from '../src/ui/stepProgress.js';
 import { stepStatus } from '../src/ui/stepStatus.js';
 import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import { sessionCounts } from '../src/ui/lastSessionWords.js';
@@ -46,8 +47,8 @@ test('Indexing counts the answers that Coding left, from the framework on', () =
   ws.at('Indexing');
   project.openForCoding('a4');
   codeOn(ws, ['a5', 'a6']);
-  assert.equal(stepStatus(ws, indexing), '3 of 7 answers on this step opened for coding, 2 coded');
-  assert.equal(stepStatus(ws, coding), '3 of 3 answers on this step opened for coding, 3 coded');
+  assert.equal(stepStatus(ws, indexing), '3 of 7 answers on this step opened for coding, 2 coded, 1 without a code');
+  assert.equal(stepStatus(ws, coding), '3 answers on this step opened for coding, 3 coded, 0 without a code, 4 not opened yet');
   assert.equal(whatIsLeft(ws, indexing), '4 answers left', 'the same count as the status above: 3 of 7 opened');
 });
 
@@ -167,6 +168,22 @@ test('in the middle of a revision, Continue goes to the answers to go through ag
   assert.equal(continueTarget(ws).at, ws.workStep);
   goThroughAgain(ws.project, ['a1', 'a2']);
   assert.equal(ws.routeNav.steps[continueTarget(ws).at].tool, 'readCode');
+});
+
+test('what the computer wrote on opening the file is not the last session', () => {
+  const work = { at: 1000, text: 'Added the code “time”' };
+  const model = { at: 9e9, text: modelTrailLine({ id: 'm', version: '1' }, null, 630) };
+  assert.equal(lastSession([work, model]).start, 1000);
+  assert.equal(lastSession([model]), null);
+});
+
+test('the first answers of a method that codes the others later close the ring without a tick', () => {
+  const ws = open('fw', 'gale', 'Coding');
+  codeOn(ws, ['a1', 'a2', 'a3']);
+  ws.project.categories.create('Working together');
+  const progress = stepProgress(ws, ws.routeNav.steps[ws.routeNav.current]);
+  assert.equal(progress.part, true, '7 answers were never opened');
+  assert.doesNotMatch(ringSvg(progress, 3), /ring full/);
 });
 
 test('the project card says category where the method does', () => {

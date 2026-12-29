@@ -22,6 +22,8 @@ import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
 import { codingStepProgress, isLaterCoding, laterCodingRule, PART } from '../core/codingPasses.js';
 import { definesEachCode } from '../core/kindRules.js';
+import { plural } from './plural.js';
+import { residueItems } from './coding/residue.js';
 import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
@@ -31,7 +33,7 @@ import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool)) || guidelineToRevise(ws, step);
-  if (share !== null) return { share, ...(open && { open }), ...(countsSample(ws, step) && { sample: true }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
+  if (share !== null) return { share, ...(open && { open }), ...(countsSample(ws, step) && { sample: true }), ...(share > 0 && othersComeLater(ws, step) && { part: true }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
   return { ...(open && { open }), worked: !nothingGrouped(ws.project, step.tool) && (ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool)) };
 }
 
@@ -44,6 +46,11 @@ const nothingGrouped = (project, tool) => tool === 'categories' && !project.cate
 // 8 of 8 simulated users. The sample's ring closes, without the tick.
 const SAMPLED = new Set(['familiarisation', 'readCode', 'preliminaryCoding']);
 const countsSample = (ws, step) => SAMPLED.has(step.tool) && sampleOf(ws) !== null;
+
+// So does a first coding whose method codes the other answers in a later step:
+// "896 of 896" with a green tick, while 299 answers were never opened, read as
+// all done (whole-app walk, 29 Dec 2026).
+const othersComeLater = (ws, step) => CODING.has(step.tool) && codingStepCount(ws, step).part === PART.FIRST && Boolean(laterStep(ws)?.left);
 
 // While the first sample is open, a second coding step has none of its own
 // answers yet: the sample's count belongs to the first.
@@ -169,7 +176,7 @@ const SOURCE_COUNTS = {
     if (!all.some((id) => codesOf(id).length)) return null;
     // The answers the step goes through: every one without a focused code.
     const left = project.focused.chosen.length ? project.focused.remaining(all, codesOf).length : all.length;
-    return { done: all.length - left, of: all.length, unit: 'answer', verb: 'with a focused code' };
+    return { done: all.length - left, of: all.length, unit: 'answer', verb: project.focused.noneFits.size ? 'with a focused code or marked “None fits”' : 'with a focused code' };
   },
   // Glaser and Holton (2004): the answers after the core category are coded only
   // for it. Strauss and Corbin's selective coding integrates the categories, and
@@ -199,6 +206,12 @@ const SOURCE_COUNTS = {
     // Tjora: one or more concepts, not one for every code group.
     if (ws.project.method?.kind === 'tjora') return groups.length ? { done: written, of: Math.max(1, written), unit: 'concept', verb: 'written' } : null;
     return groups.length ? { done: written, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
+  },
+  // Nothing waits there: every answer opened has a code or is marked not
+  // relevant. The step stood as not started beside "0 items to look at".
+  noCodeFits: (ws) => {
+    const { decided, of } = codingCount(ws);
+    return of && decided >= of && !residueItems(ws).length ? { done: 1, of: 1, unit: 'item', verb: 'looked at' } : null;
   },
   // An explanation nobody has tested is a guess still (Timmermans and Tavory 2012).
   explanations: ({ project }) => {
@@ -241,12 +254,21 @@ export function stepCount(ws, step) {
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
   if (readsPart(project) || waitsForSample(ws, step)) return null;
   const inSample = sampleOf(ws);
-  const { done, coded, of, part, open, inPatterns } = codingStepCount(ws, step);
+  const { done, coded, notRelevant, uncoded, decided, of, part, open, inPatterns } = codingStepCount(ws, step);
   if (!of || open) return null;
   // Mayring 2014: categories and criterion are revised after part of the
   // material; here the first sample is that part (A5, decide-now).
   const revise = inSample && project.method?.kind === 'mayringInductive';
-  return { done, coded, of, ...unitWords(part, inPatterns), verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : part ? `${part} coded` : inPatterns ? 'patterns coded' : 'all coded' };
+  return { done, coded, notRelevant, uncoded, decided, of, ...(part === PART.FIRST && { later: laterStep(ws) }), ...unitWords(part, inPatterns), verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : part ? `${part} coded` : inPatterns ? 'patterns coded' : 'all coded' };
+}
+
+// Where the answers after the first coding are, and how many of them wait.
+function laterStep(ws) {
+  const steps = ws.routeNav?.steps ?? [];
+  const step = steps.find((_, i) => isLaterCoding(steps, i));
+  if (!step?.number) return null;
+  const { done, of } = codingStepCount(ws, step);
+  return { number: step.number, left: of - done };
 }
 
 function unitWords(part, inPatterns) {
@@ -276,6 +298,11 @@ export const openCodingRule = (ws, step) => (isCoding(step.tool) && codingStepCo
 // the first template".
 export const ruleAfterSample = (rule) => rule.replace(/^([^:]+: )?.*, then /, (_, source = '') => `${source}now `);
 
+const remainingIn = (later) => (!later ? 'the remaining answers are coded in a later step' : later.left ? `the ${plural(later.left, 'answer')} not opened yet ${later.left === 1 ? 'is' : 'are'} coded in step ${later.number}` : `the other answers were opened in step ${later.number}`);
+
+// The rule of a method whose source gives no other.
+export const EVERY_ANSWER = 'go through every answer';
+
 export function stepRule(method, count) {
   if (!count) return '';
   if (count.rule) return count.rule;
@@ -288,13 +315,17 @@ export function stepRule(method, count) {
     return who ? `${who}: read all the answers, more than once if you can, before you code` : 'read every answer before you code';
   }
   if (count.end === `${PART.REMAINING} coded`) return laterCodingRule(method);
-  if (count.end === `${PART.FIRST} coded`) return 'the remaining answers come in a later step';
+  if (count.end === `${PART.FIRST} coded`) return remainingIn(count.later);
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   if (count.end === 'patterns coded') return 'read each pattern, most typical answers first';
   if (method?.kind === 'tjora') return 'test each code: could you have made it before reading?';
   if (method?.kind === 'classic') return 'Glaser and Holton 2004: code openly until you see a core category';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
-  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code the whole dataset; an answer may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
+  if (codesEveryAnswer(method)) return 'code every answer, each as a whole';
+  // That an answer may get no code is said until the first code; then the count says how many have none.
+  const [rule, mayBeEmpty] = method?.id === 'ta' && method.kind === 'reflexive'
+    ? ['Braun and Clarke 2021: code the whole dataset', '; an answer may get no code'] : [EVERY_ANSWER, '; some may get no code'];
+  return count.coded ? rule : rule + mayBeEmpty;
 }
 
 // The first sample's answers while there is one, else null.
@@ -354,7 +385,7 @@ export function ringSvg(progress, number) {
   const r = 10;
   const c = 2 * Math.PI * r;
   const label = `<text x="12" y="16" text-anchor="middle">${number}</text>`;
-  if (isFull(progress) && !progress.sample) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
+  if (isFull(progress) && !progress.sample && !progress.part) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
     const most = progress.open ? 0.9 : 1; // something is missing: the arc never closes
@@ -366,6 +397,7 @@ export function ringSvg(progress, number) {
 
 // What a screen reader hears after the step's name.
 export function progressWords(progress) {
+  if (isFull(progress) && progress.part) return 'first answers coded';
   if (isFull(progress)) return progress.sample ? 'first sample gone through' : 'finished';
   if (progress.open && progress.share >= 1) return 'partly done';
   if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;

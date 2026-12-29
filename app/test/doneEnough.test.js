@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { stepCount } from '../src/ui/stepProgress.js';
 import { pendingRowsHtml } from '../src/ui/coding/readyLine.js';
 import { codingScreen, madeUp } from './lib/screen.js';
+import { JudgementBook } from '../src/core/judgements.js';
 
 const answers = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
 const ws = (kind, sample = null, coded = ['a']) => ({
@@ -15,11 +16,12 @@ const ws = (kind, sample = null, coded = ['a']) => ({
   project: {
     method: { kind }, codingPattern: null, activeSample: sample ? {} : null,
     codes: { codesOf: (id) => (coded.includes(id) ? ['x'] : []) },
+    judgements: new JudgementBook(),
   },
 });
 
 test('coding counts answers gone through beside those with a code, and names the method’s end', () => {
-  assert.deepEqual(stepCount(ws('reflexive'), { tool: 'readCode' }), { done: 1, coded: 1, of: 4, unit: 'answer', verb: 'opened for coding', end: 'all coded' });
+  assert.deepEqual(stepCount(ws('reflexive'), { tool: 'readCode' }), { done: 1, coded: 1, notRelevant: 0, uncoded: 0, decided: 1, of: 4, unit: 'answer', verb: 'opened for coding', end: 'all coded' });
   assert.equal(stepCount(ws('mayringInductive', answers.slice(0, 2)), { tool: 'readCode' }).end, 'then revise');
   assert.equal(stepCount(ws('eloKyngas', answers.slice(0, 2)), { tool: 'readCode' }).end, 'sample coded');
   assert.equal(stepCount(ws('reflexive'), { tool: 'categories' }), null, 'no ruler where the method gives no count to finish');

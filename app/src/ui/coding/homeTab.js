@@ -24,7 +24,7 @@ import { leftWithTime } from '../timeToday.js';
 import { goingThroughAgain } from '../../core/revision.js';
 import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
-import { passedSteps, passedWithNothingDone, stepState, NOT_STARTED } from '../passedSteps.js';
+import { passedSteps, passedWithNothingDone, carryOnFrom, stepState, optionalNotDone, notStartedWords, OPTIONAL } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
 import { findingsHtml, wireFindings } from './homeFindings.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
@@ -69,8 +69,8 @@ function stepsHtml(ws) {
   // the words of the list of steps; De-identify says how many words are left.
   const untouched = new Set(passedWithNothingDone(ws).map((i) => steps[i]));
   const inner = (stop) => {
-    if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${NOT_STARTED}</span>`;
-    const status = statusWithLeft(ws, stop.step);
+    if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${notStartedWords(ws, stop.step)}</span>`;
+    const status = statusWithLeft(ws, stop.step) || (optionalNotDone(ws, stop.step) ? OPTIONAL : '');
     return status ? `<span class="small">${esc(status)}</span>` : '';
   };
   return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
@@ -103,7 +103,9 @@ export function continueTarget(ws) {
   // step where the criterion was reworded (round 25).
   const again = goingThroughAgain(ws.project)?.label === REVISION ? steps.findIndex((s) => s.tool === 'readCode') : -1;
   if (again >= 0) return { at: again, planned: false };
-  return { at: ws.workStep ?? ws.routeNav.current, planned: false };
+  // A step at its end has nothing to continue: "896 of 896 coded" with a tick
+  // and "Continue at" the same step contradicted each other (29 Dec 2026).
+  return { at: carryOnFrom(ws, ws.workStep ?? ws.routeNav.current), planned: false };
 }
 
 // Plan 6, week 3 (12 of 18 simulated users, 7 of 8 experts): coming back asks
@@ -118,13 +120,14 @@ function lastTimeHtml(ws) {
   const step = steps[at];
   if (!step) return '';
   const go = continueTarget(ws);
-  const rows = [['Last time', lastSessionHtml(ws, step)], ['Still to do', stillToDoHtml(ws, at)], ['Next step', nextStepHtml(steps, at)]].filter(([, html]) => html);
+  const rows = [['Last time', lastSessionHtml(ws, step)], ['Still to do', stillToDoHtml(ws, at)], ['Next step', go.at === nextBuilt(steps, at) ? '' : nextStepHtml(steps, at)]].filter(([, html]) => html);
   return `<section class="homeWhere" aria-label="Where you stopped">
     <dl class="homeBack">${rows.map(([name, html]) => `<div><dt>${name}</dt><dd>${html}</dd></div>`).join('')}</dl>
     <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(nameOfStep(steps[go.at]))}${go.planned ? ', as planned' : ''}</button></div></section>`;
 }
 
 const nameOfStep = (step) => (step.number ? `step ${step.number}: ${step.label}` : step.label);
+const lower = (text) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 const upper = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 function lastSessionHtml(ws, step) {
@@ -172,7 +175,7 @@ const OTHERS_SHOWN = 2;
 function stillToDoHtml(ws, at) {
   const { steps } = ws.routeNav;
   const untouched = new Set(passedWithNothingDone(ws));
-  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? NOT_STARTED.toLowerCase() : leftWithTime(ws, steps[i]));
+  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? lower(notStartedWords(ws, steps[i])) : leftWithTime(ws, steps[i]));
   const passed = new Set(passedSteps(ws));
   const begun = (i) => { const state = stepState(ws, steps[i]); return Boolean(state?.started) && !state.met; };
   const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i)) && leftAt(i));
