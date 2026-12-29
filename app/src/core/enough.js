@@ -73,15 +73,15 @@ const ENDS = {
   // Mayring 2014, p. 83 (I7) for inductive categories: code again, compare, and
   // decide which coding is adequate; p. 113 for every kind: compare.
   intercoder: {
-    'qca/mayringInductive': 'Mayring 2014: code part of the answers again, compare the two codings, and settle the differences',
+    'qca/mayringInductive': 'Mayring 2014: code part of the answers again, compare, and settle the differences',
     'dca/mayringDeductive': 'Mayring 2014: code part of the answers again, and compare the two codings',
-    any: 'done when the two codings of the sample are compared',
+    any: 'done when two codings are compared',
   },
-  finalReliability: { any: 'done when the two codings of the sample are compared' },
+  finalReliability: { any: 'done when two codings are compared' },
   // Braun and Clarke 2006, figures 2 to 4: an initial, a developed and a final map.
   relate: { 'ta/reflexive': 'Braun and Clarke 2006: a first map, which changes as you review the themes' },
   reviewThemes: { 'ta/reflexive': 'Braun and Clarke 2006: stop when refining the themes adds nothing substantial' },
-  compare: { any: 'a table to read; there is nothing to fill in' },
+  compare: { any: 'a table to read' },
 };
 
 export const endRule = (tool, method) => ruleIn(ENDS, tool, method);

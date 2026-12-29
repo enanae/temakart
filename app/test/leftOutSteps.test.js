@@ -112,6 +112,6 @@ test('Continue returns to a step still open once only the report is ahead', asyn
 
 test('a step with no count says what finishes it, by name only where a source was read', () => {
   assert.match(endRule('intercoder', MAYRING), /^Mayring 2014: /);
-  assert.equal(endRule('intercoder', { id: 'ta', kind: 'reliability' }), 'done when the two codings of the sample are compared');
+  assert.equal(endRule('intercoder', { id: 'ta', kind: 'reliability' }), 'done when two codings are compared');
   assert.equal(endRule('relate', { id: 'gt', kind: 'constructivist' }), '');
 });
