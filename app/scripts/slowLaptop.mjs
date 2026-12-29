@@ -92,7 +92,7 @@ async function chooseMethod(page, variant) {
   await page.waitForSelector('.methodChoice');
   await visible(page, new RegExp(escapeRe(variant.familyName))).click();
   if (variant.approachName) await visible(page, new RegExp(escapeRe(`${variant.approachName} (`)), 'radio').click();
-  if (variant.kindName) await visible(page, new RegExp(`${escapeRe(variant.kindName)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`), 'radio').click();
+  if (variant.kindName) await visible(page, new RegExp(`${escapeRe(variant.kindName)}(\\s*·?\\s*Computer suggests [a-z, ]+)?(\\s*Written for: [^]*?)?$`), 'radio').click();
   await visible(page, /^(Use this method|Start reading)$/).click();
   await page.waitForSelector('#stepHead', { timeout: 120000 });
 }

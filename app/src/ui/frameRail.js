@@ -16,7 +16,7 @@ import { analysisCount } from '../core/report.js';
 import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
-import { stepStatus, codedWords, NOT_OPENED } from './stepStatus.js';
+import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, OPTIONAL } from './passedSteps.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
@@ -413,15 +413,16 @@ function measureOf(ws, step) {
 // else the step knows ("5 codes"). (Frame word limit, laptopSurvey
 // hyb/fereday: "1 of 62 answers" stood twice on one screen.)
 export function factsBesideHeader(ws, step) {
-  const facts = measureOf(ws, step);
-  if (!matchMedia(WIDE).matches) return facts;
+  const measure = measureOf(ws, step);
+  if (!matchMedia(WIDE).matches) return measure;
+  const facts = measure.split(', ').filter((fact) => !isAboutUncoded(fact)).join(', ');
   let count = null;
   try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
   if (!count || !stepRule(ws.project.method, count)) return facts;
   const done = count.done.toLocaleString('en-GB');
   const said = [`${done} of ${count.of.toLocaleString('en-GB')} `, `${done} answer`];
-  const parts = codedWords(count).split(', ');
-  return facts.split(', ').filter((fact) => !said.some((start) => fact.startsWith(start)) && !fact.endsWith(NOT_OPENED) && !parts.includes(fact)).join(', ');
+  const [coded] = codedWords(count).split(', ');
+  return facts.split(', ').filter((fact) => !said.some((start) => fact.startsWith(start)) && fact !== coded).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,

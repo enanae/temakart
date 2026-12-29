@@ -6,6 +6,7 @@ import { codingScreen, madeUp } from './lib/screen.js';
 import { markRelevance, wholeUnit, UNIT_ROLES, REASONS } from '../src/core/meaningUnits.js';
 import { codingProgress } from '../src/core/readForCoding.js';
 import { carryOnFrom, isOptional } from '../src/ui/passedSteps.js';
+import { factsBesideHeader } from '../src/ui/frameRail.js';
 import { stepProgress, isFull } from '../src/ui/stepProgress.js';
 
 const REFLEXIVE = { id: 'ta', kind: 'reflexive' };
@@ -37,6 +38,28 @@ test('Continue goes past a step whose count is full, to the next one that is not
   assert.equal(carryOnFrom(ws, coding), coding, 'coding is not finished');
   openAll(ws, () => 'learning');
   assert.equal(carryOnFrom(ws, coding), stepOf(ws, 'categories'));
+});
+
+test('Continue stays at a coding step that has no total, however much of it is done', async () => {
+  const { ws } = await codingScreen({ method: { id: 'ta', kind: 'reliability' }, answers: madeUp(), step: 'Preliminary coding' });
+  const coding = stepOf(ws, 'preliminaryCoding');
+  const { id } = ws.answers[0];
+  ws.project.openForCoding(id);
+  ws.project.codeAnswer(id, 'learning');
+  ws.project.workedSteps.add('Preliminary coding');
+  assert.equal(carryOnFrom(ws, coding), coding);
+});
+
+test('the first code adds no line to the list of steps, so the steps under it stay where they are', async () => {
+  const { ws } = await codingScreen({ method: { id: 'ta', kind: 'reliability' }, answers: madeUp(), step: 'Preliminary coding' });
+  const step = ws.routeNav.steps[stepOf(ws, 'preliminaryCoding')];
+  const facts = () => factsBesideHeader(ws, step).split(', ').length;
+  const [first, second] = ws.answers;
+  ws.project.openForCoding(first.id);
+  ws.project.openForCoding(second.id);
+  const before = facts();
+  ws.project.codeAnswer(first.id, 'learning');
+  assert.equal(facts(), before);
 });
 
 test('Next stays plain where nobody can count the work', async () => {

@@ -4,7 +4,7 @@
 // heuristic 4, consistency).
 import { leftBehind } from '../core/enough.js';
 import { whatIsLeft } from './whatIsLeft.js';
-import { stepProgress, stepCount, isCoding, isFull, isStarted, isView } from './stepProgress.js';
+import { stepProgress, stepCount, codingStepCount, isCoding, isFull, isStarted, isView } from './stepProgress.js';
 
 export const NOT_STARTED = 'Not started';
 // A step temakart adds is no gap in the method, so it is never said to be left
@@ -58,12 +58,20 @@ export function passedWithNothingDone(ws) {
 export const notStartedWords = (ws, step) => (step.tool === 'deidentify' && whatIsLeft(ws, step)) || NOT_STARTED;
 
 // A coding step whose every answer is opened is at its end for this, also while
-// the one opened last has no code: nothing is said to be left there.
+// the one opened last has no code. A step with no total ("40 answers opened so
+// far"), or a first coding with answers left for a later step, has no end
+// anyone can count: the person says when it is time to go on.
 function atItsEnd(ws, step) {
   try {
     const progress = stepProgress(ws, step);
-    return isFull(progress) || (isCoding(step.tool) && isStarted(progress) && !progress.open && !whatIsLeft(ws, step));
+    if (progress.part) return false;
+    return isFull(progress) || (isCoding(step.tool) && progress.share > 0 && !progress.open && everyAnswerOpened(ws, step));
   } catch { return false; }
+}
+
+function everyAnswerOpened(ws, step) {
+  const { done, of, open } = codingStepCount(ws, step);
+  return !open && done >= of;
 }
 
 // Where the work goes on after a stop at this step: the step itself, or, when

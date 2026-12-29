@@ -15,13 +15,18 @@ import { sampleOf, familiarisationProgress, readingVerb, codingStepCount, stepCo
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
 
-export const NOT_OPENED = 'not opened yet';
+const NOT_OPENED = 'not opened yet';
+const NOT_RELEVANT = 'not relevant';
+const WITHOUT_CODE = 'without a code';
+// What became of the answers that have no code. The narrow list of steps leaves
+// these out: they came with the first code and pushed the steps under them down.
+export const isAboutUncoded = (fact) => [NOT_OPENED, NOT_RELEVANT, WITHOUT_CODE].some((words) => fact.endsWith(words));
 
 // What became of the answers opened: the parts add up to them. From the first
 // code on, those without one are always counted, also when there are none, so
 // the line does not change its length each time an answer is opened and coded.
 export const codedWords = ({ coded = 0, notRelevant = 0, uncoded = 0 }) => [`${num(coded)} coded`,
-  notRelevant && `${num(notRelevant)} not relevant`, coded + notRelevant > 0 && `${num(uncoded)} without a code`].filter(Boolean).join(', ');
+  notRelevant && `${num(notRelevant)} ${NOT_RELEVANT}`, coded + notRelevant > 0 && `${num(uncoded)} ${WITHOUT_CODE}`].filter(Boolean).join(', ');
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.

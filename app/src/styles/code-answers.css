@@ -49,7 +49,8 @@
 .loose .code.opened,.bookRow.opened b{font-weight:400}.loose .looseOpened{margin:0}
 /* What stands over the codes takes one row, not four: at 650 px of height the codes and their answers had 160 px left (whole-app walk, 29 Dec 2026) */
 @media (min-width:1280px){.cmpTop:has(#whatToLookFor){flex-wrap:nowrap;align-items:center}.cmpTop:has(#whatToLookFor) > .nav:first-child{flex:1 1 0;min-width:0}
-  .bookFields{display:flex;gap:8px 24px;align-items:end}.bookFields > *{flex:1 1 0;min-width:0;margin:0 0 8px}}
+  .bookFields{display:flex;gap:8px 24px;align-items:end}.bookFields > *{position:relative;flex:1 1 0;min-width:0;margin:0 0 8px}
+  .bookFields #defineError{position:absolute;bottom:100%;left:0;margin:0 0 4px}} /* beside the label of the research question, so nothing moves when it comes */
 /* Two codes pressed while grouping, compared and merged there (ui/coding/codeAnswers.js) */
 .twoCodes{display:grid;gap:8px;align-content:start}
 @media (min-width:1024px){ /* the comparison takes the themes' width while two are pressed; the codes stay where they are */
