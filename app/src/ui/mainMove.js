@@ -21,7 +21,7 @@ export const MAIN_MOVES = [
   // Next as the app telling them to go backwards. Next keeps the fill.
   // The answers are coded: their codes are read before the next step, once,
   // then code by code (design round of 27 Dec 2026).
-  '#compareCodes:not([data-seen])', '#nextCode',
+  '#compareCodes:not([data-seen])', '#nextCode:not([data-seen])',
   // Design round 42: a step whose own count is full (all of its answers,
   // or its first sample's): the next step is the move.
   // Every answer chosen for a category is read: judge it.

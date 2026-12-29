@@ -95,3 +95,6 @@
 .underCode > .seg{justify-self:start}
 .underAnswers ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .underAnswers .studentAnswer{cursor:auto}
+/* How many codes are left to open, under the button that opens them, and always in view over the list (29 Dec 2026) */
+.readBar .comparedSoFar{margin:4px 0 0;width:100%;text-align:right}
+.withAnswers #bookCount{position:sticky;top:0;z-index:1;background:var(--paper)}

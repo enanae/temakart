@@ -461,6 +461,7 @@ export class ProjectCodebook {
     if (!this.activeSample) return;
     this.firstSample = { ...this.firstSample, done: true, doneAt: Date.now() };
     this.comparedCodes = false;
+    this.openedCodes = new Set(); // their new answers are to be read as well
     this.history.add(`Coding the remaining answers, after the first sample of ${this.firstSample.students.length} students`, METHOD);
     // Design round 58 (Mayring D7, emergent Q8): the first sample's answers
     // are coded again with the categories as they are now.

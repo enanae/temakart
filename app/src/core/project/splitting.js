@@ -3,6 +3,7 @@
 // file short; core/project.js mixes them into Project.prototype.
 import { CHANGE, goneThroughKey } from '../changes.js';
 import { rulesFor } from '../kindRules.js';
+import { goneBack, isGoingBack } from '../changedToday.js';
 import { sameName } from '../names.js';
 
 const answerWords = (n) => `${n} ${n === 1 ? 'answer' : 'answers'}`;
@@ -19,10 +20,13 @@ export class ProjectSplitting {
   }
 
   moveToCode(source, answerIds, name, isNew) {
+    const now = Date.now();
+    const goingBack = this.goneBackAmong(answerIds, now);
     const moved = this.codes.move(source, name, answerIds);
     const to = this.findCode(name);
-    const now = Date.now();
     for (const id of moved) { this.codingTimes.forget(id, source); this.codingTimes.mark(id, to, now); this.suggested.forget(id, source); }
+    for (const id of moved) this.codingChanges.mark(id, source, now);
+    this.noteChanged(moved, to, goingBack, now);
     this.codeCards.forgetExample(source, moved);
     this.splitBroughtIn(source, moved);
     this.history.add(this.words`Split “${source}”: moved ${answerWords(moved.length)} to ${isNew ? this.words('the new code') : this.words('the code')} “${to}”`);
@@ -38,11 +42,23 @@ export class ProjectSplitting {
 
   // On the same part of the answer as the code it is split from.
   placeBeside(source, answerIds, name) {
+    const now = Date.now();
+    const goingBack = this.goneBackAmong(answerIds, now);
     const added = this.codes.addBeside(source, name, answerIds);
     const to = this.findCode(name);
-    const now = Date.now();
     for (const id of added) this.codingTimes.mark(id, to, now);
+    this.noteChanged(added, to, goingBack, now);
     return added;
+  }
+
+  goneBackAmong(answerIds, at) { return new Set(answerIds.filter((id) => isGoingBack(this, id, at))); }
+
+  // These answers got a code by a split: changed like any other.
+  noteChanged(answerIds, code, goingBack, at) {
+    for (const id of answerIds) {
+      this.codingChanges.mark(id, code, at);
+      if (goingBack.has(id)) this.goneBackTo[id] = goneBack(this.goneBackTo[id], at);
+    }
   }
 
   isSplitInto(source, code) { return this.splits.of(source)?.into.some((n) => sameName(n, code)) ?? false; }

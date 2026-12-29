@@ -178,6 +178,7 @@ export class CodingWorkspace {
     this.workStep = this.project.workStep ?? this.routeNav.current; // the step of the last real work, kept with the project (re-entry walk; design round 29)
     this.chosen = partTypedFor(this);
     this.mount();
+    this.noteAllOpened();
     this.startUndo(); // design round 69
     // Round 76: the palette finds a code by name and opens its entry, as a press on its row in Your codes does.
     registerSource('codes', () => this.project.codeNames().map((name) => ({ name, key: '', run: () => this.openCard(name) })));
@@ -303,6 +304,7 @@ export class CodingWorkspace {
     if (tab !== 'code' && asksAboutTyped(this, () => this.showTab(tab, focusKey))) return;
     const saved = this.closeSheets(tab);
     this.typedRemoved = null; // its Undo is over
+    this.noteAllOpened();
     this.tab = tab;
     if (tab !== 'codebook') this.openedFromGrouping = null;
     this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
@@ -527,11 +529,6 @@ export class CodingWorkspace {
   // ---- moving ----
   isRead(i) { return this.project.readAnswers.has(this.answers[i].id); }
 
-  markRead(i) {
-    this.project.openForCoding(this.answers[i].id);
-    this.variety?.markRead(i);
-  }
-
   // way: how the answer was reached (core/readingWays.js), for the
   // new-codes curve.
   // Opens the whole answer a paragraph belongs to (from the uses of a
@@ -556,6 +553,7 @@ export class CodingWorkspace {
     if (i !== this.current && this.answers[this.current]) this.project.suggested.see(this.answers[this.current].id);
     // Design round 64: moving on from an answer is judging it (the residue).
     if (i !== this.current && this.answers[this.current]) this.project.judgedAnswers.add(this.answers[this.current].id);
+    if (i !== this.current) this.noteAllOpened();
     this.current = i;
     this.typedRemoved = null; // its Undo is over
     this.notRelevantOpen = false;

@@ -106,7 +106,7 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   assert.match(read, /class="codeRows" data-arrows/);
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
   assert.match(book, /function groupedRows/);
-  assert.match(book, /In no category yet/);
+  assert.match(book, /In no \$\{groupWords\(ws\.project\.method\)\.one\} yet/);
   const ws = sourceOf('ui/coding/codingWorkspace.js');
   assert.match(ws, /noteWorkHere\(\{ carriesOn = true \} = \{\}\) \{\n {4}if \(carriesOn\) \{\n {6}this\.workStep = this\.routeNav\.current;/);
   assert.match(ws, /changed\(\{ carriesOn = true, undoable = true \} = \{\}\) \{\n {4}this\.changedInPlace\(\{ carriesOn, undoable \}\);/);

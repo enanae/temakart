@@ -9,6 +9,7 @@ import { cueMotion } from '../../motion.js';
 import { quoteText, wordsIn } from '../../../core/quotes.js';
 import { quotesFor } from '../../../core/report.js';
 import { placeWords, snapToWords } from '../parts.js';
+import { appliedPlaces } from '../appliedInList.js';
 import { forgetTypedFor } from '../readCode/typedCode.js';
 
 export class WorkspaceCoding {
@@ -117,8 +118,9 @@ export class WorkspaceCoding {
   // a suggestion, in one step that the audit trail records.
   removeSuggested(code) {
     const ids = this.project.suggested.answersFrom(code, this.project.codes.answersWith(code));
+    const places = appliedPlaces(this, code, ids);
     for (const id of ids) this.project.uncodeAnswer(id, code);
-    this.project.history.add(`Removed “${code}” from the ${ids.length === 1 ? 'answer' : `${ids.length} answers`} it was applied to from suggestions`);
+    this.project.history.add(`Removed “${code}” from the ${ids.length === 1 ? 'answer' : `${ids.length} answers`} it was applied to ${places}`);
     this.bookPanel = null;
     this.focusNext('underTitle');
     this.changed();

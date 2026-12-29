@@ -6,6 +6,8 @@
 // had done.
 import { writesDefinitions, definitionOf } from '../core/themeTexts.js';
 import { condensable } from '../core/categoryHolds.js';
+import { UNCODED } from '../core/uncoded.js';
+import { CHANGED_TODAY } from '../core/changedToday.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { goingThroughAgain, guidelineRevisionDue } from '../core/revision.js';
 import { codebookCounts, medianInterviewWords } from '../core/overview.js';
@@ -79,6 +81,9 @@ const CODING = new Set(['readCode', 'preliminaryCoding']);
 // is left never follow the Read list: 20 of 20 answers of a sample are not the
 // end of the step (plan 9, part 2).
 export const readsPart = ({ codingPattern }) => codingPattern !== null && codingPattern !== FINAL_TEST;
+// Answers chosen to be looked at again (a theoretical sample, a pattern, what a
+// change reopened): the step's own count is not what the person is finishing.
+export const readsToLookAgain = (project) => readsPart(project) && ![UNCODED, CHANGED_TODAY].includes(project.codingPattern);
 export const isCoding = (tool) => CODING.has(tool);
 
 // A codebook with codes in it is begun, also before the first definition:

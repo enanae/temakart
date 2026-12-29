@@ -30,8 +30,14 @@ function codingLeft(ws, step) {
 
 // Grounded theory leaves codes out of its categories on purpose.
 function groupingLeft(ws) {
+  return ws.project.method?.id === 'gt' ? '' : codesInNoGroup(ws);
+}
+
+// While coding, the list of steps says it in grounded theory too: it is why
+// the tick went when a code was made, and not a task.
+export function codesInNoGroup(ws) {
   const { categories, loose } = codebookCounts(ws.project);
-  if (!categories || ws.project.method?.id === 'gt') return '';
+  if (!categories) return '';
   return orNone(loose, (n) => `${plural(n, ...ws.project.codeNoun)} in no ${groupWords(ws.project.method).one}`);
 }
 

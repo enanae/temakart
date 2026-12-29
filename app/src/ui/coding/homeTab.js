@@ -18,6 +18,7 @@ import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../cor
 import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
+import { codedCounts } from '../lastSessionWords.js';
 import { whatIsLeft } from '../whatIsLeft.js';
 import { notAppliedHtml, wireNotApplied } from '../notApplied.js';
 import { stepsToGoOnWith } from '../suggestedStep.js';
@@ -152,7 +153,7 @@ const named = (codes) => codes.slice(0, CODES_NAMED).map((c) => `“${c}”`).jo
 // audit trail instead.
 function doneWords(session, nameOf, nouns) {
   const { answersCoded, codesMade, lastCodes, lastSteps } = session;
-  const coded = answersCoded ? `Coded ${plural(answersCoded, 'answer')}, the last ones with ${named(lastCodes.map(nameOf))}.` : '';
+  const coded = answersCoded ? `${upper(codedCounts(session, nouns))}, ${answersCoded === 1 ? '' : 'the last ones '}with ${named(lastCodes.map(nameOf))}.` : '';
   const made = codesMade.length ? `Made ${plural(codesMade.length, ...nouns.map((noun) => `new ${noun}`))}: ${named(codesMade)}.` : '';
   return [coded, made].filter(Boolean).join(' ') || `${lastSteps.slice(0, 2).join('. ')}.`;
 }

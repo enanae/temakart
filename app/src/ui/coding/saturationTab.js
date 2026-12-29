@@ -170,11 +170,11 @@ function judgeCells(ws, row, answers) {
 // for a place to): it is seen from what they wrote.
 function readForIt(ws, row) {
   const { codingSample: sample, readAnswers } = ws.project;
-  if (sample?.categoryId !== row.id || sample.again) return '';
-  const read = sample.ids.filter((id) => readAnswers.has(id)).length;
+  if (sample?.categoryId !== row.id) return '';
+  const read = sample.again ? sample.reopened.length : sample.ids.filter((id) => readAnswers.has(id)).length;
   if (!read) return '';
   const added = row.changes.filter(({ at, kind }) => kind !== CHANGE.CARD && at > sample.at).length;
-  return `<span class="small satRead">Read ${read} of ${sample.ids.length} answers chosen for it: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
+  return `<span class="small satRead">${sample.again ? `Opened ${read} of its ${sample.ids.length} answers again` : `Read ${read} of ${sample.ids.length} answers chosen for it`}: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
 }
 
 // Design round 44: where categories have properties, a column says when

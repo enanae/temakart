@@ -231,7 +231,7 @@ export class ProjectReview {
   // category, with a memo on what it still lacks when the person wrote one.
   sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE, again = false }) {
     if (memo.trim()) this.judgeNotSaturated(category, memo);
-    this.codingSample = { categoryId: category.id, name: category.name, group, toward, again, ids: [...ids], at: Date.now() };
+    this.codingSample = { categoryId: category.id, name: category.name, group, toward, again, ids: [...ids], reopened: [], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
     const where = sampleWhere(group);

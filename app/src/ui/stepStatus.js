@@ -49,6 +49,8 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
       if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} opened for coding in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
       if (scope.uncondensed) return `${plural(scope.ids.length, 'answer')} with meaning units not condensed`;
       if (scope.uncoded) return `${plural(scope.ids.length, 'answer')} opened without a code`;
+      if (scope.changed) return `${plural(scope.ids.length, 'answer')} with codes changed today`;
+      if (scope.sample?.again) return `${num(scope.sample.reopened.length)} of ${num(scope.ids.length)} opened again in theoretical sampling for “${scope.sample.name}”`;
       if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} opened for coding in theoretical sampling for “${scope.sample.name}”`;
       return `${num(read)} opened for coding in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
     }
