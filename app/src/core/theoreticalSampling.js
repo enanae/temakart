@@ -46,13 +46,14 @@ export function sampleIds({ vectors, answers, coded, read, group = null, size = 
   return ranked.slice(0, wide).slice(-size).reverse().map(({ index }) => answers[index].id);
 }
 
-// A sample kept in the project: { categoryId, name, group, toward, again, ids, at }, or
+// A sample kept in the project: { categoryId, name, group, toward, again, ids, reopened, at }
+// (reopened: of a sample opened again, the answers opened so far), or
 // null when the JSON is not one.
 export function sampleOf(json) {
   if (!json || typeof json.categoryId !== 'string' || !Array.isArray(json.ids)) return null;
   const group = json.group && typeof json.group.by === 'string' ? { by: json.group.by, value: String(json.group.value ?? '') } : null;
   const toward = json.toward === TOWARD.EDGE ? TOWARD.EDGE : TOWARD.CLOSE;
-  return { categoryId: json.categoryId, name: String(json.name ?? ''), group, toward, again: Boolean(json.again), ids: json.ids.filter((x) => typeof x === 'string'), at: json.at ?? null };
+  return { categoryId: json.categoryId, name: String(json.name ?? ''), group, toward, again: Boolean(json.again), ids: json.ids.filter((x) => typeof x === 'string'), reopened: Array.isArray(json.reopened) ? json.reopened : [], at: json.at ?? null };
 }
 
 // Where a sample was drawn from, in words.

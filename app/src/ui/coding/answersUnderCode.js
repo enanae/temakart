@@ -21,6 +21,8 @@ import { answerLine } from './codebookTab.js';
 import { embedSentences, haveSentences, orderBySentence, sentencesReady } from './similarSentences.js';
 import { hasSentences } from './readCode/similar.js';
 import { keepRowPlace, wireRows } from './pressSentences.js';
+import { openedWords } from './codeOrder.js';
+import { appliedWhere } from './appliedInList.js';
 import { bringIntoList } from './intoList.js';
 import { answersWithoutHtml, chooseWithout, readsWithout, wireAnswersWithout, withOrWithoutHtml } from './answersWithout.js';
 import { splitHtml, withNewWords, wireSplit } from './splitPass.js';
@@ -46,7 +48,27 @@ export function compareHere(ws) {
   if (ws.keepsCodebook() || ws.sampleBlind || inPart || !codesToCompare(ws).length) return false;
   return isFull(stepProgress(ws, ws.routeNav.step));
 }
-export const compareButton = (ws) => `<button class="btn go" id="compareCodes" data-focus="compareCodes"${ws.project.comparedCodes ? ' data-seen' : ''}>${ws.project.words('Compare answers by code')}</button>`;
+
+// Until every code has been opened, this stays the main move: after a look at
+// two or three codes the filled button sent people on to the next step (29 Dec
+// 2026). It never blocks. How many are left stands under it, in the words of
+// the list it opens: as the button's own name ("Open the 9 other codes") six
+// of six simulated readers asked "other than what?".
+const allOpened = (ws) => ws.project.codeNames().every((code) => ws.project.isCodeOpened(code));
+export const compareButton = (ws) => `<button class="btn go" id="compareCodes" data-focus="compareCodes"${ws.project.comparedCodes && allOpened(ws) ? ' data-seen' : ''}>${ws.project.words('Compare answers by code')}</button>`;
+export const comparedSoFar = (ws) => (compareHere(ws) && ws.project.comparedCodes && !allOpened(ws) ? `<p class="small comparedSoFar" id="comparedSoFar">${esc(openedWords(ws, ws.project.codeNames()))}</p>` : '');
+
+// The first code not opened, in the order the list has: by category, then most
+// used. In another order "Next code" ran past the ones higher up.
+export function firstToCompare(ws, counts) {
+  const { categories } = ws.project;
+  const placeOf = ({ code }) => {
+    const at = categories.top.findIndex((category) => categories.allCodes(category).some((name) => sameName(name, code)));
+    return at < 0 ? categories.top.length : at;
+  };
+  const inList = [...counts].sort((a, b) => placeOf(a) - placeOf(b));
+  return inList.find(({ code }) => !ws.project.isCodeOpened(code)) ?? inList[0];
+}
 
 // What the first press of the next step says while nobody has read the
 // answers by code: that every answer is coded was read as "done" (second
@@ -91,7 +113,7 @@ export function afterMove(ticks, moved, to) {
   return { ...ticks, ids: new Set(), pressed: new Map(), moving: false, wanted: false, movedTo, order };
 }
 
-// Answers coded from a suggestion and never opened come first: the person
+// Answers coded in a list and never opened come first: the person
 // has not judged them in full yet. Unless the person asked for the answers
 // similar to those ticked.
 function inReadingOrder(ws, code, order) {
@@ -113,7 +135,7 @@ function rowHtml(ws, code, id, k, ticks) {
   if (firstWords) notes.push(`you first wrote “${firstWords}”`);
   if (others.length) notes.push(`also coded “${others.join('”, “')}”`);
   if (example === id) notes.push(exampleName(ws.project.method));
-  if (ws.project.suggested.unseen(id, code)) notes.push('applied from a suggestion, not opened since');
+  if (ws.project.suggested.unseen(id, code)) notes.push(`applied ${appliedWhere(ws, id, code)}, not opened since`);
   return `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="under-${k}"${ticked ? ' checked' : ''}><span><span class="t" data-own>${line.html}</span> <small>${quoteSourceHtml(line.who, `data-open-under="${esc(id)}" data-focus="openUnder-${k}"`)}${notes.length ? `<span class="underNotes">${notes.map(esc).join(' · ')}</span>` : ''}</small></span></label>`;
 }
 
@@ -218,9 +240,15 @@ export function answersUnderHtml(ws, code) {
 // as "all checked" (first comparison, 27 Dec 2026). How far the person is
 // stands over the list, as codes opened: the place in the list ("2 of 96")
 // felt like a queue (walk of 28 Dec 2026).
-function nextRow(body) {
+// Coming back to the list half way, people were led over codes they had seen
+// while others stayed unopened, and the end of the list was read as "all
+// opened" (three of three, 29 Dec 2026): codes not opened come first, from the
+// open one on and then from the top.
+function nextRow(body, ws) {
   const rows = $$('[data-book]', body);
-  return rows[rows.findIndex((row) => row.classList.contains('on')) + 1] ?? null;
+  const at = rows.findIndex((row) => row.classList.contains('on'));
+  const inTurn = [...rows.slice(at + 1), ...rows.slice(0, Math.max(at, 0))];
+  return inTurn.find((row) => !ws.project.isCodeOpened(row.dataset.book)) ?? rows[at + 1] ?? null;
 }
 
 // The open code's row stays in view in the list.
@@ -229,7 +257,8 @@ const showRow = (body) => bringIntoList(() => $('.bookRow.on', body));
 function wireNextCode(body, ws) {
   const button = $('#nextCode', body);
   if (!button) return;
-  const next = nextRow(body);
+  const next = nextRow(body, ws);
+  if (allOpened(ws)) button.dataset.seen = '';
   button.disabled = !next;
   button.onclick = () => ws.chooseBookCode(next.dataset.book, 'nextCode');
   // J is Next on every step (backlog 13.14). A held key opens one code.

@@ -18,7 +18,7 @@ import { sheetsForPartner } from '../../shownText.js';
 import { cueMotion } from '../../motion.js';
 import { sameName } from '../../../core/names.js';
 import { codeCounts } from '../codeCount.js';
-import { afterMove, codesToCompare } from '../answersUnderCode.js';
+import { afterMove, firstToCompare } from '../answersUnderCode.js';
 
 const CLOSE_PAGE = 10; // answers close to a code shown at a time
 
@@ -277,7 +277,7 @@ export class WorkspaceCodebook {
   // its answers are coded (answersUnderCode.js).
   compareByCode() {
     this.codeOrder = null; // most used first, as of now
-    this.bookCode = codeCounts(this, codesToCompare(this))[0].code;
+    this.bookCode = firstToCompare(this, codeCounts(this)).code;
     this.bookPanel = null;
     this.showTab('codebook', 'underTitle');
   }

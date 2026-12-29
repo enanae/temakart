@@ -151,10 +151,15 @@ export function recodeSample(project, at = Date.now()) {
   project.history.add(`Recode the sample yourself: kept the first coding of the ${sample.ids.length} sample answers and removed their codes, to code them again (intracoder agreement)`);
 }
 
+// Setting codes aside is no change of mind about them, so an answer cleared
+// here has not been gone back to (core/changedToday.js).
 function clearAnswer(project, id) {
+  const before = project.goneBackTo[id];
   for (const seg of [...project.codes.segmentsOf(id)]) for (const code of [...seg.codes]) project.uncodeSegment(seg.id, code);
   for (const code of [...project.codes.wholeCodesOf(id)]) project.uncodeWhole(id, code);
   project.readAnswers.delete(id);
+  if (before) project.goneBackTo[id] = before;
+  else delete project.goneBackTo[id];
 }
 
 function putBack(project, id, kept) {

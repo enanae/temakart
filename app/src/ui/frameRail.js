@@ -19,14 +19,15 @@ import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
-import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, OPTIONAL, LEFT_OUT } from './passedSteps.js';
+import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, stepState, OPTIONAL, LEFT_OUT } from './passedSteps.js';
 import { markLeftOut } from './leaveOutStep.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER, readsToLookAgain } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
-import { whatIsLeft } from './whatIsLeft.js';
+import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
+import { changedTodayWords } from './changedTodayWords.js';
 import { markTimeToday, fitTimeToday } from './timeToday.js';
 
 export { WIDE }; // where other screens read it
@@ -168,7 +169,7 @@ function markNext(container, ws) {
   const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
-  if (matchMedia(WIDE).matches && isFull(progress) && !readsSample(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
+  if (matchMedia(WIDE).matches && isFull(progress) && !readsToLookAgain(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
   let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
   const round = roundDoor(ws);
@@ -336,7 +337,8 @@ function markStepRule(container, ws, step, input = -1) {
     }
   } catch { /* counts not ready yet */ }
   const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) || endRule(step.tool, ws.project.method) : '';
-  let rule = stepRule(ws.project.method, count) || firstFew;
+  const today = matchMedia(WIDE).matches && isCoding(step.tool) ? changedTodayWords(ws) : '';
+  let rule = stepRule(ws.project.method, count) || firstFew || today;
   const written = step.tool === 'report' && matchMedia(WIDE).matches ? analysisCount(ws.project) : null;
   if (!(rule || written) || !head) { line?.remove(); return; }
   // On a later step the line gives the earlier step's count only: its rule
@@ -352,7 +354,7 @@ function markStepRule(container, ws, step, input = -1) {
     $('.stepMoves', head).append(line);
   }
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
-  if (firstFew) { line.textContent = firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
+  if (!count) { line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
@@ -368,8 +370,8 @@ function markStepRule(container, ws, step, input = -1) {
   if (full && ofSample && ruleAfterSample(rule) !== rule) rule = ws.keepsCodebook() ? ruleAfterSample(rule) : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
-    + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc(unit + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
-    + `${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc((today ? unit.replace(' for coding', '') : unit) + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
+    + `${today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   line.classList.toggle('full', full);
 }
 
@@ -513,6 +515,14 @@ const NOT_STARTED_MEANS = 'No work here yet, and you have gone on to a later ste
 const NOT_STARTED_HTML = (words) => `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${words}</span>`;
 const LEFT_HTML = (words) => `<span class="leftWords"><span class="srOnly">, </span>${esc(words)}</span>`;
 
+// A later step with work in it says what is left too: while coding, one new
+// code took the tick off the grouping step, and nothing said why (backlog
+// 35.6). It gets no heavier ring: nobody has gone past it.
+function begunLater(ws) {
+  const { steps, current } = ws.routeNav;
+  return steps.map((step, i) => i).filter((i) => i > current && stepState(ws, steps[i])?.started);
+}
+
 function markLeft(container, ws) {
   const { steps, current } = ws.routeNav;
   const wide = matchMedia(WIDE).matches;
@@ -521,8 +531,9 @@ function markLeft(container, ws) {
   // first answer opened while coding counts as read in Familiarisation too.
   const was = leftOn.get(container);
   const now = was && was.current === current && was.steps === steps ? was
-    : { current, steps, left: new Set(wide ? passedSteps(ws) : []), untouched: new Set(wide ? passedWithNothingDone(ws) : []), gaveWay: new Set(), tight: false };
-  const { left, untouched } = now;
+    : { current, steps, left: new Set(wide ? passedSteps(ws) : []), untouched: new Set(wide ? passedWithNothingDone(ws) : []), begun: new Set(wide ? begunLater(ws) : []), gaveWay: new Set(), tight: false };
+  const { left, untouched, begun } = now;
+  const leftLater = (step) => whatIsLeft(ws, step) || (step.tool === 'categories' ? codesInNoGroup(ws) : '');
   leftOn.set(container, now);
   for (const button of $$('.routeStep', container)) {
     const i = Number(button.dataset.step);
@@ -533,7 +544,7 @@ function markLeft(container, ws) {
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
     const untold = untouched.has(i) && i !== current; // the open step is being worked on, and its own line says how far it is
-    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
+    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : begun.has(i) && !sameWork(ws, steps[current], steps[i]) ? leftLater(steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well

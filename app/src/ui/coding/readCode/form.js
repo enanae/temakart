@@ -12,6 +12,7 @@ import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appl
 import { key } from './partsWiring.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { promptName } from './scope.js';
+import { appliedWhere } from '../appliedInList.js';
 import { bookButtonHtml } from './yourCodes.js';
 import { definitionHtml, guidelineHereHtml, holdsRule } from './guidelineHere.js';
 import { codeCounts, codeCountWords, countWords } from '../codeCount.js';
@@ -23,8 +24,10 @@ import { codeCounts, codeCountWords, countWords } from '../codeCount.js';
 export const chip = (ws, code) => {
   const tint = codeTint(ws.project.categories, code);
   const open = ws.peekCode === code;
-  const suggested = ws.project.suggested.unseen(ws.answer(ws.current).id, code);
-  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}"${tint} data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${codeTintWords(ws.project.categories, code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
+  const { id } = ws.answer(ws.current);
+  const suggested = ws.project.suggested.unseen(id, code);
+  const where = appliedWhere(ws, id, code);
+  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}"${tint} data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${codeTintWords(ws.project.categories, code)}${suggested ? `<span class="srOnly">, applied ${where}</span>` : ''}</button>`;
 };
 
 // Design round 7, option C (round 6, T1 and T12): codes on the whole

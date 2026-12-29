@@ -26,6 +26,7 @@ import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 import { twoCodesHtml } from './codeAnswers.js';
 import { wireMergeInto } from './mergeInto.js';
 import { sortHtml, wireSort, inChosenOrder, openedClass, openedForReaders, openedWords } from './codeOrder.js';
+import { appliedCounts } from './appliedInList.js';
 import { canReadWithout } from './answersWithout.js';
 import { answersUnderHtml, inKeptOrder, wireAnswersUnder, whatToLookFor, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
@@ -169,7 +170,7 @@ function groupedRows(ws, counts, shown, row) {
     return fold(category.name, list, category.colour);
   });
   const loose = counts.filter((c) => !placed.has(c.code));
-  return groups.join('') + fold('In no category yet', loose);
+  return groups.join('') + fold(`In no ${groupWords(ws.project.method).one} yet`, loose);
 }
 
 // Design round 48: the codebook as a coding form, a fold per variable
@@ -207,15 +208,14 @@ function exampleBox(ws, code) {
   return `<div class="example"><span class="t">${example.html}</span> <small>${example.who}</small></div>${useTicked}`;
 }
 
-// Design round 30: how many answers got the code from a computer
-// suggestion, with a way to take them all back. The answers under the code
+// Design round 30: how many answers got the code without being opened, with a way to take them all back. The answers under the code
 // say which ones nobody has opened since.
 function suggestedLine(ws, code) {
   const all = ws.project.codes.answersWith(code);
-  const from = ws.project.suggested.answersFrom(code, all).length;
-  if (!from) return '';
-  return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}: ${all.length - from} coded by you, ${from} applied from suggestions</p>
-    <div class="nav"><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>`;
+  const from = ws.project.suggested.answersFrom(code, all);
+  if (!from.length) return '';
+  return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}, of which ${appliedCounts(ws, code, from)}</p>
+    <div class="nav"><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from.length}</button></div></div>`;
 }
 
 // A2: when the definition or rule last changed, and which answers were

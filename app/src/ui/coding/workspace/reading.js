@@ -15,6 +15,8 @@ import { RELIABILITY } from '../../../core/coders.js';
 import { FINAL_TEST } from '../../../core/finalTest.js';
 import { UNCONDENSED, uncondensedIds } from '../../../core/meaningUnits.js';
 import { UNCODED, uncodedIds } from '../../../core/uncoded.js';
+import { codingProgress } from '../../../core/readForCoding.js';
+import { CHANGED_TODAY, changedToday } from '../../../core/changedToday.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
 export class WorkspaceReading {
@@ -118,6 +120,10 @@ export class WorkspaceReading {
       const known = this.uncoded();
       return known.length ? { pattern: null, uncoded: true, shrinks: true, ids: known, set: new Set(known) } : null;
     }
+    if (scope === CHANGED_TODAY) {
+      const changed = this.changedToday()?.ids;
+      return changed ? { pattern: null, changed: true, ids: changed, set: new Set(changed) } : null;
+    }
     const { patterns, groups: run } = this.project.computerTools;
     const runIds = run ? this.answers.filter((a) => (run.question === null || a.question === run.question) && !run.left?.includes(a.id)).map((a) => a.id) : [];
     const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
@@ -130,6 +136,29 @@ export class WorkspaceReading {
   uncondensed() {
     const { codes, judgements } = this.project;
     return uncondensedIds({ answers: this.answers, codes, judgements });
+  }
+
+  // The answers whose codes were changed today by going back to them, or null.
+  // The reliability sample is coded without a look at earlier work, and in a
+  // first sample every answer is being coded.
+  changedToday() {
+    if (this.sampleBlind || this.project.activeSample) return null;
+    const changed = changedToday(this.project);
+    const ids = changed?.ids.filter((id) => this.indexById.has(id)) ?? [];
+    return ids.length ? { ...changed, ids: ids.sort((a, b) => this.indexById.get(a) - this.indexById.get(b)) } : null;
+  }
+
+  markRead(i) {
+    this.project.openForCoding(this.answers[i].id);
+    this.variety?.markRead(i);
+  }
+
+  // Kept when the person moves on from an answer or to another tab, so the
+  // last answer's own first codes are not taken for going back.
+  noteAllOpened() {
+    if (this.project.allOpenedAt !== null) return;
+    const { decided, of } = codingProgress(this.project, this.answers);
+    if (of && decided >= of) this.project.allOpenedAt = Date.now();
   }
 
   // The answers opened and left without a code, in the file's order.

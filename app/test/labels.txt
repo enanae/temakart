@@ -374,7 +374,7 @@ Import these codes	guide (Import)
 Imported a codebook with … from …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Imported … on … from the REFI-QDA project	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 In clusters of similar answers	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
-In no category yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+In no … yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 In no … yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Include the embeddings	guide (embeddings)
 Indexing	guide (kept list; Gale et al. 2013)
@@ -2038,3 +2038,6 @@ Look for these while you read	guide (Details the rules do not look for in De-ide
 Leave the columns out for these students	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
 Show the columns for these students too	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
 All groups of fewer than five students	field: statistical disclosure control (small groups counted together); plain words
+Today: …	plain: the codes added today by going back to coded answers, beside the step's count (29 Dec 2026)
+Opened … of its … answers again	plain: how many answers of a category's sample have been opened once more; "opened" as elsewhere for answers on the screen (29 Dec 2026)
+Read … of … answers chosen for it	field: theoretical sampling (Charmaz 2014); how many of the answers chosen for the category are opened

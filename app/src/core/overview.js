@@ -40,7 +40,7 @@ function codesStillMade(inSession, noun) {
 }
 
 // The last working session, from the audit trail and the coding times:
-// { start, end, minutes, answersCoded, codesMade: [names], lastCodes: [names as
+// { start, end, minutes, answersCoded, answersAgain, codesMade: [names], lastCodes: [names as
 // the coding times keep them, newest first], lastSteps: [text] },
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
@@ -53,19 +53,21 @@ export function lastSession(trail, codingTimes = {}, { gap = SESSION_GAP, noun =
   // two-hour session spent coding with codes already made read as "about 7
   // minutes" beside "coded 206 answers". The session's span is taken from
   // the audit trail and the coding times together.
-  const codedAt = Object.values(codingTimes).map((byCode) => Math.max(...Object.values(byCode))).filter(Number.isFinite);
   const times = [...entries.map((e) => e.at), ...Object.values(codingTimes).flatMap((byCode) => Object.values(byCode))].filter(Number.isFinite).sort((a, b) => a - b);
   let first = times.length - 1;
   while (first > 0 && times[first] - times[first - 1] < gap) first -= 1;
   const start = times[first];
   const end = times.at(-1);
   const inSession = [...entries].filter((e) => e.at >= start).sort((a, b) => a.at - b.at);
-  const answersCoded = codedAt.filter((at) => at >= start && at <= end).length;
+  const coded = Object.values(codingTimes).map((byCode) => Object.values(byCode)).filter((at) => Math.max(...at) >= start);
+  const answersCoded = coded.length;
+  // Of these, the ones that had a code already (29 Dec 2026).
+  const answersAgain = coded.filter((at) => Math.min(...at) < start).length;
   const codesMade = codesStillMade(inSession, noun);
   const lastCodes = lastCodesUsed(codingTimes, start);
   // The same change made twice is said once.
   const lastSteps = [...new Set(inSession.reverse().map((e) => e.text))].slice(0, 3);
-  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastCodes, lastSteps };
+  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, answersAgain, codesMade, lastCodes, lastSteps };
 }
 
 // The codes used last, each once. The coding times are kept per answer.

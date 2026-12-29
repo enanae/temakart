@@ -8,6 +8,8 @@ import { sameName } from '../names.js';
 import { isReadForCoding } from '../readForCoding.js';
 import { wordKey } from '../studiedWords.js';
 import { CHANGE, DECISION, openChanges, changeName } from '../changes.js';
+import { goneBack, isGoingBack } from '../changedToday.js';
+import { readsAgain } from '../theoreticalSampling.js';
 import { CORPUS } from '../corpusTools.js';
 import { METHOD } from './shared.js';
 import { condense, relevanceOf, markRelevance, UNIT_ROLES, REASON_NAMES, partUnit } from '../meaningUnits.js';
@@ -40,6 +42,14 @@ export class ProjectCoding {
   openForCoding(answerId) {
     this.noteLaterCoding(answerId);
     this.readAnswers.add(answerId);
+    if (readsAgain(this)) this.noteReopened(answerId);
+  }
+
+  // Every answer of a sample opened again was opened before, so readAnswers
+  // cannot say how far it is.
+  noteReopened(answerId) {
+    const { ids, reopened } = this.codingSample;
+    if (ids.includes(answerId) && !reopened.includes(answerId)) reopened.push(answerId);
   }
 
   // Called before an answer is opened or coded: the later coding step counts
@@ -59,12 +69,14 @@ export class ProjectCoding {
     this.noteLaterCoding(answerId);
     const replaced = otherValues(this, answerId, this.findCode(name) ?? name);
     const isNew = !this.findCode(name);
+    const goingBack = isGoingBack(this, answerId, at);
     const code = this.codes.add(answerId, this.findCode(name) ?? name);
     if (code !== null && isNew && !suggested) this.reopenForNewCode(code, answerId, at);
     if (code !== null && !suggested) this.changes.coded(code, answerId);
     if (code !== null) for (const other of replaced) this.uncodeAnswer(answerId, other);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
     if (code !== null) this.codingChanges.mark(answerId, code, at);
+    if (code !== null && goingBack) this.goneBackTo[answerId] = goneBack(this.goneBackTo[answerId], at);
     if (code !== null && suggested) this.suggested.mark(answerId, code, at);
     return code;
   }
@@ -131,13 +143,25 @@ export class ProjectCoding {
     return ids;
   }
 
+  // A run that is not undone gave the answer this code.
+  computerApplied(answerId, code) {
+    return this.machine.runs.some((run) => !run.undone && !run.spot?.ids.includes(answerId) && sameName(run.codes[answerId] ?? '', code));
+  }
+
   // The words written for the answer before this code was chosen instead.
   keepFirstWords(answerId, code, words, who) {
     this.firstWords.mark(answerId, code, words);
     this.history.add(this.words`Chose the code “${code}” instead of the words “${words}” (${who})`);
   }
 
+  // Called before a code is removed, while the answer still has it.
+  noteRemoving(answerId) {
+    const at = Date.now();
+    if (isGoingBack(this, answerId, at)) this.goneBackTo[answerId] = goneBack(this.goneBackTo[answerId], at);
+  }
+
   uncodeAnswer(answerId, code) {
+    if (this.codes.hasCode(answerId, code)) this.noteRemoving(answerId);
     if (this.codes.hasCode(answerId, code)) this.codingChanges.mark(answerId, code);
     this.codes.remove(answerId, code);
     this.codingTimes.forget(answerId, code);
@@ -147,6 +171,7 @@ export class ProjectCoding {
 
   // Takes a code off the whole answer, leaving it on any part.
   uncodeWhole(answerId, code) {
+    this.noteRemoving(answerId);
     this.codes.removeWhole(answerId, code);
     this.codingChanges.mark(answerId, code);
     if (!this.codes.hasCode(answerId, code)) { this.codingTimes.forget(answerId, code); this.firstWords.forget(answerId, code); this.suggested.forget(answerId, code); }
@@ -160,9 +185,11 @@ export class ProjectCoding {
     this.noteLaterCoding(answerId);
     const hadIt = this.codes.hasCode(answerId, this.findCode(name) ?? name);
     const isNew = !this.findCode(name);
+    const goingBack = isGoingBack(this, answerId, at);
     const result = this.codes.addToSegment(answerId, from, to, this.findCode(name) ?? name);
     if (result.code !== null && !hadIt) this.codingTimes.mark(answerId, result.code, at);
     if (result.code !== null) this.codingChanges.mark(answerId, result.code, at);
+    if (result.code !== null && goingBack) this.goneBackTo[answerId] = goneBack(this.goneBackTo[answerId], at);
     if (result.code !== null && isNew) this.reopenForNewCode(result.code, answerId, at);
     if (result.code !== null) this.changes.coded(result.code, answerId);
     return result;
@@ -170,6 +197,7 @@ export class ProjectCoding {
 
   uncodeSegment(segmentId, code) {
     const segment = this.codes.removeFromSegment(segmentId, code);
+    if (segment) this.noteRemoving(segment.answerId);
     if (segment && !this.codes.hasCode(segment.answerId, code)) { this.codingTimes.forget(segment.answerId, code); this.firstWords.forget(segment.answerId, code); this.suggested.forget(segment.answerId, code); }
     return segment;
   }
@@ -310,6 +338,7 @@ export class ProjectCoding {
     const renamed = this.codes.rename(old, name);
     if (renamed === old) return renamed;
     this.codingTimes.move(old, renamed, ids);
+    this.codingChanges.move(old, renamed, ids);
     this.firstWords.move(old, renamed, ids);
     this.suggested.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
@@ -337,6 +366,7 @@ export class ProjectCoding {
     const hadTarget = new Set(this.codes.answersWith(target).filter((id) => !this.suggested.has(id, target)));
     this.suggested.move(source, target, this.codes.answersWith(source), (id) => hadTarget.has(id));
     this.codingTimes.move(source, target, this.codes.answersWith(source));
+    this.codingChanges.move(source, target, this.codes.answersWith(source));
     this.firstWords.move(source, target, this.codes.answersWith(source));
     const answers = this.codes.merge(source, target);
     const lost = this.codeCards.merge(source, target);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { codingScreen, madeUp } from './lib/screen.js';
 import { UNCODED } from '../src/core/uncoded.js';
 
-const LABEL = 'answers opened without a code';
+const LABEL = 'opened without a code';
 
 // The first answers opened, and those named in coded with a code.
 async function openedTo(last, coded) {
