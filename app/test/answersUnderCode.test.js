@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { codingScreen, press } from './lib/screen.js';
 import { notCompared } from '../src/ui/coding/answersUnderCode.js';
+import { UNCODED } from '../src/core/uncoded.js';
 import { ruleAfterSample, ringSvg, progressWords, stepProgress } from '../src/ui/stepProgress.js';
 
 const TEXTS = ['Det tok tid.', 'Nyttig for jobben.', 'Vi brukte lang tid.', 'Nyttig for samfunnet.', 'Vi lærte av hverandre.', 'Tid igjen.'];
@@ -37,6 +38,15 @@ const lastEntry = (ws) => ws.project.history.entries.at(-1).text;
 test('once every answer is coded, the way to compare them by code stands beside Next answer', async () => {
   const { $ } = await coded();
   assert.equal($('#compareCodes').textContent, 'Compare answers by code');
+  assert.equal($('#mostDifferent'), null);
+});
+
+test('it stands there too while the answers opened without a code are read, where no unread answer is left', async () => {
+  const { ws, $ } = await coded({ codes: ['time', 'useful', 'time', 'useful', 'learning'] });
+  ws.answers.forEach(({ id }) => ws.project.judgedAnswers.add(id));
+  ws.project.codingPattern = UNCODED;
+  ws.render();
+  assert.ok($('#compareCodes'));
   assert.equal($('#mostDifferent'), null);
 });
 

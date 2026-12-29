@@ -5,6 +5,8 @@
 Code this answer	field: Charmaz 2014, “coding”; software: NVivo “Code selection”: the button under a similar answer that opens its code field there (29 Dec 2026)
 Code this answer: …	plain: the same button, read aloud with the student whose answer it is
 Code for …	guide (Code)
+With this code	plain: over the answers under a code: those that have it (29 Dec 2026)
+Without this code	field: Braun and Clarke 2006, phase 4 (coding data missed earlier); plain: beside “With this code”: the answers that do not have it
 Next in the list ⇧↵	plain: “Next answer” in words that name the list, so that it is not taken for the next answer to open; with its key
 New code, in your own words	plain: beside what is typed, over the similar codes; as “A new code, or one you have”
 Similar codes you have	guide (Similar codes; Codes you have)

@@ -254,7 +254,9 @@ export class WorkspaceCoding {
     this.bookCode = this.project.findCode(code) ?? code;
     this.bookPanel = panel;
     this.codeOrder = null;
+    this.readingWithout = false;
     this.showTab('codebook', 'cardCodeField');
+    globalThis.scrollTo?.(0, 0); // the coding screen may have been scrolled down
   }
 
   // Design round 30: "Find answers close to this code" opens the Suggestions

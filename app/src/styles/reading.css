@@ -228,7 +228,7 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .answerInUse{display:grid;gap:8px;justify-items:start;min-width:0;width:100%}
 .answerInUse .codeHere{width:100%;margin:0}
 .codeHere .field{scroll-margin-bottom:280px}
-:is(.nearCard,.mapNearList li,.foundAnswers li):has(.codeHere){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+:is(.nearCard,.mapNearList li,.foundAnswers li,.underAnswers li):has(.codeHere){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .answerInUse:not(:has(.field:focus)) .fromField{visibility:hidden} /* the key works in the field only */
 .foundAnswers .answerInUse{padding:0 10px 10px}
 @media (min-width:901px){#side:has(.codeHere)::after{content:"";height:260px}} /* so that the list of codes has room under the last answer too */
