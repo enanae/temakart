@@ -99,6 +99,17 @@ export function noAutofill(field) {
   field.removeAttribute('list');
 }
 
+// Where the list is cut off: the window's edge, or that of a column that
+// scrolls on its own (29 Dec 2026: under the last similar answer the lower
+// codes were out of reach).
+function bottomEdge(element) {
+  let edge = window.innerHeight;
+  for (let el = element; el && el !== document.body; el = el.parentElement) {
+    if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) edge = Math.min(edge, el.getBoundingClientRect().bottom);
+  }
+  return edge;
+}
+
 // Adds the list to a field. names: the codes, or a function that returns
 // them when the list opens. describe: what decides whether a code fits (its
 // definition and rule), shown under the name; empty for none. similarTo(typed):
@@ -162,7 +173,7 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
     list.style.left = `${field.offsetLeft}px`;
     list.style.width = `${field.offsetWidth}px`;
     const box = field.getBoundingClientRect();
-    const below = window.innerHeight - box.bottom;
+    const below = bottomEdge(holder) - box.bottom;
     const up = below < 180 && box.top > below; // near the bottom of the screen, as on a phone
     // Ends inside the window, so that no code is cut off below it.
     const room = (up ? box.top : below) - EDGE;
