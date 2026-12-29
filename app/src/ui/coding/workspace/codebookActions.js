@@ -314,6 +314,21 @@ export class WorkspaceCodebook {
     this.render();
   }
 
+  // No decision about the two: back to the code that was open.
+  cancelMerge() {
+    this.mergeChoice = null;
+    this.bookPanel = null;
+    this.focusNext('panel-merge');
+    this.render();
+  }
+
+  keepBothFromEntry(code, other) {
+    this.project.keepBothCodes(code, other);
+    this.cancelMerge();
+    this.changed();
+    this.say(this.project.words`Kept both “${code}” and “${other}”.`);
+  }
+
   indexesWith(code) {
     return this.answersWithCode(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
   }

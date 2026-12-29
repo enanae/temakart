@@ -7,7 +7,7 @@ import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { stepCount, unitOf } from './stepProgress.js';
-import { stepState } from './passedSteps.js';
+import { nothingDone } from './passedSteps.js';
 import { groupWords } from '../core/methods.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 import { definesCodes } from './coding/codeDefinitions.js';
@@ -23,7 +23,7 @@ const stepsBefore = (ws) => (ws.routeNav?.steps ?? []).filter((step) => step.hom
 // only show something are left out (design round 33): looking at them
 // leaves nothing to report.
 export function stepsNotStarted(ws) {
-  return stepsBefore(ws).filter((step) => stepState(ws, step)?.started === false).map((step) => step.label);
+  return stepsBefore(ws).filter((step) => nothingDone(ws, step)).map((step) => step.label);
 }
 
 // "2 of 10 categories saturated": the steps (at 0 they are "not started"), whose source names an end that
@@ -33,7 +33,7 @@ function openCounts(ws) {
   return stepsBefore(ws).filter((step) => !SAID_BY_THE_REPORT.has(step.tool)).map((step) => {
     try {
       const count = stepCount(ws, step);
-      return count?.verb && count.done && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
+      return count?.verb && !nothingDone(ws, step) && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
     } catch { return ''; }
   }).filter(Boolean);
 }

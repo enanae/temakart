@@ -17,7 +17,7 @@ import { plural } from '../plural.js';
 import { partsDecorator } from './parts.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { shownHtml } from '../shownText.js';
-import { answersLeftBehind } from '../../core/readForCoding.js';
+import { residueItems, strategyOf } from './residue.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { residueOf, STRATEGY, REASON_NAMES, UNIT_ROLES, reasonsFor } from '../../core/meaningUnits.js';
 
@@ -32,14 +32,6 @@ export function shortcutCodes(codes) {
   if (names.length <= SHORTCUTS) return names;
   const uses = new Map(names.map((n) => [n, codes.answersWith(n).length]));
   return [...names].sort((a, b) => uses.get(b) - uses.get(a)).slice(0, SHORTCUTS);
-}
-
-const strategyOf = (project) => rulesFor(project).strategy ?? STRATEGY.AT_ONCE;
-
-// The residue, in reading order.
-export function residueItems(ws) {
-  const answers = ws.order.map((i) => ws.answers[i]).map((a) => ({ id: String(a.id), text: a.text }));
-  return residueOf({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: answersLeftBehind(ws.project), strategy: strategyOf(ws.project) });
 }
 
 // Kept for the methods draft and older callers: answers read with no code.

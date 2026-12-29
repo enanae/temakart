@@ -8,7 +8,7 @@ import { mergeIntoHtml, wireMergeInto } from './mergeInto.js';
 // Design round "Coming back tidy" (9 Dec, walk chose A): look-alike codes
 // in pairs above the list, each with Merge, into the code more students
 // have (it keeps its definition; Undo in the top bar takes it back). Any two
-// codes can still be merged from a code's entry ("Merge with another code").
+// codes can still be merged from a code's entry ("Compare or merge").
 // First hour measured a fourth time (9 Dec): about 30 pairs made a long
 // column of Merge buttons that all three readers said pulled them away
 // from coding. The closest few show; the rest behind "Show N more".

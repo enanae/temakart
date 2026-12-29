@@ -232,7 +232,8 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .bookList{display:grid;gap:6px;align-content:start}
 .bookList p{margin:6px 0 0}
 .bookGroup{display:grid;gap:6px}
-.bookGroup>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.bookGroup>summary{min-height:44px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:0 8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.bookGroup>summary>.small{white-space:nowrap}
 .bookGroup[open]>summary{margin-bottom:4px}
 .bookRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 12px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font:inherit;color:var(--ink)}
 .bookRow.on{border-color:var(--ink);background:var(--shown)}

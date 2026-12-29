@@ -7,14 +7,21 @@ import { groupWords } from '../core/methods.js';
 import { definesEachCode } from '../core/kindRules.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun, keepsImportedApart } from '../core/patterns.js';
+import { PART } from '../core/codingPasses.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { codesEveryAnswer } from '../core/readForCoding.js';
-import { sampleOf, familiarisationProgress, readingVerb, codingStepCount, codingVerb, guidelineToRevise, TO_REVISE } from './stepProgress.js';
+import { sampleOf, familiarisationProgress, readingVerb, codingStepCount, stepCount, codingVerb, guidelineToRevise, TO_REVISE } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
 
-export const codedWords = (coded) => `${num(coded)} coded`;
+export const NOT_OPENED = 'not opened yet';
+
+// What became of the answers opened: the parts add up to them. From the first
+// code on, those without one are always counted, also when there are none, so
+// the line does not change its length each time an answer is opened and coded.
+export const codedWords = ({ coded = 0, notRelevant = 0, uncoded = 0 }) => [`${num(coded)} coded`,
+  notRelevant && `${num(notRelevant)} not relevant`, coded + notRelevant > 0 && `${num(uncoded)} without a code`].filter(Boolean).join(', ');
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
@@ -45,10 +52,12 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     // gives the number of codes here, also when it is 0, so the line
     // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
-    const { done, coded, of, part, open, inPatterns } = codingStepCount(ws, step);
-    const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(coded)}`;
-    const answers = open ? plural(done, 'answer') : `${num(done)} of ${num(of)} answers`;
-    return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}`;
+    const count = codingStepCount(ws, step);
+    const { done, of, part, open, inPatterns } = count;
+    const later = part === PART.FIRST ? stepCount(ws, step)?.later?.left : 0;
+    const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(count)}`;
+    const answers = open || later ? plural(done, 'answer') : `${num(done)} of ${num(of)} answers`;
+    return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}${later ? `, ${num(later)} ${NOT_OPENED}` : ''}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.

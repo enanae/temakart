@@ -149,17 +149,31 @@ test('a code opened while grouping has a way back to the same code', async () =>
   assert.equal($('#codeAnswersTitle').textContent, 'useful');
 });
 
-test('the code chosen to merge with stays chosen, and either name can stay', async () => {
+test('from a code’s own page the two codes stand side by side, and either name can stay', async () => {
   const screen = await coded();
   const { ws, $ } = screen;
   press($('#compareCodes'));
   press($('[data-panel="merge"]'));
   ws.chooseMerge('time', 'useful');
-  tick(screen, 'Det tok tid');
-  press($('[data-under="remove"]'));
-  assert.match($('#mergeAnswers').textContent, /Nyttig for jobben/);
-  press($('#mergeAnswers [data-merge-into="useful"]'));
-  assert.equal(ws.project.codes.answersWith('useful').length, 4);
+  assert.match($('.twoCodes').textContent, /Nyttig for jobben/);
+  assert.match($('.twoCodes').textContent, /Det tok tid/);
+  assert.equal($('#cardCodeField'), null, 'the comparison takes the place of the entry');
+  press($('.twoCodes [data-merge-into="useful"]'));
+  assert.equal(ws.project.codes.answersWith('useful').length, 5);
+});
+
+test('Keep both and Cancel lead back to the code that was open', async () => {
+  const { ws, $ } = await coded();
+  press($('#compareCodes'));
+  const open = ws.shownCode();
+  const other = ws.project.codeNames().find((name) => name !== open);
+  for (const [button, kept] of [['#mergeCancel', false], ['#keepBoth', true]]) {
+    press($('[data-panel="merge"]'));
+    ws.chooseMerge(open, other);
+    press($(button));
+    assert.equal($('#underTitle').textContent, open);
+    assert.equal(Boolean(ws.project.keptBoth.of(open, other)), kept);
+  }
 });
 
 test('examples come first, then the rest by similarity', () => {

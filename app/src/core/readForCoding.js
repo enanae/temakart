@@ -1,3 +1,5 @@
+import { notRelevantAnswers } from './meaningUnits.js';
+
 // Plan 5, week 1 (one number for one thing): what a count of students is
 // "out of". Reading in Familiarisation says nothing about whether a code is
 // missing from an answer, so every count of students with a code, category
@@ -20,15 +22,22 @@ export function isReadForCoding(project, answerId) {
 // Neuendorf 2017), so there an answer counts once it has a code.
 export const codesEveryAnswer = (method) => method?.id === 'quant';
 
-// { done, coded, decided, of } for these answers. isCoded: whether an answer
+// { done, coded, notRelevant, uncoded, decided, of } for these answers. coded,
+// notRelevant and uncoded (opened, without either) add up to done:
+// "626 of 626 opened" beside "134 coded" was read as 492 answers done wrong
+// or lost, since no screen said where they were (whole-app walk, 29 Dec 2026). isCoded: whether an answer
 // has a code that counts here. decided leaves out an answer that is open and
 // has no code yet, so the step is not finished before its last answer is.
 export function codingProgress(project, answers, isCoded = (id) => project.codes.codesOf(id).length > 0) {
   const coded = answers.filter(({ id }) => isCoded(id)).length;
   const of = answers.length;
-  if (codesEveryAnswer(project.method)) return { done: coded, coded, decided: coded, of };
+  if (codesEveryAnswer(project.method)) return { done: coded, coded, notRelevant: 0, uncoded: 0, decided: coded, of };
   const codedOr = (ids) => answers.filter(({ id }) => isCoded(id) || ids?.has(id)).length;
-  return { done: codedOr(project.readAnswers), coded, decided: codedOr(project.judgedAnswers), of };
+  const decided = codedOr(project.judgedAnswers);
+  const outside = notRelevantAnswers(project.judgements);
+  const done = codedOr(project.readAnswers);
+  const notRelevant = answers.filter(({ id }) => !isCoded(id) && project.readAnswers?.has(id) && outside.has(String(id))).length;
+  return { done, coded, notRelevant, uncoded: done - coded - notRelevant, decided, of };
 }
 
 // The students with an answer opened for coding. A student whose summary is

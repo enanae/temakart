@@ -65,6 +65,10 @@ export function nonAnswerIds(judgements) {
 }
 
 // The one relevance mark a unit holds: { role, value } or null.
+// The answers marked not relevant as a whole.
+export const notRelevantAnswers = (judgements) => new Set(judgements.where({ label: UNIT_LABEL.RELEVANCE, role: UNIT_ROLES.NOT_RELEVANT })
+  .filter(({ unit }) => !unit.segment).map(({ unit }) => String(unit.answer)));
+
 export function relevanceOf(judgements, unit) {
   for (const role of RELEVANCE_ROLES) {
     const found = judgements.find(unit, UNIT_LABEL.RELEVANCE, role);

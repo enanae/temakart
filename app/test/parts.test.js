@@ -71,9 +71,9 @@ test('coding counts answers gone through; every answer needs a code only in quan
   const answers = ['a1', 'a2', 'a3', 'a4'].map((id) => ({ id }));
   const project = new Project({ method: { id: 'ta', kind: 'reflexive' }, readAnswers: ['a1', 'a2', 'a3'], judgedAnswers: ['a1', 'a2'] });
   project.codes.add('a1', 'tid');
-  assert.deepEqual(codingProgress(project, answers), { done: 3, coded: 1, decided: 2, of: 4 }, 'the open answer is not decided yet');
+  assert.deepEqual(codingProgress(project, answers), { done: 3, coded: 1, notRelevant: 0, uncoded: 2, decided: 2, of: 4 }, 'the open answer is not decided yet');
   project.method = { id: 'quant', kind: 'krippendorff' };
-  assert.deepEqual(codingProgress(project, answers), { done: 1, coded: 1, decided: 1, of: 4 });
+  assert.deepEqual(codingProgress(project, answers), { done: 1, coded: 1, notRelevant: 0, uncoded: 0, decided: 1, of: 4 });
 });
 
 const students = (n) => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, personId: `p${i}`, question: 'q', text: `Svar nummer ${i} om samarbeid mellom fag og hvordan gruppen delte arbeidet mellom seg gjennom semesteret.` }));
