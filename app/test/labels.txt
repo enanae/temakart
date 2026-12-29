@@ -1713,7 +1713,7 @@ Name fingerprint	software: hash called a fingerprint, as in the same file’s An
 Remember this file on this computer Next time the similar answers are ready in seconds. Keeps a copy of the file in this browser: its answer text, embeddings and similar answers. Tick it only on your own computer. You can delete the copy on the start page.	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
 “…” (marked …)	plain: a theme and the outcome chosen for it when reviewing themes
 Go on without comparing	plain: the way past a step's warning, as the other “Go on without …” buttons
-Groups	plain: background groups of students, as on Compare groups
+Groups stay hidden	plain: opening words of the line on where the groups are not shown (22 Dec; written whole 29 Dec)
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
 Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
 Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words

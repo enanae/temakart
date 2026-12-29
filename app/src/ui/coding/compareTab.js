@@ -181,11 +181,11 @@ function wireViews(body, ws) {
 }
 
 // The groups keep their real values on this screen only, so a screenshot is
-// not what the report shows.
+// not what the report shows. Said for the columns compared now.
 function readersNote(ws) {
   const { columns } = ws.project.deid;
-  const covered = columnsOf(ws).map(({ name }) => name).filter((name) => columns.isReplaced(name) || !columns.isChecked(name));
-  return covered.length ? `<p class="small groupsNote">${esc(covered.join(' and '))} ${covered.length === 1 ? 'shows' : 'show'} real values here. The report and saved files show placeholders or your own labels.</p>` : '';
+  const covered = columnsOf(ws).map(({ name }) => name).filter((name) => ws.compareBy.includes(name) && (columns.isReplaced(name) || !columns.isChecked(name)));
+  return covered.length ? `<p class="small groupsNote"><span data-own>${esc(covered.join(', '))}:</span> placeholders in the report</p><p data-help="Placeholders in the report">Here you see the real values, so that you can compare the groups. The report and the files you save show placeholders, or your own labels from De-identify.</p>` : '';
 }
 
 export function renderCompareTab(body, ws) {
@@ -194,7 +194,7 @@ export function renderCompareTab(body, ws) {
   const matrix = ws.routeNav.steps.some((s) => s.tool === 'frameworkMatrix');
   // Abductive analysis codes with the groups in view (rulesOf groupsIn).
   const inView = rulesOf(ws.project.method).groupsIn.includes('code');
-  const intro = inView ? '' : `<p class="small groupsNote">${matrix ? 'Groups' : '<b>Groups are shown from here on.</b> They'} stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
+  const intro = inView ? '' : `<p class="small groupsNote">${matrix ? 'Groups stay hidden' : '<b>Groups are shown here,</b> not'} in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   const readers = readersNote(ws);
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
