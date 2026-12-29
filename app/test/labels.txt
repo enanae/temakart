@@ -16,15 +16,12 @@ Compare with the other …	field: Braun and Clarke 2006, phase 5: how each theme
 (none)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 (not grouped)	plain: placeholder shown in a list when nothing is chosen
 (top level)	plain: placeholder shown in a list when nothing is chosen
-1. Choose focused codes	guide
 1. Choose the core category	field: Glaser 1978, core category
 1. The answer you were on	plain: parts of the Help on how similar answers are found (design round 13)
-2. Code the remaining answers	guide
 2. Codes that relate to the core	field: Glaser 1978, selective coding around the core
 2. Your relations	software: NVivo relationships
 3 A new code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 3. Answers similar answers never lead to	plain: parts of the Help on how similar answers are found (design round 13)
-3. Code the remaining answers	guide
 3. Sort memos (theoretical sorting)	field: Glaser 1978, theoretical sorting
 4. Where it goes wrong, measured	plain: parts of the Help on how similar answers are found (design round 13)
 A code set in advance	field: Hsieh and Shannon 2005, codes set before coding (method review D13)
@@ -182,7 +179,6 @@ Coded “…”	guide
 Coder	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Codes	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
 Codes by group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
-Codes for the core	field: Glaser 1978, selective coding
 Codes for this answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes in no … yet	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes in …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
@@ -504,9 +500,7 @@ No such field: …	plain: start screen and error messages, say what happened
 No surprising answers yet	field: Timmermans and Tavory 2012, surprising findings
 No themes yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 None chosen	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
-None fits …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Norwegian model	plain: embedding model trained on Norwegian (NB-SBERT, H10)
-Not about the core …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Not built yet	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Not decided	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Not identifying	guide (kept list)
@@ -844,8 +838,6 @@ Write a memo	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiaris
 Write it again from the audit trail	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Write your preconceptions (optional)	guide (kept list)
 Writing up	field: Braun and Clarke 2006, phase 6
-Wrote a memo on the project…	plain: audit trail line; design round 41 adds "; planned next: <step>"
-Wrote a memo on …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Wrote down my preconceptions	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Wrote what makes “…” different: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Wrote what separates “…” and “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
@@ -982,7 +974,6 @@ Read answers from	plain: design round 39, where theoretical sampling looks (Glas
 all groups	plain: every faculty and year
 Read these answers	plain: design round 39, opens the coding step on the sample
 Theoretical sampling for “…”	field: Charmaz 2014 (theoretical sampling for a category)
-What do you still want to learn about it? (a memo, optional)	field: Charmaz 2014 (memo on what a category lacks guides theoretical sampling)
 Waits for the similar answers	plain: guide term "once the similar answers are ready"; design round 40, one line everywhere that waits
 Settings	software: settings (every tool); folded clustering settings before the first run (design round 40)
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
@@ -2007,3 +1998,29 @@ Include this step	plain: the opposite of Leave this step out
 Left out the step “…”	guide (Audit trail, a decision about the method)
 Included the step “…” again	guide (Audit trail, a left-out step is one of the steps again)
 Left out: …	plain: the steps left out, with their reasons, in the report and beside “Not started: …”
+Continued a memo	field: Charmaz 2014, ch. 7: earlier memos are revisited and extended; "Continue" as on the Overview (29 Dec 2026)
+Wrote a memo	guide (memo)
+Judged the category “…” not saturated yet: “…”	field: Charmaz 2014, ch. 8 (theoretical saturation); audit trail, beside “Judged the category … saturated”
+Choose focused codes	guide
+None fits	plain: none of the codes beside the answer fits it
+Make it a focused code	field: Charmaz 2014, focused codes; a new code joins them
+Answer … of …	plain: place in the answers chosen for a category
+Judge saturation	field: theoretical saturation is the researcher’s judgement (Glaser and Strauss 1967; Charmaz 2014)
+Opens “…”	plain: which step the button opens
+Add a range	field: Strauss and Corbin 1998, dimensional range of a property
+Range of “…” …	field: Strauss and Corbin 1998, dimensional range of a property; from or to
+A new code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code the remaining answers…	guide
+Part of the step	plain: screen reader name of the switch between choosing codes and coding with them
+No properties yet: write them	field: Strauss and Corbin 1998; Charmaz 2014: properties of a category
+Read them again	plain: the answers already coded with the category
+Save as not saturated yet	field: theoretical saturation (Glaser and Strauss 1967; Charmaz 2014)
+What is still missing in it? (kept as a memo)	field: Charmaz 2014, ch. 8: gaps in a category lead the theoretical sampling
+Choose the core category	field: Glaser 1978, core category
+Not about the core	field: Glaser 1978, selective coding around the core
+It relates to the core	field: Glaser 1978, selective coding around the core
+Continue	plain: as on the Overview; write on under an earlier memo
+Continue the memo of …	plain: the same button, read aloud with the memo’s date
+Continue the memo	plain: heading while an earlier memo is continued
+Move here	plain: on the category open beside the answer; as on the grouping board (design round 9 Dec)
+Next answer	plain: as in the first coding; goes on once the answer has a code

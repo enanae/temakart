@@ -9,6 +9,8 @@ import { shareWords } from '../../core/share.js';
 import { hlStyle } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { keepTyped, usesTyped } from '../typedFields.js';
+import { memoButtonHtml } from '../memoBlock.js';
+import { keepInView } from '../bench.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, EARLY, notReadyToJudge } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
@@ -142,23 +144,37 @@ const noPropertyYet = (ws, row) => Boolean(propertiesLabel(ws.project.method)) &
 
 // What stands in for "Mark saturated" while the evidence cannot support it.
 function notYetLine(ws, row, answers) {
-  if (noPropertyYet(ws, row)) return '<span class="small satNotYet">No properties yet</span>';
+  if (noPropertyYet(ws, row)) return `<button class="btn small satNotYet" data-write-properties="${esc(row.id)}" data-focus="properties-${esc(row.id)}">No properties yet: write them</button>`;
   const not = notReadyToJudge(row, answers, { needsProperty: Boolean(propertiesLabel(ws.project.method)) });
   if (!not) return '';
   if (not.why === 'early') return `<span class="small satNotYet">${plural(not.answers, 'answer')} coded so far</span>`;
-  if (not.why === 'noProperty') return '<span class="small satNotYet">No properties yet</span>';
   return `<span class="small satNotYet">${not.since ? `Changed ${plural(not.since, 'answer')} ago` : 'Changed at the last answer'}</span>`;
 }
 
 function judgeCells(ws, row, answers) {
   if (!row.id) return '<td>–</td><td>–</td>';
-  const memos = ws.project.memos.about('category', row.id);
-  const memoCell = memos.length ? `${memos.length} (last ${day(memos[0].at)})` : '0';
+  const about = { kind: 'category', ref: row.id };
+  const memos = ws.memosAbout(about);
+  const memoCell = memos.length ? memoButtonHtml([about], memos, { open: false }) : '0';
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
     : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}">Theoretical sampling</button> ${noPropertyYet(ws, row) ? '' : `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> `}${notYetLine(ws, row, answers)}`;
-  return `<td>${memoCell}</td><td>${judge}</td>`;
+  const missing = judged ? '' : ws.project.missingIn({ id: row.id });
+  const notYet = missing ? `<p class="satMissing"><b>Not saturated yet</b> <span class="small">(${day(ws.project.notSaturated[row.id].at)})</span><span class="small" data-own>${esc(missing)}</span></p>` : '';
+  return `<td>${memoCell}</td><td>${notYet}${judge}${judged ? '' : readForIt(ws, row)}</td>`;
+}
+
+// What was read for the category since it was sampled, and whether that added
+// anything. Nobody has to say "nothing new" (3 of 4 simulated students looked
+// for a place to): it is seen from what they wrote.
+function readForIt(ws, row) {
+  const { codingSample: sample, readAnswers } = ws.project;
+  if (sample?.categoryId !== row.id || sample.again) return '';
+  const read = sample.ids.filter((id) => readAnswers.has(id)).length;
+  if (!read) return '';
+  const added = row.changes.filter(({ at, kind }) => kind !== CHANGE.CARD && at > sample.at).length;
+  return `<span class="small satRead">Read ${read} of ${sample.ids.length} answers chosen for it: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
 }
 
 // Design round 44: where categories have properties, a column says when
@@ -182,7 +198,7 @@ function formRow(ws, row, properties, open, answers, gt) {
   const changes = row === open ? changesList(ws, row, answers) : '';
   if (!form && !changes) return '';
   const columns = 5 + (properties ? 1 : 0) + (gt ? 2 : 0);
-  return `<tr class="satFormRow"><td colspan="${columns}">${changes}${form}</td></tr>`;
+  return `<tr class="satFormRow"><td colspan="${columns}">${form}${changes}</td></tr>`;
 }
 
 // The memo that says why, under the row being judged.
@@ -226,20 +242,23 @@ function sampleForm(ws) {
   const where = groups ? `<label class="small" for="sampleWhere">Read answers from</label>
     <select class="field" id="sampleWhere" data-focus="sampleWhere"><option value="">all groups</option>${groups}</select>` : '';
   // What was typed and chosen survives a redraw (the similar answers can finish while the form is open).
-  const ready = ws.hasMeaning ? '' : ' disabled';
-  return `<form class="satJudge sampleForm" id="sampleForm" aria-labelledby="sampleTitle">
-    <h3 id="sampleTitle">Theoretical sampling for “${esc(category.name)}”</h3>
-    <p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
+  const left = ws.answers.some(({ id }) => !ws.project.readAnswers.has(id));
+  const ready = ws.hasMeaning || !left ? '' : ' disabled';
+  const coded = ws.answersOfCategory(category).length;
+  const chooseAnswers = `<p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
     <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The app ranks the answers you have not read by how close they are to the answers coded with the category, with the same search as “Find answers close to this code”. Closest reads the ${SAMPLE_SIZE} nearest, to fill the category out. At its edge reads ${SAMPLE_SIZE} from the far end of its neighbourhood, farthest first, to see where it varies or stops holding. Reading one group where few students have it shows how far the category varies across groups. The coding step reads them from the Read list.</p>
-    <label for="sampleMemo"><b>What do you still want to learn about it?</b> <span class="small">(a memo, optional)</span></label>
-    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" ${keepTyped(category.id)} rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
     <fieldset class="sampleToward"><legend class="small">Read answers</legend>
       <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.CLOSE}" data-focus="towardClose"${ws.sampleDraft?.toward === TOWARD.EDGE ? '' : ' checked'}> closest to it, to fill it out</label>
       <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.EDGE}" data-focus="towardEdge"${ws.sampleDraft?.toward === TOWARD.EDGE ? ' checked' : ''}> at its edge, to see where it varies or does not hold</label>
     </fieldset>
-    ${where}
-    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel" ${usesTyped('sampleMemo')}>Cancel</button></div>
-    ${ws.hasMeaning ? '' : ws.meaningStatus.slot()}
+    ${where}`;
+  return `<form class="satJudge sampleForm" id="sampleForm" aria-labelledby="sampleTitle">
+    <h3 id="sampleTitle">Theoretical sampling for “${esc(category.name)}”</h3>
+    <label for="sampleMemo"><b>What is still missing in it?</b> <span class="small">(kept as a memo)</span></label>
+    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" ${keepTyped(category.id)} rows="2">${esc(ws.sampleDraft?.memo ?? ws.project.missingIn(category))}</textarea>
+    ${left ? chooseAnswers : `<p class="small">Every answer has been opened, so none is new. You can read the ${plural(coded, 'answer')} coded with it again, now for what is missing.</p>`}
+    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>${left ? 'Read these answers' : 'Read them again'}</button><button class="btn small" type="button" id="sampleSave" data-focus="sampleSave" ${usesTyped('sampleMemo')}>Save as not saturated yet</button><button class="btn small" type="button" id="sampleCancel" ${usesTyped('sampleMemo')}>Cancel</button></div>
+    ${ready ? ws.meaningStatus.slot() : ''}
     <p class="formError" id="sampleError" role="alert"></p>
   </form>`;
 }
@@ -341,7 +360,7 @@ function wireJudging(body, ws) {
   for (const button of $$('[data-sample]', body)) button.onclick = () => {
     const id = button.dataset.sample;
     ws.samplingCategory = ws.samplingCategory === id ? null : id;
-    if (ws.samplingCategory) ws.saturationRow = button.closest('tr')?.querySelector('[data-row]')?.dataset.row ?? ws.saturationRow;
+    ws.saturationRow = null;
     ws.sampleDraft = null;
     ws.saturationJudge = null;
     ws.focusNext(ws.samplingCategory ? 'sampleMemo' : `sample-${id}`);
@@ -360,11 +379,24 @@ function wireJudging(body, ws) {
     const category = book.byId(ws.samplingCategory);
     const where = $('#sampleWhere', body)?.value;
     const group = where ? JSON.parse(where) : null;
+    if (ws.answers.every(({ id }) => project.readAnswers.has(id))) { const { memo } = draft(); ws.sampleDraft = null; ws.samplingCategory = null; ws.readAgainFor(category, { memo }); return; }
     const n = ws.sampleFor(category, { group, memo: $('#sampleMemo', body).value, toward: toward() });
     if (n) ws.sampleDraft = null;
     if (!n) { $('#sampleError', body).textContent = 'No answers left to read for it there: every answer in that group has been read or coded with it.'; return; }
     ws.samplingCategory = null;
   });
+  $('#sampleSave', body)?.addEventListener('click', () => {
+    const category = book.byId(ws.samplingCategory);
+    const { memo } = draft();
+    if (!memo.trim()) { $('#sampleError', body).textContent = 'Write what is still missing first.'; $('#sampleMemo', body).focus(); return; }
+    project.judgeNotSaturated(category, memo);
+    ws.sampleDraft = null;
+    ws.samplingCategory = null;
+    ws.focusNext(`sample-${category.id}`);
+    ws.changed();
+    ws.say(`“${category.name}” judged not saturated yet.`);
+  });
+  for (const button of $$('[data-write-properties]', body)) button.onclick = () => ws.writeProperties(book.byId(button.dataset.writeProperties));
   $('#satWhyCancel', body)?.addEventListener('click', () => { const id = ws.saturationJudge; ws.saturationJudge = null; ws.focusNext(`judge-${id}`); ws.render(); });
   $('#satJudgeForm', body)?.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -378,6 +410,17 @@ function wireJudging(body, ws) {
     ws.changed();
     ws.say(`“${category.name}” judged saturated; your memo is kept.`);
   });
+}
+
+// A form opens under its row, and coming from the answers read for a category
+// the row itself can be far down: both are brought into view, once.
+function bringIntoView(body, ws) {
+  const opened = ws.samplingCategory ?? ws.saturationJudge ?? ws.saturationRow ?? ws.judgeRow ?? null;
+  if (opened === ws.saturationInView) return;
+  ws.saturationInView = opened;
+  const row = opened && $(`[data-row="${CSS.escape(opened)}"]`, body)?.closest('tr');
+  const target = row && (row.nextElementSibling?.matches('.satFormRow') ? row.nextElementSibling : row);
+  if (target) requestAnimationFrame(() => target.isConnected && keepInView(target, 'nearest'));
 }
 
 export function renderSaturationTab(body, ws) {
@@ -412,6 +455,7 @@ export function renderSaturationTab(body, ws) {
     ${gt ? '' : rowsSection(ws, curve.answers)}
   </div>`;
   wireJudging(body, ws);
+  bringIntoView(body, ws);
   wireReadyLine(body, ws);
   for (const button of $$('[data-row]', body)) {
     button.onclick = () => {

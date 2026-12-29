@@ -7,6 +7,7 @@ import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 import { renderMemosStep } from './memosStep.js';
 import { memoDraftOf, sameThings } from './memoDraft.js';
 import { subjectsOfKeys } from './memoBlock.js';
+import { wholeMemos } from '../core/memos.js';
 import { sheetOpened, sheetClosed, sheetsAtSide, sheetBar } from './sheets.js';
 
 // Each panel starts with its own Close (look and feel review 2: on a
@@ -34,7 +35,7 @@ export function projectButtonsHtml() {
 // memos were being written ("throughout" in name only; the report said 0
 // at the end). The Memos button carries the count, as Your codes does.
 export function showMemoCount(container, project) {
-  const n = project.memos?.memos?.length ?? 0;
+  const n = wholeMemos(project.memos?.memos ?? []).length;
   for (const el of container.querySelectorAll('[data-memo-count]')) el.textContent = String(n);
 }
 
@@ -140,6 +141,17 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     const draft = memoDraftOf(project);
     if (draft.hasWords && !draft.isAbout(subjects) && memos.save()) memos.written();
     if (!draft.hasWords) draft.startOn(subjects, { start, byHand: Boolean(start) || !sameThings(subjects, thingsOpen()) });
+    openMemoDraft(from);
+  };
+  const continueMemo = (id, from) => {
+    const draft = memoDraftOf(project);
+    const memo = project.memos.byId(id);
+    if (!memo) return;
+    if (draft.hasWords && draft.continues !== id && memos.save()) memos.written();
+    if (!draft.hasWords) draft.continueMemo(memo);
+    openMemoDraft(from);
+  };
+  const openMemoDraft = (from) => {
     if (!sheetsAtSide()) { close(); memos.openPage(from); return; }
     if (memosBox.hidden) toggle('memos'); else { showMemos(); toMemoField(); }
     openerKey = from;
@@ -219,6 +231,8 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   container.addEventListener('click', ({ target }) => {
     const button = target.closest?.('[data-memo-open]');
     if (button) writeMemoOn(subjectsOfKeys(button.dataset.memoOpen), { start: button.dataset.memoStart, from: button.dataset.focus });
+    const earlier = target.closest?.('[data-memo-continue]');
+    if (earlier) continueMemo(earlier.dataset.memoContinue, earlier.dataset.focus);
   }, { signal });
 
   const note = $('#methodNote', container);

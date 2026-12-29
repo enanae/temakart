@@ -93,6 +93,8 @@ const TABS = [
   ['patterns', 'Clusters and topic models', renderPatternsTab],
 ];
 
+const ROOM_ABOVE = 12; // px over an answer brought back into view
+
 export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
@@ -153,6 +155,8 @@ export class CodingWorkspace {
     this.codeRead = null; // the code whose answers show beside the grouping board
     this.picked = []; // loose codes pressed together (design round 28)
     this.besideCode = null; // the code open in the side panel, beside the answer (readCode/codeBeside.js)
+    this.besideCategory = null; // the category opened there from its heading (readCode/categoryBeside.js)
+    this.closedCategory = null; // the one answers are read for, once closed
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
     this.unitChoice = null; // { answerId, part }: whole or part, as chosen on that answer (readCode/chosenPart.js)
@@ -575,7 +579,15 @@ export class CodingWorkspace {
     if (row) { keepInView(row); return; }
     const answerBox = $('.answer', this.container);
     if (answerBox?.closest('.work.fit')) answerBox.scrollTop = 0; // a new answer starts at its top
-    else if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
+    if (!answerBox) return;
+    const showTop = () => {
+      const { top } = answerBox.getBoundingClientRect();
+      if (answerBox.isConnected && top < 0) window.scrollBy(0, top - ROOM_ABOVE);
+    };
+    showTop();
+    // The lists beside it get their height a frame later (bench.js), and a
+    // shorter column can take the answer up with it.
+    requestAnimationFrame(() => requestAnimationFrame(showTop));
   }
 }
 

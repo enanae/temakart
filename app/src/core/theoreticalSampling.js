@@ -13,6 +13,13 @@ import { searchVector, closestAnswers } from './closeToCode.js';
 export const SAMPLE = 'sample';
 export const SAMPLE_SIZE = 20;
 
+// While answers are read for a category, the step's own count is not what the
+// person is finishing.
+export const readsSample = ({ codingPattern }) => codingPattern === SAMPLE;
+
+// Read once more, no answer among them is unread, so none is most different.
+export const readsAgain = (project) => readsSample(project) && Boolean(project.codingSample?.again);
+
 // Expert review GT4: theoretical sampling seeks variation and the
 // category's boundaries, not only more of the same (Glaser and Strauss
 // 1967: maximise differences; Charmaz 2014: look for variation). CLOSE
@@ -39,13 +46,13 @@ export function sampleIds({ vectors, answers, coded, read, group = null, size = 
   return ranked.slice(0, wide).slice(-size).reverse().map(({ index }) => answers[index].id);
 }
 
-// A sample kept in the project: { categoryId, name, group, ids, at }, or
+// A sample kept in the project: { categoryId, name, group, toward, again, ids, at }, or
 // null when the JSON is not one.
 export function sampleOf(json) {
   if (!json || typeof json.categoryId !== 'string' || !Array.isArray(json.ids)) return null;
   const group = json.group && typeof json.group.by === 'string' ? { by: json.group.by, value: String(json.group.value ?? '') } : null;
   const toward = json.toward === TOWARD.EDGE ? TOWARD.EDGE : TOWARD.CLOSE;
-  return { categoryId: json.categoryId, name: String(json.name ?? ''), group, toward, ids: json.ids.filter((x) => typeof x === 'string'), at: json.at ?? null };
+  return { categoryId: json.categoryId, name: String(json.name ?? ''), group, toward, again: Boolean(json.again), ids: json.ids.filter((x) => typeof x === 'string'), at: json.at ?? null };
 }
 
 // Where a sample was drawn from, in words.

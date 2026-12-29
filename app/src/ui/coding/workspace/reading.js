@@ -6,6 +6,7 @@ import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../core/theoreticalSampling.js';
+import { categoryAnswers } from '../../../core/propertyAnswers.js';
 import { CHANGE_SCOPE, readingChange, readingSplit } from '../changeBar.js';
 import { SURPRISE_SCOPE } from '../../../core/theories.js';
 import { changeName, REVISION } from '../../../core/changes.js';
@@ -174,17 +175,38 @@ export class WorkspaceReading {
   // on the first of them. Returns the number of answers, 0 when none.
   sampleFor(category, { group = null, memo = '', toward = TOWARD.CLOSE } = {}) {
     if (!this.hasMeaning) return 0;
-    const codes = new Set(this.project.categories.allCodes(category).map((c) => c.toLocaleLowerCase()));
-    const coded = this.answers.map((a, i) => i).filter((i) => this.project.codes.codesOf(this.answers[i].id).some((c) => codes.has(c.toLocaleLowerCase())));
+    const coded = this.answersOfCategory(category).map((id) => this.indexById.get(id));
     const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group, toward });
     if (!ids.length) return 0;
     this.project.sampleFor(category, { group, ids, memo, toward });
-    this.save();
-    this.openStepWithTab('code');
-    this.go(this.indexById.get(ids[0]));
-    window.scrollTo(0, 0); // the coding step starts at its top, not where the form was
+    this.readSample();
     this.say(`Theoretical sampling for “${category.name}”: ${ids.length} ${sampleWhich(toward)}, from ${sampleWhere(group)}.`);
     return ids.length;
+  }
+
+  // With every answer opened there is nothing new to sample: the answers coded
+  // with the category are read again, now for what it lacks (12 of 18
+  // simulated users, 29 Dec 2026).
+  readAgainFor(category, { memo = '' } = {}) {
+    const ids = this.answersOfCategory(category);
+    this.project.sampleFor(category, { ids, memo, again: true });
+    this.readSample();
+    this.say(`${ids.length} answers coded with “${category.name}”, to read again.`);
+  }
+
+  answersOfCategory(category) { return categoryAnswers(this.project.codes, this.project.categories, category, this.answers.map(({ id }) => id)); }
+
+  // Opens the coding step on the first answer of the sample, with the
+  // category beside it.
+  readSample() {
+    this.closedCategory = null;
+    this.besideCategory = null;
+    this.besideCode = null;
+    this.sideView = 'codes';
+    this.save();
+    this.openStepWithTab('code');
+    this.go(this.indexById.get(this.project.codingSample.ids[0]));
+    window.scrollTo(0, 0); // the coding step starts at its top, not where the form was
   }
 
   // Codes one question at a time (question: its value in the file), or

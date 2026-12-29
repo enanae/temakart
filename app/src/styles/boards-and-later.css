@@ -450,10 +450,10 @@ summary.btn::-webkit-details-marker{display:none}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
   #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */
   /* List and Map stand on that line's row, at its left (plan 5, week 3). */
-  .work:has([data-mapview]) .workInfo{margin-top:-12px}
+  .work:has([data-mapview],[data-step-part]) .workInfo{margin-top:-12px}
   .stepHead:has(.stepRule){position:relative}
   .stepMoves .stepRule{position:absolute;left:0;top:44px} /* version 1.3: starts under the title on every step, not wherever its length put it */
-  .work:has([data-mapview],[data-machineview]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{left:auto;right:0;text-align:right}
+  .work:has([data-mapview],[data-machineview],[data-step-part]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{left:auto;right:0;text-align:right}
   .work:has(.stepRule) #progress{display:none} /* backlog 1.9: one count per step; the line carries it */
 }
 .carryCard .nav:has(.plainRemove){display:flex;align-items:center}

@@ -6,6 +6,7 @@
 // project's Memos, Method and Audit trail at its foot. Every row stays
 // pressable, in any order. On the Project overview the list is not shown:
 // the overview's own picture of the steps is the large version of it.
+import { readsSample } from '../core/theoreticalSampling.js';
 import { $, $$, esc } from './dom.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { endRule } from '../core/enough.js';
@@ -64,6 +65,7 @@ export function markRail(container, ws) {
   markLeft(container, ws);
   markLeftOut(container, ws, steps[current]);
   markCountLine(container, ws);
+  markSampling(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   placeLeftWords(container); // after the bracket, which makes its rows narrower
@@ -166,7 +168,7 @@ function markNext(container, ws) {
   const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
-  if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
+  if (matchMedia(WIDE).matches && isFull(progress) && !readsSample(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
   let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
   const round = roundDoor(ws);
@@ -401,6 +403,17 @@ function markCountLine(container, ws) {
   const line = $('#progress', container);
   if (!line || line.hidden || !ws.answers) return;
   line.textContent = measureOf(ws, ws.routeNav.steps[ws.routeNav.current]).split(', ')[0];
+}
+
+// Theoretical sampling is chosen on a later step and read on the first coding
+// step: 3 of 4 simulated students thought they had been sent back. The title
+// says what is being done there.
+function markSampling(container, ws) {
+  const step = ws.routeNav.steps[ws.routeNav.current];
+  const title = $('#stepName', container);
+  if (!title || !step) return;
+  const words = ws.tab === 'code' && readsSample(ws.project) ? `${step.label}: theoretical sampling` : step.label;
+  if (title.textContent !== words) title.textContent = words;
 }
 
 // The coding screen knows its counts; the other screen has none to give.

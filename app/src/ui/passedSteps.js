@@ -3,6 +3,7 @@
 // all ask here, so they name the same steps with the same words (Nielsen's
 // heuristic 4, consistency).
 import { leftBehind } from '../core/enough.js';
+import { isLaterCoding } from '../core/codingPasses.js';
 import { whatIsLeft } from './whatIsLeft.js';
 import { stepProgress, stepCount, codingStepCount, isCoding, isFull, isStarted, isView } from './stepProgress.js';
 
@@ -75,7 +76,8 @@ export const notStartedWords = (ws, step) => (step.tool === 'deidentify' && what
 function atItsEnd(ws, step) {
   try {
     const progress = stepProgress(ws, step);
-    if (progress.part) return false;
+    if (readsUnfinishedSample(ws)) return false;
+    if (progress.part) return laterCodingBegun(ws);
     return isFull(progress) || (isCoding(step.tool) && progress.share > 0 && !progress.open && everyAnswerOpened(ws, step));
   } catch { return false; }
 }
@@ -83,6 +85,17 @@ function atItsEnd(ws, step) {
 function everyAnswerOpened(ws, step) {
   const { done, of, open } = codingStepCount(ws, step);
   return !open && done >= of;
+}
+
+// Once the remaining answers are being coded in their own step, the first
+// coding is behind (29 Dec 2026: Continue led grounded theory students back to
+// Initial coding, which said that the rest is coded in step 3).
+const laterCodingBegun = (ws) => ws.routeNav.steps.some((step, i) => isLaterCoding(ws.routeNav.steps, i) && stepState(ws, step)?.started);
+
+// Answers chosen for a category, and not all read: Continue goes back to them.
+function readsUnfinishedSample(ws) {
+  const sample = ws.patternScope?.()?.sample;
+  return Boolean(sample && !sample.again) && sample.ids.some((id) => !ws.project.readAnswers.has(id));
 }
 
 // Where the work goes on after a stop at this step: the step itself, or, when

@@ -10,6 +10,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { changeHtml, wireChange, readingSplit, CHANGE_SCOPE } from './changeBar.js';
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
+import { readsAgain } from '../../core/theoreticalSampling.js';
 import { $, $$, esc } from '../dom.js';
 import { keepAnswer, keepPlaces } from '../keepDraft.js';
 import { BENCH } from '../bench.js';
@@ -39,6 +40,7 @@ import { yourCodes } from './readCode/yourCodes.js';
 import { changedBookLine } from './readCode/changedBook.js';
 import { wireDuplicates } from './possibleDuplicates.js';
 import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, openBeside, wireBeside } from './readCode/codeBeside.js';
+import { besideCategory, categoryBesideHtml, wireCategoryBeside } from './readCode/categoryBeside.js';
 import { compareHere, compareButton } from './answersUnderCode.js';
 import { splitCodesHtml, splitKey } from './splitPass.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
@@ -137,7 +139,7 @@ const waitsToBeAsked = (ws) => !ws.similarVisible && !ws.sampleBlind;
 const opensOnSimilar = (ws) => ws.project.help === HELP.WHILE && (ws.similarReady() || !ws.project.codes.names().length);
 
 function sideView(ws) {
-  const fallback = formOn(ws) ? 'codes' : (ws.sideOpening ??= opensOnSimilar(ws) ? 'similar' : 'codes');
+  const fallback = formOn(ws) || besideCategory(ws) ? 'codes' : (ws.sideOpening ??= opensOnSimilar(ws) ? 'similar' : 'codes');
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
   if (ws.sideView === 'machine') return fallback;
   const view = ws.sideView ?? fallback;
@@ -148,7 +150,9 @@ function sideView(ws) {
 function codesView(ws) {
   const code = besideCode(ws);
   const form = formOn(ws);
-  if (code) return codeBesideHtml(ws, code, form ? 'Coding form' : ws.project.words('Your codes'));
+  const category = besideCategory(ws);
+  if (code) return codeBesideHtml(ws, code, category?.name ? esc(category.name) : form ? 'Coding form' : ws.project.words('Your codes'));
+  if (category) return categoryBesideHtml(ws, category, ws.project.words('Your codes'));
   return form ? codingForm(ws) : yourCodes(ws);
 }
 
@@ -253,7 +257,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${moveKey('J', '⇧↵')}</button>
-        ${readingSplit(ws) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${moveKey('D')}</button>`}
+        ${readingSplit(ws) || readsAgain(ws.project) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${moveKey('D')}</button>`}
       </div>
     </div>`;
   const reading = `${answerHead(ws, { inList })}
@@ -478,6 +482,7 @@ function wire(body, ws) {
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => openBeside(ws, b.dataset.codeRow);
   wireBeside(body, ws);
+  wireCategoryBeside(body, ws);
   $('#alsoCodedAll', body)?.addEventListener('click', () => { ws.sideView = 'codes'; ws.searchOpen = false; openBeside(ws, ws.reusedCode.code); });
   wireDuplicates(body, ws);
   wireDefinitionsSwitch(body, ws);

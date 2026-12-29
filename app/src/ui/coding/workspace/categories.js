@@ -10,7 +10,8 @@ import { cueMotion } from '../../motion.js';
 import { sideBySide, groupingKey, recordGrouping } from '../../../core/coders.js';
 import { groupWords, propertiesLabel } from '../../../core/methods.js';
 import { writesMemosOnCategories } from '../../../core/methodChecks.js';
-import { dropPlacements } from '../../../core/propertyAnswers.js';
+import { endName } from '../propertyAnswers.js';
+import { dropPlacements, placeAnswer } from '../../../core/propertyAnswers.js';
 
 const FEW = 3; // categories: these fit under an open one
 
@@ -362,14 +363,43 @@ export class WorkspaceCategories {
 
   // ---- design round 44: a category's properties and dimensions ----
   // A new property is work on the step; typing a range is kept as typed.
-  addProperty(category, name) {
+  // shownBy: the answer it was seen in, when it is written beside one.
+  addProperty(category, name, { shownBy = null } = {}) {
     const property = this.project.categories.addProperty(category, name, Date.now());
     this.project.history.add(`Added the property “${property.name}” to “${category.name}”`);
+    if (shownBy) {
+      placeAnswer(this.project.judgements, category, property, shownBy, null);
+      this.focusNext(`besideProp-${category.id}`);
+      this.changed();
+      this.say(`Property “${property.name}” added. This answer shows it.`);
+      return;
+    }
     this.catOpen ??= new Set();
     this.catOpen.add(category.id);
     this.focusNext(`prop-${property.id}-from`);
     this.changed();
     this.say(`Property “${property.name}” added. Write its range next.`);
+  }
+
+  // Where an answer falls on a property's range; place undefined removes it,
+  // null: it shows the property and has no place on a range.
+  placeOnProperty(category, property, answerId, place) {
+    placeAnswer(this.project.judgements, category, property, answerId, place);
+    const who = this.studentName(this.indexById.get(answerId)).toLowerCase();
+    const where = place ? ` at “${endName(property, place)}”` : '';
+    const removed = place === undefined;
+    this.project.history.add(removed ? `Removed the answer from ${who} from the property “${property.name}” of “${category.name}”`
+      : `Placed the answer from ${who}${where} on the property “${property.name}” of “${category.name}”`);
+    this.changed();
+    this.say(removed ? `Removed from “${property.name}”.` : `Placed${where} on “${property.name}”.`);
+  }
+
+  // To where a category's properties are written.
+  writeProperties(category) {
+    this.catOpen ??= new Set();
+    this.catOpen.add(category.id);
+    this.focusNext(`prop-new-${category.id}`);
+    this.openStepWithTab('categories');
   }
 
   writeProperty(category, property, field, text) {

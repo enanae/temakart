@@ -144,7 +144,7 @@ export function openBeside(ws, code) {
 
 export function wireBeside(body, ws) {
   const code = besideCode(ws);
-  if (!code || !$('#besideTitle', body)) return;
+  if (!code || !$('#besideApply', body)) return;
   $('#besideBack', body).onclick = () => closeBeside(ws);
   $('#besideOpen', body).onclick = () => ws.openCard(code);
   $('#besideApply', body).onclick = () => {

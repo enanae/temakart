@@ -7,6 +7,7 @@ import { plural } from '../../plural.js';
 import { toolOn } from '../../../core/route.js';
 import { codebookCounts } from '../../../core/overview.js';
 import { duplicatesHtml } from '../possibleDuplicates.js';
+import { opensCategories } from './categoryBeside.js';
 import { codeCounts, countsAnswers, countUnit, countWords } from '../codeCount.js';
 
 // "111 codes, 96 in 10 categories": the codes in the categories below add
@@ -35,7 +36,8 @@ export function yourCodes(ws) {
   // Code and category names are the person's own words (data-own, as in
   // the codebook): the screen's word limits count the app's words.
   const row = ({ code, count }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(count, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${countWords(ws, count)}">${count}</span></button></li>`;
-  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, ...ws.project.codeNoun)}</span></span><ul>${items.map(row).join('')}</ul></li>`;
+  const nameHtml = (category) => (opensCategories(ws) ? `<button class="categoryRow" data-category-row="${category.id}" data-arrow-cell data-focus="categoryRow-${category.id}" data-own>${esc(category.name)}</button>` : `<span data-own>${esc(category.name)}</span>`);
+  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? nameHtml(category) : `In no ${g.one} yet`} <span class="n">${plural(items.length, ...ws.project.codeNoun)}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, ...ws.project.codeNoun)}${groupedWords(counts.length, counts.length - loose.items.length, plural(book.categories.length, g.one, g.many))} · ${countsAnswers(ws) ? 'answers with each' : 'students who have each'}`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws)}${duplicatesHtml(ws, counts)}
     <ul class="codeRows" data-arrows aria-label="${ws.project.words('Your codes')}">${[...groups.values(), loose].map(group).join('')}</ul>

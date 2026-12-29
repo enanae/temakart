@@ -4,10 +4,10 @@
 // can be about several things. Charmaz: memos are about codes and categories
 // and how they relate; Timmermans and Tavory: memos keep surprises and hunches.
 import { $, $$, esc } from './dom.js';
-import { memoWhen, aboutOf, memoKey } from './memoBlock.js';
+import { memoWhen, aboutOf, memoKey, wholeMemoHtml } from './memoBlock.js';
 import { memoDraftOf, sameSubject } from './memoDraft.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
-import { subjectsOf, byLine } from '../core/memos.js';
+import { subjectsOf, wholeMemos } from '../core/memos.js';
 
 const EARLIER_SHOWN = 2; // memos on the thing itself, over the field
 const NOTHING_OPEN = { about: [], beside: [] };
@@ -159,7 +159,7 @@ class MemoPlace {
   // ---- writing ----
   formHtml() {
     const { draft } = this;
-    return `<section class="box memoWrite" aria-labelledby="memoWriteTitle"><h3 id="memoWriteTitle">Write a memo</h3>
+    return `<section class="box memoWrite" aria-labelledby="memoWriteTitle"><h3 id="memoWriteTitle">${draft.continues ? 'Continue the memo' : 'Write a memo'}</h3>
       <form id="memoForm" class="memoFormStep">
         <div id="memoAbout" class="memoAboutPart"></div>
         <div id="memoEarlier" class="memoAboutPart"></div>
@@ -222,11 +222,12 @@ class MemoPlace {
   // "1 memo" reads it at once. Under the form it was below the window's edge.
   onThese() {
     const { draft, project } = this;
+    if (draft.continues) return project.memos.newestFirst().filter(({ id, continues }) => [id, continues].includes(draft.continues));
     return draft.about.length ? project.memos.newestFirst().filter((memo) => subjectsOf(memo).some((one) => draft.holds(one))) : [];
   }
 
   earlierHtml() {
-    const memos = this.onThese();
+    const memos = wholeMemos(this.onThese());
     if (!memos.length) return '';
     const shown = this.showsAllEarlier ? memos : memos.slice(0, EARLIER_SHOWN);
     return `<ul class="memoList" aria-label="Memos on ${esc(this.draft.about.map((one) => this.label(one)).join(' and '))}">${shown.map((memo) => this.itemHtml(memo, this.draft.about)).join('')}</ul>
@@ -272,16 +273,17 @@ class MemoPlace {
     const named = (subjects) => subjects.map((one) => this.label(one)).join(' and ');
     const sorted = [...groups.values()].sort(({ subjects: a }, { subjects: b }) => order[a[0].kind] - order[b[0].kind] || named(a).localeCompare(named(b), 'nb'));
     const heading = (subjects) => ({ answer: 'Answers', interview: 'Students (familiarisation)' }[subjects[0].kind] ?? named(subjects).replace(/^the /, (t) => t.charAt(0).toUpperCase() + t.slice(1)));
-    return sorted.map(({ subjects, memos: own }) => `<section class="memoGroup"><h4>${esc(heading(subjects))}</h4><ul class="memoList">${own.map((memo) => this.itemHtml(memo, ofAnswers(subjects[0].kind) ? [] : subjects)).join('')}</ul></section>`).join('');
+    return sorted.map(({ subjects, memos: own }) => `<section class="memoGroup"><h4>${esc(heading(subjects))}</h4><ul class="memoList">${wholeMemos(own).map((memo) => this.itemHtml(memo, ofAnswers(subjects[0].kind) ? [] : subjects)).join('')}</ul></section>`).join('');
   }
 
   // under: what the memo stands under, which it need not name again.
-  itemHtml(memo, under) {
-    const others = subjectsOf(memo).filter((one) => !under.some((other) => sameSubject(one, other)));
+  itemHtml(whole, under) {
+    const others = subjectsOf(whole.parts[0]).filter((one) => !under.some((other) => sameSubject(one, other)));
     const names = others.map((one) => esc(this.label(one))).join(' and ');
     const answer = others.find((one) => ofAnswers(one.kind));
     const go = answer && this.screen.memoTarget?.(answer).open ? `<button type="button" class="btn small" data-memo-go="${esc(memoKey(answer))}">Go to ${esc(this.label(answer))}</button>` : '';
-    return `<li><span class="small">${esc(memoWhen(memo.at))}${esc(byLine(memo))}${memo.discussed ? ' · discussed with a colleague' : ''}${memo.reflexive ? ' · reflexive journal' : ''}</span><p data-own>${esc(memo.text)}</p>
+    const words = this.draft.continues === whole.id ? whole.parts.map((part) => `<span class="small">${esc(memoWhen(part.at))}</span><p data-own>${esc(part.text)}</p>`).join('') : wholeMemoHtml(whole);
+    return `<li>${words}
       ${names && !(go && others.length === 1) ? `<p class="small">${under.length ? 'Also about' : 'About'} ${names}</p>` : ''}${go}</li>`;
   }
 
