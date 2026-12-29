@@ -409,7 +409,7 @@ function heldWork(project, tool) {
 export function ringSvg(progress, number) {
   const r = 10;
   const c = 2 * Math.PI * r;
-  const label = `<text x="12" y="16" text-anchor="middle">${number}</text>`;
+  const label = progress.enough ? '<path class="ownTick" d="M7.5 12.5l3 3 6-6" />' : `<text x="12" y="16" text-anchor="middle">${number}</text>`;
   if (isFull(progress) && !progress.sample && !progress.part) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
@@ -424,6 +424,7 @@ export function ringSvg(progress, number) {
 export function progressWords(progress) {
   if (isFull(progress) && progress.part) return 'first answers coded';
   if (isFull(progress)) return progress.sample ? 'first sample gone through' : 'finished';
+  if (progress.enough) return 'enough, your decision';
   if (progress.open && progress.share >= 1) return 'partly done';
   if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;
   if (progress.worked) return 'started';

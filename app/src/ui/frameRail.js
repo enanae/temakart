@@ -21,7 +21,7 @@ import { WIDE } from './wide.js';
 import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, isEnough, stepState, OPTIONAL, LEFT_OUT } from './passedSteps.js';
 import { markLeftOut } from './leaveOutStep.js';
-import { ENOUGH, markEnough, enoughLineHtml, leftAndEnough } from './enoughForYou.js';
+import { markEnough, markReason, isWritingReason } from './enoughForYou.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER, readsToLookAgain } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
@@ -100,9 +100,7 @@ function fitLeftWords(container) {
   // Once closer, or without its words, a row stays so until the next step, so
   // the list keeps still while the person works.
   const arrival = leftOn.get(container);
-  // Where there is no room, the person's own decisions are the last to give way.
-  const isDecision = (word) => word.textContent.includes(ENOUGH);
-  const words = $$('.leftWords', container).sort((a, b) => isDecision(a) - isDecision(b));
+  const words = $$('.leftWords', container);
   const stepOf = (word) => word.closest('.routeStep').dataset.step;
   route.classList.toggle('tightRail', Boolean(arrival.tight));
   for (const word of words) word.classList.toggle('srOnly', arrival.gaveWay.has(stepOf(word)));
@@ -332,7 +330,8 @@ function markStepRule(container, ws, step, input = -1) {
   let line = $('#stepRule', container);
   let count = null;
   let from = null;
-  const enough = isEnough(ws, step) ? enoughLineHtml(ws, step) : '';
+  const enough = isEnough(ws, step);
+  if (enough && isWritingReason()) return;
   try {
     if (matchMedia(WIDE).matches) {
       count = stepCount(ws, step);
@@ -361,9 +360,8 @@ function markStepRule(container, ws, step, input = -1) {
     line.className = 'stepRule small';
     $('.stepMoves', head).append(line);
   }
-  line.classList.toggle('decided', Boolean(enough)); // one row, a long reason cut; the Overview gives it whole
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
-  if (!count) { if (enough) line.innerHTML = enough; else line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
+  if (!count) { if (enough) { line.textContent = ''; markReason(line, ws, step); } else line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
@@ -380,7 +378,8 @@ function markStepRule(container, ws, step, input = -1) {
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc((today ? unit.replace(' for coding', '') : unit) + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
-    + `${enough ? ` · ${enough}` : today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `${enough ? '' : today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+  if (enough) markReason(line, ws, step);
   line.classList.toggle('full', full);
 }
 
@@ -553,7 +552,7 @@ function markLeft(container, ws) {
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
     const untold = untouched.has(i) && i !== current; // the open step is being worked on, and its own line says how far it is
-    const words = i !== current && isEnough(ws, steps[i]) ? leftAndEnough(ws, steps[i]) : untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : begun.has(i) && !sameWork(ws, steps[current], steps[i]) ? leftLater(steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
+    const words = i !== current && isEnough(ws, steps[i]) ? '' : untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : begun.has(i) && !sameWork(ws, steps[current], steps[i]) ? leftLater(steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well

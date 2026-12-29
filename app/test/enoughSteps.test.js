@@ -26,22 +26,23 @@ const stepNamed = (ws, label) => ws.routeNav.steps.find((s) => s.label === label
 
 async function sayEnough($, reason = '') {
   press($('#enoughStep'));
-  $('#leaveOutReason').value = reason;
-  press($('#leaveOutYes'));
   await settle();
+  if (!reason) return;
+  $('#enoughReason').value = reason;
+  $('#enoughReason').dispatchEvent(new globalThis.window.Event('change', { bubbles: true }));
 }
 
 test('coding is stopped with answers left: the count stays, and nothing suggests the step', async () => {
   const { $, ws } = await screen('Coding');
   const step = stepNamed(ws, 'Coding');
-  assert.equal($('#enoughStep').textContent, 'This is enough');
-  press($('#enoughStep'));
-  assert.match($('#nextWarn').textContent, /Your results describe the \d you opened/);
-  press($('#leaveOutNo'));
-  assert.equal(isEnough(ws, step), false, 'Cancel decides nothing');
+  assert.equal($('#enoughStep').getAttribute('aria-pressed'), 'false');
   await sayEnough($, REASON);
   assert.ok(isEnough(ws, step));
-  assert.match($('#stepRule').textContent, /of 8 answers.*Enough, your decision.*The last answers said nothing new/);
+  assert.match($('#stepRule').textContent, /of 8 answers/, 'the count stays');
+  ws.render();
+  assert.equal($('#enoughReason').value, REASON);
+  assert.ok($('.route .routeStep[data-label="Coding"] .ownTick'), 'the person’s own tick, in the list of steps');
+  assert.equal($('.route .routeStep[data-label="Coding"] .ring.full'), null, 'and not the app’s');
   assert.equal(workLeft(ws, step), '');
   assert.equal(leftAtStop(ws, step), '');
   assert.equal(leavingSays(ws, step), null);
@@ -56,21 +57,21 @@ test('coding is stopped with answers left: the count stays, and nothing suggests
 test('the decision is taken back in the same place', async () => {
   const { $, ws } = await screen('Coding');
   await sayEnough($);
-  assert.equal($('#enoughStep').textContent, 'Continue this step');
+  assert.equal($('#enoughStep').getAttribute('aria-pressed'), 'true');
   press($('#enoughStep'));
   await settle();
   assert.equal(isEnough(ws, stepNamed(ws, 'Coding')), false);
   assert.notEqual(workLeft(ws, stepNamed(ws, 'Coding')), '');
-  assert.equal($('#enoughStep').textContent, 'This is enough');
+  assert.equal($('#enoughStep').getAttribute('aria-pressed'), 'false');
 });
 
 test('Reviewing themes can be judged before the app has seen any work on it', async () => {
   const { $, ws } = await screen('Reviewing themes');
   await sayEnough($, 'Read all of them twice');
-  assert.deepEqual(stepsEnough(ws).map(({ step, reason }) => [step.label, reason]), [['Reviewing themes', 'Read all of them twice']]);
+  assert.deepEqual(stepsEnough(ws).map(({ label, reason }) => [label, reason]), [['Reviewing themes', 'Read all of them twice']]);
 });
 
-test('visiting a step keeps the decision as it was; work on it says so and keeps it', async () => {
+test('visiting a step keeps the decision as it was, and so does work on it', async () => {
   const { $, ws } = await screen('Coding');
   await sayEnough($);
   const at = ws.routeNav.steps.indexOf(stepNamed(ws, 'Coding'));
@@ -80,7 +81,7 @@ test('visiting a step keeps the decision as it was; work on it says so and keeps
   ws.project.noteWorkOn('Coding');
   ws.render();
   assert.ok(isEnough(ws, stepNamed(ws, 'Coding')));
-  assert.match($('#stepRule').textContent, /more work since/);
+  assert.ok(ws.project.enoughSteps.Coding.workedAt);
 });
 
 test('De-identify, the report and a step not begun are not offered the choice', async () => {
@@ -97,8 +98,8 @@ test('the Overview gives the decision with its reason, and the files say it too'
   await sayEnough($, REASON);
   ws.showTab('home');
   await settle();
-  assert.match($('.homeEnough').textContent, /Coding is enough, with \d answers left \(.*\): The last answers said nothing new/);
-  const enough = stepsEnough(ws).map(({ step, ...rest }) => ({ label: step.label, ...rest }));
+  assert.match($('.homeRouteList .ownReason').parentNode.textContent, /^Enough · The last answers said nothing new · .* · \d answers left$/);
+  const enough = stepsEnough(ws);
   const { text, texts } = trailText(ws.project, { title: 'Audit trail', draftFacts: { enough } });
   assert.match(text, /Steps the researcher decided were enough: Coding, \d answers left \(The last answers said nothing new\)\./);
   assert.ok(texts.some((t) => t.text === REASON), 'the check before saving looks for names in the reason');

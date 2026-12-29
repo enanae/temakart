@@ -1,4 +1,4 @@
-// "This is enough", the person's own word on a step (session 1C, 30 Dec 2026).
+// "Enough", the person's own word on a step (session 1C, 30 Dec 2026).
 // Reviewing themes or relating categories has no number that ends it, and a
 // person may stop coding with answers left. The app knew only its own counts,
 // so it said "Started" for ever and suggested the same step at every visit.
@@ -7,17 +7,18 @@
 // its date and reason, as any decision about the method (audit trail, Lincoln
 // and Guba 1985). In the design walk a question on the way out was pressed
 // from habit, so the choice stands on the step and nobody is asked. Nothing is
-// blocked, and a tick is never given for it. Laptop only, like the line beside.
+// blocked. The thing itself shows it, without a sentence (Ane, 29 Dec): a ring
+// to tick beside Next, the same tick in the step's ring in every list, never
+// the green one the app gives, and the person's own reason in the colour of
+// their memos. Laptop only, like the line under the title.
 import { $, esc } from './dom.js';
 import { WIDE } from './wide.js';
-import { askReason } from './leaveOutStep.js';
-import { plural } from './plural.js';
 import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
 import { goingThroughAgain } from '../core/revision.js';
 import { isEnough, isOptional, stepState } from './passedSteps.js';
-import { isCoding, codingStepCount, readsPart, sampleOf, stepProgress } from './stepProgress.js';
+import { isCoding, readsPart, sampleOf, stepProgress } from './stepProgress.js';
 
-export const ENOUGH = 'Enough, your decision';
+const NAME = 'Enough';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
@@ -44,85 +45,25 @@ export function canSayEnough(ws, step) {
 // "299 answers left", also for codes grounded theory leaves out on purpose.
 const leftOn = (ws, step) => whatIsLeft(ws, step) || (step.tool === 'categories' ? codesInNoGroup(ws) : '');
 
-// "Enough, your decision 15 Dec", and the work done there since.
-const since = ({ project }, { label }) => {
-  const { at, workedAt } = project.enoughSteps[label];
-  return `${day(at)}${workedAt ? ', more work since' : ''}`;
-};
-
 const reasonOf = ({ project }, { label }) => project.deid.shown(project.enoughSteps[label].reason ?? '', null);
 
-// The step with what it has left, for the list of steps and the Overview.
-export const leftAndEnough = (ws, step) => [ENOUGH, leftOn(ws, step)].filter(Boolean).join(', ');
+// Every step decided on: [{ label, at, left, reason }], in the method's order.
+export const stepsEnough = (ws) => (ws.routeNav?.steps ?? []).filter((step) => isEnough(ws, step))
+  .map((step) => ({ label: step.label, left: leftOn(ws, step), at: ws.project.enoughSteps[step.label].at, reason: ws.project.enoughSteps[step.label].reason }));
 
-// Every step decided on: [{ step, at, left, reason }], in the method's order.
-export function stepsEnough(ws) {
-  return (ws.routeNav?.steps ?? []).filter((step) => isEnough(ws, step))
-    .map((step) => ({ step, at: ws.project.enoughSteps[step.label].at, left: leftOn(ws, step), reason: ws.project.enoughSteps[step.label].reason }));
+// Beside the step on the Overview: the word of the button they pressed, their
+// own words, and what is left. With the tick alone, one of six simulated users
+// took a step for finished, and two wondered at a tick beside "299 answers left".
+export function enoughNoteHtml(ws, step) {
+  const reason = reasonOf(ws, step);
+  const note = reason && `<span class="ownReason" data-own>${esc(reason)}</span>`;
+  const date = day(ws.project.enoughSteps[step.label].at);
+  return `<span class="small">${[NAME, note, date, esc(leftOn(ws, step))].filter(Boolean).join(' · ')}</span>`;
 }
 
-// The same steps on the Overview, in a row of their own. Under "Continue at", in
-// small grey words, 8 of 9 simulated users found them easy to miss or misplaced, and "299
-// answers left. Enough" took a second reading (30 Dec 2026). The row's name and
-// the line read as one sentence: "You decided: Step 3: Coding is enough".
-export function enoughListHtml(ws) {
-  const row = ({ step, left }) => {
-    const reason = reasonOf(ws, step);
-    return `<li><b>Step ${step.number}: ${esc(step.label)}</b> is enough${left ? `, with ${esc(left)}` : ''} (${esc(since(ws, step))})${reason ? `: <span data-own>${esc(reason)}</span>` : ''}</li>`;
-  };
-  const rows = stepsEnough(ws).map(row).join('');
-  return rows && `<ul class="homeEnough">${rows}</ul>`;
-}
+const RING = '<svg class="enoughRing" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6" /></svg>';
 
-// What stopping means for the results, said before the decision.
-function whatItMeans(ws, step) {
-  if (isCoding(step.tool)) {
-    const { done, of, open } = codingStepCount(ws, step);
-    if (!open && of > done) return `${plural(of - done, 'answer')} not opened. Your results describe the ${done.toLocaleString('en-GB')} you opened.`;
-  }
-  const left = leftOn(ws, step);
-  return left ? `${left[0].toUpperCase()}${left.slice(1)}.` : '';
-}
-
-function decide(ws, step, reason) {
-  $('#nextWarn', ws.container)?.remove();
-  ws.undoPoint?.();
-  ws.project.decideEnough(step.label, { reason, left: leftOn(ws, step) });
-  redraw(ws, `${step.label}: ${ENOUGH.toLowerCase()}.`);
-}
-
-function goOnWith(ws, step) {
-  ws.undoPoint?.();
-  ws.project.continueStep(step.label);
-  redraw(ws, `${step.label} is under way again.`);
-}
-
-function redraw(ws, said) {
-  ws.save();
-  ws.focusNext?.('enoughStep');
-  ws.render();
-  $('#enoughStep', ws.container)?.focus({ preventScroll: true });
-  ws.say(said);
-}
-
-function ask(container, ws, step, button) {
-  $('#nextWarn', container)?.remove();
-  const box = document.createElement('div');
-  box.id = 'nextWarn';
-  box.className = 'nextWarn';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'Is this enough for you?');
-  const close = () => { box.remove(); button.focus(); };
-  box.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); close(); } };
-  button.closest('.stepMoves').append(box);
-  askReason(box, `enough ${step.label}`, {
-    title: 'Is this enough for you?', about: whatItMeans(ws, step), question: 'Your reason (optional)', yes: 'Yes, this is enough',
-    after: 'Your reason is shown in the report, the methods section draft and the audit trail. You can continue the step at any time.',
-    decide: (reason) => decide(ws, step, reason), cancel: close,
-  });
-}
-
-// The button beside Next: say that the step is enough, or take it up again.
+// The ring to tick beside Next.
 export function markEnough(container, ws, step) {
   const next = $('#nextStep', container);
   const old = $('#enoughStep', container);
@@ -130,18 +71,47 @@ export function markEnough(container, ws, step) {
   if (!next || !matchMedia(WIDE).matches || !(decided || canSayEnough(ws, step))) { old?.remove(); return; }
   const button = old ?? document.createElement('button');
   if (!old) {
-    Object.assign(button, { id: 'enoughStep', className: 'btn small' });
+    Object.assign(button, { id: 'enoughStep', className: 'btn small', innerHTML: `${RING}${NAME}` });
     button.dataset.focus = 'enoughStep';
     next.before(button);
   }
-  button.textContent = decided ? 'Continue this step' : 'This is enough';
-  button.onclick = () => (decided ? goOnWith(ws, step) : ask(container, ws, step, button));
+  button.setAttribute('aria-pressed', String(decided));
+  button.onclick = () => (decided ? goOnWith(ws, step) : decide(ws, step));
 }
 
-// The end of the line under the title, in place of the method's rule.
-const SHOWN = 90;
-export function enoughLineHtml(ws, step) {
-  const reason = reasonOf(ws, step);
-  const short = reason.length > SHOWN ? `${reason.slice(0, SHOWN).trimEnd()}…` : reason;
-  return `<b>${ENOUGH} ${esc(since(ws, step))}</b>${reason ? `<span>: <span data-own title="${esc(reason)}">${esc(short)}</span></span>` : ''}`;
+function decide(ws, step) {
+  ws.undoPoint?.();
+  ws.project.decideEnough(step.label, { left: leftOn(ws, step) });
+  redraw(ws, `${step.label} is enough.`, '#enoughReason');
 }
+
+function goOnWith(ws, step) {
+  ws.undoPoint?.();
+  ws.project.continueStep(step.label);
+  redraw(ws, `${step.label} is under way again.`, '#enoughStep');
+}
+
+function redraw(ws, said, focusOn) {
+  ws.save();
+  ws.render();
+  $(focusOn, ws.container)?.focus({ preventScroll: true });
+  ws.say(said);
+}
+
+// The end of the line under the title: the person's reason, in the place where
+// it is written.
+export function markReason(line, ws, step) {
+  const reason = reasonOf(ws, step);
+  line.insertAdjacentHTML('beforeend', ` <input id="enoughReason" class="ownReason" type="text" autocomplete="off" placeholder="Why? For the methods section" aria-label="Why? For the methods section" value="${esc(reason)}" title="${esc(reason)}" data-focus="enoughReason"> ${day(ws.project.enoughSteps[step.label].at)}`);
+  const field = $('#enoughReason', line);
+  field.onchange = () => {
+    ws.undoPoint?.();
+    ws.project.explainEnough(step.label, field.value);
+    ws.save();
+    ws.say('Your reason is saved.');
+  };
+  field.onkeydown = (event) => { if (event.key === 'Enter') field.blur(); };
+}
+
+// A field that is written in is left alone when the counts are drawn again.
+export const isWritingReason = () => document.activeElement?.id === 'enoughReason';

@@ -14,7 +14,7 @@ export const OPTIONAL = 'Optional';
 export const isOptional = (step) => Boolean(step?.optional) || (Boolean(step?.added) && step.tool !== 'deidentify');
 
 // Left out on purpose (ui/leaveOutStep.js). Work on the step includes it again.
-export const LEFT_OUT = 'Left out, your decision';
+export const LEFT_OUT = 'Left out';
 export const isLeftOut = (ws, step) => Boolean(ws.project.leftOutSteps?.[step?.label]) && !stepState(ws, step)?.started;
 export const reasonLeftOut = (ws, step) => ws.project.leftOutSteps[step.label]?.reason ?? '';
 

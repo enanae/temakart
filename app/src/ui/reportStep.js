@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { stepsEnough } from './enoughForYou.js';
 import { aboutCategory, aboutLabel, definitionOf, writesDefinitions } from '../core/themeTexts.js';
 import { heldBelow } from '../core/categoryHolds.js';
 import { placesAccounts } from '../core/accounts.js';
@@ -37,7 +38,7 @@ import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { placementsOf, endsOf } from '../core/propertyAnswers.js';
 import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
-import { reportStateHtml, stepsNotStarted, stepsLeftOut, stepsJudgedEnough } from './reportState.js';
+import { reportStateHtml, stepsNotStarted, stepsLeftOut } from './reportState.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { VERSION_NAME } from './version.js';
 import { exportsHtml, openCheckHtml, openCheckTitle, wireExports } from './reportExports.js';
@@ -279,7 +280,7 @@ export function draftFacts(ws, { light = false } = {}) {
     wordsReplaced: light ? undefined : wordsReplaced(ws),
     notDone: light ? [] : stepsNotStarted(ws),
     leftOut: light ? [] : stepsLeftOut(ws),
-    enough: light ? [] : stepsJudgedEnough(ws),
+    enough: light ? [] : stepsEnough(ws),
   };
 }
 

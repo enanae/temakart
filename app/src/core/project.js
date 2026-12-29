@@ -280,6 +280,15 @@ export class Project {
     this.history.add(`Decided that the step “${label}” is enough${left ? `, with ${left}` : ''}`, { ...METHOD, note: reason });
   }
 
+  // The reason, written after the decision and kept with it in the audit trail.
+  explainEnough(label, reason) {
+    const decided = `Decided that the step “${label}” is enough`;
+    this.enoughSteps = { ...this.enoughSteps, [label]: { ...this.enoughSteps[label], reason: reason.trim() } };
+    const last = this.history.entries.at(-1);
+    if (last?.text.startsWith(decided) && !last.note) last.note = reason.trim();
+    else this.history.add(decided, { ...METHOD, note: reason });
+  }
+
   continueStep(label) {
     const { [label]: _, ...others } = this.enoughSteps;
     this.enoughSteps = others;

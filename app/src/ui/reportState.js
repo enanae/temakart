@@ -13,8 +13,6 @@ import { stepsSwitchedOff } from '../core/stepNeed.js';
 import { groupWords } from '../core/methods.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 import { definesCodes } from './coding/codeDefinitions.js';
-import { stepsEnough } from './enoughForYou.js';
-import { enoughInWords } from '../core/enough.js';
 import { unmetInReport } from '../core/methodChecks.js';
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -39,9 +37,6 @@ export function stepsLeftOut(ws) {
 
 // "Left out: Coding consistency (I work alone)."
 export const leftOutWords = (steps, shown = (text) => text) => (steps.length ? `Left out: ${steps.map(({ label, reason }) => (reason ? `${label} (${shown(reason)})` : label)).join(', ')}` : '');
-
-// The steps the person decided are enough: [{ label, at, left, reason }].
-export const stepsJudgedEnough = (ws) => stepsEnough(ws).map(({ step, ...decision }) => ({ label: step.label, ...decision }));
 
 // "2 of 10 categories saturated": the steps (at 0 they are "not started"), whose source names an end that
 // is not reached yet. The report itself says how much is charted and coded.
@@ -94,6 +89,5 @@ export function reportStateHtml(ws) {
   const facts = reportFacts(ws);
   const said = facts.join(' · ');
   const leftOut = leftOutWords(stepsLeftOut(ws), (text) => ws.project.deid.shown(text, null));
-  const enough = enoughInWords(stepsJudgedEnough(ws), (text) => ws.project.deid.shown(text, null));
-  return [said && said[0].toUpperCase() + said.slice(1), leftOut, enough && `Enough, your decision: ${enough}`].filter(Boolean).map((line) => `<p class="small reportState">${esc(line)}</p>`).join('');
+  return [said && said[0].toUpperCase() + said.slice(1), leftOut].filter(Boolean).map((line) => `<p class="small reportState">${esc(line)}</p>`).join('');
 }
