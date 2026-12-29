@@ -91,3 +91,7 @@
 .splitStrip{display:flex;height:10px;border:1px solid var(--pencil);border-radius:var(--r-s);overflow:hidden;background:var(--paper)}
 .splitStrip .withNew{background:var(--dblue)}.splitStrip .without{background:repeating-linear-gradient(135deg,var(--pencil) 0 2px,var(--paper) 2px 5px)}
 .splitBar{border-left-color:var(--dblue)}.splitBar .splitStrip{margin-bottom:6px}.splitHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.splitHead p{margin:0}.splitHead .btn{flex:none}
+/* The answers without a code (ui/coding/answersWithout.js) */
+.underCode > .seg{justify-self:start}
+.underAnswers ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.underAnswers .studentAnswer{cursor:auto}

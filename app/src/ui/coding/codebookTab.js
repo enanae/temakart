@@ -26,6 +26,7 @@ import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 import { twoCodesHtml } from './codeAnswers.js';
 import { wireMergeInto } from './mergeInto.js';
 import { sortHtml, wireSort, inChosenOrder, openedClass, openedForReaders, openedWords } from './codeOrder.js';
+import { canReadWithout } from './answersWithout.js';
 import { answersUnderHtml, inKeptOrder, wireAnswersUnder, whatToLookFor, showsAnswersUnder, openedWhileCoding } from './answersUnderCode.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
@@ -355,6 +356,10 @@ function categoryLine(ws, code) {
 // Epic H8: a code started from a computer suggestion says so on its card.
 const originLine = (origin) => (origin ? `<p class="small cardOrigin">Started from a computer suggestion: ${esc(origin)}</p>` : '');
 
+// Where the answers without the code stand beside those with it, they are the
+// one place to look for more (29 Dec 2026).
+const searchFromEntry = (ws, code) => (showsAnswersUnder(ws) && canReadWithout(ws, code) ? '' : `<div class="cardActs nav"><button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>`);
+
 function card(ws, code) {
   const { definition, rule, source } = ws.project.codeCards.of(code);
   return ws.project.words`<div class="codeCard pane">
@@ -374,7 +379,7 @@ function card(ws, code) {
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
-    <div class="cardActs nav"><button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
+    ${searchFromEntry(ws, code)}
     ${categoryLine(ws, code)}
   </div>`;
 }
@@ -457,7 +462,7 @@ export function renderCodebookTab(body, ws) {
   const back = ws.openedFromGrouping || whileCoding ? `<button class="btn small back" id="backToCoding" data-focus="backToCoding">${ws.openedFromGrouping ? BACK_TO_GROUPING : BACK_TO_CODING}</button>` : '';
   const head = ws.keepsCodebook()
     ? `<div class="nav">${back}${revising ? BACK_TO_TABLE : codebookHeading(ws)}${whatToLookFor(ws)}</div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
-    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, press the sentences that share an idea of their own (keys: ← and → on a ticked answer), or tick whole answers, and move them to a new code. Show similar answers first puts the answers with the most similar sentences at the top; it finds only some of them, and others there will not fit. An answer with two ideas can keep both codes. Merge two codes when their answers say the same: sorted by similar codes, codes with similar names and answers stand side by side, and they can still say different things. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
+    : ws.project.words`<div class="nav">${back}<h2 class="toolHead">Your codes</h2>${whatToLookFor(ws)}<p data-help="Your codes">Read the answers with one code together. To split a code, press the sentences that share an idea of their own (keys: ← and → on a ticked answer), or tick whole answers, and move them to a new code. Show similar answers first puts the answers with the most similar sentences at the top; it finds only some of them, and others there will not fit. An answer with two ideas can keep both codes. “Without this code” lists answers that may say it too. Merge two codes when their answers say the same: sorted by similar codes, codes with similar names and answers stand side by side, and they can still say different things. A code on one answer is not a mistake. Codes keep changing as you code more answers (Charmaz 2014; King 2012; Braun and Clarke 2021).</p></div>`;
   body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${revising ? '' : `<div class="bookFields">${researchQuestionHtml(ws)}${whileCoding && !ws.keepsCodebook() ? '' : defineHtml(ws)}</div>`}
     <div class="book bench${showsAnswersUnder(ws) ? ' withAnswers' : ''}">${codeList(ws, code)}${openCodeHtml(ws, code)}</div>`;

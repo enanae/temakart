@@ -7,7 +7,7 @@
 // every sentence. The interviews come from a bank of sentences, so real ones
 // will do worse. Short survey answers gain nothing, and most are one sentence.
 import { sentenceRanges } from '../../core/closestSentence.js';
-import { searchVector, similarSentenceFirst } from '../../core/closeToCode.js';
+import { closestAnswers, searchVector, sharedPart, similarSentenceFirst } from '../../core/closeToCode.js';
 
 const sentencesIn = (text) => sentenceRanges(text).map(({ start, end }) => text.slice(start, end));
 const isLong = (text) => sentenceRanges(text).length > 1;
@@ -17,16 +17,18 @@ export const haveSentences = (ws, ids) => ids.some((id) => isLong(ws.answers[ws.
 
 const embeddings = (ws) => (ws.sentenceEmbeddings ??= new Map()); // by sentence, for as long as the file is open
 
-const missing = (ws, code) => {
-  const long = ws.indexesWith(code).map((i) => ws.answers[i].text).filter(isLong);
+const missing = (ws, indexes) => {
+  const long = indexes.map((i) => ws.answers[i].text).filter(isLong);
   return [...new Set(long.flatMap(sentencesIn))].filter((sentence) => !embeddings(ws).has(sentence));
 };
 
-export const sentencesReady = (ws, code) => !missing(ws, code).length;
+export const sentencesReady = (ws, code) => !missing(ws, ws.indexesWith(code)).length;
 
 // Embeds every sentence under a code, once. onProgress(share): how far it is.
-export async function embedSentences(ws, code, onProgress = () => {}) {
-  const left = missing(ws, code);
+export const embedSentences = (ws, code, onProgress) => embedSentencesOf(ws, ws.indexesWith(code), onProgress);
+
+async function embedSentencesOf(ws, indexes, onProgress = () => {}) {
+  const left = missing(ws, indexes);
   for (const [done, sentence] of left.entries()) {
     onProgress(done / left.length);
     embeddings(ws).set(sentence, await ws.readOne(sentence));
@@ -62,4 +64,30 @@ export function orderBySentence(ws, code, ids, pressed) {
     if (similarity >= ws.corpus.scale.mentioned) near.set(id, sentenceRanges(text)[sentence]);
   }
   return { order: order.map((i) => ws.answers[i].id), near };
+}
+
+// The answers without a code, most similar sentence first. Only the answers
+// most like the code as wholes are compared sentence by sentence, and only
+// with its most typical answers, so that a slow laptop waits seconds. Measured
+// on the made-up interviews (29 Dec 2026, 189 ideas left out): 88 stood among
+// the first 40 answers of each code, and 87 when every sentence of every
+// answer was compared.
+const MOST_COMPARED = 40;
+const MOST_TYPICAL = 20;
+
+// definition: its embedding, or null. mayFind(i): whether answer i is listed
+// at all. Returns { order: indexes, near: index -> the sentence to underline }.
+export async function answersWithoutCode(ws, code, { definition = null, mayFind, onProgress }) {
+  const coded = ws.indexesWith(code);
+  const whole = searchVector(definition, coded.map((i) => ws.vectorOf(i)));
+  const closest = (only) => closestAnswers(ws.vectors, whole, new Set(ws.answers.map((_, i) => i).filter((i) => !only(i)))).map(({ index }) => index);
+  const isCoded = new Set(coded);
+  const typical = closest((i) => isCoded.has(i)).slice(0, MOST_TYPICAL);
+  const compared = closest((i) => !isCoded.has(i) && mayFind(i)).slice(0, MOST_COMPARED);
+  await embedSentencesOf(ws, [...typical, ...compared], onProgress);
+  const partsOf = (i) => partsOfAnswer(ws, i);
+  const search = typical.length ? searchVector(definition, [sharedPart(typical, partsOf, whole)]) : whole;
+  const { order, nearest } = similarSentenceFirst(compared, partsOf, search, new Set());
+  const long = order.filter((i) => isLong(ws.answers[i].text));
+  return { order, near: new Map(long.map((i) => [i, sentenceRanges(ws.answers[i].text)[nearest.get(i).sentence]])) };
 }

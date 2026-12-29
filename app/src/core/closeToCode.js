@@ -66,6 +66,19 @@ export function similarSentenceFirst(indexes, partsOf, search, examples) {
   return { order: [...indexes.filter((i) => examples.has(i)), ...others], nearest };
 }
 
+// The part most like the others where every example holds several, such as the
+// sentence each coded answer most likely has its code for. partsOf(i): the
+// embeddings of an example's parts. Starts from what the examples share as
+// wholes and settles in a few rounds.
+const ROUNDS = 3;
+export function sharedPart(examples, partsOf, whole) {
+  let shared = whole;
+  for (let round = 0; round < ROUNDS; round += 1) {
+    shared = searchVector(null, examples.map((i) => partsOf(i).reduce((best, part) => (dot(part, shared) > dot(best, shared) ? part : best))));
+  }
+  return shared;
+}
+
 // What the search was made from, in words, for the panel and the audit trail.
 export function searchedWith(hasDefinition, codedCount) {
   const parts = [];

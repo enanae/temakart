@@ -14,6 +14,7 @@ import { quoteSourceHtml } from '../quoteSource.js';
 import { attachCodes } from './similarNames.js';
 import { exampleName } from '../../core/methods.js';
 import { sameName } from '../../core/names.js';
+import { UNCODED } from '../../core/uncoded.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { isFull, readsPart, stepProgress } from '../stepProgress.js';
 import { answerLine } from './codebookTab.js';
@@ -21,6 +22,7 @@ import { embedSentences, haveSentences, orderBySentence, sentencesReady } from '
 import { hasSentences } from './readCode/similar.js';
 import { keepRowPlace, wireRows } from './pressSentences.js';
 import { bringIntoList } from './intoList.js';
+import { answersWithoutHtml, chooseWithout, readsWithout, wireAnswersWithout, withOrWithoutHtml } from './answersWithout.js';
 import { splitHtml, withNewWords, wireSplit } from './splitPass.js';
 
 const SHOWN = 20; // answers drawn at once: a code of a large project can have hundreds
@@ -40,7 +42,8 @@ export const codesToCompare = (ws) => ws.project.codes.names().filter((code) => 
 // beside each definition; the others go on to grouping, so they get the way
 // there where the last answer was coded.
 export function compareHere(ws) {
-  if (ws.keepsCodebook() || ws.sampleBlind || readsPart(ws.project) || !codesToCompare(ws).length) return false;
+  const inPart = readsPart(ws.project) && ws.project.codingPattern !== UNCODED; // no unread answer is left there either
+  if (ws.keepsCodebook() || ws.sampleBlind || inPart || !codesToCompare(ws).length) return false;
   return isFull(stepProgress(ws, ws.routeNav.step));
 }
 export const compareButton = (ws) => `<button class="btn go" id="compareCodes" data-focus="compareCodes"${ws.project.comparedCodes ? ' data-seen' : ''}>${ws.project.words('Compare answers by code')}</button>`;
@@ -198,8 +201,11 @@ export function answersUnderHtml(ws, code) {
   const shown = ticks.all ? ids : ids.slice(0, SHOWN);
   const more = ids.length > SHOWN ? `<button class="btn small show" id="underAll" data-focus="underAll" aria-expanded="${ticks.all}">${ticks.all ? 'Show fewer' : `Show all ${ids.length}`}</button>` : '';
   const next = openedWhileCoding(ws) ? ws.project.words(`<div class="nextCode"><button class="btn small go" id="nextCode" data-focus="nextCode" aria-keyshortcuts="J">Next code ${kbd('J')}</button></div>`) : '';
+  const without = readsWithout(ws, code);
+  const head = (count) => `<div class="underHead"><div class="underName"><h2 id="underTitle" tabindex="-1" data-focus="underTitle" data-own>${esc(code)}</h2>${count}</div>${next}</div>${withOrWithoutHtml(ws, code)}`;
+  if (without) return `<section class="underCode pane" aria-labelledby="underTitle">${head('')}${answersWithoutHtml(ws, code)}</section>`;
   return `<section class="underCode pane" aria-labelledby="underTitle">
-    <div class="underHead"><div class="underName"><h2 id="underTitle" tabindex="-1" data-focus="underTitle" data-own>${esc(code)}</h2><span class="small">${ticks.order ? `${plural(ids.length, 'answer')}, most similar first` : answerCountWords(ws, ids)}${withNewWords(ws, code)}</span></div>${next}</div>
+    ${head(`<span class="small">${ticks.order ? `${plural(ids.length, 'answer')}, most similar first` : answerCountWords(ws, ids)}${withNewWords(ws, code)}</span>`)}
     ${splitHtml(ws, code, { inView: SHOWN })}
     ${ids.length ? actionsHtml(ws, ticks.ids.size, ids, ticks) : ws.project.words('<p class="small">No answer has this code yet.</p>')}
     ${ticks.moving ? moveForm(ws, code, ticks) : ''}
@@ -288,6 +294,18 @@ function showSimilarFirst(ws, ticks, { bySentences = Boolean(ws.readOne) && tick
 export function wireAnswersUnder(body, ws, code) {
   if (!$('#underTitle', body)) return;
   if (openedWhileCoding(ws)) ws.project.comparedCodes = true;
+  for (const button of $$('[data-with-code]', body)) button.onclick = () => {
+    chooseWithout(ws, button.dataset.withCode === 'without');
+    ws.focusNext(button.dataset.focus);
+    ws.render();
+  };
+  for (const button of $$('[data-open-under]', body)) button.onclick = () => ws.go(ws.indexById.get(button.dataset.openUnder));
+  wireNextCode(body, ws);
+  if (ws.keepListPlace) ws.keepListPlace = false; else showRow(body);
+  if (readsWithout(ws, code)) wireAnswersWithout(body, ws); else wireAnswersWith(body, ws, code);
+}
+
+function wireAnswersWith(body, ws, code) {
   const ticks = ticksFor(ws, code);
   const action = (id) => $(`[data-under="${id}"]`, body);
   const followTicks = () => {
@@ -304,7 +322,11 @@ export function wireAnswersUnder(body, ws, code) {
     const go = $('#moveGo', body);
     if (go) { go.textContent = moveWords(count, $('#moveKeep', body)?.checked); go.disabled = count === 0; }
   };
-  ws.followUnder = () => { if (body.contains(action('similar'))) followTicks(); };
+  ws.followUnder = () => {
+    const without = $('[data-with-code="without"]', body); // it waited for the embeddings
+    if (without && ws.hasMeaning) { without.disabled = false; without.removeAttribute('title'); }
+    if (body.contains(action('similar'))) followTicks();
+  };
   wireRows(body, ws, ticks, { ticked: followTicks, pressed: () => embedForOrder(ws, code) });
   const actions = {
     move: () => { ticks.moving = true; ws.focusNext('moveTo'); ws.render(); },
@@ -312,7 +334,6 @@ export function wireAnswersUnder(body, ws, code) {
     similar: () => showSimilarFirst(ws, ticks),
   };
   for (const [id, act] of Object.entries(actions)) { const button = action(id); if (button) button.onclick = act; }
-  for (const button of $$('[data-open-under]', body)) button.onclick = () => ws.go(ws.indexById.get(button.dataset.openUnder));
   const example = $('#useTicked', body);
   if (example) example.onclick = () => { const [id] = ticks.ids; ticks.ids.clear(); ws.chooseExample(code, id, 'useTicked'); };
   for (const button of $$('[data-moved-to]', body)) button.onclick = () => {
@@ -325,6 +346,4 @@ export function wireAnswersUnder(body, ws, code) {
   $('#underAll', body)?.addEventListener('click', () => { ticks.all = !ticks.all; ws.focusNext('underAll'); ws.render(); });
   wireMoveForm(body, ws, code, ticks);
   wireSplit(body, ws, code);
-  wireNextCode(body, ws);
-  if (ws.keepListPlace) ws.keepListPlace = false; else showRow(body);
 }

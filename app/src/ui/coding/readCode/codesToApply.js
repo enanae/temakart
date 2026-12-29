@@ -15,6 +15,7 @@ import { codeTint, codeTintWords } from '../../highlight.js';
 import { $, $$, esc } from '../../dom.js';
 import { codingWords } from '../../../core/methods.js';
 import { sameName } from '../../../core/names.js';
+import { bringIntoList } from '../intoList.js';
 import { typedOn } from './typedCode.js';
 import { wireOwnCode } from './ownCode.js';
 
@@ -22,8 +23,8 @@ const MOST_SHOWN = 4; // line-by-line coding can leave ten codes on one answer
 const MOST_TYPED = 3; // a long list, as on the map, can bring many
 
 // centre: the answer whose codes they are, the open one or the one picked on
-// the map.
-export const codesToApply = (ws, centre = ws.current) => ws.project.codes.codesOf(ws.answer(centre).id);
+// the map; or { code }, where a list is about one code (answersWithout.js).
+export const codesToApply = (ws, centre = ws.current) => (centre.code ? [centre.code] : ws.project.codes.codesOf(ws.answer(centre).id));
 
 // Applied from such a row and not opened since, or typed on the map just now
 // (codeOnMap): pressing it again removes it.
@@ -78,11 +79,14 @@ const nextHtml = (key) => `<p class="small" data-last-in-list hidden>This is the
 
 // The codes typed under answers of this list, newest last: the next one may
 // say the same (backlog 28.3).
-const typedInList = (ws, centre) => (ws.typedInList?.centre === centre ? ws.typedInList.codes.filter((code) => ws.project.findCode(code)) : []);
+// The lists of answers without a code are gone through one after another, so
+// they share them.
+const listOf = (centre) => (centre.code ? 'without a code' : centre);
+const typedInList = (ws, centre) => (ws.typedInList?.of === listOf(centre) ? ws.typedInList.codes.filter((code) => ws.project.findCode(code)) : []);
 
 function rememberTyped(ws, centre, code) {
   const before = typedInList(ws, centre).filter((other) => !sameName(other, code));
-  ws.typedInList = { centre, codes: [...before, code] };
+  ws.typedInList = { of: listOf(centre), codes: [...before, code] };
 }
 
 // The row for answer j: the codes it has, then the centre's, those typed in
@@ -109,7 +113,11 @@ function pressRowHtml(ws, j, key, centre) {
 export function codesToApplyHtml(ws, j, key, centre = ws.current) {
   if (!codesToApply(ws, centre).length) return '';
   if (j === centre) return pressRowHtml(ws, j, key, centre); // the picked answer has its own field
-  if (inUse(ws, j)) return `<div class="answerInUse">${fieldHtml(ws, j, key)}${pressRowHtml(ws, j, key, centre)}${nextHtml(key)}</div>`;
+  // Where the codes stood before the field came, they stay (a code typed twice
+  // because the answer's own were out of sight: simulated user, 29 Dec 2026).
+  const parts = centre.code ? [pressRowHtml(ws, j, key, centre), fieldHtml(ws, j, key)] : [fieldHtml(ws, j, key), pressRowHtml(ws, j, key, centre)];
+  if (inUse(ws, j)) return `<div class="answerInUse">${parts.join('')}${nextHtml(key)}</div>`;
+  if (centre.code) return `<div class="applyCodes">${othersOn(ws, j, [centre.code]).map((code) => hasHtml(ws, code)).join('')}${pressHtml(ws, j, centre.code, `${key}-0`)}${startHtml(ws, j, key)}</div>`; // one code to judge, so it is pressed at once
   return `<div class="applyCodes">${codesOn(ws, j)}${startHtml(ws, j, key)}</div>`;
 }
 
@@ -152,13 +160,19 @@ function backInField(event, button) {
 const ownField = (button) => button.closest('.answerInUse')?.querySelector('.field').dataset.focus ?? null;
 
 function wireAnswerInUse(body, ws, { foundAs, centre, change, redraw, draw }) {
-  const use = (j, key) => {
+  // unread: the answer is new to the person, so it shows from its first line.
+  const use = (j, key, { unread = false } = {}) => {
     ws.codingHere = j;
     ws.nearInFull.add(j); // it is judged whole
     draw(`${key}-own`);
     // Room for the list of codes below the field: above it, it would lie
     // over the answer being judged.
-    const field = ws.container.querySelector(`[data-focus="${key}-own"]`);
+    const own = () => ws.container.querySelector(`[data-focus="${key}-own"]`);
+    if (centre.code) { // a list that scrolls by itself
+      bringIntoList(() => own()?.closest(unread ? 'li' : '.answerInUse'), { below: unread ? 0 : null });
+      return;
+    }
+    const field = own();
     field?.closest('.nearCard, li')?.scrollIntoView?.({ block: 'nearest' });
     field?.scrollIntoView?.({ block: 'nearest' });
   };
@@ -168,7 +182,7 @@ function wireAnswerInUse(body, ws, { foundAs, centre, change, redraw, draw }) {
   for (const [at, place] of answers.entries()) {
     if (place.dataset.codeHere) { place.onclick = () => use(indexOf(place), keyOf(place)); continue; }
     const next = answers[at + 1];
-    const goOn = next && (() => use(indexOf(next), keyOf(next)));
+    const goOn = next && (() => use(indexOf(next), keyOf(next), { unread: true }));
     const button = $('[data-next-in-list]', place.closest('.answerInUse'));
     button.hidden = !next;
     $('[data-last-in-list]', place.closest('.answerInUse')).hidden = Boolean(next);
@@ -176,6 +190,8 @@ function wireAnswerInUse(body, ws, { foundAs, centre, change, redraw, draw }) {
     wireField(place, ws, { foundAs, centre, change, redraw, draw, goOn });
   }
 }
+
+const CODES_ABOVE = 70; // px: a row or two of the answer's codes stay in view over its field
 
 function wireField(form, ws, { foundAs, centre, change, redraw, draw, goOn }) {
   const j = Number(form.dataset.codeHereFor);
@@ -195,6 +211,8 @@ function wireField(form, ws, { foundAs, centre, change, redraw, draw, goOn }) {
     },
     goOn,
   });
+  // Room for the list of codes below the field, not over the answer.
+  if (centre.code) field.addEventListener('input', () => bringIntoList(() => form, { below: CODES_ABOVE }), { once: true });
   field.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || field.value.trim()) return;
     event.preventDefault();
