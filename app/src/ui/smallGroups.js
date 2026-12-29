@@ -17,11 +17,13 @@ const buttonHtml = (isShown) => `<button class="btn small ${isShown ? 'away' : '
 
 const aloneWords = ({ alone }) => (alone ? ` ${alone} of them ${alone === 1 ? 'is' : 'are'} alone in the group.` : '');
 
+const sameValues = (names) => `the same ${names.length === 1 ? 'value' : 'values'}`;
+
 const WORDS_SHOW_TOO = 'The words of a quote can still show who it is.';
 
 // Once no small group is left: the count does not go without a word, since
 // people looked for it again when asked what the file shows.
-const largeGroupsHtml = ({ names, fewest }) => (names.length && fewest >= FEW_STUDENTS ? `<div class="smallGroups"><p>A reader of a quote can read <span data-own>${esc(listedNames(names))}</span>. At least five students have the same. ${WORDS_SHOW_TOO}</p></div>` : '');
+const largeGroupsHtml = ({ names, fewest }) => (names.length && fewest >= FEW_STUDENTS ? `<div class="smallGroups"><p>A reader of a quote can read <span data-own>${esc(listedNames(names))}</span>. At least five students have ${sameValues(names)}. ${WORDS_SHOW_TOO}</p></div>` : '');
 
 // In De-identify: how many students, and what stands beside their quotes.
 export function smallGroupsHtml(ws, together) {
@@ -41,12 +43,19 @@ export function effectHtml(together, name) {
   return `<p class="small smallEffect">${barHtml(left, together.total)}<span>If you replace this column, ${left ? `${plural(left, 'student')} ${left === 1 ? 'is' : 'are'}` : 'no student is'} left in such a group.</span></p>`;
 }
 
+// One column stands beside a student, several stand there.
+const standing = (names, shown) => {
+  const isOne = names.length === 1;
+  if (shown) return isOne ? 'stands beside' : 'stand beside';
+  return isOne ? 'is left out for' : 'are left out for';
+};
+
 // In the check before saving: the students this file is about. small: from
 // checkOf, or null.
 export function smallGroupsInFileHtml(small) {
   if (!small) return '';
   const { names, students, of, shown } = small;
-  return `<div class="smallGroups"><p class="small"><b>${esc(listedNames(names))} ${shown ? 'stand beside' : 'are left out for'} ${students} of ${plural(of, 'student')} in this file.</b> Fewer than five students have the same.</p>
+  return `<div class="smallGroups"><p class="small"><b>${esc(listedNames(names))} ${standing(names, shown)} ${students} of ${plural(of, 'student')} in this file.</b> Fewer than five students have ${sameValues(names)}.</p>
     <div class="nav">${buttonHtml(shown)}</div></div>`;
 }
 

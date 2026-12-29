@@ -247,7 +247,7 @@ function chooseQuotesHtml(ws, category) {
   if (!open) return button;
   const { byId } = answersOf(ws);
   const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null, { inOrder: (ids) => inNumberOrder(ids, answersOf(ws)) });
-  if (!passages.length) return ws.project.words`${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
+  if (!passages.length) return ws.project.words`${button}<p class="small">No answers to quote: every passage with these codes is a quote already, or the codes have not been applied yet.</p>`;
   const items = passages.map((p) => {
     const answer = byId.get(p.answerId);
     const words = piecesText(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);

@@ -111,7 +111,7 @@ function emptyAnswers(ws, holder) {
   if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'Written from the memos, without coded answers.';
   if (placesAccounts(ws.project.method)) return 'No answers to quote: no account is placed here yet.';
-  return ws.project.words('No answers to quote: none has its codes yet.');
+  return ws.project.words('No answers to quote yet. Coded answers are shown here once the codes for this text have been applied.');
 }
 
 // ---- the coded answers ----
