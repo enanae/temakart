@@ -105,7 +105,7 @@ async function shown(page, version) {
   await page.getByRole('button', { name: /Report/ }).filter({ visible: true }).first().click();
   const go = page.locator('#nextWarnGo').filter({ visible: true });
   if (await go.waitFor({ timeout: 1000 }).then(() => true, () => false)) await go.click();
-  await page.getByRole('button', { name: 'Show all', exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'Read all categories', exact: true }).filter({ visible: true }).first().click();
   await page.waitForFunction(() => [...document.querySelectorAll('textarea')].some((t) => /first obstacle/.test(t.value)), null, { timeout: 10000 });
   check(true, `${version}: the Report shows the analysis that was written`);
 }

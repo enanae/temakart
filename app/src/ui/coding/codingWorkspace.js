@@ -306,10 +306,14 @@ export class CodingWorkspace {
     if (saved) this.say('Memo saved.');
   }
 
+  // Another workspace has taken this one's place on the screen (main.js).
+  leave() { this.isLeft = true; }
+
   render() {
+    if (this.isLeft) return;
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
-    this.routeNav.follow(this.container, this.tab, { categories: this.categoryView, words: this.wordsView, compare: this.compareView, matrix: this.matrixView }[this.tab] ?? null);
+    this.routeNav.follow(this, this.tab, { categories: this.categoryView, words: this.wordsView, compare: this.compareView, matrix: this.matrixView }[this.tab] ?? null);
     if (this.undoStack) this.drawUndo(); // round 77: Undo shows on the step it was made on
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'code'; // one count, on the coding step only
@@ -445,6 +449,7 @@ export class CodingWorkspace {
 
   // Saves without re-drawing, for text typed into a field.
   save() {
+    if (this.isLeft) return;
     showMemoCount(this.container, this.project);
     this.project.currentAnswer = this.answers[this.current].id;
     this.project.leftAtStop = whatIsLeft(this, this.routeNav.steps[this.workStep]);

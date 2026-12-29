@@ -4,6 +4,9 @@
 // the quotes).
 import { esc } from './dom.js';
 
+// The background columns named beside a quote.
+export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
+
 // attributes: what the press opens, e.g. data-open-answer="R12".
 export const quoteSourceHtml = (who, attributes) => `<button class="quoteWho small" ${attributes}>${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button>`;
 

@@ -174,11 +174,13 @@ export class WorkspaceCoding {
   }
 
   // A coded segment kept as a quote for the report, as Use as quote does
-  // for selected words.
+  // for selected words; pressed again, it is taken back.
   quotePart(segmentId) {
     const segment = this.project.codes.segmentById(segmentId);
     if (!segment) return;
-    this.keepQuote(segment.answerId, segment, `quote-${segmentId}`);
+    const kept = this.project.quotes.ofAnswer(segment.answerId).find((q) => q.from === segment.from && q.to === segment.to);
+    if (kept) this.takeBackQuote(kept, `quote-${segmentId}`);
+    else this.keepQuote(segment.answerId, segment, `quote-${segmentId}`);
   }
 
   // The words the code stands on: its coded segment, or the whole answer.
@@ -186,15 +188,26 @@ export class WorkspaceCoding {
     return this.project.codes.segmentWith(answerId, code) ?? { from: 0, to: this.answers[this.indexById.get(answerId)].text.length };
   }
 
-  isQuoted(answerId, code, theme) {
+  quoteOf(answerId, code, theme) {
     const { from, to } = this.quotePlace(answerId, code);
-    return quotesFor(this.project, theme).some((q) => q.answerId === answerId && q.from === from && q.to === to);
+    return quotesFor(this.project, theme).find((q) => q.answerId === answerId && q.from === from && q.to === to);
   }
 
   // Plan 10: the words a code stands on, kept as a quote from beside the
-  // theme's definition.
+  // theme's definition; pressed again, it is taken back.
   quoteAnswer(answerId, code, theme, focus) {
-    this.keepQuote(answerId, this.quotePlace(answerId, code), focus, theme.id);
+    const quote = this.quoteOf(answerId, code, theme);
+    if (quote) this.takeBackQuote(quote, focus, theme);
+    else this.keepQuote(answerId, this.quotePlace(answerId, code), focus, theme.id);
+  }
+
+  takeBackQuote(quote, focus, theme = null) {
+    const who = this.quoteWho(quote.answerId);
+    const staysElsewhere = theme ? this.project.removeQuoteFrom(theme, quote.id, who) : false;
+    if (!theme) this.project.removeQuote(quote.id, who);
+    this.focusNext(focus);
+    this.changed();
+    this.say(staysElsewhere ? `Removed the quote from “${theme.name}”.` : 'Removed the quote from the report.');
   }
 
   keepQuote(answerId, { from, to }, focus, theme = null) {

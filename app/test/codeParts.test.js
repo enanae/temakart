@@ -91,14 +91,18 @@ test('↓ and ↑ choose sentences from an empty field, and are left alone once 
   assert.match(line(s), /^Code for sentences 1 to 2/);
 });
 
-test('a chosen sentence can be kept as a quote', async () => {
+test('a chosen sentence can be kept as a quote, and taken back', async () => {
   const s = await open();
   const { id } = openAnswer(s);
   press(sentence(s, 3));
   press(s.$('#partKeep'));
   await settle();
   assert.equal(s.project.quotes.ofAnswer(id).length, 1);
-  assert.equal(s.$('#partKeep').textContent, 'Kept as a quote');
+  assert.equal(s.$('#partKeep').textContent, 'Remove the quote');
+  press(s.$('#partKeep'));
+  await settle();
+  assert.equal(s.project.quotes.ofAnswer(id).length, 0);
+  assert.equal(s.$('#partKeep').textContent, 'Use as quote');
 });
 
 test('Graneheim and Lundman: a code typed before its part is kept, and ↓ says which part it is for', async () => {

@@ -90,6 +90,8 @@ export function railThingsHtml({ label, things }, all = false) {
 <span class="railThingName"${t.own === false ? '' : ' data-own'}>${t.nameHtml}</span>${t.count || t.share ? `<span class="railThingCount"><span>${esc(t.count)}</span>${t.share ? ringOf(t.share) : ''}</span>` : ''}${spoken(t) ? `<span class="srOnly">, ${esc(spoken(t))}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
 }
 
+const watched = new WeakMap(); // the screen -> the workspace on it now
+
 // Draws the list under the current step's row, or takes it away.
 export function markThings(container, ws, row) {
   for (const old of container.querySelectorAll('.railThings')) if (old.parentElement !== row) old.remove();
@@ -101,11 +103,12 @@ export function markThings(container, ws, row) {
   for (const button of row.querySelectorAll('[data-thing]')) button.onclick = () => shown.pick(ws, button.dataset.thing, container);
   // Work typed into the step (a definition, a name) shows in the list
   // once the field is left, without drawing the step again.
-  if (!container.dataset.thingsWatch) {
-    container.dataset.thingsWatch = '1';
+  const isWatched = watched.has(container);
+  watched.set(container, ws);
+  if (!isWatched) {
     container.addEventListener('change', (event) => {
       const at = event.target instanceof Element && event.target.closest('#tabBody') && container.querySelector('.railThings')?.parentElement;
-      if (at) refreshInPlace(at, ws);
+      if (at) refreshInPlace(at, watched.get(container));
     });
   }
   const all = $('[data-things-all]', row);

@@ -1,0 +1,36 @@
+/* Writing up on one page (29 Dec 2026, design B): the person's text and the
+   quotes in it are one sheet, without a box around each, so what the person
+   writes is the largest thing on the screen. Quotes keep the theme's colour. */
+.analysis{display:grid;align-content:start;gap:2px;padding:10px 6px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:text}
+.analysis:has(.analysisText:focus-visible){outline:2px solid var(--ink);outline-offset:-1px} /* the ring of a field, round the whole page */
+.analysis.alone{min-height:15em} /* a quote put in does not push the page out */
+.analysis .analysisText{min-height:0;padding:6px 12px;border:0;border-radius:0;background:none;resize:none;overflow:hidden}
+.analysis .analysisText:focus{outline:none;box-shadow:none}
+.placedQuote{margin:0 12px;cursor:default}
+.quoteFold{display:block;width:100%;margin:0;padding:4px 10px;border:0;border-left:3px solid var(--hl,var(--yellow));border-radius:0 var(--r-s) var(--r-s) 0;background:none;color:inherit;font:inherit;font-size:var(--t-body);line-height:1.55;text-align:left;cursor:pointer}
+.quoteFold:hover{background:color-mix(in srgb,var(--hl,var(--yellow)) 30%,var(--paper))}
+.quoteBy{color:var(--soft);white-space:nowrap}
+.placedQuote.flash .quoteFold{background:color-mix(in srgb,var(--hl,var(--yellow)) 45%,var(--paper));transition:background var(--m-mark) var(--ease-in)}
+.quoteOpened{display:grid;gap:6px;margin:4px 0;padding:8px 10px;border-left:3px solid var(--hl,var(--yellow));border-radius:0 var(--r-s) var(--r-s) 0;background:color-mix(in srgb,var(--hl,var(--yellow)) 14%,var(--paper))}
+.quoteOpened p{margin:0}
+/* An answer whose sentences are pressed to quote them. */
+.sentences{margin:0;font-size:var(--t-body);line-height:1.55}
+.sentence{border-radius:var(--r-s);cursor:pointer}
+.sentence:hover{background:color-mix(in srgb,var(--yellow) 45%,var(--paper))}
+.sentence:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.sentence mark.quoted{background:color-mix(in srgb,var(--hl,var(--yellow)) 60%,var(--paper));color:inherit;border-radius:var(--r-s)}
+.reportSide .reportQuote .quoteWho{margin-top:2px}
+.chosenQuotes{display:grid;gap:6px;margin-bottom:12px;padding:8px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 22%,var(--paper))}
+.chosenQuotes :is(h3,p){margin:0}
+.chosenQuotes .quotePick{padding:4px 6px;line-height:1.5}
+.evidenceCode{width:100%;margin-bottom:6px}
+.sidePanel > .quoteReminder{margin:0 0 4px}
+.sidePanel > .sideList{margin-top:0;gap:14px}
+.sidePanel > h3{margin:12px 0 4px}.sidePanel > h3:first-child{margin-top:4px}
+.themeColumn > #writeAll,.themeColumnBox > #writeAll{margin-top:10px}
+.writingFoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:20px;color:var(--soft)}
+.reportSide > .seg{position:sticky;top:0;z-index:1;box-shadow:0 0 0 6px var(--paper)}
+/* All themes to read through: one text, without a frame round what is written. */
+.reportCat[data-writing]{scroll-margin-top:96px}
+.analysis:not(.alone):not(:has(:placeholder-shown),:focus-within){border-color:transparent}
+.chosenQuotes .nav .btn{height:auto;white-space:normal;text-align:left}

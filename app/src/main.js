@@ -81,8 +81,19 @@ function focusStep(screen) {
 // keeps its file (design round 29, part 4).
 // newOf: a saved analysis whose file's "New analysis with another method"
 // gets the focus (from the Method panel, design round A6).
+// The workspace on the screen. One that another has taken the place of still
+// hears its own model finish; it must then neither draw nor save. (29 Dec 2026:
+// after a second press on Open the project, the first copy drew itself over the
+// second, and the next memo saved the project as it was when it was opened.)
+let onScreen = null;
+function putOnScreen(workspace) {
+  if (onScreen !== workspace) onScreen?.leave();
+  onScreen = workspace;
+}
+
 function showStart(reopen = null, newOf = null) {
   opened++;
+  putOnScreen(null);
   places.newFile(opened);
   places.record('start', () => showStart());
   model.stop(); // no need to keep the processor busy for a file left behind
@@ -378,6 +389,7 @@ async function startReading(file, session, reading = beginReading(file, session)
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project, steps) };
     workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, consent, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
+    putOnScreen(workspace);
     keepStep(step);
     progress.add(workspace.meaningStatus);
     if (workspace instanceof CodingWorkspace) first.set(workspace.firstUnits());

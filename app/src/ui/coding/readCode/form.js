@@ -164,7 +164,7 @@ function segmentRows(ws, answer, code, focusFirst) {
     const words = quoteText(ws.project.deid, { ...s, personId: answer.personId }, answer.text);
     const quoted = ws.project.quotes.ofAnswer(answer.id).some((q) => q.from === s.from && q.to === s.to);
     return `<li><q>${esc(words)}</q>
-      <div class="nav"><button class="btn small make" data-quote-seg="${esc(s.id)}" data-focus="quote-${esc(s.id)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button><button class="btn small away" data-uncode="${esc(s.id)}" data-focus="${focusFirst && k === 0 ? 'peekOpen' : `uncode-${esc(s.id)}`}">Remove from these words</button></div></li>`;
+      <div class="nav"><button class="btn small ${quoted ? 'away' : 'make'}" data-quote-seg="${esc(s.id)}" data-focus="quote-${esc(s.id)}">${quoted ? 'Remove the quote' : 'Use as quote'}</button><button class="btn small away" data-uncode="${esc(s.id)}" data-focus="${focusFirst && k === 0 ? 'peekOpen' : `uncode-${esc(s.id)}`}">Remove from these words</button></div></li>`;
   }).join('');
   return `<p class="small">On ${segments.length === 1 ? 'these words' : `${segments.length} parts`} of the answer:</p><ul class="segList">${rows}</ul>`;
 }
