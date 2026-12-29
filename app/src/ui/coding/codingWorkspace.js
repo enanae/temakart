@@ -577,7 +577,7 @@ export class CodingWorkspace {
     if (row) { keepInView(row); return; }
     const answerBox = $('.answer', this.container);
     if (answerBox?.closest('.work.fit')) answerBox.scrollTop = 0; // a new answer starts at its top
-    else if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
+    if (answerBox?.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
 }
 

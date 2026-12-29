@@ -137,6 +137,7 @@ test('the title says that this is theoretical sampling, and the table what it ga
   readFor(screen, ['a2', 'a3']);
   assert.equal(document.querySelector('#stepName').textContent, 'Initial coding: theoretical sampling');
   screen.ws.openStepWithTab('saturation');
+  assert.ok(screen.$(`td [data-memo-open*="${language(screen).id}"]`), 'its memos open from the table');
   assert.match(screen.$('.satRead').textContent, /Read 1 of 2 answers chosen for it: no new code or property/);
 });
 

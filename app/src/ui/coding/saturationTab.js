@@ -9,7 +9,7 @@ import { shareWords } from '../../core/share.js';
 import { hlStyle } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { keepTyped, usesTyped } from '../typedFields.js';
-import { wholeMemos } from '../../core/memos.js';
+import { memoButtonHtml } from '../memoBlock.js';
 import { keepInView } from '../bench.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, EARLY, notReadyToJudge } from '../../core/saturation.js';
@@ -153,8 +153,9 @@ function notYetLine(ws, row, answers) {
 
 function judgeCells(ws, row, answers) {
   if (!row.id) return '<td>–</td><td>–</td>';
-  const memos = ws.project.memos.about('category', row.id);
-  const memoCell = memos.length ? `${wholeMemos(memos).length} (last ${day(memos[0].at)})` : '0';
+  const about = { kind: 'category', ref: row.id };
+  const memos = ws.memosAbout(about);
+  const memoCell = memos.length ? memoButtonHtml([about], memos, { open: false }) : '0';
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
