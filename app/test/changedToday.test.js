@@ -8,6 +8,7 @@ import { lastSession } from '../src/core/overview.js';
 import { codedCounts, sessionCounts } from '../src/ui/lastSessionWords.js';
 import { changedToday, CHANGED_TODAY } from '../src/core/changedToday.js';
 import { changedTodayWords } from '../src/ui/changedTodayWords.js';
+import { recodeSample, setSample, undoRecode } from '../src/core/codingSample.js';
 import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import { stepStatus } from '../src/ui/stepStatus.js';
 
@@ -179,4 +180,17 @@ test('whatIsLeft still says nothing of loose codes in grounded theory elsewhere'
   const { ws } = await codedYesterday({ method: GROUNDED, step: 'Initial coding' });
   ws.project.categories.create('Everyday');
   assert.equal(whatIsLeft(ws, { tool: 'categories' }), '');
+});
+
+test('codes set aside to recode the reliability sample, and put back, are no change', () => {
+  const project = new Project({ allOpenedAt: yesterday });
+  const ids = ['a', 'b'];
+  for (const id of ids) for (const code of ['time', 'rooms']) project.codeAnswer(id, code, yesterday);
+  setSample(project, ids, 2);
+  recodeSample(project);
+  assert.equal(changedToday(project), null, 'codes set aside');
+  project.codeAnswer('a', 'time');
+  undoRecode(project);
+  assert.equal(changedToday(project), null, 'codes put back');
+  assert.deepEqual(project.codes.codesOf('a'), ['time', 'rooms']);
 });
