@@ -7,6 +7,7 @@
 // (Ane, 7 Dec). Once per step for the visit: a second press is not asked.
 import { $, esc } from './dom.js';
 import { codebookName } from '../core/methods.js';
+import { askReason } from './leaveOutStep.js';
 
 // Under half of the step's own count is "far from met".
 export const FAR = 0.5;
@@ -42,7 +43,7 @@ export function warnWords(count, rule) {
 // the source names a cost. Sources checked by the teachers; a method with
 // none says only what the app does: steps can be revisited.
 const REVISIT = 'Steps can be revisited: you can come back to this step.';
-const LATER = 'Go on, come back later';
+export const LATER = 'Go on, come back later';
 const SAYS = {
   read: {
     ta: 'Braun and Clarke 2021: the phases are recursive, so you can come back to reading.',
@@ -74,7 +75,8 @@ const warned = new WeakMap(); // Next button (one per screen drawn) -> step inde
 
 // true when the press was taken by the warning (it is shown now);
 // false when Next goes on.
-export function warnBeforeNext(container, next, current, go) {
+// leaveOut(at, reason): the person leaves the step out (ui/leaveOutStep.js).
+export function warnBeforeNext(container, next, current, go, leaveOut = null) {
   const words = next.dataset.warn ?? '';
   const asked = warned.get(next) ?? new Set();
   warned.set(next, asked);
@@ -90,7 +92,7 @@ export function warnBeforeNext(container, next, current, go) {
   // press on the go-on button or on Next again.
   const fix = next.dataset.fix ? JSON.parse(next.dataset.fix) : null;
   const says = next.dataset.says ? `<p>${esc(next.dataset.says)}</p>` : '';
-  box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav">${fix ? `<button class="btn small go" id="nextWarnFix" data-focus="nextWarnFix">${esc(fix.label)}</button>` : ''}<button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button></div>`;
+  box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav">${fix ? `<button class="btn small go" id="nextWarnFix" data-focus="nextWarnFix">${esc(fix.label)}</button>` : ''}<button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button>${leaveOut && next.dataset.leaveOut ? '<button class="btn small" id="nextWarnLeaveOut" data-focus="nextWarnLeaveOut">Leave this step out</button>' : ''}</div>`;
   closeWarn(container);
   next.closest('.stepMoves')?.append(box);
   $('#nextWarnGo', box).onclick = (event) => { closeWarn(container); go(event); };
@@ -100,8 +102,13 @@ export function warnBeforeNext(container, next, current, go) {
     if (fix.press) { $(`#${fix.press}`, container)?.click(); return; }
     $(`#${fix.focus}`, container)?.focus();
   };
-  $('#nextWarnStay', box).onclick = () => { closeWarn(container); next.focus(); };
-  box.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); closeWarn(container); next.focus(); } };
+  const stay = () => { closeWarn(container); next.focus(); };
+  $('#nextWarnStay', box).onclick = stay;
+  $('#nextWarnLeaveOut', box)?.addEventListener('click', () => askReason(box, $('#stepName', container).textContent, {
+    leaveOut: (reason, event) => { leaveOut(current, reason); closeWarn(container); go(event); },
+    cancel: stay,
+  }));
+  box.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); stay(); } };
   $(fix ? '#nextWarnFix' : '#nextWarnStay', box).focus();
   return true;
 }

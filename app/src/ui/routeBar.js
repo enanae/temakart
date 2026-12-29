@@ -14,6 +14,7 @@ import { inOutSvg } from './coding/helpDrawings.js';
 import { memoWhen } from './memoBlock.js';
 import { byLine } from '../core/memos.js';
 import { warnBeforeNext } from './nextWarn.js';
+import { leaveStepOut } from './leaveOutStep.js';
 import { addedMarkHtml, addedWords } from './railHead.js';
 import { isLaterCoding } from '../core/codingPasses.js';
 import { drawWayBack } from './writing/wayBack.js';
@@ -29,7 +30,7 @@ export function routeHtml(steps, current, head = '') {
     // The later of two coding steps has its own answers and its own count
     // (core/codingPasses.js), which the line under its title says.
     const same = step.sameAs && !isLaterCoding(steps, i) ? `Same screen as step ${step.sameAs.number}.` : '';
-    return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-added="${esc(addedWords(step))}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
+    return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-added="${esc(step.optional || addedWords(step))}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
       <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span class="railName">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}${addedMarkHtml(step)}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
   }).join('');
   return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps">${head}<ol data-arrows>${items}</ol></nav>`;
@@ -159,7 +160,7 @@ export function arriveAt(container, open, at, { byMouse = false } = {}) {
   announce.textContent = `${of ? `${of}, ` : ''}${name}.${said}`;
 }
 
-export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
+export function wireRoute(container, onStep, onOverview, onOutputs = () => {}, leaveOut = null) {
   const goBy = (event) => (at) => arriveAt(container, onStep, at, { byMouse: isMousePress(event) });
   // Re-read of round 21: a jump forward in the step list asks as Next does
   // (once per step, never blocks); going back never asks.
@@ -169,7 +170,7 @@ export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
       const at = Number(button.dataset.step);
       const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
       const next = $('#nextStep', container);
-      if (next && at > current && warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to))) return;
+      if (next && at > current && warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to), leaveOut)) return;
       go(at);
     };
   }
@@ -183,7 +184,7 @@ export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
     // A round that is due takes the slot (round 77): it names where it goes.
     const at = next.dataset.to ? Number(next.dataset.to) : nextBuilt(routeSteps(container), current);
     if (at < 0) { onOutputs(); return; }
-    if (warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to))) return;
+    if (warnBeforeNext(container, next, current, (pressed, to = at) => goBy(pressed)(to), leaveOut)) return;
     go(at);
   };
 }
@@ -257,7 +258,7 @@ export class RouteNav {
     return home.screen === this.screen ? { tab: home.tab, view: home.view } : null;
   }
 
-  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.()), () => ws.projectBar?.open('outputs')); }
+  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.()), () => ws.projectBar?.open('outputs'), (at, reason) => leaveStepOut(ws, at, reason)); }
 
   open(i, ws) {
     if (i !== this.current && ws.asksAboutTyped?.(() => this.open(i, ws))) return;

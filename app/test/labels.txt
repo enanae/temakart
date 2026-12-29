@@ -2000,3 +2000,10 @@ Quote from student …	plain: screen reader name of an opened quote
 Quote only these words	plain: as Quote these words, in a quote that has other words now
 Show the whole answer, or change what is quoted	plain: hint on a quote in the text: what pressing it does
 Braun and Clarke 2021: code the whole dataset	field: Braun and Clarke 2021; the rule under the step’s title once the count says how many answers have no code (29 Dec 2026)
+Left out	field: SRQR (O’Brien et al. 2014) and Braun and Clarke 2021, a departure from the method is said with its reason; plain: a step the person decided not to do
+Leave this step out	plain: the decision not to do a step, on the way past it; beside Go on, come back later (29 Dec 2026)
+Reason for leaving it out (optional)	plain: the field’s own words; software: optional fields are marked in their label (GOV.UK Design System)
+Include this step	plain: the opposite of Leave this step out
+Left out the step “…”	guide (Audit trail, a decision about the method)
+Included the step “…” again	guide (Audit trail, a left-out step is one of the steps again)
+Left out: …	plain: the steps left out, with their reasons, in the report and beside “Not started: …”

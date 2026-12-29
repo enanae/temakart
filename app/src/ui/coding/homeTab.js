@@ -24,7 +24,7 @@ import { leftWithTime } from '../timeToday.js';
 import { goingThroughAgain } from '../../core/revision.js';
 import { REVISION } from '../../core/changes.js';
 import { nextBuilt } from '../../core/route.js';
-import { passedSteps, passedWithNothingDone, carryOnFrom, stepState, optionalNotDone, notStartedWords, OPTIONAL } from '../passedSteps.js';
+import { passedSteps, passedWithNothingDone, carryOnFrom, stepState, optionalNotDone, isLeftOut, notStartedWords, OPTIONAL, LEFT_OUT } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
 import { findingsHtml, wireFindings } from './homeFindings.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
@@ -69,6 +69,7 @@ function stepsHtml(ws) {
   // the words of the list of steps; De-identify says how many words are left.
   const untouched = new Set(passedWithNothingDone(ws).map((i) => steps[i]));
   const inner = (stop) => {
+    if (isLeftOut(ws, stop.step)) return `<span class="small">${LEFT_OUT}</span>`;
     if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${notStartedWords(ws, stop.step)}</span>`;
     const status = statusWithLeft(ws, stop.step) || (optionalNotDone(ws, stop.step) ? OPTIONAL : '');
     return status ? `<span class="small">${esc(status)}</span>` : '';

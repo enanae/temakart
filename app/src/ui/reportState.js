@@ -7,7 +7,8 @@ import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { stepCount, unitOf } from './stepProgress.js';
-import { nothingDone } from './passedSteps.js';
+import { nothingDone, isLeftOut, reasonLeftOut } from './passedSteps.js';
+import { stepsSwitchedOff } from '../core/stepNeed.js';
 import { groupWords } from '../core/methods.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 import { definesCodes } from './coding/codeDefinitions.js';
@@ -25,6 +26,16 @@ const stepsBefore = (ws) => (ws.routeNav?.steps ?? []).filter((step) => step.hom
 export function stepsNotStarted(ws) {
   return stepsBefore(ws).filter((step) => nothingDone(ws, step)).map((step) => step.label);
 }
+
+// The steps the person left out, with their reason or none: on leaving the
+// step, or by removing it in the Method panel.
+export function stepsLeftOut(ws) {
+  const chosen = stepsBefore(ws).filter((step) => isLeftOut(ws, step)).map((step) => ({ label: step.label, reason: reasonLeftOut(ws, step) }));
+  return [...chosen, ...stepsSwitchedOff(ws.project).map((label) => ({ label, reason: '' }))];
+}
+
+// "Left out: Coding consistency (I work alone)."
+export const leftOutWords = (steps, shown = (text) => text) => (steps.length ? `Left out: ${steps.map(({ label, reason }) => (reason ? `${label} (${shown(reason)})` : label)).join(', ')}` : '');
 
 // "2 of 10 categories saturated": the steps (at 0 they are "not started"), whose source names an end that
 // is not reached yet. The report itself says how much is charted and coded.
@@ -75,7 +86,7 @@ export function reportFacts(ws) {
 export function reportStateHtml(ws) {
   if (!ws.project.codes.byAnswer.size) return ''; // nothing to rest on yet
   const facts = reportFacts(ws);
-  if (!facts.length) return '';
   const said = facts.join(' · ');
-  return `<p class="small reportState">${esc(said[0].toUpperCase() + said.slice(1))}</p>`;
+  const leftOut = leftOutWords(stepsLeftOut(ws), (text) => ws.project.deid.shown(text, null));
+  return [said && said[0].toUpperCase() + said.slice(1), leftOut].filter(Boolean).map((line) => `<p class="small reportState">${esc(line)}</p>`).join('');
 }

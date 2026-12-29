@@ -54,7 +54,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {} } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -178,6 +178,7 @@ export class Project {
     this.openedCodes = new Set(openedCodes); // the codes whose answers were opened (project/coding.js)
     this.keptBoth = new KeptBoth(keptBoth); // the pairs of codes compared and both kept
     this.goneThrough = new Set(goneThrough); // the answers gone through after a split (changes.js, goneThroughKey)
+    this.leftOutSteps = Object.fromEntries(Object.entries(leftOutSteps).map(([name, { at, reason = '' }]) => [renamedStep(name, method), { at, reason }])); // steps left out on purpose (ui/leaveOutStep.js)
     this.leftAtStop = leftAtStop; // what the last step with work still had left, for the project card
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
@@ -211,6 +212,7 @@ export class Project {
     this.visitedSteps = new Set();
     this.workStep = null;
     this.plan = null; // a plan names a step of the old route
+    this.leftOutSteps = {};
     if (otherLoop) { this.rounds = []; this.loopEnded = null; }
     if (!first && !this.readAnswers.size && !this.codes.byAnswer.size) this.firstSample = undefined; // design round 42: drawn again for the new method // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
@@ -245,6 +247,18 @@ export class Project {
     }
     this.method.tools = { ...this.method.tools, [tool]: on };
     this.history.add(`Switched ${on ? 'on' : 'off'} ${name}${on ? '' : '; what was made with it is kept'}`, { ...METHOD, flag });
+  }
+
+  // A step the person decides not to do, with their reason or none.
+  leaveOutStep(label, reason = '') {
+    this.leftOutSteps = { ...this.leftOutSteps, [label]: { at: Date.now(), reason: reason.trim() } };
+    this.history.add(`Left out the step “${label}”`, { ...METHOD, note: reason });
+  }
+
+  includeStep(label) {
+    const { [label]: _, ...others } = this.leftOutSteps;
+    this.leftOutSteps = others;
+    this.history.add(`Included the step “${label}” again`, METHOD);
   }
 
   // Epic H5: the steps of another method join the route; names follow the
@@ -339,6 +353,7 @@ export class Project {
       readAnswers: [...this.readAnswers],
       judgedAnswers: [...this.judgedAnswers],
       laterAnswers: [...this.laterAnswers],
+      leftOutSteps: this.leftOutSteps,
       leftAtStop: this.leftAtStop,
       comparedCodes: this.comparedCodes,
       splits: this.splits.toJSON(),

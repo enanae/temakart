@@ -10,7 +10,18 @@ export const NOT_STARTED = 'Not started';
 // A step temakart adds is no gap in the method, so it is never said to be left
 // behind. De-identify is not optional: it protects the people who answered.
 export const OPTIONAL = 'Optional';
-export const isOptional = (step) => Boolean(step?.added) && step.tool !== 'deidentify';
+export const isOptional = (step) => Boolean(step?.optional) || (Boolean(step?.added) && step.tool !== 'deidentify');
+
+// Left out on purpose (ui/leaveOutStep.js). Work on the step includes it again.
+export const LEFT_OUT = 'Left out';
+export const isLeftOut = (ws, step) => Boolean(ws.project.leftOutSteps?.[step?.label]) && !stepState(ws, step)?.started;
+export const reasonLeftOut = (ws, step) => ws.project.leftOutSteps[step.label]?.reason ?? '';
+
+// Without its only coding step an analysis has nothing to stand on.
+const onlyCoding = ({ routeNav }, step) => isCoding(step.tool) && routeNav.steps.filter(({ tool }) => isCoding(tool)).length === 1;
+export const canLeaveOut = (ws, step) => stepState(ws, step)?.started === false && !['deidentify', 'report'].includes(step.tool) && !onlyCoding(ws, step) && !isOptional(step) && !isLeftOut(ws, step);
+// An optional step nobody has begun, or one left out, waits for nobody.
+export const isWaitedFor = (ws, step) => !optionalNotBegun(ws, step) && !isLeftOut(ws, step);
 
 // Plan 5, week 4: saturation is looked at, and judged category by category;
 // "0 of 4 saturated" is a step not started, as elsewhere.
@@ -33,7 +44,7 @@ export function stepState(ws, step) {
 // they code for the first time.
 export function passedSteps(ws) {
   const { steps = [], current = -1 } = ws.routeNav ?? {};
-  return leftBehind(steps, (i) => stepState(ws, steps[i]), current).filter((i) => !optionalNotBegun(ws, steps[i]));
+  return leftBehind(steps, (i) => stepState(ws, steps[i]), current).filter((i) => isWaitedFor(ws, steps[i]));
 }
 
 // An optional step nobody has worked on: said as optional, not as left behind.
@@ -47,7 +58,7 @@ export const optionalNotDone = (ws, step) => isOptional(step) && !atItsEnd(ws, s
 const judgedPieceByPiece = (ws, step) => step.tool === 'newCodesCurve' && Boolean(whatIsLeft(ws, step));
 
 // A step of the method that nobody has worked on.
-export const nothingDone = (ws, step) => stepState(ws, step)?.started === false && !isOptional(step) && !judgedPieceByPiece(ws, step);
+export const nothingDone = (ws, step) => stepState(ws, step)?.started === false && !isOptional(step) && !isLeftOut(ws, step) && !judgedPieceByPiece(ws, step);
 
 // Of the steps passed, the ones with nothing done.
 export function passedWithNothingDone(ws) {
@@ -75,10 +86,12 @@ function everyAnswerOpened(ws, step) {
 }
 
 // Where the work goes on after a stop at this step: the step itself, or, when
-// its count is full, the next one whose count is not.
+// its count is full, the next one whose count is not. With only the report
+// ahead, a step passed on the way and still open comes first (backlog 29.8).
 export function carryOnFrom(ws, at) {
   const { steps } = ws.routeNav;
   if (!atItsEnd(ws, steps[at])) return at;
-  const next = steps.findIndex((step, i) => i > at && step.home && step.number && !atItsEnd(ws, step));
-  return next < 0 ? at : next;
+  const open = steps.map((_, i) => i).filter((i) => steps[i].home && steps[i].number && isWaitedFor(ws, steps[i]) && !atItsEnd(ws, steps[i]));
+  const ahead = open.filter((i) => i > at);
+  return ahead.find((i) => steps[i].tool !== 'report') ?? passedSteps(ws).find((i) => i < at) ?? ahead[0] ?? at;
 }

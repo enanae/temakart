@@ -431,7 +431,16 @@ export function methodDraft(project, facts) {
     say('[Say whether participants were asked to comment on the transcripts or the findings, and why or why not (COREQ items 23 and 28).]');
   }
   if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
+  for (const { label, reason } of facts.leftOut ?? []) say(leftOutSentence(label, project.deid?.shown(reason, null) ?? reason));
   return out;
+}
+
+// A step left out is said with its reason, and what it means for the findings
+// is the researcher's to say (SRQR, O'Brien et al. 2014: the limitations of
+// the choices made; Braun and Clarke 2021: why the approach was departed from).
+function leftOutSentence(label, reason) {
+  const why = reason ? `${reason.replace(/[.\s]+$/, '')}. [Say` : '[Say why, and';
+  return `The step “${label.toLowerCase()}” was left out${reason ? ': ' : '. '}${why} what this means for the findings.]`;
 }
 
 // "Elo and Kyngäs 2008", "Charmaz 2014": the source at the end of the

@@ -4,11 +4,22 @@
 // or that nothing is done on it. Split from frameRail.js in plan 5, week 4.
 import { unmetOnLeaving } from '../core/methodChecks.js';
 import { deidCount, stepProgress, isView, stepCount, stepRule } from './stepProgress.js';
-import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
+import { warnWords, emptyWords, methodSays, FAR, LATER } from './nextWarn.js';
+import { sourceOnStep } from '../core/stepNeed.js';
+import { canLeaveOut, isWaitedFor } from './passedSteps.js';
 import { notCompared } from './coding/answersUnderCode.js';
 
-// { words, says, go }, or null when nothing is said.
+// { words, says, go, leaveOut }, or null when nothing is said. leaveOut: the
+// step can be left out from here.
 export function leavingSays(ws, step) {
+  if (!isWaitedFor(ws, step)) return notCompared(ws);
+  const said = whatIsMissing(ws, step);
+  if (!said || !canLeaveOut(ws, step)) return said;
+  const source = sourceOnStep(ws.project.method, step.tool);
+  return { ...said, ...(source && { says: source }), go: LATER, leaveOut: true };
+}
+
+function whatIsMissing(ws, step) {
   const count = stepCount(ws, step);
   const far = count ? warnWords(count, stepRule(ws.project.method, count)) : '';
   if (far) return { words: far, ...methodSays(ws.project.method, situationOf(step, far)) };

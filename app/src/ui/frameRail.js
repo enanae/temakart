@@ -8,6 +8,7 @@
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { FINAL_TEST } from '../core/finalTest.js';
+import { endRule } from '../core/enough.js';
 import { bracketOf } from '../core/firstSample.js';
 import { markBracket } from './railBracket.js';
 import { guidelineRevisionDue } from '../core/revision.js';
@@ -17,7 +18,8 @@ import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
-import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, OPTIONAL } from './passedSteps.js';
+import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, OPTIONAL, LEFT_OUT } from './passedSteps.js';
+import { markLeftOut } from './leaveOutStep.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
@@ -60,6 +62,7 @@ export function markRail(container, ws) {
     measure.hidden = !text;
   }
   markLeft(container, ws);
+  markLeftOut(container, ws, steps[current]);
   markCountLine(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
@@ -185,6 +188,7 @@ function markWarn(next, ws, step) {
   put('warn', said?.words);
   put('says', said?.says);
   put('goOn', said?.go);
+  put('leaveOut', said?.leaveOut);
   const at = said?.fix ? ws.routeNav.steps.findIndex(({ tool }) => tool === said.fix.tool) : -1;
   put('fix', at >= 0 ? JSON.stringify({ ...said.fix, at }) : '');
 }
@@ -266,6 +270,7 @@ export function thinInput(ws) {
     if (step.tool === 'deidentify') continue;
     // The final test checks the coding; nothing after it is built on it.
     if (step.tool === FINAL_TEST) continue;
+    if (isLeftOut(ws, step) || (step.optional && !isWaitedFor(ws, step))) continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
     const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
@@ -328,7 +333,7 @@ function markStepRule(container, ws, step, input = -1) {
       }
     }
   } catch { /* counts not ready yet */ }
-  const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) : '';
+  const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) || endRule(step.tool, ws.project.method) : '';
   let rule = stepRule(ws.project.method, count) || firstFew;
   const written = step.tool === 'report' && matchMedia(WIDE).matches ? analysisCount(ws.project) : null;
   if (!(rule || written) || !head) { line?.remove(); return; }
@@ -345,7 +350,7 @@ function markStepRule(container, ws, step, input = -1) {
     $('.stepMoves', head).append(line);
   }
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
-  if (firstFew) { line.textContent = firstFew; line.classList.remove('full'); return; }
+  if (firstFew) { line.textContent = firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
@@ -515,7 +520,7 @@ function markLeft(container, ws) {
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
     const untold = untouched.has(i) && i !== current; // the open step is being worked on, and its own line says how far it is
-    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
+    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well
