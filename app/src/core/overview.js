@@ -63,7 +63,8 @@ export function lastSession(trail, codingTimes = {}, { gap = SESSION_GAP, noun =
   const answersCoded = codedAt.filter((at) => at >= start && at <= end).length;
   const codesMade = codesStillMade(inSession, noun);
   const lastCodes = lastCodesUsed(codingTimes, start);
-  const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
+  // The same change made twice is said once.
+  const lastSteps = [...new Set(inSession.reverse().map((e) => e.text))].slice(0, 3);
   return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastCodes, lastSteps };
 }
 

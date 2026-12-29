@@ -20,11 +20,8 @@ import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { whatIsLeft } from '../whatIsLeft.js';
 import { notAppliedHtml, wireNotApplied } from '../notApplied.js';
-import { leftWithTime } from '../timeToday.js';
-import { goingThroughAgain } from '../../core/revision.js';
-import { REVISION } from '../../core/changes.js';
-import { nextBuilt } from '../../core/route.js';
-import { passedSteps, passedWithNothingDone, carryOnFrom, stepState, optionalNotDone, isLeftOut, notStartedWords, OPTIONAL, LEFT_OUT } from '../passedSteps.js';
+import { stepsToGoOnWith } from '../suggestedStep.js';
+import { passedWithNothingDone, optionalNotDone, isLeftOut, notStartedWords, OPTIONAL, LEFT_OUT, stepState } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
 import { findingsHtml, wireFindings } from './homeFindings.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
@@ -71,7 +68,7 @@ function stepsHtml(ws) {
   const inner = (stop) => {
     if (isLeftOut(ws, stop.step)) return `<span class="small">${LEFT_OUT}</span>`;
     if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${notStartedWords(ws, stop.step)}</span>`;
-    const status = statusWithLeft(ws, stop.step) || (optionalNotDone(ws, stop.step) ? OPTIONAL : '');
+    const status = statusWithLeft(ws, stop.step) || (optionalNotDone(ws, stop.step) ? OPTIONAL : startedWords(ws, stop.step));
     return status ? `<span class="small">${esc(status)}</span>` : '';
   };
   return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
@@ -80,6 +77,12 @@ function stepsHtml(ws) {
     <div id="loopBox"></div>
   </section>`;
 }
+
+// A step nobody can count has an open ring also when it is worked on. Three of
+// four simulated users in grounded theory took it for a step they had passed
+// over (29 Dec 2026), so it says "Started", as "Not started" is said.
+const STARTED = 'Started';
+const startedWords = (ws, step) => (stepState(ws, step)?.started ? STARTED : '');
 
 // A step's status, and what it has left where the status does not say how far
 // it is ("10 themes, 15 codes in no theme").
@@ -93,42 +96,37 @@ function statusWithLeft(ws, step) {
 // Design round 17 (round 8, problem 1): where you stopped and what you did
 // last time are one box at the top, so coming back needs no scrolling.
 // The audit trail itself is one press away.
-// Design round 41 (round 14): where Continue goes. The step a memo on the
-// project planned, while no work has been done since; else the step of the
-// last work.
-export function continueTarget(ws) {
-  const { steps } = ws.routeNav;
-  const planned = ws.project.plan ? steps.findIndex((s) => s.number && s.label === ws.project.plan.label) : -1;
-  if (planned >= 0) return { at: planned, planned: true };
-  // In the middle of a revision the work is on the coding step, not on the
-  // step where the criterion was reworded (round 25).
-  const again = goingThroughAgain(ws.project)?.label === REVISION ? steps.findIndex((s) => s.tool === 'readCode') : -1;
-  if (again >= 0) return { at: again, planned: false };
-  // A step at its end has nothing to continue: "896 of 896 coded" with a tick
-  // and "Continue at" the same step contradicted each other (29 Dec 2026).
-  return { at: carryOnFrom(ws, ws.workStep ?? ws.routeNav.current), planned: false };
-}
-
 // Plan 6, week 3 (12 of 18 simulated users, 7 of 8 experts): coming back asks
 // what I did last, what is left and what comes next, so the block at the top
 // answers in three rows with those names, from the audit trail and the
 // steps' own counts. The button names the step, not only its number (sixth
 // measure, 3 of 3: a memo saying "group the codes into categories" beside
 // "Continue at step 3" read as two places).
+// 29 Dec 2026 (backlog 31.3, 31.9): the button, "Still to do" and "Next step"
+// each followed a rule of its own and could name three different steps. They
+// are one list now: the suggested step first, then where the person stopped,
+// then what else is open, each with its reason (9 of 18 simulated users chose
+// it, effort 52 to 27). The whole of it is in ui/suggestedStep.js.
+const stoppedAt = (ws) => ws.workStep ?? ws.routeNav.current;
+
 function lastTimeHtml(ws) {
-  const { steps } = ws.routeNav;
-  const at = ws.workStep ?? ws.routeNav.current;
-  const step = steps[at];
+  const step = ws.routeNav.steps[stoppedAt(ws)];
   if (!step) return '';
-  const go = continueTarget(ws);
-  const rows = [['Last time', lastSessionHtml(ws, step)], ['Still to do', stillToDoHtml(ws, at)], ['Next step', go.at === nextBuilt(steps, at) ? '' : nextStepHtml(steps, at)]].filter(([, html]) => html);
+  const rows = [['Last time', lastSessionHtml(ws, step)], ['Continue at', goOnHtml(ws)]];
   return `<section class="homeWhere" aria-label="Where you stopped">
-    <dl class="homeBack">${rows.map(([name, html]) => `<div><dt>${name}</dt><dd>${html}</dd></div>`).join('')}</dl>
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(nameOfStep(steps[go.at]))}${go.planned ? ', as planned' : ''}</button></div></section>`;
+    <dl class="homeBack">${rows.map(([name, html]) => `<div><dt>${name}</dt><dd>${html}</dd></div>`).join('')}</dl></section>`;
+}
+
+const STEPS_SHOWN = 3;
+function goOnHtml(ws) {
+  const { steps } = ws.routeNav;
+  const all = stepsToGoOnWith(ws, stoppedAt(ws));
+  const more = all.length - STEPS_SHOWN;
+  const row = ({ at, why }, k) => `<li><button class="btn${k ? '' : ' go'}" ${k ? '' : 'id="homeCarryOn" '}data-home-step="${at}" data-focus="${k ? `go-on-${at}` : 'homeCarryOn'}" aria-describedby="goOnWhy${k}"><span class="srOnly">Continue at </span>${esc(upper(nameOfStep(steps[at])))}</button><span id="goOnWhy${k}" data-own>${esc(why)}</span></li>`;
+  return `<ul class="goOnWith">${all.slice(0, STEPS_SHOWN).map(row).join('')}</ul>${more > 0 ? `<p class="small">${plural(more, 'more step')}, under Your steps</p>` : ''}${notAppliedHtml(ws, 'overview')}`;
 }
 
 const nameOfStep = (step) => (step.number ? `step ${step.number}: ${step.label}` : step.label);
-const lower = (text) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 const upper = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 function lastSessionHtml(ws, step) {
@@ -166,33 +164,7 @@ function lastMemoHtml(ws) {
   const [newest] = ws.memosAbout({ kind: 'project' });
   if (!newest) return '';
   const { text, at } = newest;
-  const go = continueTarget(ws);
-  const planned = go.planned ? ` · planned next: ${nameOfStep(ws.routeNav.steps[go.at])}` : '';
-  return `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}${esc(planned)}</span><br>${esc(text.length > MEMO_CUT ? `${text.slice(0, MEMO_CUT)}…` : text)}</p>`;
-}
-
-// The step you stopped on first, then the others with work begun or gone past.
-const OTHERS_SHOWN = 2;
-function stillToDoHtml(ws, at) {
-  const { steps } = ws.routeNav;
-  const untouched = new Set(passedWithNothingDone(ws));
-  const leftAt = (i) => (untouched.has(i) && steps[i].tool !== 'deidentify' ? lower(notStartedWords(ws, steps[i])) : leftWithTime(ws, steps[i]));
-  const passed = new Set(passedSteps(ws));
-  const begun = (i) => { const state = stepState(ws, steps[i]); return Boolean(state?.started) && !state.met; };
-  const others = steps.map((_, i) => i).filter((i) => i !== at && (passed.has(i) || begun(i)) && leftAt(i));
-  const more = others.length - OTHERS_SHOWN;
-  // The step the work stopped on is the one Continue opens; each other step
-  // is opened here.
-  const here = steps[at].number && whatIsLeft(ws, steps[at]) ? `<b>Step ${steps[at].number}: ${esc(leftAt(at))}</b>` : '';
-  const other = (i) => `<button class="btn small" data-home-step="${i}" data-focus="left-step-${i}">Step ${steps[i].number}: ${esc(leftAt(i))}</button>`;
-  const typed = notAppliedHtml(ws, 'overview');
-  if (!here && !others.length && !typed) return '';
-  return `<div class="stillToDo">${here}${others.slice(0, OTHERS_SHOWN).map(other).join('')}${more > 0 ? `<span>${plural(more, 'more step')}, under Your steps</span>` : ''}${typed}</div>`;
-}
-
-function nextStepHtml(steps, at) {
-  const next = steps[nextBuilt(steps, at)];
-  return next?.number ? `<p>${esc(upper(nameOfStep(next)))}</p>` : '';
+  return `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}</span><br>${esc(text.length > MEMO_CUT ? `${text.slice(0, MEMO_CUT)}…` : text)}</p>`;
 }
 
 // The newest memo on the project only; the rest are on the Memos page.
@@ -290,7 +262,6 @@ export function renderHomeTab(body, ws) {
       <div class="homeCol">${findingsHtml(ws)}${gridHtml(ws)}</div>
     </div>
   </div>`;
-  $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(continueTarget(ws).at, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   wireFindings(body, ws);

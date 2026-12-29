@@ -10,7 +10,8 @@ import { methodDraft, draftText } from '../src/core/methodDraft.js';
 import { endRule } from '../src/core/enough.js';
 import { stepsSwitchedOff } from '../src/core/stepNeed.js';
 import { stepsNotStarted, stepsLeftOut } from '../src/ui/reportState.js';
-import { carryOnFrom, passedWithNothingDone, isLeftOut } from '../src/ui/passedSteps.js';
+import { passedWithNothingDone, isLeftOut } from '../src/ui/passedSteps.js';
+import { suggestedStep } from '../src/ui/suggestedStep.js';
 import { leavingSays } from '../src/ui/leaveStep.js';
 import { codingScreen, madeUp, press, settle } from './lib/screen.js';
 
@@ -96,7 +97,7 @@ test('a step of the method removed in the Method panel counts as left out; an ad
   assert.deepEqual(stepsSwitchedOff({ method }), ['Coding consistency']);
 });
 
-test('Continue returns to a step still open once only the report is ahead', async () => {
+test('Continue returns to the earliest step with work left, before the steps after it', async () => {
   const halfCoded = (p) => {
     p.selection.criterion = 'What helps cooperation';
     for (const { id } of madeUp().slice(0, 4)) { p.openForCoding(id); p.judgedAnswers.add(id); p.codeAnswer(id, 'cooperation'); }
@@ -104,10 +105,10 @@ test('Continue returns to a step still open once only the report is ahead', asyn
     p.categories.move('cooperation', p.categories.categories[0].id);
   };
   const { ws } = await mayring('Counts and quotes per category', halfCoded);
+  ws.project.deid.columns.markNotIdentifying({ name: 'Faculty' });
   const at = (label) => ws.routeNav.steps.indexOf(stepNamed(ws, label));
-  assert.equal(carryOnFrom(ws, at('Main categories')), at('Coding consistency'), 'the next step comes first');
-  ws.project.leaveOutStep('Coding consistency');
-  assert.ok(carryOnFrom(ws, at('Main categories')) < at('Main categories'), 'then one that was passed');
+  const { at: suggested, why } = suggestedStep(ws, at('Main categories'));
+  assert.deepEqual([ws.routeNav.steps[suggested].label, why], ['Category definition and level of abstraction', 'not revised yet']);
 });
 
 test('a step with no count says what finishes it, by name only where a source was read', () => {

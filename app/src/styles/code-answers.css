@@ -29,9 +29,9 @@
 .besideRange{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .categoryRow{font:inherit;font-weight:600;background:none;border:0;padding:0;min-height:28px;cursor:pointer;color:var(--ink);text-align:left}.categoryRow:hover{text-decoration:underline}
 .satMissing{margin:0 0 6px;display:grid;gap:2px}
-.stillToDo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.stillToDo .btn{white-space:normal;text-align:left}
-.homeBack > div:has(.stillToDo){align-items:center}
+.goOnWith{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.goOnWith li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.goOnWith .btn{white-space:normal;text-align:left}
 /* A code's answers beside its definition (ui/coding/answersUnderCode.js) */
 .underCode{display:grid;gap:8px;align-content:start}
 .underCode > p{margin:0}

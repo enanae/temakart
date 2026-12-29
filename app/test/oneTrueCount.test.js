@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { codingScreen, madeUp } from './lib/screen.js';
 import { markRelevance, wholeUnit, UNIT_ROLES, REASONS } from '../src/core/meaningUnits.js';
 import { codingProgress } from '../src/core/readForCoding.js';
-import { carryOnFrom, isOptional } from '../src/ui/passedSteps.js';
+import { isOptional } from '../src/ui/passedSteps.js';
+import { suggestedStep } from '../src/ui/suggestedStep.js';
 import { factsBesideHeader } from '../src/ui/frameRail.js';
 import { stepProgress, isFull } from '../src/ui/stepProgress.js';
 
@@ -35,9 +36,9 @@ test('the parts of a coding count add up to the answers opened', async () => {
 test('Continue goes past a step whose count is full, to the next one that is not', async () => {
   const { ws } = await codingScreen({ method: REFLEXIVE, answers: madeUp(), step: 'Coding' });
   const coding = stepOf(ws, 'readCode');
-  assert.equal(carryOnFrom(ws, coding), coding, 'coding is not finished');
+  assert.equal(suggestedStep(ws, coding).at, coding, 'coding is not finished');
   openAll(ws, () => 'learning');
-  assert.equal(carryOnFrom(ws, coding), stepOf(ws, 'categories'));
+  assert.equal(suggestedStep(ws, coding).at, stepOf(ws, 'categories'));
 });
 
 test('Continue stays at a coding step that has no total, however much of it is done', async () => {
@@ -47,7 +48,7 @@ test('Continue stays at a coding step that has no total, however much of it is d
   ws.project.openForCoding(id);
   ws.project.codeAnswer(id, 'learning');
   ws.project.workedSteps.add('Preliminary coding');
-  assert.equal(carryOnFrom(ws, coding), coding);
+  assert.equal(suggestedStep(ws, coding).at, coding);
 });
 
 test('the first code adds no line to the list of steps, so the steps under it stay where they are', async () => {
