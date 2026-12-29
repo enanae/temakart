@@ -6,12 +6,13 @@ import { unmetOnLeaving } from '../core/methodChecks.js';
 import { deidCount, notCheckedYet, stepProgress, isView, stepCount, stepRule } from './stepProgress.js';
 import { warnWords, emptyWords, methodSays, FAR, LATER } from './nextWarn.js';
 import { sourceOnStep } from '../core/stepNeed.js';
-import { canLeaveOut, isWaitedFor } from './passedSteps.js';
+import { canLeaveOut, isEnough, isWaitedFor } from './passedSteps.js';
 import { notCompared } from './coding/answersUnderCode.js';
 
 // { words, says, go, leaveOut }, or null when nothing is said. leaveOut: the
 // step can be left out from here.
 export function leavingSays(ws, step) {
+  if (isEnough(ws, step)) return null;
   if (!isWaitedFor(ws, step)) return notCompared(ws);
   const said = whatIsMissing(ws, step);
   if (!said || !canLeaveOut(ws, step)) return said;

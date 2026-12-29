@@ -15,6 +15,7 @@ import { withoutWho } from './forReaders.js';
 import { inMethodWords, startsFromCodebook } from './methods.js';
 import { measureColumns, spssSyntax, usesVariables } from './variables.js';
 import { analysisRows, csvCells, HEAD } from './analysisTable.js';
+import { enoughInWords } from './enough.js';
 
 // Design round 47: sheet names and the app's own column heads say the
 // method's own word (theme, category of description). Names users typed,
@@ -174,10 +175,11 @@ const KINDS = [
 
 // Which steps are not done, for the supervisor or examiner who reads the file
 // (backlog 29.3). own(text, where): the person's words, as a file holds them.
-function stepsNotDone({ notDone = [], leftOut = [] }, own) {
+function stepsNotDone({ notDone = [], leftOut = [], enough = [] }, own) {
   const named = ({ label, reason }) => (reason ? `${label} (${own(reason, 'reason for leaving a step out')})` : label);
   return [
     ...(notDone.length ? [`Steps not started: ${notDone.join(', ')}.`] : []),
+    ...(enough.length ? [`Steps the researcher decided were enough: ${enoughInWords(enough, (reason) => own(reason, 'reason why a step is enough'))}.`] : []),
     ...(leftOut.length ? [`Steps left out: ${leftOut.map(named).join(', ')}.`] : []),
   ];
 }

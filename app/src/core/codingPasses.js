@@ -75,7 +75,7 @@ export function codingStepProgress(project, answers, steps, step, isCoded) {
 // What the method expects of the later step, for the line under its title.
 const LATER_RULES = {
   fw: 'Gale et al. 2013: apply the working framework to the answers that follow',
-  'ta/codebook': 'King 2012: apply the template to these answers, and revise it as you go',
+  'ta/codebook': 'King 2012: apply the template, and revise it as you go',
 };
 export const laterCodingRule = (method) => LATER_RULES[`${method?.id}/${method?.kind}`] ?? LATER_RULES[method?.id]
   ?? 'code the remaining answers, and the first ones again if the codebook changed';

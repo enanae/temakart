@@ -8,18 +8,26 @@ import { $, esc } from './dom.js';
 import { keepTyped, usesTyped } from './typedFields.js';
 import { isLeftOut, reasonLeftOut } from './passedSteps.js';
 
-// Takes the place of the warning's words. leaveOut(reason): what Leave out
-// does; cancel(): back to the step.
-export function askReason(box, name, { leaveOut, cancel }) {
-  box.innerHTML = `<p><b>${esc(name)}</b></p><label class="small" for="leaveOutReason">Reason for leaving it out (optional)</label>
-    <textarea class="field" id="leaveOutReason" rows="2" data-focus="leaveOutReason" ${keepTyped(name)}></textarea>
-    <p class="small">The report, the methods section draft and the audit trail show your reason. You can include the step again at any time.</p>
-    <div class="nav"><button class="btn small go" id="leaveOutYes" data-focus="leaveOutYes" ${usesTyped('leaveOutReason')}>Leave out</button><button class="btn small" id="leaveOutNo" data-focus="leaveOutNo">Cancel</button></div>`;
+const LEAVING_OUT = {
+  question: 'Reason for leaving it out (optional)', yes: 'Leave out',
+  after: 'The report, the methods section draft and the audit trail show your reason. You can include the step again at any time.',
+};
+
+// A decision about a step, with a reason the person may leave empty. about:
+// what it means; decide(reason): what the button does; cancel(): back to the
+// step. name keeps what is typed. Used here and by ui/enoughForYou.js.
+export function askReason(box, name, { title = name, about = '', question, yes, after, decide, cancel }) {
+  box.innerHTML = `<p><b>${esc(title)}</b></p>${about ? `<p>${esc(about)}</p>` : ''}<label class="small" for="leaveOutReason">${esc(question)}</label>
+    <textarea class="field" id="leaveOutReason" rows="3" data-focus="leaveOutReason" ${keepTyped(name)}></textarea>
+    <p class="small">${esc(after)}</p>
+    <div class="nav"><button class="btn small go" id="leaveOutYes" data-focus="leaveOutYes" ${usesTyped('leaveOutReason')}>${esc(yes)}</button><button class="btn small" id="leaveOutNo" data-focus="leaveOutNo">Cancel</button></div>`;
   const reason = $('#leaveOutReason', box);
-  $('#leaveOutYes', box).onclick = (event) => leaveOut(reason.value, event);
+  $('#leaveOutYes', box).onclick = (event) => decide(reason.value, event);
   $('#leaveOutNo', box).onclick = cancel;
   reason.focus();
 }
+
+export const askToLeaveOut = (box, name, { leaveOut, cancel }) => askReason(box, name, { ...LEAVING_OUT, decide: leaveOut, cancel });
 
 export function leaveStepOut(ws, at, reason) {
   const { label } = ws.routeNav.steps[at];

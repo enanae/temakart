@@ -114,3 +114,8 @@ export function leftBehind(steps, state, current = -1) {
   }
   return left;
 }
+
+// The steps a person decided are enough, in one line: "Coding, 299 answers
+// left (the last ones said nothing new); Reviewing themes".
+export const enoughInWords = (steps, shown = (text) => text) => steps
+  .map(({ label, left, reason }) => `${label}${left ? `, ${left}` : ''}${reason ? ` (${shown(reason)})` : ''}`).join('; ');

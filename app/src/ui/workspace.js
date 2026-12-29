@@ -17,7 +17,7 @@ import { renderReadTab } from './readTab.js';
 import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
-import { whatIsLeft } from './whatIsLeft.js';
+import { leftAtStop } from './passedSteps.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
 import { renderReportStep, renderOutputs } from './reportStep.js';
@@ -216,7 +216,7 @@ export class Workspace {
       this.project.noteWork(); // design round 41: work after a plan ends it
     }
     const label = this.routeNav?.steps[at]?.label;
-    if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
+    if (label) this.project.noteWorkOn(label); // design round 33: the step's mark shows work, not a visit
     this.save();
     this.render();
   }
@@ -224,7 +224,7 @@ export class Workspace {
   save() {
     if (this.isLeft) return;
     showMemoCount(this.container, this.project);
-    this.project.leftAtStop = whatIsLeft(this, this.routeNav?.steps[this.project.workStep]);
+    this.project.leftAtStop = leftAtStop(this, this.routeNav?.steps[this.project.workStep]);
     saveSession(this.key, {
       themes: this.themes,
       read: this.read,

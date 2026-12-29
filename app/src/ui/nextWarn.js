@@ -7,7 +7,7 @@
 // (Ane, 7 Dec). Once per step for the visit: a second press is not asked.
 import { $, esc } from './dom.js';
 import { codebookName } from '../core/methods.js';
-import { askReason } from './leaveOutStep.js';
+import { askToLeaveOut } from './leaveOutStep.js';
 
 // Under half of the step's own count is "far from met".
 export const FAR = 0.5;
@@ -104,7 +104,7 @@ export function warnBeforeNext(container, next, current, go, leaveOut = null) {
   };
   const stay = () => { closeWarn(container); next.focus(); };
   $('#nextWarnStay', box).onclick = stay;
-  $('#nextWarnLeaveOut', box)?.addEventListener('click', () => askReason(box, $('#stepName', container).textContent, {
+  $('#nextWarnLeaveOut', box)?.addEventListener('click', () => askToLeaveOut(box, $('#stepName', container).textContent, {
     leaveOut: (reason, event) => { leaveOut(current, reason); closeWarn(container); go(event); },
     cancel: stay,
   }));

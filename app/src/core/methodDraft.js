@@ -432,7 +432,16 @@ export function methodDraft(project, facts) {
   }
   if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
   for (const { label, reason } of facts.leftOut ?? []) say(leftOutSentence(label, project.deid?.shown(reason, null) ?? reason));
+  for (const step of facts.enough ?? []) say(enoughSentence({ ...step, reason: project.deid?.shown(step.reason, null) ?? step.reason }));
   return out;
+}
+
+// A step the researcher judged enough: with work left, what that means for the
+// findings is theirs to say too.
+function enoughSentence({ label, at, left, reason }) {
+  const what = `The step “${label.toLowerCase()}” was judged to be enough on ${date(at)}${left ? `, with ${left}` : ''}`;
+  const say = [!reason && 'why', left && 'what this means for the findings'].filter(Boolean).join(', and ');
+  return `${what}${reason ? `: ${reason.replace(/[.\s]+$/, '')}` : ''}.${say ? ` [Say ${say}.]` : ''}`;
 }
 
 // A step left out is said with its reason, and what it means for the findings

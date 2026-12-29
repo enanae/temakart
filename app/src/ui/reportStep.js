@@ -37,7 +37,7 @@ import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { placementsOf, endsOf } from '../core/propertyAnswers.js';
 import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
-import { reportStateHtml, stepsNotStarted, stepsLeftOut } from './reportState.js';
+import { reportStateHtml, stepsNotStarted, stepsLeftOut, stepsJudgedEnough } from './reportState.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { VERSION_NAME } from './version.js';
 import { exportsHtml, openCheckHtml, openCheckTitle, wireExports } from './reportExports.js';
@@ -279,6 +279,7 @@ export function draftFacts(ws, { light = false } = {}) {
     wordsReplaced: light ? undefined : wordsReplaced(ws),
     notDone: light ? [] : stepsNotStarted(ws),
     leftOut: light ? [] : stepsLeftOut(ws),
+    enough: light ? [] : stepsJudgedEnough(ws),
   };
 }
 

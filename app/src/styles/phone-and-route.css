@@ -303,5 +303,7 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .work:not(.atHome) .routeStep .notStartedWord{color:var(--ink);font-weight:600}
 }
 @media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(926px,calc(100vw - 440px))} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px}
+  .work:not(:has([data-mapview],[data-step-part])) .stepMoves .stepRule.decided{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .work:has([data-mapview],[data-step-part]) .stepMoves .stepRule.decided{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   /* With List and Map, or a note, on its left, the line takes two rows instead of covering them. */
   .work:has([data-mapview],[data-step-part]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{max-width:min(566px,calc(100vw - 800px))} }

@@ -22,7 +22,8 @@ import { codedCounts } from '../lastSessionWords.js';
 import { whatIsLeft } from '../whatIsLeft.js';
 import { notAppliedHtml, wireNotApplied } from '../notApplied.js';
 import { stepsToGoOnWith } from '../suggestedStep.js';
-import { passedWithNothingDone, optionalNotDone, isLeftOut, notStartedWords, OPTIONAL, LEFT_OUT, stepState } from '../passedSteps.js';
+import { enoughListHtml, ENOUGH } from '../enoughForYou.js';
+import { passedWithNothingDone, optionalNotDone, isLeftOut, isEnough, notStartedWords, OPTIONAL, LEFT_OUT, stepState } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
 import { findingsHtml, wireFindings } from './homeFindings.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
@@ -69,6 +70,7 @@ function stepsHtml(ws) {
   const inner = (stop) => {
     if (isLeftOut(ws, stop.step)) return `<span class="small">${LEFT_OUT}</span>`;
     if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${notStartedWords(ws, stop.step)}</span>`;
+    if (isEnough(ws, stop.step)) return `<span class="small">${esc([ENOUGH, statusWithLeft(ws, stop.step)].filter(Boolean).join('. '))}</span>`;
     const status = statusWithLeft(ws, stop.step) || (optionalNotDone(ws, stop.step) ? OPTIONAL : startedWords(ws, stop.step));
     return status ? `<span class="small">${esc(status)}</span>` : '';
   };
@@ -113,7 +115,7 @@ const stoppedAt = (ws) => ws.workStep ?? ws.routeNav.current;
 function lastTimeHtml(ws) {
   const step = ws.routeNav.steps[stoppedAt(ws)];
   if (!step) return '';
-  const rows = [['Last time', lastSessionHtml(ws, step)], ['Continue at', goOnHtml(ws)]];
+  const rows = [['Last time', lastSessionHtml(ws, step)], ['Continue at', goOnHtml(ws)], ['You decided', enoughListHtml(ws)]].filter(([, html]) => html);
   return `<section class="homeWhere" aria-label="Where you stopped">
     <dl class="homeBack">${rows.map(([name, html]) => `<div><dt>${name}</dt><dd>${html}</dd></div>`).join('')}</dl></section>`;
 }
