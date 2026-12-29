@@ -39,6 +39,7 @@ import { yourCodes } from './readCode/yourCodes.js';
 import { changedBookLine } from './readCode/changedBook.js';
 import { wireDuplicates } from './possibleDuplicates.js';
 import { alsoCodedHtml, besideCode, closeBeside, codeBesideHtml, openBeside, wireBeside } from './readCode/codeBeside.js';
+import { besideCategory, categoryBesideHtml, wireCategoryBeside } from './readCode/categoryBeside.js';
 import { compareHere, compareButton } from './answersUnderCode.js';
 import { splitCodesHtml, splitKey } from './splitPass.js';
 import { WAITS, waitingAttrs } from '../computerWait.js';
@@ -137,7 +138,7 @@ const waitsToBeAsked = (ws) => !ws.similarVisible && !ws.sampleBlind;
 const opensOnSimilar = (ws) => ws.project.help === HELP.WHILE && (ws.similarReady() || !ws.project.codes.names().length);
 
 function sideView(ws) {
-  const fallback = formOn(ws) ? 'codes' : (ws.sideOpening ??= opensOnSimilar(ws) ? 'similar' : 'codes');
+  const fallback = formOn(ws) || besideCategory(ws) ? 'codes' : (ws.sideOpening ??= opensOnSimilar(ws) ? 'similar' : 'codes');
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
   if (ws.sideView === 'machine') return fallback;
   const view = ws.sideView ?? fallback;
@@ -148,7 +149,9 @@ function sideView(ws) {
 function codesView(ws) {
   const code = besideCode(ws);
   const form = formOn(ws);
-  if (code) return codeBesideHtml(ws, code, form ? 'Coding form' : ws.project.words('Your codes'));
+  const category = besideCategory(ws);
+  if (code) return codeBesideHtml(ws, code, category?.name ? esc(category.name) : form ? 'Coding form' : ws.project.words('Your codes'));
+  if (category) return categoryBesideHtml(ws, category, ws.project.words('Your codes'));
   return form ? codingForm(ws) : yourCodes(ws);
 }
 
@@ -478,6 +481,7 @@ function wire(body, ws) {
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => openBeside(ws, b.dataset.codeRow);
   wireBeside(body, ws);
+  wireCategoryBeside(body, ws);
   $('#alsoCodedAll', body)?.addEventListener('click', () => { ws.sideView = 'codes'; ws.searchOpen = false; openBeside(ws, ws.reusedCode.code); });
   wireDuplicates(body, ws);
   wireDefinitionsSwitch(body, ws);

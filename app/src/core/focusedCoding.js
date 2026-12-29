@@ -33,6 +33,12 @@ export class FocusedCodes {
     return true;
   }
 
+  // An answer marked “None fits” that has a focused code after all is no
+  // longer marked, such as when a new code is made a focused code.
+  fitsNow(codesOf) {
+    for (const id of this.noneFits) if (this.focusedOf(codesOf(id)).length) this.noneFits.delete(id);
+  }
+
   // Returns the codes that were grouped under it (they are ungrouped), or
   // null when it was not a focused code.
   unchoose(code) {

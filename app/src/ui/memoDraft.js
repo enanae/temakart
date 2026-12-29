@@ -7,6 +7,7 @@
 // written or chosen the memo now follows what is open; from the first word it
 // stays with what it was about.
 import { sameName } from '../core/names.js';
+import { subjectsOf } from '../core/memos.js';
 
 const PROJECT = Object.freeze({ kind: 'project', ref: null });
 
@@ -30,6 +31,7 @@ export class MemoDraft {
     this.next = ''; // the step to start at next time, for a memo about the project
     this.reflexive = false;
     this.discussed = false;
+    this.continues = null; // the id of the earlier memo this is a new part of
   }
 
   get hasWords() { return this.text.trim() !== '' && this.text.trim() !== this.start.trim(); }
@@ -57,6 +59,12 @@ export class MemoDraft {
     this.byHand = byHand;
   }
 
+  // A new part of an earlier memo, about the same.
+  continueMemo(memo) {
+    this.startOn(subjectsOf(memo));
+    this.continues = memo.continues ?? memo.id;
+  }
+
   add(subject) {
     if (!this.holds(subject)) this.about.push(subject);
     this.byHand = true;
@@ -72,7 +80,7 @@ export class MemoDraft {
     const [first = PROJECT, ...also] = this.about;
     const words = this.about.length ? this.about.map(labelOf).join(' and ') : 'the project';
     const next = this.about.length ? null : this.next || null;
-    project.writeMemo(first, this.text, words, also, { next, discussed: this.discussed, reflexive: this.reflexive });
+    project.writeMemo(first, this.text, words, also, { next, discussed: this.discussed, reflexive: this.reflexive, continues: this.continues });
     this.clear();
   }
 }

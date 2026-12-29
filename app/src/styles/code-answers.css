@@ -7,7 +7,6 @@
 .answersRead{display:grid;gap:8px}.loose .notFocused{margin:0}.loose h2{font-size:var(--t-title3)}
 .codeAnswers h2{margin:0;overflow-wrap:anywhere}.codeAnswers .codeWhere{margin:0}
 .codeAnswers.pressed{border-color:var(--ink)}
-.boardWrap .catWork{grid-template-columns:minmax(0,1fr)}
 .cat .name{min-height:36px} /* Also here comes and goes beside the name */
 .themeAnswers h3{margin:0}.themeAnswers h4{margin:8px 0 0}
 .defineRow.here{border-block-color:var(--ink);border-right-color:var(--ink)} /* its left edge keeps the theme's colour */
@@ -22,6 +21,14 @@
 .codeBeside{display:grid;gap:8px;justify-items:start}
 .codeBeside > *{max-width:100%}.codeBeside > .focusAnswers{width:100%}
 .codeBeside h2,.codeBeside p{margin:0;overflow-wrap:anywhere}.codeBeside h2{font-size:var(--t-title3)}
+/* A category open there (ui/coding/readCode/categoryBeside.js) */
+.categoryBeside{justify-items:stretch}.categoryBeside > .btn{justify-self:start}
+.besideSample,.besideField,.besideProperties,.besideProperty{display:grid;gap:4px;justify-items:start}.besideField textarea,.besideNew,.besideNew .field{width:100%}
+.categoryBeside .memos{border-top:0;padding-top:0}.besideSample p{margin:0}
+.besideSample{padding-left:8px;border-left:3px solid var(--lblue)}
+.besideRange{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.categoryRow{font:inherit;font-weight:600;background:none;border:0;padding:0;min-height:28px;cursor:pointer;color:var(--ink);text-align:left}.categoryRow:hover{text-decoration:underline}
+.satMissing{margin:0 0 6px;display:grid;gap:2px}
 .stillToDo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .stillToDo .btn{white-space:normal;text-align:left}
 .homeBack > div:has(.stillToDo){align-items:center}

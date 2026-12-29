@@ -265,12 +265,12 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .version p{margin:0;font-size:var(--t-body)}
 /* memos (epic A3): the same block on an answer, a code card, a category and in the Memos panel */
 .catPlain{display:grid;gap:8px;align-content:start}
-.catWork{display:grid;gap:12px}
-@media (min-width:1100px){.catWork{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .memoInView textarea.field{width:100%;min-height:96px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .memos{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .memos.memoInView{align-content:start;border-top:0;padding-top:0}
 .memoHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.memoHead .btn{flex:none}
+.memoHead .btn[data-memo-continue]{margin-left:auto}
 .memoHead b{font-size:var(--t-sub)}
 .memoForm{display:grid;gap:8px}
 .memoForm textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}

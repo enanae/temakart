@@ -153,6 +153,8 @@ export class CodingWorkspace {
     this.codeRead = null; // the code whose answers show beside the grouping board
     this.picked = []; // loose codes pressed together (design round 28)
     this.besideCode = null; // the code open in the side panel, beside the answer (readCode/codeBeside.js)
+    this.besideCategory = null; // the category opened there from its heading (readCode/categoryBeside.js)
+    this.closedCategory = null; // the one answers are read for, once closed
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
     this.unitChoice = null; // { answerId, part }: whole or part, as chosen on that answer (readCode/chosenPart.js)

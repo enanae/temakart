@@ -46,7 +46,7 @@ test('one door to the remaining answers on a laptop: no head line, no row after 
 });
 
 test('in grounded theory a focused code applied to the rest ends the first sample', () => {
-  assert.match(read('ui/coding/focusedTab.js'), /leaveSample\(\);\n\s+project\.codeAnswer/);
+  assert.match(read('ui/coding/remainingAnswers.js'), /activeSample\) project\.codeRemainingAnswers\(\);\n\s+doIt\(\);/);
 });
 
 // Journey walk (8 Dec, cause 1): two doors to one job. Where the method has

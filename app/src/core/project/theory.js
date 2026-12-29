@@ -147,7 +147,9 @@ export class ProjectTheory {
   // answers that have none. Initial codes stay on the answers.
   chooseFocusedCode(code) {
     const name = this.findCode(code) ?? code;
-    if (this.focused.choose(name)) this.history.add(`Chose “${name}” as a focused code`, METHOD);
+    if (!this.focused.choose(name)) return;
+    this.focused.fitsNow((id) => this.codes.codesOf(id));
+    this.history.add(`Chose “${name}” as a focused code`, METHOD);
   }
 
   unchooseFocusedCode(code) {

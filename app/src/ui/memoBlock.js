@@ -2,7 +2,8 @@
 // a category, an answer (epic A3). Memos are written in one place, the Memos
 // sheet (memosStep.js); the button here opens it about this thing.
 import { $, $$, esc } from './dom.js';
-import { byLine } from '../core/memos.js';
+import { plural } from './plural.js';
+import { byLine, wholeMemos } from '../core/memos.js';
 
 export const memoWhen = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -13,9 +14,17 @@ export const aboutOf = (key) => {
   return { kind: key.slice(0, cut), ref: key.slice(cut + 1) || null };
 };
 
+export const continueMemoHtml = ({ id, parts }) => `<button type="button" class="btn small" data-memo-continue="${esc(id)}" data-focus="memoContinue-${esc(id)}" aria-label="Continue the memo of ${esc(memoDay(parts[0].at))}">Continue</button>`;
+
+// One memo with its dates, and the way to continue it.
+export function wholeMemoHtml(memo) {
+  const partHtml = (part) => `<span class="small">${esc(memoWhen(part.at))}${esc(byLine(part))}${part.discussed ? ' · discussed with a colleague' : ''}${part.reflexive ? ' · reflexive journal' : ''}</span><p data-own>${esc(part.text)}</p>`;
+  return `${memo.parts.map(partHtml).join('')}${continueMemoHtml(memo)}`;
+}
+
 function memoList(memos) {
   if (!memos.length) return '';
-  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}${m.discussed ? ' · discussed with a colleague' : ''}${m.reflexive ? ' · reflexive journal' : ''}</span><p data-own>${esc(m.text)}</p></li>`).join('')}</ul>`;
+  return `<ul class="memoList">${wholeMemos(memos).map((memo) => `<li>${wholeMemoHtml(memo)}</li>`).join('')}</ul>`;
 }
 
 // What a button, or a part of the screen, is about: one key per line, since a
@@ -38,7 +47,10 @@ export function openThingIn(root) {
 const thisYear = (time) => new Date(time).getFullYear() === new Date().getFullYear();
 const memoDay = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(thisYear(time) ? {} : { year: 'numeric' }) });
 
-const written = (memos) => (memos.length === 1 ? `1 memo, ${memoDay(memos[0].at)}` : `${memos.length} memos, last ${memoDay(memos[0].at)}`);
+const written = (memos) => {
+  const { length } = wholeMemos(memos);
+  return length === 1 && memos.length === 1 ? `1 memo, ${memoDay(memos[0].at)}` : `${plural(length, 'memo')}, last ${memoDay(memos[0].at)}`;
+};
 
 // The way to the Memos sheet from the thing itself. Once it has memos the
 // button says so, as a mark in the margin would (19-user walk, 28 Dec 2026).

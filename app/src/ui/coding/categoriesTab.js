@@ -12,12 +12,11 @@ import { keepTyped } from '../typedFields.js';
 import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel, startsFromCodebook } from '../../core/methods.js';
-import { wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
 import { writesMemosOnCategories } from '../../core/methodChecks.js';
 import { wireThemeDefinitions } from './themeDefinition.js';
-import { aspectsHtml, isPhen } from './categoryAspects.js';
+import { aspectsHtml, isPhen, wireProperties } from './categoryAspects.js';
 import { defineHtml, showDefined, wireDefine } from './defineView.js';
 import { hasCentralIdea } from '../../core/themeTexts.js';
 import { codesIn } from './categorySize.js';
@@ -137,6 +136,7 @@ function categoryCard(ws, category) {
   const meaning = category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : '';
   const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, item) : withWords ? codesWithWords(ws, codes, item) : codes.map((code) => item(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
     ${scaleLine(ws, category)}
+    ${memoInView ? memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO) : ''}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) ? ' open' : ''}>
       <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
@@ -148,7 +148,7 @@ function categoryCard(ws, category) {
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name">${category.parent ? '' : themeOpenButton(ws, category)}<input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off">${alsoHereHtml(ws, category.id)}${category.parent ? moveHereHtml(ws, category.id) : themeEnd(ws, category)}</div>
-    ${memoInView ? `<div class="catWork"><div class="catPlain">${work}</div>${memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO)}</div>` : work}
+    ${memoInView ? `<div class="catPlain">${work}</div>` : work}
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }
@@ -384,54 +384,4 @@ function wire(body, ws) {
   }
   // Plan 2, D4: a code let go in the gap between two places lands in the nearer one.
   catchGaps(holdersOf($$('[data-drop]', body)), { places: () => $$('[data-drop]', body), over: aimAt, drop: dropCode });
-}
-
-// Design round 44: properties are kept as typed; the audit trail gets a
-// line when a box is left. Enter in a range box goes on to the next row.
-function wireProperties(body, ws) {
-  wirePropertyAnswers(body, ws);
-  const book = ws.project.categories;
-  const errorFor = (input) => $(`#propError-${input.dataset.cat}`, body);
-  for (const input of $$('[data-prop]', body)) {
-    const category = () => book.byId(input.dataset.cat);
-    const property = () => book.property(category(), input.dataset.prop);
-    const field = input.dataset.propField;
-    input.oninput = () => {
-      if (field !== 'name') ws.writeProperty(category(), property(), field, input.value);
-    };
-    input.onchange = () => {
-      try {
-        ws.noteProperty(category(), property(), field, input.value);
-        errorFor(input).textContent = '';
-      } catch (error) {
-        errorFor(input).textContent = error.message;
-        input.value = property()[field];
-      }
-    };
-    input.onkeydown = (event) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      const row = input.closest('.propRow');
-      const next = field === 'to' ? row.nextElementSibling?.querySelector('input') : input.nextElementSibling;
-      next?.focus(); // leaving the box writes it, as on Tab
-    };
-  }
-  for (const input of $$('[data-prop-new]', body)) {
-    const add = () => {
-      if (!input.value.trim()) return;
-      try {
-        ws.addProperty(book.byId(input.dataset.propNew), input.value);
-      } catch (error) {
-        errorFor({ dataset: { cat: input.dataset.propNew } }).textContent = error.message;
-      }
-    };
-    input.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); add(); } };
-    input.onchange = add;
-  }
-  for (const button of $$('[data-prop-remove]', body)) {
-    button.onclick = () => {
-      const category = book.byId(button.dataset.cat);
-      ws.removeProperty(category, book.property(category, button.dataset.propRemove));
-    };
-  }
 }

@@ -18,11 +18,12 @@ export class ProjectCoding {
   // label: what the memo is about, in words. also: more things it is about.
   // next: for a memo on the whole project, the label of the step to start
   // at next time (design round 41), or null.
-  writeMemo(about, text, label, also = [], { next = null, discussed = false, reflexive = false } = {}) {
-    const memo = this.memos.add(about, text, Date.now(), also, { discussed, reflexive });
+  writeMemo(about, text, label, also = [], { next = null, discussed = false, reflexive = false, continues = null } = {}) {
+    const memo = this.memos.add(about, text, Date.now(), also, { discussed, reflexive, continues });
     const plan = about.kind === 'project' && next ? next : null;
     if (plan) this.plan = { label: plan, at: memo.at, fresh: true };
-    this.history.add(reflexive ? 'Wrote in the reflexive journal' : about.kind === 'project' ? `Wrote a memo on the project${plan ? `; planned next: ${plan}` : ''}` : `Wrote a memo on ${label}`);
+    const wrote = memo.continues ? 'Continued a memo' : 'Wrote a memo';
+    this.history.add(reflexive ? 'Wrote in the reflexive journal' : about.kind === 'project' ? `${wrote} on the project${plan ? `; planned next: ${plan}` : ''}` : `${wrote} on ${label}`);
     return memo;
   }
 

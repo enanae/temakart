@@ -1,9 +1,9 @@
 // The texts that say what a theme or category is, as each method asks for
 // them: on the grouping board and in Names and definitions.
-import { esc } from '../dom.js';
+import { $, $$, esc } from '../dom.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { hasCentralIdea } from '../../core/themeTexts.js';
-import { rangeStripHtml } from './propertyAnswers.js';
+import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
 
 // Phenomenography: a category of description has a referential aspect
 // (what it is seen as) and a structural aspect (what is discerned and in
@@ -60,4 +60,54 @@ export function aspectsHtml(ws, category, otherPlaceholder) {
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="The overall meaning: what the phenomenon is in these answers">${esc(category.difference)}</textarea></label>
     <label class="diff"><b>Structural aspect: what is discerned and in focus</b>
       <textarea data-aspect="structural" data-cat="${category.id}" data-focus="structural-${category.id}" rows="2" placeholder="Which parts or features are in focus, and which are left in the background">${esc(category.structural ?? '')}</textarea></label>`;
+}
+
+// Design round 44: properties are kept as typed; the audit trail gets a
+// line when a box is left. Enter in a range box goes on to the next row.
+export function wireProperties(body, ws) {
+  wirePropertyAnswers(body, ws);
+  const book = ws.project.categories;
+  const errorFor = (input) => $(`#propError-${input.dataset.cat}`, body);
+  for (const input of $$('[data-prop]', body)) {
+    const category = () => book.byId(input.dataset.cat);
+    const property = () => book.property(category(), input.dataset.prop);
+    const field = input.dataset.propField;
+    input.oninput = () => {
+      if (field !== 'name') ws.writeProperty(category(), property(), field, input.value);
+    };
+    input.onchange = () => {
+      try {
+        ws.noteProperty(category(), property(), field, input.value);
+        errorFor(input).textContent = '';
+      } catch (error) {
+        errorFor(input).textContent = error.message;
+        input.value = property()[field];
+      }
+    };
+    input.onkeydown = (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const row = input.closest('.propRow');
+      const next = field === 'to' ? row.nextElementSibling?.querySelector('input') : input.nextElementSibling;
+      next?.focus(); // leaving the box writes it, as on Tab
+    };
+  }
+  for (const input of $$('[data-prop-new]', body)) {
+    const add = () => {
+      if (!input.value.trim()) return;
+      try {
+        ws.addProperty(book.byId(input.dataset.propNew), input.value);
+      } catch (error) {
+        errorFor({ dataset: { cat: input.dataset.propNew } }).textContent = error.message;
+      }
+    };
+    input.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); add(); } };
+    input.onchange = add;
+  }
+  for (const button of $$('[data-prop-remove]', body)) {
+    button.onclick = () => {
+      const category = book.byId(button.dataset.cat);
+      ws.removeProperty(category, book.property(category, button.dataset.propRemove));
+    };
+  }
 }

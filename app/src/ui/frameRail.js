@@ -6,6 +6,7 @@
 // project's Memos, Method and Audit trail at its foot. Every row stays
 // pressable, in any order. On the Project overview the list is not shown:
 // the overview's own picture of the steps is the large version of it.
+import { readsSample } from '../core/theoreticalSampling.js';
 import { $, $$, esc } from './dom.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { endRule } from '../core/enough.js';
@@ -166,7 +167,7 @@ function markNext(container, ws) {
   const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
-  if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
+  if (matchMedia(WIDE).matches && isFull(progress) && !readsSample(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
   let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
   const round = roundDoor(ws);

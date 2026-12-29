@@ -24,6 +24,8 @@ export const MAIN_MOVES = [
   '#compareCodes:not([data-seen])', '#nextCode',
   // Design round 42: a step whose own count is full (all of its answers,
   // or its first sample's): the next step is the move.
+  // Every answer chosen for a category is read: judge it.
+  '#besideJudge.go',
   '#nextStep[data-step-done]',
   // Plan 5, week 2: every item in the open box is done: the next box.
   '#partNext[data-part-done]',

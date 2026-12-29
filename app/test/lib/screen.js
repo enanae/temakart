@@ -42,6 +42,7 @@ function install() {
   const proto = window.HTMLElement.prototype;
   proto.getBoundingClientRect ??= () => ({ x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 });
   proto.getClientRects ??= () => [];
+  window.scrollTo ??= () => {};
   for (const Field of [window.HTMLInputElement, window.HTMLTextAreaElement]) if (Field) Field.prototype.setSelectionRange ??= function (from, to) { this.selectionStart = from; this.selectionEnd = to; };
   // linkedom's select has a value to read, not to set.
   const select = Object.getPrototypeOf(document.createElement('select'));

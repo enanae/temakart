@@ -1,8 +1,8 @@
 // Memos: dated notes the researcher writes on a code, a category, an answer
 // or the whole project, so her reasoning is kept where it happened (epic
 // A3; the memo habit of grounded theory and reflexive thematic analysis).
-// A memo is never changed after it is written; a new one is added instead,
-// so the dates tell how the thinking moved. A memo can be about more than
+// What is written is never changed; a memo is continued with a new part under
+// it (29 Dec 2026), so it grows and its dates tell how the thinking moved. A memo can be about more than
 // one thing, such as how two codes relate (round 1 design, option A):
 // `about` is the first, `also` the others.
 import { sameName } from './names.js';
@@ -18,9 +18,22 @@ export const subjectsOf = (memo) => [memo.about, ...(memo.also ?? [])];
 // or '' for your own.
 export const byLine = (memo) => (memo.by ? ` · by ${memo.by}` : '');
 
+// A memo and what was written to continue it, as one: { id, parts }, parts
+// oldest first. memos: newest first; the memo worked on last comes first.
+export function wholeMemos(memos) {
+  const whole = new Map();
+  for (const memo of memos) {
+    const id = memo.continues ?? memo.id;
+    if (!whole.has(id)) whole.set(id, { id, parts: [] });
+    whole.get(id).parts.unshift(memo);
+  }
+  return [...whole.values()];
+}
+
 export class MemoBook {
   // memos: [{ id, at, about: { kind, ref }, also?: [{ kind, ref }], text,
-  // discussed?, reflexive? }], oldest first. reflexive: an entry in the
+  // discussed?, reflexive?, continues? }], oldest first. continues: the id of
+  // the memo this is a later part of. reflexive: an entry in the
   // reflexive journal, about the researcher's own position (RTA-05). discussed: true when the memo records a
   // discussion with a colleague, such as a supervisor or co-author
   // (design round 60; expert review Q14, P7).
@@ -34,7 +47,7 @@ export class MemoBook {
   static fromJSON(json) { return new MemoBook(json ?? {}); }
 
   // also: more things the memo is about, besides `about`.
-  add(about, text, at = Date.now(), also = [], { discussed = false, reflexive = false } = {}) {
+  add(about, text, at = Date.now(), also = [], { discussed = false, reflexive = false, continues = null } = {}) {
     const clean = text.trim();
     if (!clean) throw new Error('Write the memo first.');
     for (const one of [about, ...also]) if (!MEMO_KINDS.includes(one.kind)) throw new Error(`A memo cannot be about “${one.kind}”.`);
@@ -42,6 +55,8 @@ export class MemoBook {
     if (also.length) memo.also = also.map((a) => ({ kind: a.kind, ref: a.ref ?? null }));
     if (discussed) memo.discussed = true;
     if (reflexive) memo.reflexive = true;
+    const first = continues && this.byId(continues);
+    if (first) memo.continues = first.continues ?? first.id;
     this.memos.push(memo);
     return memo;
   }
@@ -70,6 +85,8 @@ export class MemoBook {
     const [first = { kind: 'project', ref: null }, ...others] = subjects;
     return others.reduce((memos, one) => { const about = new Set(this.about(one.kind, one.ref)); return memos.filter((m) => about.has(m)); }, this.about(first.kind, first.ref));
   }
+
+  byId(id) { return this.memos.find((memo) => memo.id === id) ?? null; }
 
   newestFirst() { return [...this.memos].reverse(); }
 

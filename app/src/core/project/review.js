@@ -207,18 +207,34 @@ export class ProjectReview {
   markSaturated(category, why) {
     const memo = this.writeMemo({ kind: 'category', ref: category.id }, why, `the category “${category.name}”`);
     this.saturated[category.id] = { at: memo.at, memo: memo.id };
+    delete this.notSaturated[category.id];
     this.history.add(`Judged the category “${category.name}” saturated: “${memo.text}”`, METHOD);
   }
 
+  // The other judgement (29 Dec 2026): what is still missing in a category is
+  // what its next answers are read for (Charmaz 2014, ch. 8: gaps in a
+  // category lead the theoretical sampling).
+  judgeNotSaturated(category, missing) {
+    const text = missing.trim();
+    if (text === this.missingIn(category)) return;
+    const memo = this.writeMemo({ kind: 'category', ref: category.id }, text, `the category “${category.name}”`);
+    this.notSaturated[category.id] = { at: memo.at, memo: memo.id };
+    delete this.saturated[category.id];
+    this.history.add(`Judged the category “${category.name}” not saturated yet: “${memo.text}”`, METHOD);
+  }
+
+  // What the person wrote is missing in it, or ''.
+  missingIn(category) { return this.memos.byId(this.notSaturated[category.id]?.memo)?.text ?? ''; }
+
   // Theoretical sampling (design round 39): the next answers to read for a
   // category, with a memo on what it still lacks when the person wrote one.
-  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE }) {
-    if (memo.trim()) this.writeMemo({ kind: 'category', ref: category.id }, memo, `the category “${category.name}”`);
-    this.codingSample = { categoryId: category.id, name: category.name, group, toward, ids: [...ids], at: Date.now() };
+  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE, again = false }) {
+    if (memo.trim()) this.judgeNotSaturated(category, memo);
+    this.codingSample = { categoryId: category.id, name: category.name, group, toward, again, ids: [...ids], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
     const where = sampleWhere(group);
-    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
+    this.history.add(again ? `Theoretical sampling for the category “${category.name}”: read the ${ids.length} answers coded with it again` : `Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
   }
 
   unmarkSaturated(category) {

@@ -10,11 +10,11 @@ import { $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { cueMotion } from '../motion.js';
 import { markedHtml } from './parts.js';
-import { PLACES, hasRange, placementsOf, placeOf, placeAnswer, categoryAnswers } from '../../core/propertyAnswers.js';
+import { PLACES, hasRange, placementsOf, placeOf, categoryAnswers } from '../../core/propertyAnswers.js';
 
 const PAGE = 10;
 const keyOf = (category, property) => `${category.id}:${property.id}`;
-const endName = (property, place) => (place === PLACES.FROM ? property.from.trim() || 'one end'
+export const endName = (property, place) => (place === PLACES.FROM ? property.from.trim() || 'one end'
   : place === PLACES.TO ? property.to.trim() || 'the other end' : 'In between');
 
 function dotsHtml(placed, place) {
@@ -37,11 +37,13 @@ export function rangeStripHtml(ws, category, property) {
     ${open ? listHtml(ws, category, property) : ''}</div>`;
 }
 
-function choiceHtml(property, answerId, now, k) {
+// The buttons that place one answer on a property. k: the row's own name.
+export function choiceHtml(ws, category, property, answerId, k) {
+  const now = placeOf(ws.project.judgements, category, property, answerId);
   const options = hasRange(property) ? [PLACES.FROM, PLACES.BETWEEN, PLACES.TO] : [null];
   return `<div class="seg propPlaces" role="group" data-arrows aria-label="Where this answer falls">${options.map((place) => {
     const on = now !== null && now.place === place;
-    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-place-answer="${esc(answerId)}" data-place="${place ?? ''}" data-focus="place-${k}-${place ?? 'shows'}" title="${esc(place ? endName(property, place) : 'Shows it')}">${esc(place ? endName(property, place) : 'Shows it')}</button>`;
+    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-place-answer="${esc(answerId)}" data-place-on="${esc(keyOf(category, property))}" data-place="${place ?? ''}" data-focus="place-${k}-${place ?? 'shows'}" title="${esc(place ? endName(property, place) : 'Shows it')}">${esc(place ? endName(property, place) : 'Shows it')}</button>`;
   }).join('')}</div>`;
 }
 
@@ -52,8 +54,7 @@ function listHtml(ws, category, property) {
   const rows = shown.map((id, k) => {
     const i = ws.indexById.get(id);
     const answer = ws.answers[i];
-    const now = placeOf(ws.project.judgements, category, property, id);
-    return `<li class="propAnswer"><p class="small">${ws.answerSourceHtml(i)}</p><p class="quote">${markedHtml(ws, answer)}</p>${choiceHtml(property, id, now, k)}</li>`;
+    return `<li class="propAnswer"><p class="small">${ws.answerSourceHtml(i)}</p><p class="quote">${markedHtml(ws, answer)}</p>${choiceHtml(ws, category, property, id, k)}</li>`;
   }).join('');
   const more = ids.length - shown.length;
   return `<ol class="propAnswers" aria-label="Answers with a code in “${esc(category.name)}”">${rows}</ol>
@@ -75,26 +76,24 @@ export function wirePropertyAnswers(body, ws) {
   for (const button of $$('[data-prop-more]', body)) {
     button.onclick = () => { ws.propShown = (ws.propShown ?? PAGE) + PAGE; ws.focusNext(button.dataset.focus); ws.render(); };
   }
+  wirePlaces(body, ws);
+}
+
+export function wirePlaces(body, ws) {
+  const book = ws.project.categories;
   for (const button of $$('[data-place-answer]', body)) {
     button.onclick = () => {
-      const [catId, propId] = (ws.propPlacing ?? '').split(':');
+      const [catId, propId] = button.dataset.placeOn.split(':');
       const category = book.byId(catId);
       const property = category && book.property(category, propId);
       if (!property) return;
-      const id = button.dataset.placeAnswer;
       const place = button.dataset.place || null;
-      const who = ws.studentName(ws.indexById.get(id));
       const taking = button.getAttribute('aria-pressed') === 'true';
-      placeAnswer(ws.project.judgements, category, property, id, taking ? undefined : place);
-      const where = place ? ` at “${endName(property, place)}”` : '';
-      ws.project.history.add(taking ? `Removed the answer from ${who.toLowerCase()} from the property “${property.name}” of “${category.name}”`
-        : `Placed the answer from ${who.toLowerCase()}${where} on the property “${property.name}” of “${category.name}”`);
       // Lane D (round 63): the answer lands on the range line above the
       // list; its zone is marked there (a held outline with Reduce motion).
       if (!taking && place) cueMotion(`[data-prop-strip="${CSS.escape(`${catId}:${propId}`)}"] .rangeZone[data-zone="${CSS.escape(place)}"]`);
       ws.focusNext(button.dataset.focus);
-      ws.changed();
-      ws.say(taking ? `Removed from “${property.name}”.` : `Placed${where} on “${property.name}”.`);
+      ws.placeOnProperty(category, property, button.dataset.placeAnswer, taking ? undefined : place);
     };
   }
 }

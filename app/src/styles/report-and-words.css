@@ -135,8 +135,16 @@
 .groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .groupLabel select{max-width:100%}
 .recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.recodeCard p{margin:0}
+.recodeCard p,.focusedStep p[role=status]{margin:0}
+.focusedStep p[role=status]{padding-bottom:10px}
 .recodeButtons{display:flex;flex-wrap:wrap;gap:8px}
+/* The remaining answers beside the codes to go on with (ui/coding/remainingAnswers.js) */
+.recodeCard:has(.recodeCodes){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.recodeAnswer,.recodeCodes{display:grid;gap:8px;align-content:start}
+.recodeAnswer .recodeQuote{height:9.5em;overflow:auto}
+.recodeCodes ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.recodeCodes li{display:grid;gap:2px;justify-items:start}
+@media (max-width:900px){.recodeCard:has(.recodeCodes){grid-template-columns:minmax(0,1fr)}.recodeAnswer .recodeQuote{height:auto}}
 .compareWith{display:grid;gap:4px;margin-bottom:12px}
 .compareWith select{max-width:100%}
 .memoStep{display:grid;gap:16px;max-width:var(--w-text)}
