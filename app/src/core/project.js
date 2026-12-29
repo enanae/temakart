@@ -55,7 +55,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, firstWords = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {}, allOpenedAt = null, goneBackTo = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, firstWords = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {}, enoughSteps = {}, allOpenedAt = null, goneBackTo = {} } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -187,6 +187,7 @@ export class Project {
     this.keptBoth = new KeptBoth(keptBoth); // the pairs of codes compared and both kept
     this.goneThrough = new Set(goneThrough); // the answers gone through after a split (changes.js, goneThroughKey)
     this.leftOutSteps = Object.fromEntries(Object.entries(leftOutSteps).map(([name, { at, reason = '' }]) => [renamedStep(name, method), { at, reason }])); // steps left out on purpose (ui/leaveOutStep.js)
+    this.enoughSteps = Object.fromEntries(Object.entries(enoughSteps).map(([name, { at, reason = '', workedAt }]) => [renamedStep(name, method), { at, reason, ...(workedAt && { workedAt }) }])); // steps the person decided are enough (ui/enoughForYou.js)
     this.leftAtStop = leftAtStop; // what the last step with work still had left, for the project card
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
@@ -221,6 +222,7 @@ export class Project {
     this.workStep = null;
     this.plan = null; // a plan names a step of the old route
     this.leftOutSteps = {};
+    this.enoughSteps = {};
     if (otherLoop) { this.rounds = []; this.loopEnded = null; }
     if (!first && !this.readAnswers.size && !this.codes.byAnswer.size) this.firstSample = undefined; // design round 42: drawn again for the new method // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
@@ -267,6 +269,37 @@ export class Project {
     const { [label]: _, ...others } = this.leftOutSteps;
     this.leftOutSteps = others;
     this.history.add(`Included the step “${label}” again`, METHOD);
+  }
+
+  // Session 1C (30 Dec 2026): the person's own judgement that a step is enough
+  // though work is left, or nobody can count it. left: what was left then, in
+  // words. It stands until they continue the step; work done there since is
+  // noted beside it, so the date never covers later work.
+  decideEnough(label, { reason = '', left = '' } = {}) {
+    this.enoughSteps = { ...this.enoughSteps, [label]: { at: Date.now(), reason: reason.trim() } };
+    this.history.add(`Decided that the step “${label}” is enough${left ? `, with ${left}` : ''}`, { ...METHOD, note: reason });
+  }
+
+  // The reason, written after the decision and kept with it in the audit trail.
+  explainEnough(label, reason) {
+    const decided = `Decided that the step “${label}” is enough`;
+    this.enoughSteps = { ...this.enoughSteps, [label]: { ...this.enoughSteps[label], reason: reason.trim() } };
+    const last = this.history.entries.at(-1);
+    if (last?.text.startsWith(decided) && !last.note) last.note = reason.trim();
+    else this.history.add(decided, { ...METHOD, note: reason });
+  }
+
+  continueStep(label) {
+    const { [label]: _, ...others } = this.enoughSteps;
+    this.enoughSteps = others;
+    this.history.add(`Continued the step “${label}”`, METHOD);
+  }
+
+  // Work was saved on the step with this name.
+  noteWorkOn(label) {
+    this.workedSteps.add(label);
+    const enough = this.enoughSteps[label];
+    if (enough && !enough.workedAt) this.enoughSteps = { ...this.enoughSteps, [label]: { ...enough, workedAt: Date.now() } };
   }
 
   // Epic H5: the steps of another method join the route; names follow the
@@ -364,6 +397,7 @@ export class Project {
       judgedAnswers: [...this.judgedAnswers],
       laterAnswers: [...this.laterAnswers],
       leftOutSteps: this.leftOutSteps,
+      enoughSteps: this.enoughSteps,
       leftAtStop: this.leftAtStop,
       allOpenedAt: this.allOpenedAt,
       goneBackTo: this.goneBackTo,

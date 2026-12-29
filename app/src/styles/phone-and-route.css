@@ -218,6 +218,7 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
 .ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
 .ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
+.ring .ownTick,.enoughRing path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round} /* the person's own tick (ui/enoughForYou.js) */
 .ring.full circle{fill:var(--done)}
 .ring.full path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .homeRouteList > .stop::before{content:none}

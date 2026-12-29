@@ -62,7 +62,8 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
     const count = codingStepCount(ws, step);
     const { done, of, part, open, inPatterns } = count;
-    const later = part === PART.FIRST ? stepCount(ws, step)?.later?.left : 0;
+    const inLaterStep = part === PART.FIRST ? stepCount(ws, step)?.later : null;
+    const later = inLaterStep?.enough ? 0 : inLaterStep?.left; // said on that step, with the person's decision
     const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(count)}`;
     const answers = open || later ? plural(done, 'answer') : `${num(done)} of ${num(of)} answers`;
     return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}${later ? `, ${num(later)} ${NOT_OPENED}` : ''}`;

@@ -18,11 +18,21 @@ export const LEFT_OUT = 'Left out';
 export const isLeftOut = (ws, step) => Boolean(ws.project.leftOutSteps?.[step?.label]) && !stepState(ws, step)?.started;
 export const reasonLeftOut = (ws, step) => ws.project.leftOutSteps[step.label]?.reason ?? '';
 
+// A step begun, or one nobody can count, that the person has decided is enough
+// (ui/enoughForYou.js). Once its count is full the step is simply finished.
+export const isEnough = (ws, step) => {
+  if (!step || !ws.project.enoughSteps?.[step.label]) return false;
+  try { return Boolean(stepProgress(ws, step).enough); } catch { return true; } // counts not ready yet
+};
+
+// For the card of the project on the start page: nothing is left where the person has decided so.
+export const leftAtStop = (ws, step) => (isEnough(ws, step) ? '' : whatIsLeft(ws, step));
+
 // Without its only coding step an analysis has nothing to stand on.
 const onlyCoding = ({ routeNav }, step) => isCoding(step.tool) && routeNav.steps.filter(({ tool }) => isCoding(tool)).length === 1;
 export const canLeaveOut = (ws, step) => stepState(ws, step)?.started === false && !['deidentify', 'report'].includes(step.tool) && !onlyCoding(ws, step) && !isOptional(step) && !isLeftOut(ws, step);
 // An optional step nobody has begun, or one left out, waits for nobody.
-export const isWaitedFor = (ws, step) => !optionalNotBegun(ws, step) && !isLeftOut(ws, step);
+export const isWaitedFor = (ws, step) => !optionalNotBegun(ws, step) && !isLeftOut(ws, step) && !isEnough(ws, step);
 
 // Plan 5, week 4: saturation is looked at, and judged category by category;
 // "0 of 4 saturated" is a step not started, as elsewhere.
@@ -59,7 +69,7 @@ export const optionalNotDone = (ws, step) => isOptional(step) && !atItsEnd(ws, s
 const judgedPieceByPiece = (ws, step) => step.tool === 'newCodesCurve' && Boolean(whatIsLeft(ws, step));
 
 // A step of the method that nobody has worked on.
-export const nothingDone = (ws, step) => stepState(ws, step)?.started === false && !isOptional(step) && !isLeftOut(ws, step) && !judgedPieceByPiece(ws, step);
+export const nothingDone = (ws, step) => stepState(ws, step)?.started === false && !isOptional(step) && !isLeftOut(ws, step) && !isEnough(ws, step) && !judgedPieceByPiece(ws, step);
 
 // Of the steps passed, the ones with nothing done.
 export function passedWithNothingDone(ws) {
@@ -76,6 +86,7 @@ export const notStartedWords = (ws, step) => (step.tool === 'deidentify' && what
 export function atItsEnd(ws, step) {
   try {
     const progress = stepProgress(ws, step);
+    if (progress.enough) return true;
     if (readsUnfinishedSample(ws)) return false;
     if (progress.part) return laterCodingBegun(ws);
     return isFull(progress) || (isCoding(step.tool) && progress.share > 0 && !progress.open && everyAnswerOpened(ws, step));

@@ -19,8 +19,9 @@ import { plural } from './plural.js';
 import { codingProgress } from '../core/readForCoding.js';
 import { WIDE } from './wide.js';
 import { stepStatus, codedWords, isAboutUncoded } from './stepStatus.js';
-import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, stepState, OPTIONAL, LEFT_OUT } from './passedSteps.js';
+import { passedSteps, passedWithNothingDone, notStartedWords, optionalNotDone, isLeftOut, isWaitedFor, isEnough, stepState, OPTIONAL, LEFT_OUT } from './passedSteps.js';
 import { markLeftOut } from './leaveOutStep.js';
+import { markEnough, markReason, isWritingReason } from './enoughForYou.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isCoding, codingCount, sampleOf, stepCount, stepRule, openCodingRule, ruleAfterSample, unitOf, guidelineToRevise, EVERY_ANSWER, readsToLookAgain } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
@@ -71,6 +72,7 @@ export function markRail(container, ws) {
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   placeLeftWords(container); // after the bracket, which makes its rows narrower
   markNext(container, ws);
+  markEnough(container, ws, steps[current]); // before the time today, which fits the row
   markTimeToday(container, ws, steps[current]);
   placeProjectButtons(container);
   fitLeftWords(container);
@@ -138,7 +140,8 @@ function markWayPending(container, ws) {
 // coded.
 const answersLeft = (ws) => {
   const { steps, current } = ws.routeNav;
-  if (!steps.slice(0, current).some((step) => isCoding(step.tool))) return false;
+  const coding = steps.slice(0, current).filter((step) => isCoding(step.tool));
+  if (!coding.length || coding.some((step) => isEnough(ws, step))) return false;
   const { decided, of } = codingCount(ws);
   return decided < of;
 };
@@ -166,10 +169,12 @@ function markNext(container, ws) {
   if (!next || !step) return;
   let progress = { worked: false };
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
-  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
+  // The person's own word that the step is enough ends it too, until more work is done.
+  const enough = isEnough(ws, step) && !ws.project.enoughSteps[step.label].workedAt;
+  const ready = !matchMedia(WIDE).matches || enough || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : ONE_PIECE.has(step.tool) && progress.worked && !progress.open && !(step.tool === FINAL_TEST && answersLeft(ws))); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
-  if (matchMedia(WIDE).matches && isFull(progress) && !readsToLookAgain(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
+  if (matchMedia(WIDE).matches && (isFull(progress) || enough) && !readsToLookAgain(ws.project)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
   let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
   const round = roundDoor(ws);
@@ -276,7 +281,7 @@ export function thinInput(ws) {
     if (isLeftOut(ws, step) || (step.optional && !isWaitedFor(ws, step))) continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
-    const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
+    const done = progress.enough || (progress.share !== undefined ? progress.share >= 1 : progress.worked);
     return done ? -1 : i;
   }
   return -1;
@@ -325,12 +330,14 @@ function markStepRule(container, ws, step, input = -1) {
   let line = $('#stepRule', container);
   let count = null;
   let from = null;
+  const enough = isEnough(ws, step);
+  if (enough && isWritingReason()) return;
   try {
     if (matchMedia(WIDE).matches) {
       count = stepCount(ws, step);
       // On a coding step an earlier step's count would read as its own
       // (plan 9 part 2).
-      if (!count && input >= 0 && !isCoding(step.tool)) {
+      if (!count && !enough && input >= 0 && !isCoding(step.tool)) {
         from = ws.routeNav.steps[input];
         count = asInput(stepCount(ws, from));
       }
@@ -340,7 +347,7 @@ function markStepRule(container, ws, step, input = -1) {
   const today = matchMedia(WIDE).matches && isCoding(step.tool) ? changedTodayWords(ws) : '';
   let rule = stepRule(ws.project.method, count) || firstFew || today;
   const written = step.tool === 'report' && matchMedia(WIDE).matches ? analysisCount(ws.project) : null;
-  if (!(rule || written) || !head) { line?.remove(); return; }
+  if (!(rule || written || enough) || !head) { line?.remove(); return; }
   // On a later step the line gives the earlier step's count only: its rule
   // is on that step, and the step list shows it left behind (plan 4 week 2
   // walk: a rule about step 6 on the Report read as the Report's own).
@@ -354,13 +361,13 @@ function markStepRule(container, ws, step, input = -1) {
     $('.stepMoves', head).append(line);
   }
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
-  if (!count) { line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
+  if (!count) { if (enough) { line.textContent = ''; markReason(line, ws, step); } else line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
-  const withCode = saysCoded(count) ? `<span>, ${codedWords(from ? { coded: count.coded, uncoded: null } : count)}</span>` : ''; // the whole account is on the step itself
+  const withCode = saysCoded(count) && !enough ? `<span>, ${codedWords(from ? { coded: count.coded, uncoded: null } : count)}</span>` : ''; // the whole account is on the step itself
   const sample = ofSample ? 'First sample: ' : '';
   // The first answers of a method that codes the others later have no total:
   // it grew with each answer opened ("897 of 897", "898 of 898").
@@ -371,7 +378,8 @@ function markStepRule(container, ws, step, input = -1) {
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc((today ? unit.replace(' for coding', '') : unit) + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
-    + `${today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `${enough ? '' : today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+  if (enough) markReason(line, ws, step);
   line.classList.toggle('full', full);
 }
 
@@ -544,7 +552,7 @@ function markLeft(container, ws) {
     // no taller (a 10-step route ran past a laptop window).
     button.classList.remove('wordBelow');
     const untold = untouched.has(i) && i !== current; // the open step is being worked on, and its own line says how far it is
-    const words = untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : begun.has(i) && !sameWork(ws, steps[current], steps[i]) ? leftLater(steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
+    const words = i !== current && isEnough(ws, steps[i]) ? '' : untold ? notStartedWords(ws, steps[i]) : left.has(i) && i !== current && !sameWork(ws, steps[current], steps[i]) ? whatIsLeft(ws, steps[i]) : begun.has(i) && !sameWork(ws, steps[current], steps[i]) ? leftLater(steps[i]) : i !== current && isLeftOut(ws, steps[i]) ? LEFT_OUT : i !== current && optionalNotDone(ws, steps[i]) ? OPTIONAL : '';
     if (!words) continue;
     button.insertAdjacentHTML('beforeend', untold ? NOT_STARTED_HTML(words) : LEFT_HTML(words));
     $('.railRing .srOnly', button)?.remove(); // a screen reader hears what is left, not a share as well

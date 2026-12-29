@@ -13,7 +13,7 @@ import { leftWithTime } from './timeToday.js';
 import { whatIsLeft } from './whatIsLeft.js';
 import { plural } from './plural.js';
 import { isCoding } from './stepProgress.js';
-import { atItsEnd, isWaitedFor, notStartedWords, passedWithNothingDone, passedSteps, readsUnfinishedSample, stepState } from './passedSteps.js';
+import { atItsEnd, isWaitedFor, notStartedWords, passedWithNothingDone, passedSteps, readsUnfinishedSample, stepState, isEnough } from './passedSteps.js';
 
 export const STOPPED_HERE = 'where you stopped';
 const PLANNED = 'as you planned in your memo';
@@ -51,6 +51,7 @@ const groupingLeft = ({ project }, step) => unmetOnStep(project, step.tool);
 
 // The work a step still asks for, in words; '' for none, or none anyone can name.
 export function workLeft(ws, step) {
+  if (isEnough(ws, step)) return '';
   try {
     if (answersCanWait(ws) && (isCoding(step.tool) || step.tool in REMAINING_CODINGS)) return '';
     if (step.tool in REMAINING_CODINGS) return remainingLeft(ws, step);
@@ -128,6 +129,6 @@ export function stepsToGoOnWith(ws, stoppedAt) {
   const first = suggestedStep(ws, stoppedAt);
   const left = lower(workLeft(ws, ws.routeNav.steps[stoppedAt]));
   const stopped = { at: stoppedAt, why: [STOPPED_HERE, left].filter(Boolean).join(', ') };
-  const others = [stopped, ...stillOpen(ws, stoppedAt).filter(({ at }) => at !== stoppedAt)];
+  const others = [...(isEnough(ws, ws.routeNav.steps[stoppedAt]) ? [] : [stopped]), ...stillOpen(ws, stoppedAt).filter(({ at }) => at !== stoppedAt)];
   return [first, ...others.filter(({ at }) => at !== first.at && ws.routeNav.steps[at]?.number)];
 }

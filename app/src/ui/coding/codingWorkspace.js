@@ -51,7 +51,7 @@ import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { SharedWords } from '../../core/sharedWords.js';
-import { whatIsLeft } from '../whatIsLeft.js';
+import { leftAtStop } from '../passedSteps.js';
 import { markNotApplied } from '../notApplied.js';
 import { landingPlace } from './readCode/landing.js';
 import { asksAboutTyped, forgetMoveKeys, partTypedFor } from './readCode/typedCode.js';
@@ -451,7 +451,7 @@ export class CodingWorkspace {
       this.project.noteWork(); // design round 41: work after a plan ends it
     }
     const { label } = this.routeNav.steps[this.routeNav.current] ?? {};
-    if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
+    if (label) this.project.noteWorkOn(label); // design round 33: the step's mark shows work, not a visit
   }
 
   // Saves without re-drawing, for text typed into a field.
@@ -459,7 +459,7 @@ export class CodingWorkspace {
     if (this.isLeft) return;
     showMemoCount(this.container, this.project);
     this.project.currentAnswer = this.answers[this.current].id;
-    this.project.leftAtStop = whatIsLeft(this, this.routeNav.steps[this.workStep]);
+    this.project.leftAtStop = leftAtStop(this, this.routeNav.steps[this.workStep]);
     saveSession(this.key, {
       themes: this.session.themes,
       read: this.session.read,

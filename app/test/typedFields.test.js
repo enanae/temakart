@@ -150,7 +150,7 @@ test('Graneheim and Lundman: words condensed for the whole answer are named when
 // in keepTyped; one listed here saves what is typed by itself, or is no work.
 const SAVES_ITSELF = {
   'as it is typed': ['codeField', 'pickedCodeField', '${key}-own', '${id}', 'card-definition', 'card-rule', 'card-source', 'themeConcept', 'draftText', 'dim-', 'diff-', 'structural-', 'added-', 'why-', 'para-', 'condensate-', 'interpret-', '${key}', '${field}-', 'define-', 'memo-', 'memoText', 'interviewMemo'],
-  'when it is left': ['condensed-whole', 'rename-', 'cardCodeField', 'surpriseWhy-', 'surpriseGuess', 'termCalled', 'explainWhy', 'patternWhy', 'prop-', 'pair-', 'researchQuestion', 'selCriterion', 'selAbstraction', 'coderName', 'quoteWhy'],
+  'when it is left': ['condensed-whole', 'rename-', 'cardCodeField', 'surpriseWhy-', 'surpriseGuess', 'termCalled', 'explainWhy', 'patternWhy', 'prop-', 'pair-', 'researchQuestion', 'selCriterion', 'selAbstraction', 'coderName', 'quoteWhy', 'enoughReason'],
   'a search or a setting, not work': ['mapCodeField', 'useCode', 'kwicWord', 'answerSearchText', 'paletteField', 'stopWord', 'ctSeed'],
   'before there is a project': ['expectation', 'label-'],
 };

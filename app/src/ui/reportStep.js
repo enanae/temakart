@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { stepsEnough } from './enoughForYou.js';
 import { aboutCategory, aboutLabel, definitionOf, writesDefinitions } from '../core/themeTexts.js';
 import { heldBelow } from '../core/categoryHolds.js';
 import { placesAccounts } from '../core/accounts.js';
@@ -279,6 +280,7 @@ export function draftFacts(ws, { light = false } = {}) {
     wordsReplaced: light ? undefined : wordsReplaced(ws),
     notDone: light ? [] : stepsNotStarted(ws),
     leftOut: light ? [] : stepsLeftOut(ws),
+    enough: light ? [] : stepsEnough(ws),
   };
 }
 

@@ -10,6 +10,7 @@ import { plural } from './plural.js';
 import { WIDE } from './wide.js';
 import { isCoding, codingStepCount, familiarisationProgress, sampleOf } from './stepProgress.js';
 import { whatIsLeft } from './whatIsLeft.js';
+import { isEnough } from './passedSteps.js';
 import { readingMinutes, codingPace, plansFor, planFor, aboutWords, timeWords, CODING_SHARE, PACE_FROM } from '../core/timeToday.js';
 
 const unreadOf = (ws) => {
@@ -35,6 +36,7 @@ export function leftWithTime(ws, step) {
 // The work on this step: what is done, what is left, and minutes to plan for
 // each (null: not known yet); null where the step has no count.
 function workOn(ws, step) {
+  if (isEnough(ws, step)) return null; // nothing to plan for
   if (step.tool === 'familiarisation') {
     const { done, of, unit } = familiarisationProgress(ws);
     const left = of - done;

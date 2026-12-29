@@ -32,6 +32,15 @@
 .goOnWith{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .goOnWith li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .goOnWith .btn{white-space:normal;text-align:left}
+/* A step the person says is enough (ui/enoughForYou.js): a ring to tick, and their reason in the colour of memos */
+.enoughRing{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+.enoughRing circle{fill:none;stroke:var(--ink);stroke-width:1.8}
+#enoughStep:not([aria-pressed="true"]) .enoughRing path{display:none}
+#enoughStep[aria-pressed="true"]{background:var(--shown)}
+.ownReason{font:inherit;color:var(--ink);background:none;border:0;border-left:3px solid var(--yellow);border-radius:0;padding:1px 0 1px 6px}
+input.ownReason{margin-right:6px}
+.stepRule > * + input.ownReason{margin-left:6px}
+input.ownReason{field-sizing:content;min-width:200px;max-width:min(380px,40vw);height:20px;box-sizing:border-box;text-overflow:ellipsis}
 /* A code's answers beside its definition (ui/coding/answersUnderCode.js) */
 .underCode{display:grid;gap:8px;align-content:start}
 .underCode > p{margin:0}

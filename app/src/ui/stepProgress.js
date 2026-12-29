@@ -34,6 +34,14 @@ import { unmetOnStep, needsCriterion } from '../core/methodChecks.js';
 // is missing, so the step is not finished though its count is. worked is true once work was saved on that step (or, for
 // projects saved before 7 Dec, once the project holds that step's work).
 export function stepProgress(ws, step) {
+  const progress = measured(ws, step);
+  return isDecided(ws.project, step) && !isFull(progress) ? { ...progress, enough: true } : progress;
+}
+
+// The person has decided that the step is enough (ui/enoughForYou.js).
+const isDecided = ({ enoughSteps }, { label }) => Boolean(enoughSteps?.[label]);
+
+function measured(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool)) || guidelineToRevise(ws, step);
   if (share !== null) return { share, ...(open && { open }), ...(countsSample(ws, step) && { sample: true }), ...(share > 0 && othersComeLater(ws, step) && { part: true }), ...((againOn(ws, step) || hasUndefinedCodes(ws, step)) && { worked: true }) };
@@ -274,7 +282,7 @@ function laterStep(ws) {
   const step = steps.find((_, i) => isLaterCoding(steps, i));
   if (!step?.number) return null;
   const { done, of } = codingStepCount(ws, step);
-  return { number: step.number, left: of - done };
+  return { number: step.number, left: of - done, enough: isDecided(ws.project, step) };
 }
 
 function unitWords(part, inPatterns) {
@@ -304,7 +312,7 @@ export const openCodingRule = (ws, step) => (isCoding(step.tool) && codingStepCo
 // the first template".
 export const ruleAfterSample = (rule) => rule.replace(/^([^:]+: )?.*, then /, (_, source = '') => `${source}now `);
 
-const remainingIn = (later) => (!later ? 'the remaining answers are coded in a later step' : later.left ? `the ${plural(later.left, 'answer')} not opened yet ${later.left === 1 ? 'is' : 'are'} coded in step ${later.number}` : `the other answers were opened in step ${later.number}`);
+const remainingIn = (later) => (!later ? 'the remaining answers are coded in a later step' : later.enough ? `${plural(later.left, 'answer')} left unopened in step ${later.number}, by your decision` : later.left ? `the ${plural(later.left, 'answer')} not opened yet ${later.left === 1 ? 'is' : 'are'} coded in step ${later.number}` : `the other answers were opened in step ${later.number}`);
 
 // The rule of a method whose source gives no other.
 export const EVERY_ANSWER = 'go through every answer';
@@ -401,7 +409,7 @@ function heldWork(project, tool) {
 export function ringSvg(progress, number) {
   const r = 10;
   const c = 2 * Math.PI * r;
-  const label = `<text x="12" y="16" text-anchor="middle">${number}</text>`;
+  const label = progress.enough ? '<path class="ownTick" d="M7.5 12.5l3 3 6-6" />' : `<text x="12" y="16" text-anchor="middle">${number}</text>`;
   if (isFull(progress) && !progress.sample && !progress.part) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
   const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
   if (progress.share > 0) {
@@ -416,6 +424,7 @@ export function ringSvg(progress, number) {
 export function progressWords(progress) {
   if (isFull(progress) && progress.part) return 'first answers coded';
   if (isFull(progress)) return progress.sample ? 'first sample gone through' : 'finished';
+  if (progress.enough) return 'enough, your decision';
   if (progress.open && progress.share >= 1) return 'partly done';
   if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;
   if (progress.worked) return 'started';
