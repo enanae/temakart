@@ -406,7 +406,7 @@ function markCountLine(container, ws) {
 }
 
 // Theoretical sampling is chosen on a later step and read on the first coding
-// step: 4 of 4 simulated students thought they had been sent back. The title
+// step: 3 of 4 simulated students thought they had been sent back. The title
 // says what is being done there.
 function markSampling(container, ws) {
   const step = ws.routeNav.steps[ws.routeNav.current];
