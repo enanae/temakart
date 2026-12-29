@@ -2,6 +2,7 @@
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
 import { QUOTE_REMINDER } from '../../../core/deidentify.js';
+import { sameName } from '../../../core/names.js';
 import { otherValues, variableOf } from '../../../core/variables.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { cueMotion } from '../../motion.js';
@@ -31,6 +32,14 @@ export class WorkspaceCoding {
     return { code, added: true };
   }
 
+  // wordsBefore: what was typed for an answer when a similar code was chosen
+  // instead in the list under the field (similarNames.js).
+  keepWordsBefore(answerId, code) {
+    const before = this.wordsBefore;
+    this.wordsBefore = null;
+    if (before?.answerId === answerId && sameName(before.code, code)) this.project.keepFirstWords(answerId, code, before.words, this.studentName(this.indexById.get(answerId)).toLowerCase());
+  }
+
   // Codes answer i with a code the person typed, and writes it in the audit
   // trail. Returns the code's name, or null when the answer has it already.
   codeByHand(i, name) {
@@ -39,6 +48,7 @@ export class WorkspaceCoding {
     const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) return null;
+    this.keepWordsBefore(answerId, code);
     if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(i).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
@@ -97,6 +107,7 @@ export class WorkspaceCoding {
     const replaced = otherValues(this.project, this.answers[j].id, this.project.findCode(name) ?? name);
     const code = this.project.codeAnswer(this.answers[j].id, name, Date.now(), { suggested: true });
     if (code === null) return null;
+    this.keepWordsBefore(this.answers[j].id, code);
     if (isNew) this.project.history.add(this.project.words`Made the code “${code}”`);
     this.project.history.add(`Applied “${code}”${replaced.length ? ` in place of “${replaced.join('”, “')}”` : ''} to ${foundAs} (${this.studentName(j).toLowerCase()})`);
     return code;
@@ -154,6 +165,7 @@ export class WorkspaceCoding {
     const { from, to } = snapToWords(answer.text, place.from, place.to);
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
+    this.keepWordsBefore(place.answerId, code);
     this.reusedCode = isNew ? null : { answerId: place.answerId, code };
     if (isNew) this.joinSplit(code);
     if (isNew) this.project.history.add(inVivo ? this.project.words`Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : this.project.words`Made the code “${code}”`);

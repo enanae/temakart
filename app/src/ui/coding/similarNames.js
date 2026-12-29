@@ -2,13 +2,17 @@
 // the list under the code field (29 Dec 2026). They come after the person's
 // own words and never before them, so that the answer is judged first
 // (anchoring: Tversky and Kahneman 1974), and none is said to be the same:
-// Enter still applies exactly what is typed.
+// Enter still applies exactly what is typed. For an answer, what is typed also
+// stands over them as a choice of its own, and where a similar code is chosen
+// instead, the words are kept beside the answer (core/firstWords.js).
 import { codesLikeTyped } from '../../core/similarCodes.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { sameName } from '../../core/names.js';
 import { codeMeaning } from './readCode/codeBeside.js';
 
 const MOST_SIMILAR = 3;
+// One word may be the start of a search; two or more were written to say something.
+const saysSomething = (words) => words.trim().split(/\s+/).length > 1;
 
 // Every name is embedded once, for as long as the file is open.
 export async function embeddedNames(ws, names, onProgress = () => {}) {
@@ -40,11 +44,18 @@ async function similarNames(ws, typed, names, index) {
 export function attachCodes(field, ws, { index = null, except = null, pressApplies = false } = {}) {
   const hasAlready = (name) => index !== null && ws.project.codes.hasCode(ws.answers[index].id, name);
   const names = () => ws.project.codeNames().filter((name) => except === null || !sameName(name, except));
+  const keepWords = (words, code) => {
+    if (index !== null && saysSomething(words)) ws.wordsBefore = { answerId: ws.answers[index].id, code, words };
+  };
+  // What is typed after a code was chosen is new. (Before the list, which chooses last.)
+  field?.addEventListener('input', () => { ws.wordsBefore = null; });
   attachCodeSuggest(field, names, {
     label: ws.project.words('Codes you have'),
     describe: (code) => codeMeaning(ws, code),
     pressApplies,
     similarTo: (typed) => similarNames(ws, typed, names().filter((name) => !hasAlready(name)), index),
     similarLabel: ws.project.words('Similar codes you have'),
+    ownLabel: index === null ? '' : ws.project.words('New code, in your own words'),
+    onSimilar: keepWords,
   });
 }

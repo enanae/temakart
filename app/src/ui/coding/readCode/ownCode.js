@@ -7,7 +7,9 @@ import { forgetTypedOn, keepTypedOn, typedOn } from './typedCode.js';
 
 // index: the answer; apply(name): applies the code and returns its name, or
 // null when the answer has it already; done(code): draws the screen again.
-export function wireOwnCode(ws, { form, field, error, index, apply, done }) {
+// goOn(): opens the next answer, where Shift+Enter does that.
+export function wireOwnCode(ws, { form, field, error, index, apply, done, goOn = null }) {
+  let goesOn = false;
   const { id } = ws.answers[index];
   field.value = typedOn(ws, id);
   attachCodes(field, ws, { index, pressApplies: true });
@@ -17,11 +19,21 @@ export function wireOwnCode(ws, { form, field, error, index, apply, done }) {
       if (code === null) { error.textContent = `This answer already has “${name.trim()}”.`; return; }
       forgetTypedOn(ws, id);
       done(code);
+      if (goesOn) goOn();
     } catch (problem) {
       error.textContent = problem.message;
     }
   };
   field.oninput = () => { keepTypedOn(ws, id, field.value); error.textContent = ''; };
+  // After the list of codes has taken the key (codeSuggest.js).
+  field.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !goOn) return;
+    goesOn = event.shiftKey;
+    if (!goesOn) return;
+    event.preventDefault();
+    if (event.repeat) return; // a held key opens one answer
+    if (field.value.trim()) form.requestSubmit(); else goOn();
+  });
   form.onsubmit = (event) => {
     event.preventDefault();
     if (!asksBeforeAdding(ws, field.value)) { applied(field.value); return; }

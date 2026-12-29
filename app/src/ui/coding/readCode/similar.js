@@ -131,7 +131,7 @@ export function similarBox(ws, inPanel = false) {
     const meta = `${why.open ? `${similarity.toFixed(2)} · ` : degreeWords(ws, similarity, match)}${toOtherQuestion(ws, about, j) ? ws.answerSourceHtml(j) : esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
     const starts = underSentences && (k === 0 || match?.here.start !== entries[k - 1].match?.here.start);
     if (starts) head = k;
-    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, decisions: codesOpenedInTurn(ws) ? codesOnHtml(ws, j) : codesToApplyHtml(ws, j, `apply-${k}`) });
+    const card = nearCardHtml(ws, { j, k, focus: `similar-${k}`, match, head, meta, ...(codesOpenedInTurn(ws) ? { decisions: codesOnHtml(ws, j) } : { coding: codesToApplyHtml(ws, j, `apply-${k}`) }) });
     return `${starts ? sentenceHead(ws, about, match, k) : ''}${card}`;
   }).join('');
   const blind = ws.project.help !== HELP.WHILE;
@@ -212,15 +212,16 @@ const codesOpenedInTurn = (ws) => Boolean(ws.project.activeSample);
 function helpOnPress(ws) {
   if (codesOpenedInTurn(ws)) return 'Press a similar answer to open and code it. In the first sample every answer is opened and coded in turn, so no code is applied from this list.';
   const codes = codesToApply(ws).length;
-  const fits = ws.project.words`press + on each code of the open answer that fits it too, and ✓ to remove a code you just applied`;
-  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${codes ? `${fits}, or open it to apply another` : 'open it to code it'}.`;
-  return `Press a similar answer to open it${codes ? `, or ${fits}` : ''}.`;
+  const here = ws.project.words`press “Code this answer” to code it in the list: type a code in your own words, or press + on a code that fits, and ✓ to remove one you just applied`;
+  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${codes ? here : 'open it to code it'}.`;
+  return `Press a similar answer to open it${codes ? `, or ${here}` : ''}.`;
 }
 
 // One similar answer in either list. match: from matchingSentences, or null.
 // head: the number of the sentence it stands under, if any. decisions: its
-// buttons, as HTML.
-export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta, decisions }) {
+// buttons, as HTML, once it is shown in full; coding: the way to code it, which
+// shows it in full (codesToApply.js).
+export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta, decisions = '', coding = '' }) {
   const inPlace = readsInPlace(ws);
   const inFull = ws.nearInFull.has(j);
   const press = inPlace ? `data-near-full="${j}" aria-expanded="${inFull}"` : `data-go="${j}" data-from-similar`;
@@ -228,7 +229,7 @@ export function nearCardHtml(ws, { j, k, focus, match = null, head = null, meta,
       <span class="t${inFull ? '' : ' clip'}">${nearHtml(ws, ws.answer(j), match)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>`;
   const more = inFull ? '' : `<button class="btn small show nearMore" data-near-more="${j}" data-focus="more-${focus}" hidden></button>`;
   const open = inPlace && inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
-  const buttons = inPlace && !inFull ? '' : `${decisions}${open}`;
+  const buttons = `${coding}${inPlace && !inFull ? '' : decisions}${open}`;
   return `<div class="nearCard" data-arrow-item>${card}${more}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
 }
 

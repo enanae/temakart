@@ -29,9 +29,10 @@ async function mapPanel({ method = FRAMEWORK, inSample = false } = {}) {
     side.querySelector('#pickedCodeField').value = name;
     side.querySelector('#pickedCodeForm').onsubmit({ preventDefault() {} });
   };
+  const use = (j) => press(side.querySelector(`[data-code-here="${j}"]`));
   const button = (j, code) => [...side.querySelectorAll(`[data-apply="${j}"]`)].find((b) => b.dataset.code === code);
   const codesOf = (j) => ws.project.codes.codesOf(ws.answers[j].id);
-  return { ...screen, side, type, button, codesOf };
+  return { ...screen, side, type, use, button, codesOf };
 }
 
 test('no code is offered under the similar answers before the picked one has any', async () => {
@@ -40,12 +41,13 @@ test('no code is offered under the similar answers before the picked one has any
 });
 
 test('a code typed for the picked answer goes on it alone, and can then be pressed under each similar one', async () => {
-  const { ws, type, button, codesOf } = await mapPanel();
+  const { ws, type, use, button, codesOf } = await mapPanel();
   const open = ws.current;
   type('takes time');
   assert.deepEqual([PICKED, 3, 4].map(codesOf), [['takes time'], [], []]);
   assert.ok(ws.isRead(PICKED) && ws.project.judgedAnswers.has(ws.answers[PICKED].id), 'coding it counts as reading it');
   assert.equal(ws.current, open, 'the answer open in the list stays open');
+  use(3);
   press(button(3, 'takes time'));
   assert.deepEqual([3, 4].map(codesOf), [['takes time'], []]);
   assert.match(ws.project.history.entries.at(-1).text, /to a similar answer, on the map/);
@@ -53,8 +55,9 @@ test('a code typed for the picked answer goes on it alone, and can then be press
 });
 
 test('a slip on the map is put right with the same button', async () => {
-  const { type, button, codesOf } = await mapPanel();
+  const { type, use, button, codesOf } = await mapPanel();
   type('takes time');
+  use(3);
   press(button(3, 'takes time'));
   press(button(3, 'takes time'));
   assert.deepEqual(codesOf(3), []);

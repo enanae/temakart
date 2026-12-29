@@ -10,6 +10,7 @@ import { CategoryBook } from './categories.js';
 import { splitOldTexts } from './themeTexts.js';
 import { CodeCards } from './codeCards.js';
 import { CodingTimes } from './codingTimes.js';
+import { FirstWords } from './firstWords.js';
 import { SuggestedCodings } from './suggestedCodings.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
@@ -54,7 +55,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, firstWords = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {} } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -151,6 +152,7 @@ export class Project {
     this.categories.levelsOf = () => rulesFor(this).levels;
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
+    this.firstWords = FirstWords.fromJSON(firstWords);
     // Story B1: when each answer last got or lost each code, so a framework
     // cell charted before a recode can be looked at again.
     this.codingChanges = CodingTimes.fromJSON(codingChanges);
@@ -349,6 +351,7 @@ export class Project {
       codesLeftOut: this.codesLeftOut,
       codeCards: this.codeCards.toJSON(),
       codingTimes: this.codingTimes.toJSON(),
+      firstWords: this.firstWords.toJSON(),
       codingChanges: this.codingChanges.toJSON(),
       suggested: this.suggested.toJSON(),
       memos: this.memos.toJSON(),
