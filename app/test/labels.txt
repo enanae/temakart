@@ -1133,7 +1133,6 @@ Cleared the analysis of “…”	plain: audit trail line, as "Cleared the defin
 Wrote the condensate of “…” (…)	field: Malterud 2012, systematic text condensation (condensate)
 Cleared the condensate of “…”	plain: audit trail line (design round 53)
 Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; Charmaz 2014); the side panel of the report step
-Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong et al. 2007); software: Word
 Quotes not in the analysis text:	plain: export heading for quotes chosen but not placed in the analysis (design round 53; “the text” was read as the answer, plan 6 week 3)
@@ -1383,7 +1382,6 @@ No … with these codes	plain: empty side, side by side (round 16)
 Your … beside your partner’s	plain: view heading, side by side (round 16)
 Not started	plain: a theme whose analysis has no text yet (round 16 walk, cause 3)
 One at a time	plain: back to writing one theme at a time (round 16 walk, cause 3)
-Show all	plain: the same words as the step list's Show all (round 16 walk, cause 3)
 Concepts	field: Tjora 2021 (concept development), result of stepwise-deductive induction (round 16 walk, cause 4)
 Themes (latent)	field: Graneheim and Lundman 2004 (latent content), round 16 walk cause 4
 Runs through	plain: a theme as a thread of meaning through categories (Graneheim and Lundman 2004)
@@ -1440,7 +1438,6 @@ Students per …, by group	plain: name of the scrollable clusters-by-group table
 Yes-or-no codes	plain: codes present or absent, round 48 walk (design round 48); heading in the coding form
 Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 2019), design round 65
 Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 65
-… , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
 ‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
@@ -1726,7 +1723,6 @@ Groups	plain: background groups of students, as on Compare groups
 Coded answers	field: content analysis, the coded units (Krippendorff 2018)
 Tick rows to choose examples for the appendix	plain: what to do in the analysis table (Graneheim and Lundman 2004: examples of the analysis are shown)
 Words that say someone was the only one	field: Saunders, Kitzinger and Kitzinger 2015 (jigsaw identification), in plain words
-Memos on it	plain: as “Memos on this code”; the theme’s name stands just above
 Letters	plain: names the row that explains the letters in the saved framework matrix
 Example answer id: …	plain: as the column of the codebook file, in the check before saving
 Leave out …	plain: as Leave the group out; the tick that keeps student number, id and groups out of a file for readers (plan 6, week 1)
@@ -1984,3 +1980,20 @@ Words and phrases you typed	plain: what the person typed in the field to replace
 Replace in small letters too	software: Match case in Find and Replace (Microsoft Word), said as what it does
 Replace … R	guide (Hiding a name from a selection: Replace with a placeholder; the letter is its key)
 Replace a word or phrase A	software: Replace (Microsoft Word, Find and Replace); the letter is its key
+Changed which words are quoted from … (…)	plain: a line in the audit trail (Lincoln and Guba 1985); quoted: APA 7, quotations
+Remove the quote	guide (Remove, for taking away what was added)
+Read all …	plain: all themes as one text to read through; as “Read all of one student’s answers”
+Removed the quote from the text of “…”.…	guide (Remove)
+Answers with the code	software: retrieval by code (NVivo, MAXQDA)
+All … codes	plain: first choice in the list of codes, as “All … answers”
+“…” (Student …) , place in the text	plain: puts a chosen quote where you were writing (design round 53)
+… not in your analysis text	plain: quotes chosen earlier that the text does not have yet; analysis: Braun and Clarke 2006, analytic narrative
+On this …	plain: over the memos on this theme, as “on the code …” beside each memo
+Memos …	field: memos (Charmaz 2014); with how many there are
+Quote these words	plain: quote as a verb; APA 7, quotations; software: ATLAS.ti quotations are any stretch of words
+“…” (Student …)	field: a quote with the participant’s number after it (Braun and Clarke 2006)
+The whole answer of student …	plain: screen reader name for the answer a quote is from
+Done	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Quote from student …	plain: screen reader name of an opened quote
+Quote only these words	plain: as Quote these words, in a quote that has other words now
+Show the whole answer, or change what is quoted	plain: hint on a quote in the text: what pressing it does

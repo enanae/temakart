@@ -36,10 +36,11 @@ const nextOf = (things, openId) => things.find((t) => t.left > 0 && t.id !== ope
 
 // marks: what a filled mark means, over the marks as in a table's head. A mark
 // filled in one step and empty in the next read as lost work without it.
-export function themeColumnHtml(things, { label, marks = '', openId, keys = 0 }) {
+// after: what stands under the names.
+export function themeColumnHtml(things, { label, marks = '', openId, keys = 0, after = '' }) {
   const nextId = nextOf(things, openId);
   return `<div class="themeColumnBox"><p class="columnHead small" aria-hidden="true"><span>${esc(label)}</span><span>${esc(marks)}</span></p>
-    <ol class="reviewBoard reviewTiles themeColumn" data-arrows aria-label="${esc(label)}">${things.map((t, at) => itemHtml(t, at, { openId, nextId, keys })).join('')}</ol></div>`;
+    <ol class="reviewBoard reviewTiles themeColumn" data-arrows aria-label="${esc(label)}">${things.map((t, at) => itemHtml(t, at, { openId, nextId, keys })).join('')}</ol>${after}</div>`;
 }
 
 // Without a column (a narrow window), the work alone.

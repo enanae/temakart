@@ -5,6 +5,7 @@
 // categories; external cognition, Zhang and Norman 1994: what a decision
 // needs is in view, not remembered). They stay in place while other themes
 // are opened, so one code can be held against several.
+import { placedQuotes } from '../../core/analysis.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { hlName } from '../highlight.js';
@@ -79,10 +80,13 @@ function codeWithWords(words, chip) {
   return `<div class="codeWithWords">${chip}${words ? `<span class="codeWords small" data-own>${esc(words)}</span>` : ''}</div>`;
 }
 
-// In Names and definitions a quote for the theme is chosen from these answers.
+// In Names and definitions a quote for the theme is chosen from these answers,
+// and taken back on the same button (backlog 14.3). One that stands in the
+// analysis text is taken out there, where its place in the text is seen.
 function quoteButton(ws, id, code, theme) {
-  const quoted = ws.isQuoted(id, code, theme);
-  return `<button class="btn small" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button>`;
+  const quote = ws.quoteOf(id, code, theme);
+  if (quote && placedQuotes(theme).includes(quote.id)) return '<span class="small doneMark">In the text</span>';
+  return `<button class="btn small${quote ? ' away' : ''}" data-quote-answer="${esc(id)}" data-quote-code="${esc(code)}" data-focus="quoteAnswer-${esc(id)}-${esc(code)}">${quote ? 'Remove the quote' : 'Use as quote'}</button>`;
 }
 
 // The parts of an answer that have the code, in their own words; empty when

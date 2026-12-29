@@ -88,6 +88,8 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // answers are found, from a workspace that can draw it (design round 29).
 // returnToWork(): puts the cursor in the work; whether the screen could.
 // outputs(box, draw): draws the Draft and exports sheet (design round 35).
+let listening = null; // to the screen, for the workspace on it now
+
 export function wireProjectBar(container, { project, method, explain = null, memos, onChange = () => {}, returnToWork = () => false, outputs = null }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const methodBox = $('#projectMethod', container);
@@ -211,10 +213,13 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   // Under 861 px Memos is its own page, as the panels stay in the page there.
   panels.memos.button.onclick = () => { if (sheetsAtSide()) toggle('memos'); else { close(); memoDraftOf(project).follow(thingsOpen()); memos.openPage(); } };
   // Listened for here, since parts of a screen draw themselves anew.
+  listening?.abort();
+  listening = new AbortController();
+  const { signal } = listening;
   container.addEventListener('click', ({ target }) => {
     const button = target.closest?.('[data-memo-open]');
     if (button) writeMemoOn(subjectsOfKeys(button.dataset.memoOpen), { start: button.dataset.memoStart, from: button.dataset.focus });
-  });
+  }, { signal });
 
   const note = $('#methodNote', container);
   if (note) {
@@ -231,7 +236,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     if (event.key !== 'Escape') return;
     if (close({ focus: true })) event.stopPropagation();
   };
-  container.addEventListener('keydown', onEscape, true);
+  container.addEventListener('keydown', onEscape, { capture: true, signal });
   for (const { box } of Object.values(panels)) box.addEventListener('click', (event) => { if (event.target.closest('[data-close-panel]')) close({ focus: true }); });
   find('#projectBox')?.addEventListener('keydown', (event) => { if (!container.contains(event.target)) onEscape(event); }, true);
   return {

@@ -53,12 +53,7 @@
 .report2 .reportSide{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-content:start}
 .reportSide .sideHead h2{margin:0;font-size:var(--t-title3)}
 .reportSide .sideList{margin-top:4px}
-.analysis{display:grid;gap:10px}
 .analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;min-height:3.2em;padding:10px 12px}
-.placedQuote{margin:0 0 0 12px}
-.placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
-.placedQuote.flash blockquote{background:var(--panel);transition:background var(--m-mark) var(--ease-in)}
-.notInText{display:grid;gap:6px;padding-top:6px}
 .doneMark{font-weight:600}
 .reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.report2{grid-template-columns:minmax(0,1fr)}.report2>.reportSide{display:none}}
@@ -323,7 +318,6 @@ summary.btn::-webkit-details-marker{display:none}
 .quotePick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:var(--r);padding:0;cursor:pointer}
 .quotePick:hover{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));border-color:var(--line)}
 .quotePick blockquote{margin:0}
-blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:var(--r-s)}
 .quoteWho{display:inline-block;text-align:left;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
 /* All variables by group (ui/coding/groupMap.js): a row per group with its

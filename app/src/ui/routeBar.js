@@ -16,6 +16,7 @@ import { byLine } from '../core/memos.js';
 import { warnBeforeNext } from './nextWarn.js';
 import { addedMarkHtml, addedWords } from './railHead.js';
 import { isLaterCoding } from '../core/codingPasses.js';
+import { drawWayBack } from './writing/wayBack.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -271,6 +272,7 @@ export class RouteNav {
 
   show(i, ws) {
     const home = this.steps[i].home;
+    ws.wayBack = null;
     this.current = i;
     // Expert review F15, journey walk cause 1: the method's own step for
     // the remaining answers ends the first sample (core/firstSample.js).
@@ -289,11 +291,13 @@ export class RouteNav {
 
   // Called on each draw: the step follows the tab, then the row is marked.
   // view: the view shown on that tab, where the tab has views.
-  follow(container, tab, view = null) {
+  follow(ws, tab, view = null) {
+    const { container } = ws;
     if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab, view);
     markStep(container, this.current);
     this.onStepChange(this.current);
     this.onPlace?.(tab, this.current);
+    drawWayBack(ws);
   }
 }
 

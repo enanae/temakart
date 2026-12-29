@@ -6,7 +6,7 @@
 import { sameName } from './names.js';
 import { placesAccounts } from './accounts.js';
 import { methodById, kindOf, writingWords } from './methods.js';
-import { analysisTexts } from './analysis.js';
+import { analysisTexts, placedQuotes } from './analysis.js';
 
 // The product each method ends in, as its authors name it (epic D0). The
 // key is the method's profile (a kind of thematic analysis has its own); a
@@ -132,11 +132,14 @@ export function codesOfQuote(project, quote) {
 // The categories a quote stands under: those that hold one of its codes, and
 // where it was chosen for a theme, only that theme and the ones under it. A
 // quote whose theme is gone, or no longer holds its codes, stands under all.
+// A quote placed in a theme's text stands under that theme whatever its codes,
+// or it would be missing from the file.
 export function categoriesOfQuote(project, quote) {
   const codes = codesOfQuote(project, quote);
   const holding = project.categories.categories.filter((category) => category.codes.some((c) => codes.some((x) => sameName(x, c))));
   const chosen = holding.filter((category) => withThoseAbove(project.categories, category).some(({ id }) => quote.themes?.includes(id)));
-  return chosen.length ? chosen : holding;
+  const shown = chosen.length ? chosen : holding;
+  return project.categories.categories.filter((category) => shown.includes(category) || placedQuotes(category).includes(quote.id));
 }
 
 function withThoseAbove(book, category) {

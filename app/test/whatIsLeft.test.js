@@ -127,7 +127,7 @@ test('the last session: counts for the project card, the codes used last for the
 
 // Plan 6, week 3, step 6: "Coded answers" went from 142 to 138 when four
 // quotes were chosen in round 24. Version 1.2 counts all of them.
-test('choosing a quote leaves the answer in the count of coded answers beside the report, which says how many are quotes', () => {
+test('choosing a quote leaves the answer in the count of coded answers beside the report', () => {
   const ws = open('ta', 'reflexive', 'Writing up');
   codeOn(ws, ['a1', 'a2', 'a3']);
   const theme = ws.project.categories.create('Working together');
@@ -138,7 +138,7 @@ test('choosing a quote leaves the answer in the count of coded answers beside th
   assert.match(panel(), /Coded answers 3 /);
   ws.project.quotes.add({ answerId: 'a1', personId: 'p1', from: 0, to: answers[0].text.length });
   assert.match(panel(), /Coded answers 3 /);
-  assert.match(panel(), /1 of them is a quote in the report already\./);
+  assert.match(panel(), /1 quote not in your analysis text/);
 });
 
 // Round 25 (version 1.3): the ring and the words beside it say the same.

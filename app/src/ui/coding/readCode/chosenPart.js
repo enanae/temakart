@@ -49,7 +49,7 @@ function targetHtml(ws) {
 export const codeWhatHtml = (ws) => `<div class="codeWhat"><span id="partWhere" role="status">${targetHtml(ws)}</span><span class="codeWhatMoves"${onPart(ws) ? '' : ' hidden'}><button type="button" class="btn small" id="codeWhole" data-focus="codeWhole">Code the whole answer</button><button type="button" class="btn small" id="partKeep" data-focus="partKeep"></button></span></div>`;
 
 // What else is done with a chosen part: marked relevant where the method
-// marks the text first, otherwise kept as a quote. Selected words have the
+// marks the text first, otherwise kept as a quote (and taken back). Selected words have the
 // bar with their own tools as well (selectionBar.js).
 function showKeep(body, ws) {
   const button = $('#partKeep', body);
@@ -58,11 +58,15 @@ function showKeep(body, ws) {
   if (!ws.chosen) return;
   const { answerId, from, to } = ws.chosen;
   const relevant = marksRelevantFirst(ws);
-  const kept = !relevant && ws.project.quotes.ofAnswer(answerId).some((quote) => quote.from === from && quote.to === to);
-  button.innerHTML = relevant ? `Relevant ${moveKey('M', '↵')}` : kept ? 'Kept as a quote' : 'Use as quote';
+  const kept = relevant ? null : ws.project.quotes.ofAnswer(answerId).find((quote) => quote.from === from && quote.to === to);
+  button.innerHTML = relevant ? `Relevant ${moveKey('M', '↵')}` : kept ? 'Remove the quote' : 'Use as quote';
   button.classList.toggle('make', relevant);
-  button.disabled = kept;
-  button.onclick = () => (relevant ? makeUnitOf(ws, ws.chosen) : ws.keepQuote(answerId, ws.chosen, landingPlace(ws)));
+  button.classList.toggle('away', Boolean(kept));
+  button.onclick = () => {
+    if (relevant) makeUnitOf(ws, ws.chosen);
+    else if (kept) ws.takeBackQuote(kept, landingPlace(ws));
+    else ws.keepQuote(answerId, ws.chosen, landingPlace(ws));
+  };
 }
 
 // Chooses a part of the open answer, or the whole answer (null), and shows

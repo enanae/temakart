@@ -14,7 +14,12 @@
 // link to a quote in the QuoteBook (a stretch of an answer), never a
 // copy of its words, so placeholders from De-identify show in it too.
 
+// A quote put in the middle of a paragraph is { quote, split: true }, so the
+// paragraph is whole again when the quote is removed.
+import { sentenceRanges } from './closestSentence.js';
+
 const text = (value = '') => ({ text: String(value) });
+const quoteBlock = ({ quote, split }) => ({ quote, ...(split && { split }) });
 
 // The blocks of a category's analysis, in their normal shape.
 export function analysisOf(category) {
@@ -26,7 +31,7 @@ function normalise(blocks) {
   for (const block of blocks) {
     if (block && typeof block.quote === 'string') {
       if (!out.length || out.at(-1).quote !== undefined) out.push(text());
-      out.push({ quote: block.quote });
+      out.push(quoteBlock(block));
     } else if (block && typeof block.text === 'string') {
       if (out.length && out.at(-1).quote === undefined) out.at(-1).text = joinTexts(out.at(-1).text, block.text);
       else out.push(text(block.text));
@@ -64,6 +69,16 @@ export function setText(category, k, value) {
   category.analysis = blocks;
 }
 
+// Where a quote goes for a caret: a sentence is never cut in two, so it goes
+// after the sentence the caret is in. After a colon it goes where the caret is.
+function quotePlaceIn(whole, caret) {
+  const at = Math.max(0, Math.min(whole.length, caret));
+  if (/:\s*$/.test(whole.slice(0, at))) return at;
+  return sentenceRanges(whole).find(({ start, end }) => start < at && at < end)?.end ?? at;
+}
+
+const sameParagraph = (before, after) => Boolean(before.trim() && after.trim()) && !/\n\s*$/.test(before) && !/^\s*\n/.test(after);
+
 // Puts a quote into the text block k, at the caret (a character position
 // in that block), splitting it. A quote already in this analysis stays
 // where it is. Returns the index of the text block after the quote.
@@ -73,19 +88,37 @@ export function placeQuote(category, quoteId, k = null, caret = null) {
   if (placed >= 0) return placed + 1;
   const at = k === null || !blocks[k] || blocks[k].quote !== undefined ? blocks.length - 1 : k;
   const whole = blocks[at].text;
-  const cut = caret === null ? whole.length : Math.max(0, Math.min(whole.length, caret));
-  const before = whole.slice(0, cut).replace(/\s+$/, '');
-  const after = whole.slice(cut).replace(/^\s+/, '');
-  blocks.splice(at, 1, text(before), { quote: quoteId }, text(after));
+  const cut = caret === null ? whole.length : quotePlaceIn(whole, caret);
+  const [before, after] = [whole.slice(0, cut), whole.slice(cut)];
+  blocks.splice(at, 1, text(before.replace(/\s+$/, '')), quoteBlock({ quote: quoteId, split: sameParagraph(before, after) }), text(after.replace(/^\s+/, '')));
   category.analysis = blocks;
   return at + 2;
 }
 
-// Takes a quote out of the text; the paragraphs on each side join.
+// The blocks without some quotes; the text on each side of one joins.
+function withoutQuotes(blocks, isGone) {
+  const out = [];
+  let mends = false; // the next text goes on in the paragraph before it
+  for (const block of blocks) {
+    if (block.quote !== undefined && isGone(block.quote)) { mends = Boolean(block.split); continue; }
+    const last = out.at(-1);
+    if (mends && last?.text?.trim() && block.text?.trim()) last.text = `${last.text.replace(/\s+$/, '')} ${block.text.replace(/^\s+/, '')}`;
+    else out.push({ ...block });
+    mends = false;
+  }
+  return normalise(out);
+}
+
+// One quote in the place of another.
+export function replaceQuote(category, oldId, newId) {
+  category.analysis = analysisOf(category).map((block) => (block.quote === oldId ? { ...block, quote: newId } : block));
+}
+
+// Takes a quote out of the text.
 export function unplaceQuote(category, quoteId) {
   const before = analysisOf(category);
   if (!before.some((b) => b.quote === quoteId)) return false;
-  category.analysis = normalise(before.filter((b) => b.quote !== quoteId));
+  category.analysis = withoutQuotes(before, (id) => id === quoteId);
   return true;
 }
 
@@ -103,7 +136,7 @@ export function addParagraph(category, value, k = null) {
 export function keepQuotes(category, exists) {
   const blocks = analysisOf(category);
   if (blocks.every((b) => b.quote === undefined || exists(b.quote))) return false;
-  category.analysis = normalise(blocks.filter((b) => b.quote === undefined || exists(b.quote)));
+  category.analysis = withoutQuotes(blocks, (id) => !exists(id));
   return true;
 }
 

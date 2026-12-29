@@ -14,13 +14,14 @@ import { studentsOutOf } from './readBase.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
-import { quoteSourceHtml, studentLine } from './quoteSource.js';
+import { groupNamesOf, quoteSourceHtml, studentLine } from './quoteSource.js';
 import { checkWordsHtml, coveredIn, ownHtml, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers, inNumberOrder } from '../core/answers.js';
 import { hasLatentThemes } from './coding/categoryViews.js';
 import { productName, quotesByCategory, categoriesOfQuote, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
+import { rememberWayBack } from './writing/wayBack.js';
 import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml, writingColumnHtml } from './reportWriting.js';
 import { besideThemes, hasRoomForColumn } from './themeColumn.js';
 import { codesFoldHtml } from './coding/codesFold.js';
@@ -52,7 +53,7 @@ export function answersOf(ws) {
   return kept;
 }
 
-export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
+export { groupNamesOf };
 
 // A quote that stands under several themes is taken away from one at a time.
 function removeHtml(ws, quote, where, key) {
@@ -61,7 +62,7 @@ function removeHtml(ws, quote, where, key) {
   return `<button class="btn small away" data-out="${quote.id}" data-from="${where}" data-focus="out-${key}">${label}</button>`;
 }
 
-function quoteHtml(ws, quote, where, placedIn = null) {
+function quoteHtml(ws, quote, where) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
@@ -74,7 +75,7 @@ function quoteHtml(ws, quote, where, placedIn = null) {
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
     ${quoteSourceHtml([studentLine(numbers.get(answer.personId), answer.personId, ws.corpus.questionLabel(answer.question)), ...groups].join(' · '), `data-open="${quote.id}" data-focus="open-${key}"`)}
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
-    <div class="nav">${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : removeHtml(ws, quote, where, key)}</div></li>`;
+    <div class="nav">${removeHtml(ws, quote, where, key)}</div></li>`;
 }
 
 const quotesHtml = (ws, quotes, where) => (quotes.length
@@ -85,8 +86,16 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
 // wherever the route has that step, so results are counted one way.
 // Design round 55: where the kind does not count, the group table waits
 // behind the counts switch (Compare groups and the exports still count).
-function extrasFor(project) {
-  const extras = extrasOf(project).filter((part) => part !== 'counts' || project.countsShown());
+// The memos stand in the panel beside the text, so not once more under it (0 of
+// 13 wanted them there). Memos the person has sorted keep their order here.
+function memosBeside(ws) {
+  const { memoOrder, memoPiles } = ws.project.relations;
+  return writesHere(ws) && !memoOrder.length && !Object.keys(memoPiles).length;
+}
+
+function extrasFor(ws) {
+  const { project } = ws;
+  const extras = extrasOf(project).filter((part) => part !== 'counts' || project.countsShown()).filter((part) => part !== 'memos' || !memosBeside(ws));
   const compares = project.method && routeOf(project).some((s) => s.tool === 'compare');
   // Expert review Q10: the frequency tables replace students per group.
   if (mainOf(project) === MAIN.TABLES) return extras;
@@ -121,7 +130,7 @@ function placedFromHtml(ws) {
 // the categories relate; abductive analysis with the surprises for each
 // theory brought. The categories with quotes follow.
 function productHtml(ws, context) {
-  const parts = extrasFor(ws.project);
+  const parts = extrasFor(ws);
   const lead = parts.filter((part) => leadOf(ws.project).includes(part));
   const extras = extrasHtml(ws, parts.filter((part) => !lead.includes(part)), context);
   const first = extrasHtml(ws, lead, context);
@@ -152,7 +161,7 @@ function findingsHtml(ws) {
   const open = findingHolders(ws).filter(({ holder }) => !oneAtATime(ws) || holder.id === focus);
   return `${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.themeInWork === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
     <h4 id="finding-${i}">${esc(ws.project.deid.shown(holder.name, null))}</h4>
-    ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('')}`;
+    ${writingHtml(ws, holder, answersOf(ws), subject.prompt)}</section>`).join('')}`;
 }
 
 // Plan 5, week 4 (method teacher): the report leads with the latent themes,
@@ -219,7 +228,7 @@ function groupsHtml(ws) {
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${ownHtml(ws, category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     ${factsHtml(category, codes)}
     ${categoryText(ws, category)}
-    ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
+    ${writes ? writingHtml(ws, category, answersOf(ws)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   function factsHtml(category, codes) {
     const facts = [project.countsShown() ? studentsOutOf(studentsIn(project, category, personOf), base) : '', codes.length ? '' : esc(heldBelow(project, category)) || project.words('No codes yet'), ws.categoryQuestions?.(category) ?? ''].filter(Boolean);
     return `<div class="themeFacts">${codesFoldHtml(ws, codes, (code) => project.deid.shown(code, null))}${facts.length ? `<p class="small">${facts.join(' · ')}</p>` : ''}</div>`;
@@ -300,27 +309,47 @@ const matrixFirst = (ws) => mainOf(ws.project) === MAIN.MATRIX;
 
 const productHeadHtml = (ws, switches) => `<div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${switches}</div>`;
 
+// Read all stands under the names, or on top where there is no column of them.
+const readAllHeadHtml = (ws) => (hasRoomForColumn() ? '' : `<div class="productHead">${showAllHtml(ws)}</div>`);
+
+// What the results rest on stands under the text (backlog 7.8; 15.1): over it, a
+// line of headings, counts and switches came before the writing.
+function writingFootHtml(ws) {
+  const from = codedFromHtml(ws).replace(/^[^·]*·\s*from/, '<span class="small codedFrom">Written from');
+  return `<div class="writingFoot">${from}${countsSwitchHtml(ws)}${reportStateHtml(ws)}</div>`;
+}
+
 // The names, the text being written and its evidence, side by side. What the
 // project still lacks comes after the text (backlog 7.8).
 const withWritingSide = (ws, textHtml) => besideThemes(writingColumnHtml(ws), `<div class="report2">${textHtml}
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`);
 
+// The panel stays where the person had scrolled it while the page is drawn
+// again, as long as it shows the same list for the same theme.
+function panelPlace(body) {
+  const listShown = () => $('#reportSide [data-list]', body)?.dataset.list;
+  const [list, at] = [listShown(), $('#reportSide', body)?.scrollTop];
+  return () => { if (at && listShown() === list) $('#reportSide', body).scrollTop = at; };
+}
+
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
   const context = contextOf(ws);
+  const panelAt = panelPlace(body);
   body.innerHTML = withUncheckedCovered(ws, () => `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
     ${matrixFirst(ws) ? matrixHtml(ws, context) : ''}
     ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
-    : condensing(ws) ? `<div class="productHead">${showAllHtml(ws)}</div>${withWritingSide(ws, `<section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>`)}`
-    : writesHere(ws) ? `${productHeadHtml(ws, `${countsSwitchHtml(ws)}${showAllHtml(ws)}`)}
-      ${withWritingSide(ws, `<section class="reportProduct" aria-labelledby="productTitle">${productHtml(ws, context)}${reportStateHtml(ws)}</section>`)}
-      <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text${ws.project.method?.id === 'ta' ? ' (Braun and Clarke 2006: extracts embedded in an analytic narrative)' : ''}. The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
+    : condensing(ws) ? `${readAllHeadHtml(ws)}${withWritingSide(ws, `<section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>`)}`
+    : writesHere(ws) ? `${readAllHeadHtml(ws)}
+      ${withWritingSide(ws, `<section class="reportProduct" aria-label="${esc(label)}">${productHtml(ws, context)}${writingFootHtml(ws)}</section>`)}
+      <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text${ws.project.method?.id === 'ta' ? ' (Braun and Clarke 2006: extracts embedded in an analytic narrative)' : ''}. The panel beside shows what there is to write from. Press a sentence and it is quoted where your cursor was, after the sentence you are in. Press the next sentence of the same answer to quote both; words left out between two sentences are marked with […]. Press a quote in the text to see the whole answer and to change what is quoted. Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle">${productHeadHtml(ws, mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws))}${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
 </div>`);
   wireReport(body, ws);
   wireMatrix(body, ws, context, (make) => withUncheckedCovered(ws, make));
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
+  panelAt();
 }
 
 // Malterud's condensation before any code group exists (rule 0, show, don't
@@ -416,7 +445,7 @@ function wireReport(body, ws) {
       const category = project.categories.byId(button.dataset.from);
       const stays = Boolean(category) && project.removeQuoteFrom(category, quote.id, who(quote));
       if (!category) project.removeQuote(quote.id, who(quote));
-      ws.focusNext('productTitle');
+      ws.focusNext(writesHere(ws) ? 'sideView-answers' : 'productTitle');
       ws.say(stays ? `Removed the quote from “${category.name}”. It is still in the report elsewhere.` : 'Removed the quote from the report. You can choose it again from the answer.');
       ws.changed();
     };
@@ -510,6 +539,8 @@ function againButton(ws, after) {
 
 // Opens the answer a quote is from, in this screen's reading step.
 function openQuoted(ws, quote) {
+  rememberWayBack(ws);
+  globalThis.scrollTo?.(0, 0); // the way back is in the head of the step
   if (ws.indexById) { ws.go(ws.indexById.get(quote.answerId)); return; }
   const place = ws.corpus.units.filter((u) => u.answerId === quote.answerId);
   let at = 0;

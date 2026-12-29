@@ -133,10 +133,14 @@ export class Workspace {
     this.render();
   }
 
+  // Another workspace has taken this one's place on the screen (main.js).
+  leave() { this.isLeft = true; }
+
   render() {
+    if (this.isLeft) return;
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
-    this.routeNav.follow(this.container, this.tab);
+    this.routeNav.follow(this, this.tab);
     markRail(this.container, this);
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'read'; // one count, on the reading step only
@@ -217,6 +221,7 @@ export class Workspace {
   }
 
   save() {
+    if (this.isLeft) return;
     showMemoCount(this.container, this.project);
     this.project.leftAtStop = whatIsLeft(this, this.routeNav?.steps[this.project.workStep]);
     saveSession(this.key, {

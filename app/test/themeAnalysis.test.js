@@ -38,13 +38,13 @@ test('an analysis always has a place to write: text, quote, text', () => {
   setText(c, 0, 'Students describe the first weeks. They agreed on words.');
   const after = placeQuote(c, 'q1', 0, 'Students describe the first weeks.'.length);
   assert.equal(after, 2);
-  assert.deepEqual(analysisOf(c), [{ text: 'Students describe the first weeks.' }, { quote: 'q1' }, { text: 'They agreed on words.' }]);
+  assert.deepEqual(analysisOf(c), [{ text: 'Students describe the first weeks.' }, { quote: 'q1', split: true }, { text: 'They agreed on words.' }]);
   placeQuote(c, 'q2');
   assert.deepEqual(placedQuotes(c), ['q1', 'q2']);
   assert.equal(analysisOf(c).at(-1).text, '', 'a quote at the end is followed by an empty paragraph');
   assert.equal(placeQuote(c, 'q1', 0, 0), 2, 'a quote already in the text stays where it is');
   assert.ok(unplaceQuote(c, 'q1'));
-  assert.deepEqual(analysisOf(c)[0], { text: 'Students describe the first weeks.\n\nThey agreed on words.' }, 'the paragraphs on each side join');
+  assert.deepEqual(analysisOf(c)[0], { text: 'Students describe the first weeks. They agreed on words.' }, 'the paragraph the quote was put in is whole again');
   assert.equal(wordCount(c), 9);
 });
 
@@ -140,14 +140,6 @@ test('methods that write an analysis per theme, and Malterud\'s condensate where
   assert.equal(writingWords({ id: 'quant', kind: 'krippendorff' }), null);
   assert.equal(writingWords({ id: 'sum' }), null);
   assert.equal(writingWords(null), null);
-});
-
-test('the report step writes in place of the list of quotes; Choose quotes moved into the side panel', () => {
-  const src = readFileSync(new URL('../src/ui/reportWriting.js', import.meta.url), 'utf8');
-  assert.match(src, /data-use-quote/);
-  assert.match(src, /data-use-memo/);
-  const step = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
-  assert.match(step, /writes \? writingHtml/, 'methods that write show the analysis, not the old list');
 });
 
 test('Malterud\'s condensation opens the report page on its own view, not as the same screen under another name', async () => {

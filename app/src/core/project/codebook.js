@@ -5,7 +5,7 @@ import { isQuestionColumn, columnName } from '../frameworkMatrix.js';
 import { ROLES } from '../judgements.js';
 import { rulesFor } from '../kindRules.js';
 import { categoriesOfQuote } from '../report.js';
-import { keepQuotes, wordCount, placeQuote, unplaceQuote } from '../analysis.js';
+import { keepQuotes, wordCount, placeQuote, placedQuotes, replaceQuote, unplaceQuote } from '../analysis.js';
 import { sampleSourceOf, drawSample } from '../firstSample.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
 import { sameName } from '../names.js';
@@ -209,6 +209,21 @@ export class ProjectCodebook {
     this.history.add(`Export check: ${choice === 'leave' ? 'left out' : 'kept'} the group of a quote from a group of ${students} ${students === 1 ? 'student' : 'students'}`, DEID);
   }
 
+  // Every category and finding whose text holds the quote.
+  holdersOfQuote(id) { return [...this.categories.categories, ...this.findings.all].filter((holder) => placedQuotes(holder).includes(id)); }
+
+  // Other words of the same answer are quoted in this category's text. Another
+  // text with the quote keeps its words, so a new quote stands here then.
+  // who, words: as in chooseQuote. Returns the id of the quote now in the text.
+  changeQuoteIn(category, id, place, { who, words }) {
+    const isElsewhere = this.holdersOfQuote(id).some((holder) => holder.id !== category.id);
+    const now = isElsewhere ? this.quotes.add({ ...this.quotes.byId(id), ...place, chosenInText: true, theme: this.categories.byId(category.id) ? category.id : null }).id : id;
+    if (isElsewhere) replaceQuote(category, id, now);
+    else this.quotes.change(id, place);
+    this.history.add(`Changed which words are quoted from ${who} (${words} ${words === 1 ? 'word' : 'words'})`, { about: QUOTE });
+    return now;
+  }
+
   noteQuote(id, note, who) {
     const quote = this.quotes.byId(id);
     if (!quote || quote.note === note.trim()) return null;
@@ -372,6 +387,17 @@ export class ProjectCodebook {
 
   unplaceQuoteFrom(category, quoteId, who) {
     if (unplaceQuote(category, quoteId)) this.history.add(`Removed the quote from ${who} from the analysis of “${category.name}”`, { about: QUOTE });
+  }
+
+  // A quote chosen while writing belongs to the text: removed from the text,
+  // it leaves the report, unless another text holds it. One chosen earlier
+  // goes back to the quotes to choose from (12 and 13 of 13, 29 Dec 2026).
+  removeQuoteFromText(category, quoteId, who) {
+    const others = this.holdersOfQuote(quoteId).filter((holder) => holder.id !== category.id);
+    const quote = this.quotes.byId(quoteId);
+    if (quote?.chosenInText && !others.length) { this.removeQuote(quoteId, who); return; }
+    this.unplaceQuoteFrom(category, quoteId, who);
+    if (quote?.chosenInText && quote.themes) this.quotes.keepUnder(quoteId, quote.themes.filter((id) => id !== category.id));
   }
 
   // Round 16 walk, cause 4: Graneheim and Lundman's latent themes.
