@@ -109,6 +109,13 @@ export function leftToCheck({ wordsLeft = 0, columnsLeft: columns = 0 }) {
   return `${plural(wordsLeft, 'word')} to check${columns ? `, ${plural(columns, 'column')}` : ''}`;
 }
 
+// The same in the narrow list of steps, where every word counts: with both
+// left it is "18 words, 2 columns", under the step they are to be checked in.
+export function leftToCheckShort({ wordsLeft = 0, columnsLeft: columns = 0 }) {
+  if (wordsLeft && columns) return `${plural(wordsLeft, 'word')}, ${plural(columns, 'column')}`;
+  return leftToCheck({ wordsLeft, columnsLeft: columns });
+}
+
 // Text that is not one answer on its own (a line of a list, a passage), as
 // HTML with the words nobody has checked underlined.
 export const markedTextHtml = (project, text) => plainHtml(project.deid, text, esc);
