@@ -2,7 +2,7 @@
 // the word on its answer without a question (readCode/typedCode.js), so a word
 // left there was forgotten where the answer was not opened again. One line
 // says so, in the list of steps under the coding step and on the Overview
-// under Still to do, however many there are (28 Dec 2026: 11 of 19 simulated
+// under Continue at, however many there are (28 Dec 2026: 11 of 19 simulated
 // users chose this place). Pressing it opens the answer, with the word in the
 // field; Remove drops it, and can be undone.
 import { $, $$, esc } from './dom.js';
@@ -70,7 +70,7 @@ export function wireNotApplied(root, ws, redraw) {
 // The line under the coding step in the list of steps.
 export function markNotApplied(container, ws) {
   for (const old of $$('.route .notApplied', container)) old.remove();
-  if (ws.tab === 'home') return; // it stands under Still to do there
+  if (ws.tab === 'home') return; // it stands under Continue at there
   const at = ws.stepIndexWithTab('code');
   const row = $(`.route [data-step="${at}"]`, container)?.parentElement;
   if (!row) return;

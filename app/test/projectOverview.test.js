@@ -113,8 +113,7 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   const exportsSource = fs.readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
   assert.doesNotMatch(exportsSource, /ws\.changed\(\)/, 'a file saved or looked at is not where the work stopped');
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
-  assert.match(home, /at: carryOnFrom\(ws, ws\.workStep \?\? ws\.routeNav\.current\), planned: false/);
-  assert.match(home, /ws\.routeNav\.open\(continueTarget\(ws\)\.at, ws\)/); // design round 41: a plan may pick the step
+  assert.match(home, /ws\.workStep \?\? ws\.routeNav\.current/);
 });
 
 test('short answers: familiarisation reads by question when whole interviews are short, in a chosen order', async () => {

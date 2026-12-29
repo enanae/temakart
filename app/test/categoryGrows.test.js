@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
 import { MemoBook, wholeMemos } from '../src/core/memos.js';
 import { newMaterialFirst } from '../src/core/remainingOrder.js';
-import { carryOnFrom } from '../src/ui/passedSteps.js';
+import { suggestedStep } from '../src/ui/suggestedStep.js';
 import { placeOf } from '../src/core/propertyAnswers.js';
 import { codingScreen, madeUp, press, key } from './lib/screen.js';
 
@@ -237,7 +237,7 @@ test('selective coding opens on the answers left for the core', async () => {
 test('Continue goes on from the first coding once the rest is coded in its own step', async () => {
   const { ws, project } = await focusing();
   const at = (tool) => ws.routeNav.steps.findIndex((step) => step.tool === tool);
-  assert.equal(carryOnFrom(ws, at('readCode')), at('focusedCoding'));
+  assert.equal(suggestedStep(ws, at('readCode')).at, at('focusedCoding'));
   project.sampleFor(project.categories.categories[0], { ids: ['a4'] });
-  assert.equal(carryOnFrom(ws, at('readCode')), at('readCode'), 'answers chosen for a category are not all read');
+  assert.equal(suggestedStep(ws, at('readCode')).at, at('readCode'), 'answers chosen for a category are not all read');
 });

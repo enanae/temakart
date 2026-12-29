@@ -10,6 +10,7 @@ import { ITEM, PART_SIZE, partWith, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 
+import { isReadForCoding } from '../../core/readForCoding.js';
 import { PARTS, inOrder, openPart, remainingHtml, showParts, stayOnChoosing, wireRemaining } from './remainingAnswers.js';
 
 const STEP = 'focused';
@@ -100,6 +101,15 @@ function rowHtml(focused, code, students, k, shown) {
 
 const number = (n) => n.toLocaleString('en-GB');
 
+// Answers never opened are apart from those read and left without a code: a
+// memo said "the last 299 answers" and this line said 547 (29 Dec 2026).
+function leftWords(project, left) {
+  const coded = left.filter((id) => project.codes.codesOf(id).length).length;
+  const notOpened = left.filter((id) => !isReadForCoding(project, id)).length;
+  return [[notOpened, 'not opened yet'], [left.length - coded - notOpened, 'without a code'], [coded, 'coded']]
+    .filter(([n]) => n > 0).map(([n, words]) => `${number(n)} ${words}`).join(', ');
+}
+
 function focusedPass(ws) {
   const { project } = ws;
   const { focused } = project;
@@ -107,9 +117,8 @@ function focusedPass(ws) {
   const left = focused.remaining(inOrder(ws), codesOf);
   const none = focused.noneFits.size;
   // Plan 5, week 1: the step list counts coded answers only, so what is left
-  // here says how much of it has initial codes and how much has no code.
-  const uncoded = left.filter((id) => !codesOf(id).length).length;
-  const split = uncoded && uncoded < left.length ? `: ${number(uncoded)} not coded, ${number(left.length - uncoded)} coded` : '';
+  // here says what became of the rest, in the words of Your steps.
+  const split = left.length ? `: ${leftWords(project, left)}` : '';
   return {
     name: STEP,
     codes: focused.chosen,

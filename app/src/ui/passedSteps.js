@@ -73,7 +73,7 @@ export const notStartedWords = (ws, step) => (step.tool === 'deidentify' && what
 // the one opened last has no code. A step with no total ("40 answers opened so
 // far"), or a first coding with answers left for a later step, has no end
 // anyone can count: the person says when it is time to go on.
-function atItsEnd(ws, step) {
+export function atItsEnd(ws, step) {
   try {
     const progress = stepProgress(ws, step);
     if (readsUnfinishedSample(ws)) return false;
@@ -92,19 +92,9 @@ function everyAnswerOpened(ws, step) {
 // Initial coding, which said that the rest is coded in step 3).
 const laterCodingBegun = (ws) => ws.routeNav.steps.some((step, i) => isLaterCoding(ws.routeNav.steps, i) && stepState(ws, step)?.started);
 
-// Answers chosen for a category, and not all read: Continue goes back to them.
-function readsUnfinishedSample(ws) {
+// Answers chosen for a category, and not all read: Continue goes back to them
+// (ui/suggestedStep.js).
+export function readsUnfinishedSample(ws) {
   const sample = ws.patternScope?.()?.sample;
   return Boolean(sample && !sample.again) && sample.ids.some((id) => !ws.project.readAnswers.has(id));
-}
-
-// Where the work goes on after a stop at this step: the step itself, or, when
-// its count is full, the next one whose count is not. With only the report
-// ahead, a step passed on the way and still open comes first (backlog 29.8).
-export function carryOnFrom(ws, at) {
-  const { steps } = ws.routeNav;
-  if (!atItsEnd(ws, steps[at])) return at;
-  const open = steps.map((_, i) => i).filter((i) => steps[i].home && steps[i].number && isWaitedFor(ws, steps[i]) && !atItsEnd(ws, steps[i]));
-  const ahead = open.filter((i) => i > at);
-  return ahead.find((i) => steps[i].tool !== 'report') ?? passedSteps(ws).find((i) => i < at) ?? ahead[0] ?? at;
 }

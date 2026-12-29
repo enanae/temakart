@@ -13,7 +13,7 @@ import { stepProgress, stepCount, isFull, progressWords, ringSvg } from '../src/
 import { stepStatus } from '../src/ui/stepStatus.js';
 import { whatIsLeft } from '../src/ui/whatIsLeft.js';
 import { sessionCounts } from '../src/ui/lastSessionWords.js';
-import { continueTarget } from '../src/ui/coding/homeTab.js';
+import { suggestedStep } from '../src/ui/suggestedStep.js';
 import { goThroughAgain } from '../src/core/revision.js';
 import { CHANGE } from '../src/core/changes.js';
 import { writingSideHtml } from '../src/ui/reportWriting.js';
@@ -165,9 +165,9 @@ test('in the middle of a revision, Continue goes to the answers to go through ag
   const ws = open('qca', 'mayringInductive', 'Inductive category formation');
   codeOn(ws, ['a1', 'a2']);
   ws.workStep = ws.routeNav.steps.findIndex((s) => s.tool === 'codeCards');
-  assert.equal(continueTarget(ws).at, ws.workStep);
+  assert.equal(suggestedStep(ws, ws.workStep).at, ws.workStep);
   goThroughAgain(ws.project, ['a1', 'a2']);
-  assert.equal(ws.routeNav.steps[continueTarget(ws).at].tool, 'readCode');
+  assert.equal(ws.routeNav.steps[suggestedStep(ws, ws.workStep).at].tool, 'readCode');
 });
 
 test('what the computer wrote on opening the file is not the last session', () => {
@@ -195,5 +195,5 @@ test('a first sample coded again is not a revision: Continue stays where the wor
   codeOn(ws, ['a1', 'a2']);
   ws.workStep = ws.routeNav.current;
   ws.project.changes.madeOther(CHANGE.TRIAL, 'first sample', ['a1', 'a2'], Date.now());
-  assert.equal(continueTarget(ws).at, ws.workStep);
+  assert.equal(suggestedStep(ws, ws.workStep).at, ws.workStep);
 });

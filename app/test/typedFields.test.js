@@ -86,8 +86,8 @@ test('a code left with Back is named under the coding step, opens there, and can
   assert.equal(cursor(), 'notApplied-steps');
   press(s.$('[data-not-applied="undo"]'));
   ws.showTab('home');
-  assert.match(s.$('.stillToDo').textContent, /Not applied yet: “gruppearb”/);
-  press(s.$('.stillToDo [data-not-applied="open"]'));
+  assert.match(s.$('.homeWhere').textContent, /Not applied yet: “gruppearb”/);
+  press(s.$('.homeWhere [data-not-applied="open"]'));
   assert.equal(ws.current, left);
   assert.equal(s.$('#codeField').value, 'gruppearb');
   assert.equal(cursor(), 'codeField');

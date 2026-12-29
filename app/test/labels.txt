@@ -1731,8 +1731,9 @@ Questions	plain: the study's questions as columns of the framework matrix (desig
 … after these	plain: screen reader name of the arrow to the codes right of those in view (plan 6, week 2)
 Show … more of the … left	software: Show more, with how many are left (Apple HIG lists; plan 6, week 2)
 Last time	plain: Overview, coming back: what the last session did (plan 6 week 3 design walk, 12 of 18)
-Still to do	plain: Overview, coming back: what is left on the step (“Left” was read as a direction; plan 6 week 3)
-Next step	software: wizards and Asana (“next steps”); the step after the one you stopped on
+Continue at	guide (Coming back, on the Overview); the steps to go on with, each with its reason (29 Dec design walk, 9 of 19)
+Started	plain: a step worked on that has no count, the counterpart of “Not started” (29 Dec, 3 of 4 took the empty ring for a step passed over)
+“…” is not saturated	field: Glaser and Strauss 1967; Charmaz 2014 (a category is saturated)
 No selection criterion	field: Mayring 2014 (selection criterion); what the step still lacks
 Not revised yet	field: Mayring 2014 (revision of the categories after part of the material)
 Not compared yet	field: Krippendorff 2019, Mayring 2014 (two codings are compared for agreement)
@@ -1890,7 +1891,6 @@ Choose an anchor example	field: Mayring 2014, coding guideline and anchor exampl
 … entry for …	field: Mayring 2014, coding guideline and anchor example; codebook and example in every other method (phrasing check, 25 Dec)
 Apply to this answer	guide (Applying a code; ATLAS.ti "Apply codes")
 Apply to the chosen part	guide (What the code field codes: Part of the answer; Applying a code; phrasing check, 26 Dec)
-Step …: …	plain: the step's number and what is left there, as in the list of steps
 In … ·	plain: the theme or category a code is in, by name, as on the grouping step
 Time you have today	plain: how much time the person has today (plan 10, 25 Dec)
 No plan for today	plain: takes the plan for today away again (plan 10, 25 Dec)
