@@ -131,6 +131,13 @@ const NEVER = [
   [/\b(embedding )?model’s numbers\b/i, 'say "embeddings" (guide: What the embedding model does with the answers)'],
   [/\bmodel bench\b/i, 'say "measured", with the date (no name from the project itself)'],
   [/^All … here shown\b/, 'say what is counted ("All 20 of these have been shown")'],
+  // Daily phrasing check, 29 Dec: a sentence that leaves out whose codes or
+  // which values are meant; the sampling help said "read" for answers that
+  // were not opened; and a privacy line that names less than is stored.
+  [/\bnone has its codes yet\b/i, 'say "once the codes for this text have been applied" (each text must make sense by itself)'],
+  [/\bstudents have the same\./i, 'say "the same values" (each text must make sense by itself)'],
+  [/\bthe answers you have not read by\b/i, 'say "the answers you have not opened" (guide: How far coding is)'],
+  [/\bholds only the single words\b/i, 'name everything that is stored (privacy text must be exactly true)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

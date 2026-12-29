@@ -51,7 +51,7 @@ export function quoteInTextHtml(ws, holder, quote, known) {
 // last sentence is pressed, so that press changes nothing and says why.
 function change(ws, holder, quote, answer, place, focus) {
   if (!place) {
-    ws.say('The last sentence of a quote stays. Remove from the text removes the whole quote.');
+    ws.say('A quote needs at least one sentence. To remove the whole quote, press “Remove from the text”.');
     return;
   }
   const words = quotedWords(quotePiecesOf(ws, answer, place));
