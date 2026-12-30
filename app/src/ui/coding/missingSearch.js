@@ -18,7 +18,7 @@ import { answerLine } from './codebookTab.js';
 import { mayNotBeMentioned } from '../../core/answerSearch.js';
 import { answersSaying, comparingWords, prepareSearch } from './similarSentences.js';
 import { FOUND_PAGE, farWarning, moreFoundHtml, searchFormHtml, searchLineHtml, wireSearchForm } from './answerSearch.js';
-import { bringIntoList } from './intoList.js';
+import { keepUnderHand } from './intoList.js';
 import { choiceHtml } from './propertyAnswers.js';
 import { pressHtml } from './readCode/codesToApply.js';
 import { wireOwnCode } from './readCode/ownCode.js';
@@ -129,12 +129,15 @@ function codeFor(ws, category, i, name) {
 
 // onSearch: called before the search draws the screen anew.
 export function wireMissingSearch(body, ws, category, onSearch) {
+  // Its place on a property comes under the code, and is seen without scrolling.
+  const keep = (focus) => keepUnderHand(() => ws.container.querySelector(`[data-focus="${CSS.escape(focus)}"]`), '.foundCoding');
   const redraw = (focus) => {
+    const back = keep(focus);
     ws.focusNext(focus);
     ws.changed();
-    // Its place on a property comes under the code, and is seen without scrolling.
-    bringIntoList(() => ws.container.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.closest('.foundCoding'));
+    back();
   };
+  for (const button of $$('.foundCoding [data-place-answer]', body)) button.addEventListener('click', () => keep(button.dataset.focus)(), true);
   wireSearchForm(body, (text) => { onSearch(); searchForMissing(ws, category, text); });
   for (const button of $$('[data-apply]', body)) button.onclick = () => {
     const i = Number(button.dataset.apply);
