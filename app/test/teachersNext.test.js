@@ -44,6 +44,7 @@ test('quantitative: the codebook asks too, once the coding of all answers has be
 test('grounded theory: a memo is written in a field in view, and what is not saved is kept when the step is left', async () => {
   const { $, ws } = await codingScreen({ method: { id: 'gt', kind: 'constructivist' }, answers: madeUp(), step: 'Group codes into categories', setUp: twoCategories });
   const [first] = ws.project.categories.top;
+  ws.readCategory(first);
   const field = () => $('[data-memo-in-view] textarea');
   assert.ok(field() && !field().closest('details'), 'nothing to open first');
   type(field(), 'Who gets to decide?');

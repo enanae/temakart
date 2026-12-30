@@ -47,6 +47,6 @@ test('a closed theme shows the codes of the themes under it too', async () => {
 });
 
 test('where a category is written on its card, the first opens by itself while there are few', async () => {
-  const { $$ } = await board({ id: 'gt', kind: 'constructivist' }, 'Group codes into categories');
+  const { $$ } = await board({ id: 'fw', kind: 'gale' }, 'Working analytical framework');
   assert.deepEqual($$('.cats > .cat').map(isClosed), [false, true]);
 });

@@ -9,10 +9,14 @@ import { $, $$, esc } from '../dom.js';
 import { keepTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { BENCH } from '../bench.js';
-import { groupWords } from '../../core/methods.js';
+import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { hlStyle } from '../highlight.js';
 import { codesIn, categorySize } from './categorySize.js';
-import { codeItem, moveHereHtml } from './boardCodes.js';
+import { alsoHereHtml, codeItem, moveHereHtml } from './boardCodes.js';
+
+// Where categories have properties, each is read and written in a view of its
+// own (eachCategory.js) and not on the board.
+export const readsCategories = (ws) => Boolean(propertiesLabel(ws.project.method));
 
 const KEYS = 9; // the keys 1-9 move a code to the first nine themes
 
@@ -37,12 +41,19 @@ export function newThemeRow(ws) {
   </div>`;
 }
 
-// The button that opens and closes a theme, at the same place either way.
-// Closed it holds the name; open, the name beside it can be written in.
-export function themeOpenButton(ws, category) {
-  const open = ws.isThemeOpen(category.id);
+// The number key that moves a code to the theme, where it has one.
+function keyOf(ws, category) {
   const at = ws.project.categories.top.indexOf(category);
-  return `<button class="btn small themeName themeOpen" data-theme-open="${category.id}" data-focus="themeOpen-${category.id}" aria-expanded="${open}"${open ? ` aria-label="${esc(category.name)}"` : ''}><kbd class="keysOnly" aria-hidden="true">${at < KEYS ? at + 1 : ''}</kbd>${open ? '' : esc(category.name)}</button>`;
+  return at < KEYS ? at + 1 : '';
+}
+
+// The button that opens and closes a theme, at the same place either way.
+// Closed it holds the name; open, the name beside it can be written in. Where
+// a category is read and written in a view of its own, it opens that.
+export function themeOpenButton(ws, category) {
+  if (readsCategories(ws)) return `<button class="btn small themeName" data-read-category="${category.id}" data-focus="themeOpen-${category.id}"><kbd class="keysOnly" aria-hidden="true">${keyOf(ws, category)}</kbd>${esc(category.name)}</button>`;
+  const open = ws.isThemeOpen(category.id);
+  return `<button class="btn small themeName themeOpen" data-theme-open="${category.id}" data-focus="themeOpen-${category.id}" aria-expanded="${open}"${open ? ` aria-label="${esc(category.name)}"` : ''}><kbd class="keysOnly" aria-hidden="true">${keyOf(ws, category)}</kbd>${open ? '' : esc(category.name)}</button>`;
 }
 
 // Move here stands where the size was, so a press moves nothing.
@@ -62,7 +73,7 @@ function goToTheme(body, id) {
   const card = $(`.cats > [data-drop="${CSS.escape(id)}"]`, body);
   const list = card.parentElement;
   list.scrollTop += card.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  $('.themeOpen', card).focus({ preventScroll: true });
+  $('.themeName', card).focus({ preventScroll: true });
 }
 
 const chipsHtml = (ws, category, codes) => (codes.length ? `<div class="codes" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code, category)).join('')}</div>` : '');
@@ -76,7 +87,7 @@ const subThemesHtml = (ws, category) => ws.project.categories.childrenOf(categor
 export function closedTheme(ws, category) {
   const inside = chipsHtml(ws, category, codesIn(ws, category)) + subThemesHtml(ws, category);
   return `<div class="cat closed" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(category.name)}">
-    <div class="name">${themeOpenButton(ws, category)}${themeEnd(ws, category)}</div>
+    <div class="name">${themeOpenButton(ws, category)}${readsCategories(ws) ? alsoHereHtml(ws, category.id) : ''}${themeEnd(ws, category)}</div>
     <div class="closedCodes"${inside ? ' data-own' : ''}>${inside || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
   </div>`;
 }
@@ -92,6 +103,7 @@ function bringIntoView(body, ws) {
 
 export function wireThemeList(body, ws) {
   for (const button of $$('[data-theme-open]', body)) button.onclick = () => ws.toggleTheme(button.dataset.themeOpen, button.dataset.focus);
+  for (const button of $$('[data-read-category]', body)) button.onclick = () => ws.readCategory(ws.project.categories.byId(button.dataset.readCategory));
   for (const button of $$('[data-theme-go]', body)) button.onclick = () => goToTheme(body, button.dataset.themeGo);
   bringIntoView(body, ws);
 }

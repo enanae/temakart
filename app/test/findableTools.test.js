@@ -30,13 +30,6 @@ test('codes together: one measure against another counts answers with both', () 
   assert.equal(twice.test, null);
 });
 
-test('grounded theory: definition and properties sit open on the category, outside Details', () => {
-  const src = read('ui/coding/categoriesTab.js');
-  const card = src.slice(src.indexOf('function categoryCard'), src.indexOf('function board'));
-  assert.match(card, /const open = Boolean\(propertiesLabel\(ws\.project\.method\)\)/);
-  assert.ok(card.indexOf('catAspects') < card.indexOf('<details'), 'the open part comes before the fold');
-});
-
 test('two coders: the scores table shows before the partner file, with no switch', () => {
   const src = read('ui/coding/codersTab.js');
   assert.doesNotMatch(src, /alphaSwitch/);

@@ -9,14 +9,13 @@ import { studentsOutOf } from '../../readBase.js';
 import { cueMotion } from '../../motion.js';
 import { sideBySide, groupingKey, recordGrouping } from '../../../core/coders.js';
 import { groupWords, propertiesLabel } from '../../../core/methods.js';
-import { writesMemosOnCategories } from '../../../core/methodChecks.js';
 import { endName } from '../propertyAnswers.js';
 import { dropPlacements, placeAnswer } from '../../../core/propertyAnswers.js';
 
 const FEW = 3; // categories: these fit under an open one
 
 // Whether a category's own card holds something to write in this step.
-const writtenOnCard = (method) => ['phen', 'fw'].includes(method?.id) || Boolean(propertiesLabel(method)) || writesMemosOnCategories(method);
+const writtenOnCard = (method) => ['phen', 'fw'].includes(method?.id);
 
 export class WorkspaceCategories {
   // ---- categories ----
@@ -374,8 +373,6 @@ export class WorkspaceCategories {
       this.say(`Property “${property.name}” added. This answer shows it.`);
       return;
     }
-    this.catOpen ??= new Set();
-    this.catOpen.add(category.id);
     this.focusNext(`prop-${property.id}-from`);
     this.changed();
     this.say(`Property “${property.name}” added. Write its range next.`);
@@ -395,11 +392,33 @@ export class WorkspaceCategories {
   }
 
   // To where a category's properties are written.
-  writeProperties(category) {
-    this.catOpen ??= new Set();
-    this.catOpen.add(category.id);
-    this.focusNext(`prop-new-${category.id}`);
-    this.openStepWithTab('categories');
+  writeProperties(category) { this.readCategory(category, `prop-new-${category.id}`); }
+
+  // ---- one category read as a whole (eachCategory.js) ----
+  readCategory(category, focus = `themeIn-${category.id}`) {
+    if (this.tab !== 'categories') this.openStepWithTab('categories');
+    this.themeInWork = category.id;
+    this.answersPressed = [];
+    this.categoryView = 'each';
+    this.focusNext(focus);
+    this.render();
+  }
+
+  // Pressed again, an answer is let go.
+  pressAnswer(id) {
+    const pressed = this.answersPressed ?? [];
+    this.answersPressed = pressed.includes(id) ? pressed.filter((one) => one !== id) : [...pressed, id];
+    this.focusNext(`pressAnswer-${id}`);
+    this.render();
+  }
+
+  // An answer that turns out not to belong loses the code that put it there.
+  uncodeAnswerOf(category, answerId, code) {
+    this.project.uncodeAnswer(answerId, code);
+    this.project.history.add(this.project.words`Removed the code “${code}” from ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer, reading the answers of “${category.name}” together`);
+    this.focusNext(`themeIn-${category.id}`);
+    this.changed();
+    this.say(`Removed “${code}”.`);
   }
 
   writeProperty(category, property, field, text) {

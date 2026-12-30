@@ -7,7 +7,7 @@ import { saveReadingMemo } from '../readingMemo.js';
 import { aboutOf, openThingIn, wireMemosInView } from '../../memoBlock.js';
 import { memoScreenOf } from '../../memosStep.js';
 import { memoDraftOf } from '../../memoDraft.js';
-import { groupWords } from '../../../core/methods.js';
+import { groupWords, propertiesLabel } from '../../../core/methods.js';
 import { shownHtml } from '../../shownText.js';
 import { piecesOfAnswer, piecesText } from '../../../core/quotes.js';
 
@@ -145,7 +145,7 @@ export class WorkspaceMemos {
     if (kind === 'category') {
       const category = this.project.categories.byId(ref);
       if (!category) return { label: 'a removed category' };
-      return { label: `the ${groupWords(this.project.method).one} “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
+      return { label: `the ${groupWords(this.project.method).one} “${category.name}”`, open: () => (propertiesLabel(this.project.method) ? this.readCategory(category, `memo-category|${ref}`) : this.showTab('categories', `memo-category|${ref}`)) };
     }
     if (kind === 'answer') {
       const i = this.indexById.get(ref);

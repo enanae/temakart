@@ -486,9 +486,6 @@ summary.btn::-webkit-details-marker{display:none}
 .rangeLine .rangeDot{display:block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .rangeLine .rangeEnd{color:var(--pencil);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rangeCount{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
-.propAnswers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.propAnswer{display:grid;gap:4px;border-left:2px solid var(--line);padding-left:10px}
-.propAnswer .quote{margin:0;font-size:var(--t-sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .propPlaces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:stretch}
 .propPlaces button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -570,7 +567,7 @@ body:not(.keysInUse) .paletteOpen{display:none}
 @media (max-width:900px){.wholeDataset{grid-template-columns:minmax(0,1fr)}}
 /* An answer cut in a list, and the same answer shown in full (ui/cutText.js). */
 .cutMore{justify-self:start;align-self:start;min-height:28px;padding-block:2px}
-:is(.relateQuote,.propAnswer .quote,.reviewCard .quote).inFull{display:block;overflow:visible}
+:is(.relateQuote,.reviewCard .quote).inFull{display:block;overflow:visible}
 /* What was condensed for the whole answer, while a part is chosen: as high once it is emptied, so nothing under it moves while a person types. */
 .wholeCondensed{display:flex;align-items:center;gap:8px;min-height:36px;margin:0}.wholeCondensed[hidden]{display:none}
 .wholeCondensed > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wholeCondensed .btn{flex:none}
