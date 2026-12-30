@@ -17,6 +17,8 @@ import { UNCONDENSED, uncondensedIds } from '../../../core/meaningUnits.js';
 import { UNCODED, uncodedIds } from '../../../core/uncoded.js';
 import { codingProgress } from '../../../core/readForCoding.js';
 import { CHANGED_TODAY, changedToday } from '../../../core/changedToday.js';
+import { CODED, READ_AGAIN, WITHOUT_CODE, askForMore, nextAgain, openAgain, readingAgainNow, recordReadAgain, settleAgain, startedReadingAgain } from '../../../core/readAgain.js';
+import { canReadAgain } from '../../readAgainMarks.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
 export class WorkspaceReading {
@@ -124,6 +126,10 @@ export class WorkspaceReading {
       const changed = this.changedToday()?.ids;
       return changed ? { pattern: null, changed: true, ids: changed, set: new Set(changed) } : null;
     }
+    if (scope === READ_AGAIN) {
+      const known = this.project.readAgain[CODED].drawn.map(({ id }) => id).filter((id) => this.indexById.has(id));
+      return { pattern: null, again: true, ids: known, set: new Set(known) };
+    }
     const { patterns, groups: run } = this.project.computerTools;
     const runIds = run ? this.answers.filter((a) => (run.question === null || a.question === run.question) && !run.left?.includes(a.id)).map((a) => a.id) : [];
     const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
@@ -148,6 +154,37 @@ export class WorkspaceReading {
     return ids.length ? { ...changed, ids: ids.sort((a, b) => this.indexById.get(a) - this.indexById.get(b)) } : null;
   }
 
+  // The answer to read again after this one (core/readAgain.js).
+  nextToReadAgain(from = this.current) {
+    const which = readingAgainNow(this.project);
+    const ids = which === WITHOUT_CODE ? this.uncoded() : this.answers.map(({ id }) => id).filter((id) => this.project.codes.codesOf(id).length);
+    return this.indexById.get(nextAgain(this.project, ids, this.answers[from]?.id, which)) ?? null;
+  }
+
+  // Called as an answer is left for another one, also when the person has
+  // chosen to read others since it was opened. An answer opened from a list was
+  // not picked at random, so it gets no mark.
+  moveInReadAgain(to) {
+    if (to === this.current) return;
+    this.settleReadAgain(this.answers[this.current].id);
+    const which = readingAgainNow(this.project);
+    if (!which) return;
+    const { id } = this.answers[to];
+    if (this.project.readAgain[which].drawn.some((entry) => entry.id === id) || this.nextToReadAgain() === to) openAgain(this.project, id, which);
+  }
+
+  settleReadAgain(id, how) {
+    settleAgain(this.project, id, how);
+    for (const which of [CODED, WITHOUT_CODE]) recordReadAgain(this.project, which);
+  }
+
+  // The answer has been open long enough to be read.
+  readToTheEnd(id) {
+    if (!readingAgainNow(this.project) || this.answers[this.current].id !== id) return;
+    this.settleReadAgain(id, { read: true, leave: false });
+    this.changedInPlace({ undoable: false });
+  }
+
   markRead(i) {
     this.project.openForCoding(this.answers[i].id);
     this.variety?.markRead(i);
@@ -169,6 +206,7 @@ export class WorkspaceReading {
 
   // Reads one pattern (its id, or UNNAMED). label: it in words.
   readPattern(scope, label) {
+    if (scope === UNCODED && canReadAgain(this)) this.project.readAgain[WITHOUT_CODE] ??= startedReadingAgain();
     this.project.readPattern(scope, label);
     if (!this.inScope(this.current) || this.project.readAnswers.has(this.answers[this.current].id)) {
       const i = this.nextInMixedOrder();
@@ -263,6 +301,7 @@ export class WorkspaceReading {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       return list.find((i) => i !== from) ?? null;
     }
+    if (readingAgainNow(this.project)) return this.nextToReadAgain(from);
     if (pattern?.shrinks) {
       // The list gets shorter as units are condensed or answers coded, so the next one is the
       // next in the file, not the next place in the list.
@@ -306,7 +345,9 @@ export class WorkspaceReading {
     // the one that was left stayed without its codes (6 of 6 simulated users).
     const left = this.ahead.at(-1);
     if (left !== undefined && this.inScope(left)) { this.go(left, { ahead: this.ahead.slice(0, -1) }); return; }
-    const i = this.nextInMixedOrder();
+    let i = this.nextInMixedOrder();
+    const again = readingAgainNow(this.project);
+    if (i === null && again) { askForMore(this.project, again); i = this.nextInMixedOrder(); }
     if (i !== null) this.go(i, { way: WAYS.MIXED });
   }
 

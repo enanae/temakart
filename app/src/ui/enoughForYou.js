@@ -12,6 +12,8 @@
 // the green one the app gives, and the person's own reason in the colour of
 // their memos. Laptop only, like the line under the title.
 import { $, esc } from './dom.js';
+import { changedWords, isReadingAgain } from './readAgainMarks.js';
+import { CODED, WITHOUT_CODE, readAgainSoFar } from '../core/readAgain.js';
 import { WIDE } from './wide.js';
 import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
 import { goingThroughAgain } from '../core/revision.js';
@@ -33,7 +35,7 @@ const JUDGED_BY_READING = new Set(['reviewThemes']);
 // The answers the step goes through are being changed by something that has an
 // end: a first sample, a revision, or a part in the Read list.
 const inTheMiddle = (ws, step) => (isCoding(step.tool) || step.tool === 'familiarisation')
-  && Boolean(sampleOf(ws) || goingThroughAgain(ws.project) || readsPart(ws.project));
+  && Boolean(sampleOf(ws) || goingThroughAgain(ws.project) || (readsPart(ws.project) && !isReadingAgain(ws.project)));
 
 export function canSayEnough(ws, step) {
   if (!step?.home || !step.number || NEVER.has(step.tool) || isOptional(step) || inTheMiddle(ws, step)) return false;
@@ -79,9 +81,19 @@ export function markEnough(container, ws, step) {
   button.onclick = () => (decided ? goOnWith(ws, step) : decide(ws, step));
 }
 
+// What reading again showed is evidence for the decision, so it is kept with it.
+function evidenceOn({ project }, step) {
+  if (!isCoding(step.tool)) return '';
+  const parts = [[CODED, 'coded answers'], [WITHOUT_CODE, 'answers without a code']]
+    .map(([which, name]) => [readAgainSoFar(project, which), which, name])
+    .filter(([soFar]) => soFar?.done)
+    .map(([soFar, which, name]) => `${soFar.done} ${name} (${changedWords(soFar, which)})`);
+  return parts.length ? `after reading again, picked at random: ${parts.join(', ')}` : '';
+}
+
 function decide(ws, step) {
   ws.undoPoint?.();
-  ws.project.decideEnough(step.label, { left: leftOn(ws, step) });
+  ws.project.decideEnough(step.label, { left: leftOn(ws, step), evidence: evidenceOn(ws, step) });
   redraw(ws, `${step.label} is enough.`, '#enoughReason');
 }
 

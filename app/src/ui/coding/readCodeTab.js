@@ -10,6 +10,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { changeHtml, wireChange, readingSplit, CHANGE_SCOPE } from './changeBar.js';
 import { codingWords, codesWholeAnswers } from '../../core/methods.js';
+import { isReadingAgain } from '../readAgainMarks.js';
 import { readsAgain } from '../../core/theoreticalSampling.js';
 import { $, $$, esc } from '../dom.js';
 import { keepAnswer, keepPlaces } from '../keepDraft.js';
@@ -257,7 +258,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${moveKey('J', '⇧↵')}</button>
-        ${readingSplit(ws) || readsAgain(ws.project) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${moveKey('D')}</button>`}
+        ${readingSplit(ws) || readsAgain(ws.project) || isReadingAgain(ws.project) ? '' : compareHere(ws) ? compareButton(ws) : `<button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws) || 'title="The unread answer least like the ones you have read, so you see the range early"'}>Next most different ${moveKey('D')}</button>`}
       </div>${comparedSoFar(ws)}
     </div>`;
   const reading = `${answerHead(ws, { inList })}
@@ -352,7 +353,7 @@ function wireList(body, ws, rows) {
   const at = rows.indexOf(ws.current);
   const open = (j) => { if (j !== undefined) ws.go(j); };
   // The answers of a code that was split are spread over the whole file.
-  ws.nextInList = () => { if (readingSplit(ws)) ws.goNextInMixedOrder(); else open(rows[at + 1]); };
+  ws.nextInList = () => { if (readingSplit(ws) || isReadingAgain(ws.project)) ws.goNextInMixedOrder(); else open(rows[at + 1]); };
   for (const more of $$('[data-whole-list]', body)) {
     more.onclick = () => { ws.wholeList = true; ws.focusNext('codeField'); ws.render(); };
   }

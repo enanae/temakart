@@ -554,6 +554,7 @@ export class CodingWorkspace {
     // Design round 64: moving on from an answer is judging it (the residue).
     if (i !== this.current && this.answers[this.current]) this.project.judgedAnswers.add(this.answers[this.current].id);
     if (i !== this.current) this.noteAllOpened();
+    this.moveInReadAgain(i);
     this.current = i;
     this.typedRemoved = null; // its Undo is over
     this.notRelevantOpen = false;

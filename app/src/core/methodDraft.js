@@ -31,6 +31,7 @@ import { hypothesisText } from './hypotheses.js';
 import { unitCounts, residueOf, STRATEGY, REASONS } from './meaningUnits.js';
 import { ROLES } from './judgements.js';
 import { chartedByQuestion } from './frameworkMatrix.js';
+import { readAgainSentences } from './readAgain.js';
 import { placementCounts } from './propertyAnswers.js';
 
 export const COREQ = Object.freeze({
@@ -413,7 +414,6 @@ export function methodDraft(project, facts) {
   const replaced = facts.wordsReplaced ?? Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
   if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report; the project keeps which student each quote is from.`, [29], ['report']);
-
   const trail = project.history.entries;
   if (trail.length) {
     const first = date(trail[0].at);
@@ -431,6 +431,7 @@ export function methodDraft(project, facts) {
     say('[Say whether participants were asked to comment on the transcripts or the findings, and why or why not (COREQ items 23 and 28).]');
   }
   if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
+  for (const sentence of readAgainSentences(project)) say(sentence, [], ['readCode']);
   for (const { label, reason } of facts.leftOut ?? []) say(leftOutSentence(label, project.deid?.shown(reason, null) ?? reason));
   for (const step of facts.enough ?? []) say(enoughSentence({ ...step, reason: project.deid?.shown(step.reason, null) ?? step.reason }));
   return out;

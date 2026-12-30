@@ -7,6 +7,7 @@
 import { writesDefinitions, definitionOf } from '../core/themeTexts.js';
 import { condensable } from '../core/categoryHolds.js';
 import { UNCODED } from '../core/uncoded.js';
+import { readAgainSoFar, readingAgainNow } from '../core/readAgain.js';
 import { CHANGED_TODAY } from '../core/changedToday.js';
 import { FINAL_TEST } from '../core/finalTest.js';
 import { goingThroughAgain, guidelineRevisionDue } from '../core/revision.js';
@@ -92,7 +93,11 @@ export const readsPart = ({ codingPattern }) => codingPattern !== null && coding
 // Answers chosen to be looked at again (a theoretical sample, a pattern, what a
 // change reopened, those with codes changed today): the step's own count is not what the
 // person is finishing, so the next answer is the move and not the next step.
-export const readsToLookAgain = (project) => readsPart(project) && project.codingPattern !== UNCODED;
+// Answers read again at random are done when every place is filled.
+export function readsToLookAgain(project) {
+  const again = readingAgainNow(project);
+  return again ? !readAgainSoFar(project, again).isFull : readsPart(project) && project.codingPattern !== UNCODED;
+}
 export const isCoding = (tool) => CODING.has(tool);
 
 // A codebook with codes in it is begun, also before the first definition:
@@ -267,8 +272,8 @@ export function stepCount(ws, step) {
     return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
-  // The answers with codes changed today are opened from beside the step's count, which stays.
-  if ((readsPart(project) && project.codingPattern !== CHANGED_TODAY) || waitsForSample(ws, step)) return null;
+  // Reading answers again leaves the step's count as it is.
+  if ((readsPart(project) && project.codingPattern !== CHANGED_TODAY && !readingAgainNow(project)) || waitsForSample(ws, step)) return null;
   const inSample = sampleOf(ws);
   const { done, coded, notRelevant, uncoded, decided, of, part, open, inPatterns } = codingStepCount(ws, step);
   if (!of || open) return null;

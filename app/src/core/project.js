@@ -5,6 +5,7 @@ import { JudgementBook } from './judgements.js';
 import { rulesFor, changesOf } from './kindRules.js';
 import { sampleOf } from './theoreticalSampling.js';
 import { ProjectHistory } from './history.js';
+import { readAgainFrom } from './readAgain.js';
 import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
 import { splitOldTexts } from './themeTexts.js';
@@ -55,7 +56,7 @@ const withOwnWord = (method) => {
 };
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, firstWords = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], workedOn = {}, firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {}, enoughSteps = {}, allOpenedAt = null, goneBackTo = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, firstWords = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, finalCoders = null, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, explanations = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, notSaturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], workedOn = {}, firstAnalysis = null, questionWordings = {}, leftAtStop = '', comparedCodes = false, splits = [], goneThrough = [], openedCodes = [], keptBoth = [], leftOutSteps = {}, enoughSteps = {}, allOpenedAt = null, goneBackTo = {}, readAgain = null } = {}) {
     this.help = help; // null until chosen
     this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -182,6 +183,7 @@ export class Project {
     this.onLaterCoding = () => false; // set by the workspace, never saved
     this.allOpenedAt = Number.isFinite(allOpenedAt) ? allOpenedAt : null; // when every answer to code had been gone through: later changes are going back (core/changedToday.js)
     this.goneBackTo = { ...goneBackTo }; // { answerId: { from, at } }, the first and last change made there that day by going back
+    this.readAgain = readAgainFrom(readAgain); // answers read again, picked at random (core/readAgain.js)
     this.comparedCodes = Boolean(comparedCodes); // the answers were read code by code, since the last coding round began
     this.splits = new CodeSplits(splits); // the codes split from another one
     this.openedCodes = new Set(openedCodes); // the codes whose answers were opened (project/coding.js)
@@ -276,9 +278,10 @@ export class Project {
   // though work is left, or nobody can count it. left: what was left then, in
   // words. It stands until they continue the step; work done there since is
   // noted beside it, so the date never covers later work.
-  decideEnough(label, { reason = '', left = '' } = {}) {
+  // evidence: what the person had to go by, such as answers read again.
+  decideEnough(label, { reason = '', left = '', evidence = '' } = {}) {
     this.enoughSteps = { ...this.enoughSteps, [label]: { at: Date.now(), reason: reason.trim() } };
-    this.history.add(`Decided that the step “${label}” is enough${left ? `, with ${left}` : ''}`, { ...METHOD, note: reason });
+    this.history.add(`Decided that the step “${label}” is enough${left ? `, with ${left}` : ''}${evidence ? `, ${evidence}` : ''}`, { ...METHOD, note: reason });
   }
 
   // The reason, written after the decision and kept with it in the audit trail.
@@ -404,6 +407,7 @@ export class Project {
       leftAtStop: this.leftAtStop,
       allOpenedAt: this.allOpenedAt,
       goneBackTo: this.goneBackTo,
+      readAgain: this.readAgain,
       comparedCodes: this.comparedCodes,
       splits: this.splits.toJSON(),
       goneThrough: [...this.goneThrough],

@@ -579,3 +579,15 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .notApplied .btn{white-space:normal;text-align:left}
 .route .notApplied{display:none}
 @media (min-width:861px){.work:not(.atHome) .route .notApplied{display:flex;margin:2px 0 6px 30px}}
+/* Coded answers read again, a mark each (ui/readAgainMarks.js). */
+.againMarks{display:inline-flex;align-items:center;gap:12px;margin-left:12px}
+.againTen{display:inline-flex;gap:3px}
+.againTen i{box-sizing:border-box;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--pencil)}
+.againTen .begun{background:linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% calc(100% * var(--from));animation:againFill var(--steady) both}
+@keyframes againFill{to{background-size:100% 100%}}
+.againTen .asBefore{background:var(--ink);border-color:var(--ink)}
+.againTen .recoded{background:var(--yellow);border-color:var(--ink)}
+.againTen .here{outline:2px solid var(--dblue);outline-offset:1px}
+.againTen.narrow{gap:1px}
+.againTen.narrow i{width:3px;border-width:1px;border-radius:var(--r-s)}
+.againResult{margin-left:8px;font-weight:600}

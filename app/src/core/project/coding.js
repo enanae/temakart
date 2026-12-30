@@ -1,6 +1,7 @@
 // Coding answers and segments, machine-assisted runs, changes that reopen work, and renaming and merging codes.
 // Methods of Project (core/project.js), kept in their own file to keep each
 // file short; core/project.js mixes them into Project.prototype.
+import { renameInReadAgain } from '../readAgain.js';
 import { rulesFor } from '../kindRules.js';
 import { otherValues } from '../variables.js';
 import { CARD_FIELD_NAMES } from '../codeCards.js';
@@ -353,6 +354,7 @@ export class ProjectCoding {
     this.splits.rename(old, renamed);
     if (this.openedCodes.delete(old)) this.openedCodes.add(renamed);
     this.keptBoth.rename(old, renamed);
+    renameInReadAgain(this, old, renamed);
     this.history.add(this.words`Renamed the code “${old}” to “${renamed}”`);
     return renamed;
   }
@@ -383,6 +385,7 @@ export class ProjectCoding {
     this.openedCodes.delete(source);
     this.keptBoth.forget(source);
     this.keptBoth.forget(target);
+    renameInReadAgain(this, source, target);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
     this.history.add(this.words`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
     return { into: target, answers, lost };
