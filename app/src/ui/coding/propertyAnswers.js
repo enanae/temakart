@@ -20,13 +20,29 @@ function dotsHtml(placed, place) {
   return `<span class="rangeZone" data-zone="${place}">${'<i class="rangeDot"></i>'.repeat(Math.min(n, 12))}${n > 12 ? `<span class="small">+${n - 12}</span>` : ''}</span>`;
 }
 
+const lineHtml = (property, placed) => `<div class="rangeLine" aria-hidden="true"><span class="small rangeEnd">${esc(endName(property, PLACES.FROM))}</span><span class="rangeTrack">${[PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map((place) => dotsHtml(placed, place)).join('')}</span><span class="small rangeEnd">${esc(endName(property, PLACES.TO))}</span></div>`;
+
+// The same in one row of the saturation table: the property and its range, with
+// the line once answers are placed on it. An empty line was read as “nobody said
+// it” when no one had placed anything (a simulated student and three teachers), so
+// what is not placed is counted.
+export function rangeRowHtml(ws, category, property, answers) {
+  const placed = placementsOf(ws.project.judgements, category, property);
+  const ends = hasRange(property) ? `${esc(endName(property, PLACES.FROM))} – ${esc(endName(property, PLACES.TO))}` : '';
+  const name = `<span data-own>${esc(property.name)}${placed.length || !ends ? '' : `: ${ends}`}</span>`;
+  if (!placed.length) return `<div class="rangeRow"><span class="small">${name}</span></div>`;
+  const at = (place) => `${placed.filter((p) => p.place === place).length} ${endName(property, place)}`;
+  const left = answers.filter((id) => !placed.some(({ answer }) => answer === id)).length;
+  return `<div class="rangeRow" data-prop-strip="${esc(keyOf(category, property))}"><span class="small">${name}${left ? ` · ${left} not placed` : ''}</span>${ends ? `<span class="srOnly">: ${esc([PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map(at).join(', '))}</span>${lineHtml(property, placed)}` : ''}</div>`;
+}
+
 // The strip under a property row. Until an answer is there it says how one
 // comes there (3 of 4 simulated students wondered at “0 answers show it”).
 export function rangeStripHtml(ws, category, property) {
   const placed = placementsOf(ws.project.judgements, category, property);
   const ranged = hasRange(property);
   const line = ranged
-    ? `<div class="rangeLine" aria-hidden="true"><span class="small rangeEnd">${esc(endName(property, PLACES.FROM))}</span><span class="rangeTrack">${[PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map((p) => dotsHtml(placed, p)).join('')}</span><span class="small rangeEnd">${esc(endName(property, PLACES.TO))}</span></div>`
+    ? lineHtml(property, placed)
     : '';
   const unplacedAlong = ranged ? placed.filter((p) => !p.place).length : 0;
   return `<div class="rangeStrip" data-prop-strip="${esc(keyOf(category, property))}">${line}

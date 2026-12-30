@@ -167,19 +167,6 @@ test('Next code goes to the codes not opened, also those higher up in the list',
   assert.equal($('#underTitle').textContent, 'work');
 });
 
-test('a category sample opened again counts the answers opened again', async () => {
-  const screen = await codedYesterday({ method: GROUNDED, step: 'Initial coding' });
-  const { ws } = screen;
-  const group = ws.project.categories.create('Everyday');
-  const ids = [3, 4, 5].map((k) => idOf(screen, k));
-  ws.project.codingSample = { categoryId: group.id, name: 'Everyday', group: null, toward: 'close', again: true, ids, reopened: [], at: Date.now() };
-  ws.project.codingPattern = 'sample';
-  ws.go(3);
-  ws.go(3);
-  ws.go(4);
-  assert.match(stepStatus(ws, ws.routeNav.step), /^2 of 3 opened again in theoretical sampling for “Everyday”/);
-});
-
 test('the last session tells answers coded before from answers coded first', () => {
   const now = Date.now();
   const session = lastSession([{ text: 'Made the code “work”', at: now }], { a: { time: yesterday, work: now }, b: { time: now }, c: { time: yesterday } });

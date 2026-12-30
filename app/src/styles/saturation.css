@@ -1,0 +1,21 @@
+/* Theoretical sampling and saturation (plan 10, session 3B): what each category holds, and the form for what it still lacks. */
+/* in the saturation table: the property, its range beside it on one line */
+.holds{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;white-space:normal}.holds > .satMissing{grid-column:1 / -1}
+.rangeRow{display:grid;gap:0;margin-bottom:4px}
+.satRows:has(.holds) td:nth-child(3) .btn{white-space:normal}
+.rangeRow .rangeLine .rangeEnd{white-space:normal;line-height:1.2}.rangeRow .rangeLine{grid-template-columns:minmax(0,1fr) minmax(90px,1.3fr) minmax(0,1fr);grid-template-areas:'from track to'}.rangeRow .rangeEnd:first-child{text-align:right}.rangeRow .rangeLine .rangeEnd:last-child{justify-self:start}
+.satRows:has(.holds) .satTable td:last-child .btn{margin-bottom:4px}
+@media (min-width:1024px){.satRows:has(.holds) table{table-layout:fixed}.satName{width:19%}.satHolds{width:43%}.satJudged{width:20%}}
+/* On a phone each category is a block: its name, what it holds, its memos and the judgement under one another. */
+@media (max-width:760px){.satRows:has(.holds) :is(table,tbody,tr,th,td){display:block;width:auto}.satRows:has(.holds) :is(colgroup,tr:has(> th + th)){display:none}.satRows:has(.holds) :is(tbody th,td){border:0;padding:4px 0}.satRows:has(.holds) tbody tr{border-bottom:1px solid var(--line);padding:8px 0}}
+/* Design round 39: the theoretical sampling form, one field under the other */
+.sampleForm{display:grid;gap:8px 24px;margin-top:4px}
+.sampleForm p,.sampleForm h4{margin:0}
+.sampleAsk{display:grid;gap:10px;justify-items:start;align-content:start}
+.sampleAsk :is(textarea,select,.decided){width:100%}.sampleAsk textarea{field-sizing:fixed;resize:vertical} /* the buttons under it stay where they are while it is written in */
+.decided,.readNext{display:grid;gap:4px;justify-items:start}
+.sampleBeside{display:grid;gap:8px;align-content:start;min-width:0}
+.cutAround{display:block;position:relative;max-height:3lh;overflow:hidden}.cutAround.inFull{max-height:none}
+.sampleBeside .studentAnswer{display:flex;flex-wrap:wrap;align-items:center}.sampleBeside .studentAnswer > :is(.t,.foundCoding){width:100%}.sampleBeside .studentAnswer > small{flex:1 1 0;min-width:0}
+.sampleBeside .applyCodes{margin-top:6px}.sampleBeside .placeRow{margin-top:6px}
+@media (min-width:1024px){.sampleForm{grid-template-columns:minmax(0,5fr) minmax(0,9fr)}.sampleForm > [data-help]{grid-column:1 / -1}}

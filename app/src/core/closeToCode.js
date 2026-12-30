@@ -66,6 +66,20 @@ export function similarSentenceFirst(indexes, partsOf, search, examples) {
   return { order: [...indexes.filter((i) => examples.has(i)), ...others], nearest };
 }
 
+// The same order, with what nearly repeats something higher up moved to the end,
+// so that the first ones differ. vectorOf(x): the embedding x is compared by.
+export const NEARLY_SAME = 0.85;
+const MOST_VARIED = 30; // more than a list shows
+export function variedFirst(order, vectorOf) {
+  const varied = [];
+  const repeats = [];
+  for (const x of order) {
+    const isRepeat = varied.length < MOST_VARIED && varied.some((kept) => dot(vectorOf(kept), vectorOf(x)) >= NEARLY_SAME);
+    (isRepeat ? repeats : varied).push(x);
+  }
+  return [...varied, ...repeats];
+}
+
 // The part most like the others where every example holds several, such as the
 // sentence each coded answer most likely has its code for. partsOf(i): the
 // embeddings of an example's parts. Starts from what the examples share as

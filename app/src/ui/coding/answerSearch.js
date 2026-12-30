@@ -65,6 +65,9 @@ export function searchFormHtml(text = '') {
     </form>`;
 }
 
+const FAR = '<b>No answer is very similar to what you typed. The answers may not mention it.</b> ';
+export const farWarning = ({ far }) => (far ? FAR : '');
+
 // What the search is doing, or what its list is and is not.
 export function searchLineHtml(search, more = '') {
   if (search.state === 'reading') return '<p class="small" role="status">Searching the answers…</p>';
@@ -72,8 +75,7 @@ export function searchLineHtml(search, more = '') {
   if (!search.found.length) return '<p class="small">No answers to search.</p>';
   const hint = isFewWords(search.text) ? ' A full sentence finds more that fit.' : '';
   const underlined = search.near.size ? '. The most similar sentence is underlined' : '';
-  const far = search.far ? '<b>No answer is very similar to what you typed. The answers may not mention it.</b> ' : '';
-  return `<p class="small">${far}The ${search.found.length} most similar to what you typed, among ${search.among}${underlined}. Some will not fit, and others that fit may not be listed.${hint}${more}</p>`;
+  return `<p class="small">${farWarning(search)}The ${search.found.length} most similar to what you typed, among ${search.among}${underlined}. Some will not fit, and others that fit may not be listed.${hint}${more}</p>`;
 }
 
 // The button for the next found answers, or nothing.

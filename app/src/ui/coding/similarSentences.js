@@ -7,7 +7,7 @@
 // every sentence. The interviews come from a bank of sentences, so real ones
 // will do worse. Short survey answers gain nothing, and most are one sentence.
 import { sentenceRanges } from '../../core/closestSentence.js';
-import { closestAnswers, searchVector, sharedPart, similarSentenceFirst } from '../../core/closeToCode.js';
+import { closestAnswers, searchVector, sharedPart, similarSentenceFirst, variedFirst } from '../../core/closeToCode.js';
 
 const sentencesIn = (text) => sentenceRanges(text).map(({ start, end }) => text.slice(start, end));
 const isLong = (text) => sentenceRanges(text).length > 1;
@@ -75,19 +75,51 @@ export function orderBySentence(ws, code, ids, pressed) {
 const MOST_COMPARED = 40;
 const MOST_TYPICAL = 20;
 
+export const comparingWords = (share) => `Comparing sentences… ${Math.floor(share * 100)}%`;
+
+// The answers of `order` that hold several sentences, with the most similar one.
+const sentenceToUnderline = (ws, order, nearest) => new Map(order.filter((i) => isLong(ws.answers[i].text)).map((i) => [i, sentenceRanges(ws.answers[i].text)[nearest.get(i).sentence]]));
+
+const closestTo = (ws, vector, only) => closestAnswers(ws.vectors, vector, new Set(ws.answers.map((_, i) => i).filter((i) => !only(i)))).map(({ index }) => index);
+
 // definition: its embedding, or null. mayFind(i): whether answer i is listed
 // at all. Returns { order: indexes, near: index -> the sentence to underline }.
 export async function answersWithoutCode(ws, code, { definition = null, mayFind, onProgress }) {
-  const coded = ws.indexesWith(code);
-  const whole = searchVector(definition, coded.map((i) => ws.vectorOf(i)));
-  const closest = (only) => closestAnswers(ws.vectors, whole, new Set(ws.answers.map((_, i) => i).filter((i) => !only(i)))).map(({ index }) => index);
-  const isCoded = new Set(coded);
-  const typical = closest((i) => isCoded.has(i)).slice(0, MOST_TYPICAL);
-  const compared = closest((i) => !isCoded.has(i) && mayFind(i)).slice(0, MOST_COMPARED);
+  const coded = new Set(ws.indexesWith(code));
+  const whole = searchVector(definition, [...coded].map((i) => ws.vectorOf(i)));
+  const typical = closestTo(ws, whole, (i) => coded.has(i)).slice(0, MOST_TYPICAL);
+  const compared = closestTo(ws, whole, (i) => !coded.has(i) && mayFind(i)).slice(0, MOST_COMPARED);
   await embedSentencesOf(ws, [...typical, ...compared], onProgress);
   const partsOf = (i) => partsOfAnswer(ws, i);
   const search = typical.length ? searchVector(definition, [sharedPart(typical, partsOf, whole)]) : whole;
   const { order, nearest } = similarSentenceFirst(compared, partsOf, search, new Set());
-  const long = order.filter((i) => isLong(ws.answers[i].text));
-  return { order, near: new Map(long.map((i) => [i, sentenceRanges(ws.answers[i].text)[nearest.get(i).sentence]])) };
+  return { order, near: sentenceToUnderline(ws, order, nearest) };
+}
+
+// The answers with the sentence most like one the person typed, for something
+// said once inside a long answer. Measured with the 17 sentences simulated
+// students typed to find five hidden answers (30 Dec 2026). They looked at the
+// first five or so, and there stood 0.1 of the 5 in long answers and 0.7 in
+// short ones: a sentence many had said in nearly the same words filled the
+// list. With what is nearly the same moved last it was 1.4 and 1.4. The
+// made-up interviews repeat sentences more than real ones do.
+// best: how similar the most similar sentence is, by index.
+const MOST_SEARCHED = 120;
+
+export async function answersSaying(ws, sentence, { mayFind, onProgress }) {
+  const compared = closestTo(ws, sentence, mayFind).slice(0, MOST_SEARCHED);
+  await embedSentencesOf(ws, compared, onProgress);
+  const { order, nearest } = similarSentenceFirst(compared, (i) => partsOfAnswer(ws, i), sentence, new Set());
+  const varied = variedFirst(order, (i) => partsOfAnswer(ws, i)[nearest.get(i).sentence]);
+  return { order: varied, near: sentenceToUnderline(ws, order, nearest), best: new Map(order.map((i) => [i, nearest.get(i).similarity])) };
+}
+
+// Embeds the sentences a search will most likely need, while the person reads
+// and writes: about 7 in 10 of them are then ready. goesOn(): false to stop.
+export async function prepareSearch(ws, coded, { mayFind, goesOn }) {
+  const around = searchVector(null, coded.map((i) => ws.vectorOf(i)));
+  for (const i of closestTo(ws, around, mayFind).slice(0, MOST_SEARCHED)) {
+    if (!goesOn()) return;
+    await embedSentencesOf(ws, [i]);
+  }
 }

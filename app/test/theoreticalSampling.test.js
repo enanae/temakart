@@ -3,7 +3,6 @@
 // answer on the coding step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { sampleIds, sampleOf, SAMPLE } from '../src/core/theoreticalSampling.js';
 import { Project } from '../src/core/project.js';
 
@@ -49,17 +48,7 @@ test('the renamed grounded theory step keeps its mark', () => {
   assert.ok(project.visitedSteps.has('Open coding'));
 });
 
-test('the saturation step offers theoretical sampling and says honestly what it can mean here', () => {
-  const src = fs.readFileSync(new URL('../src/ui/coding/saturationTab.js', import.meta.url), 'utf8');
-  assert.match(src, /data-sample=/);
-  assert.match(src, /Your file is fixed: you cannot ask new questions or new students/);
-});
-
-// Expert review GT4: a sample can read the edge of the category's
-// neighbourhood, farthest first, to see where it varies or does not hold.
-test('an edge sample takes the far end of the neighbourhood, farthest first', () => {
-  assert.deepEqual(sampleIds({ vectors, answers, coded: [0], read: new Set(), size: 1, toward: 'edge' }), ['e']);
-  assert.deepEqual(sampleIds({ vectors, answers, coded: [0], read: new Set(), size: 2, toward: 'edge' }), ['d', 'e']);
-  assert.equal(sampleOf({ categoryId: 'c1', ids: [], toward: 'edge' }).toward, 'edge');
-  assert.equal(sampleOf({ categoryId: 'c1', ids: [] }).toward, 'close');
+test('a sample kept before 30 Dec 2026, drawn at the edge or opened again, is read on as any other', () => {
+  const kept = sampleOf({ categoryId: 'c1', name: 'Alone', ids: ['a'], toward: 'edge', again: true, reopened: ['a'], at: 1 });
+  assert.deepEqual(kept, { categoryId: 'c1', name: 'Alone', group: null, ids: ['a'], at: 1 });
 });

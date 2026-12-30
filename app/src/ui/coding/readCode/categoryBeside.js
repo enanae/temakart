@@ -63,14 +63,14 @@ export function categoryBesideHtml(ws, category, back) {
 // judgement it is read for.
 function sampleHtml(ws, category) {
   if (sampledCategory(ws) !== category) return '';
-  const { ids, again } = ws.project.codingSample;
+  const { ids } = ws.project.codingSample;
   const known = ids.filter((id) => ws.indexById.has(id));
   const at = known.indexOf(ws.answer(ws.current).id) + 1;
-  const read = again ? at : known.filter((id) => ws.project.readAnswers.has(id)).length;
+  const read = known.filter((id) => ws.project.readAnswers.has(id)).length;
   const missing = ws.project.missingIn(category);
   const step = ws.stepAwayWithTab('saturation');
   return `<div class="besideSample">${missing ? `<p><b>Still missing:</b> <span data-own>${esc(missing)}</span></p>` : ''}
-      <div class="nav"><span class="small">${at ? `Answer ${at} of ${known.length}` : plural(known.length, 'answer')} ${again ? 'coded with it' : 'chosen for it'}</span>
+      <div class="nav"><span class="small">${at ? `Answer ${at} of ${known.length}` : plural(known.length, 'answer')} chosen for it</span>
       ${step ? `<button class="btn small${read >= known.length ? ' go' : ''}" id="besideJudge" data-focus="besideJudge" title="Opens “${esc(step)}”">Judge saturation</button>` : ''}</div></div>`;
 }
 

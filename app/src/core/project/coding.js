@@ -10,7 +10,6 @@ import { isReadForCoding } from '../readForCoding.js';
 import { wordKey } from '../studiedWords.js';
 import { CHANGE, DECISION, openChanges, changeName } from '../changes.js';
 import { goneBack, isGoingBack } from '../changedToday.js';
-import { readsAgain } from '../theoreticalSampling.js';
 import { CORPUS } from '../corpusTools.js';
 import { METHOD } from './shared.js';
 import { condense, relevanceOf, markRelevance, UNIT_ROLES, REASON_NAMES, partUnit } from '../meaningUnits.js';
@@ -43,14 +42,6 @@ export class ProjectCoding {
   openForCoding(answerId) {
     this.noteLaterCoding(answerId);
     this.readAnswers.add(answerId);
-    if (readsAgain(this)) this.noteReopened(answerId);
-  }
-
-  // Every answer of a sample opened again was opened before, so readAnswers
-  // cannot say how far it is.
-  noteReopened(answerId) {
-    const { ids, reopened } = this.codingSample;
-    if (ids.includes(answerId) && !reopened.includes(answerId)) reopened.push(answerId);
   }
 
   // Called before an answer is opened or coded: the later coding step counts

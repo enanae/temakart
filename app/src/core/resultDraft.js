@@ -12,6 +12,7 @@ import { PATTERN_CHOICE } from './patterns.js';
 import { groupWords } from './methods.js';
 import { hasStep } from './draftWords.js';
 import { count, wasWere } from './counted.js';
+import { lacksOf, MOVES } from './notSaturated.js';
 
 // say as in methodDraft.js.
 export function resultLines(project, say) {
@@ -44,8 +45,25 @@ function groundedTheory(project, say) {
   const all = project.categories.categories;
   const saturated = all.filter((c) => project.saturated[c.id]).length;
   if (saturated) say(`I judged ${saturated} of ${count(all.length, 'category', 'categories')} saturated. [Say what you based this on.]`, [], ['newCodesCurve']);
+  notSaturatedYet(project, say);
   const memos = project.memos.memos.length;
   if (memos) say(`I wrote ${count(memos, 'memo')} during the analysis.`, [], ['memos']);
+}
+
+// The person's own words on what is missing stand in the report; here is what
+// was done about it, by name.
+function notSaturatedYet(project, say) {
+  const lacks = lacksOf(project);
+  if (!lacks.length) return;
+  const names = (some) => some.map(({ category }) => `“${category.name}”`).join(', ');
+  const [searched, asked, limited] = [lacks.filter((lack) => lack.searched), lacks.filter((lack) => lack[MOVES.INTERVIEWS]), lacks.filter((lack) => lack[MOVES.LIMITATION])];
+  const added = new Set(searched.flatMap((lack) => lack.added)).size;
+  const done = [
+    searched.length ? ` For ${names(searched)} I searched the answers for what was missing and added ${added ? count(added, 'answer') : 'none'}.` : '',
+    asked.length ? ` For ${names(asked)} I wrote what to ask in new interviews.` : '',
+    limited.length ? ` For ${names(limited)} I state what is missing as a limitation.` : '',
+  ].join('');
+  say(`I judged ${names(lacks)} not saturated yet.${done}${done ? '' : ' [Say what this means for what you can conclude.]'}`, [], ['newCodesCurve']);
 }
 
 function explanations(project, say) {

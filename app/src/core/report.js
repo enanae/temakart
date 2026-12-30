@@ -48,7 +48,8 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS, quant: MAIN.TABLES };
 // noCode: answers read that no code fits; surprises: the answers marked
 // surprising for each theory brought (abductive analysis); relations:
 // how categories or codes relate, and the core category (theoretical or
-// axial coding); unused: theory codes no answer has, a finding in itself
+// axial coding); notSaturated: the categories judged to lack something, and
+// what was done about it (grounded theory); unused: theory codes no answer has, a finding in itself
 // (Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005); patterns: the
 // patterns named in Pattern detection with their size, how many were read
 // and the blind check (Nelson 2020: patterns are reported with the data
@@ -56,7 +57,7 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS, quant: MAIN.TABLES };
 export const EXTRAS = Object.freeze({
   taReflexive: ['memos'],
   taReliability: ['counts', 'agreement'],
-  gt: ['relations', 'memos'],
+  gt: ['relations', 'notSaturated', 'memos'],
   phen: ['separates'],
   phenAccounts: ['separates'],
   dca: ['noCode', 'unused'],

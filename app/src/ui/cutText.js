@@ -5,7 +5,7 @@
 import { $$ } from './dom.js';
 import { plural } from './plural.js';
 
-const CUT = '.relateQuote, .reviewCard .quote';
+const CUT = '.relateQuote, .reviewCard .quote, .cutAround';
 const SLACK = 4; // px
 const shownInFull = new Set(); // by its words, so a redraw keeps the answer open
 
@@ -14,6 +14,12 @@ const buttonOf = (text) => (text.nextElementSibling?.matches('.cutMore') ? text.
 function linesCut(text) {
   const hidden = text.scrollHeight - text.clientHeight;
   return hidden > SLACK ? Math.round(hidden / parseFloat(getComputedStyle(text).lineHeight)) : 0;
+}
+
+// A long answer that was found for one sentence is cut around that sentence.
+function showUnderlined(text) {
+  const near = text.matches('.cutAround') && text.querySelector('u.near');
+  if (near) text.scrollTop = near.offsetTop - parseFloat(getComputedStyle(text).lineHeight);
 }
 
 function addButton(text) {
@@ -34,6 +40,7 @@ function offerRest(text) {
   const open = shownInFull.has(text.textContent);
   text.classList.toggle('inFull', open);
   const lines = open ? 0 : linesCut(text);
+  if (!open) showUnderlined(text);
   if (!open && !lines) { buttonOf(text)?.remove(); return; }
   const button = buttonOf(text) ?? addButton(text);
   const label = open ? 'Show fewer lines' : `Show ${plural(lines, 'more line')}`;
