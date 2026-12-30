@@ -371,6 +371,23 @@ async function checkCodesBesideField(page, run, screen) {
   else run.seen.add('the answer\'s codes in view after a code is added');
 }
 
+// Two answers of a category pressed stand side by side, each inside its own
+// half. With several questions the question line once ran over the other
+// answer (found in the live app after PR 561).
+async function checkPressedAnswers(page, run, screen) {
+  const category = page.locator('[data-read-category]').filter({ visible: true }).first();
+  if (!await category.count()) return;
+  await category.click();
+  const answers = page.locator('[data-press-answer]');
+  if (await answers.count() < 2) return;
+  await answers.nth(0).click();
+  await answers.nth(1).click();
+  const spill = await page.$$eval('[data-pressed]', (parts) => parts.map((part) => part.scrollWidth - part.clientWidth));
+  if (spill.length !== 2) run.problems.push(`“${screen}”: ${spill.length} answers stand side by side after two were pressed`);
+  if (spill.some((px) => px > 1)) run.problems.push(`“${screen}”: a pressed answer runs ${Math.max(...spill)} px out of its place`);
+  run.seen.add('two answers of a category side by side');
+}
+
 // The first coding step on a small laptop window (1280 × 650): the code
 // field and Next answer are in the first view, under an answer of at least
 // three lines, and the bench fits, then back to the size the route runs at.
@@ -888,6 +905,7 @@ async function walkFilled(page, run, device) {
       await measure(page, run, `${name}: ${state.name}`);
       await checkLayout(page, run, `${name.toLowerCase()}: ${state.name}`);
       await numbers.read(state.name);
+      await checkPressedAnswers(page, run, `${name}: ${state.name}`);
     }
     await numbers.readReportMarks();
     await press(page, run, 'Method');
