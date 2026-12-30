@@ -566,7 +566,9 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     const low = await page.addStyleTag({ content: '.answerRead { height: 2.5em !important; }' });
     await page.locator('#codeField').focus();
     await page.keyboard.press('PageDown');
-    await sleep(300);
+    // It scrolls smoothly, and not before the browser has a moment: with the
+    // embedding model still starting, WebKit had not begun after 300 ms (30 Dec).
+    await page.waitForFunction(() => document.querySelector('.answerRead').scrollTop > 0, null, { timeout: 5000 }).catch(() => {});
     const after = await page.evaluate(() => ({ top: document.querySelector('.answerRead').scrollTop, on: document.activeElement?.id }));
     if (!(after.top > 0) || after.on !== 'codeField') run.problems.push(`Page Down in the code field: answer scrolled ${after.top} px, cursor on ${after.on}`);
     else seen.add('Page Down in the code field reads on in the answer');
