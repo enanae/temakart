@@ -107,5 +107,5 @@ const laterCodingBegun = (ws) => ws.routeNav.steps.some((step, i) => isLaterCodi
 // (ui/suggestedStep.js).
 export function readsUnfinishedSample(ws) {
   const sample = ws.patternScope?.()?.sample;
-  return Boolean(sample && !sample.again) && sample.ids.some((id) => !ws.project.readAnswers.has(id));
+  return Boolean(sample) && sample.ids.some((id) => !ws.project.readAnswers.has(id));
 }

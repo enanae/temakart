@@ -30,7 +30,7 @@ export const codesToApply = (ws, centre = ws.current) => (centre.code ? [centre.
 // (codeOnMap): pressing it again removes it.
 const canRemove = (ws, id, code) => ws.project.suggested.unseen(id, code) || Boolean(ws.codedOnMap?.(id, code));
 
-function pressHtml(ws, j, code, focus) {
+export function pressHtml(ws, j, code, focus) {
   const { id } = ws.answer(j);
   const on = ws.project.codes.hasCode(id, code);
   const fixed = on && !canRemove(ws, id, code);

@@ -156,18 +156,6 @@ test('a category is judged not saturated yet, until it is judged saturated', () 
   assert.equal(project.saturated[category.id], undefined);
 });
 
-test('with every answer opened, the saturation step offers the coded ones again', async () => {
-  const everyOpened = (project) => { withCategory(project); for (let i = 0; i < 6; i += 1) project.openForCoding(`a${i}`); };
-  const screen = await screenWith({ setUp: everyOpened });
-  screen.ws.openStepWithTab('saturation');
-  press(screen.$('[data-sample]'));
-  assert.match(screen.$('#sampleForm').textContent, /read the 2 answers coded with it again/);
-  type(screen.$('#sampleMemo'), 'Who explains?');
-  submit(screen.$('#sampleForm'));
-  assert.match(screen.$('.categoryBeside').textContent, /Answer 1 of 2 coded with it/);
-  assert.equal(screen.project.missingIn(language(screen)), 'Who explains?');
-});
-
 test('what is missing can be kept without reading on', async () => {
   const screen = await screenWith({ step: 'newCodesCurve' });
   press(screen.$('[data-sample]'));

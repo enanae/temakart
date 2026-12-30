@@ -43,10 +43,14 @@
 .read2.listMode .answer{border:0;padding:0} /* the open answer has its own frame; no card around the list */
 .sidePanel > .btn{justify-self:start}
 /* Design round 39: the theoretical sampling form, one field under the other */
-.sampleForm{display:grid;gap:8px;justify-items:start;margin-top:12px}
-.sampleForm h3{margin:0}
-.sampleForm textarea,.sampleForm select{width:100%;max-width:560px}
-.sampleForm p{margin:0}
+.sampleForm{display:grid;gap:8px 24px;margin-top:4px}
+.sampleForm p,.sampleForm h4{margin:0}
+.sampleAsk{display:grid;gap:10px;justify-items:start;align-content:start}
+.sampleAsk :is(textarea,select,.decided){width:100%}.sampleAsk textarea{field-sizing:fixed;resize:vertical} /* the buttons under it stay where they are while it is written in */
+.decided,.readNext{display:grid;gap:4px;justify-items:start}
+.sampleBeside{display:grid;gap:8px;align-content:start;min-width:0}
+.sampleBeside .applyCodes{margin-top:6px}.sampleBeside .placeRow{margin-top:6px}
+@media (min-width:1024px){.sampleForm{grid-template-columns:minmax(0,5fr) minmax(0,9fr)}.sampleForm > [data-help]{grid-column:1 / -1}}
 /* Design round 39: the student's whole account in the side panel, one answer per row, the one being coded marked */
 .studentAnswers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .studentAnswer{display:grid;gap:4px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.45 "Figtree",system-ui,sans-serif;cursor:pointer}
@@ -121,7 +125,7 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
    clipped the focus ring of the Read list at its edges; room for the ring. */
 @media (min-width:901px){.read2.listMode .side{padding:4px;margin:-4px}}
 /* Long lists end at the bottom of the window and scroll inside (ui/bench.js fitLists). */
-.boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line);scroll-padding-bottom:20px}
+.boundList{position:relative;overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line);scroll-padding-bottom:20px}
 /* Design round 73: a bounded list that has more below fades at its bottom edge (scrollbars are hidden on a Mac); the focused row stays above the fade. */
 .boundList.moreBelow::after{content:"";display:block;position:sticky;bottom:0;height:16px;margin-top:-16px;grid-column:1/-1;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--paper))}
 /* Backlog 7.10 (real size): a table wider than its box fades at the right

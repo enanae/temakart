@@ -4,7 +4,8 @@
 import { ROLES } from '../judgements.js';
 import { placesAccounts, PRIMARY } from '../accounts.js';
 import { rulesOf, rulesFor, changesOf, parentsFixed, levelsFixed } from '../kindRules.js';
-import { SAMPLE, sampleWhere, sampleWhich, TOWARD } from '../theoreticalSampling.js';
+import { SAMPLE, sampleWhere } from '../theoreticalSampling.js';
+import { MOVE_NAMES } from '../notSaturated.js';
 import { groupWords } from '../methods.js';
 import { placedBeforeRewrite } from '../lookAgain.js';
 import { METHOD, timeOf } from './shared.js';
@@ -219,7 +220,7 @@ export class ProjectReview {
     if (text === this.missingIn(category)) return;
     // Written anew it is the same thought, so it goes on in the same memo.
     const memo = this.writeMemo({ kind: 'category', ref: category.id }, text, `the category “${category.name}”`, [], { continues: this.notSaturated[category.id]?.memo ?? null });
-    this.notSaturated[category.id] = { at: memo.at, memo: memo.id };
+    this.notSaturated[category.id] = { ...this.notSaturated[category.id], at: memo.at, memo: memo.id };
     delete this.saturated[category.id];
     this.history.add(`Judged the category “${category.name}” not saturated yet: “${memo.text}”`, METHOD);
   }
@@ -227,15 +228,37 @@ export class ProjectReview {
   // What the person wrote is missing in it, or ''.
   missingIn(category) { return this.memos.byId(this.notSaturated[category.id]?.memo)?.text ?? ''; }
 
+  // What the person will do about it, one of MOVES in their own words
+  // (core/notSaturated.js); '' takes it back.
+  decideFor(category, move, words) {
+    const kept = this.notSaturated[category.id];
+    const text = words.trim();
+    if (!kept || text === (kept[move] ?? '')) return;
+    if (text) kept[move] = text; else delete kept[move];
+    this.history.add(`${MOVE_NAMES[move]}, for the category “${category.name}”: ${text ? `“${text}”` : 'removed'}`, METHOD);
+  }
+
+  // The answers were searched for what is missing in it.
+  noteSearchedFor(category, listed, text) {
+    const kept = this.notSaturated[category.id];
+    if (!kept) return;
+    kept.searched = Date.now();
+    this.history.add(`Searched the answers for what is missing in the category “${category.name}”, “${text}”: the ${listed} most similar were listed`, METHOD);
+  }
+
+  noteAddedTo(category, answerId) {
+    const kept = this.notSaturated[category.id];
+    if (kept && !kept.added?.includes(answerId)) kept.added = [...(kept.added ?? []), answerId];
+  }
+
   // Theoretical sampling (design round 39): the next answers to read for a
   // category, with a memo on what it still lacks when the person wrote one.
-  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE, again = false }) {
+  sampleFor(category, { group = null, ids, memo = '' }) {
     if (memo.trim()) this.judgeNotSaturated(category, memo);
-    this.codingSample = { categoryId: category.id, name: category.name, group, toward, again, ids: [...ids], reopened: [], at: Date.now() };
+    this.codingSample = { categoryId: category.id, name: category.name, group, ids: [...ids], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
-    const where = sampleWhere(group);
-    this.history.add(again ? `Theoretical sampling for the category “${category.name}”: read the ${ids.length} answers coded with it again` : `Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} closest answers not yet read, from ${sampleWhere(group)}`, METHOD);
   }
 
   unmarkSaturated(category) {

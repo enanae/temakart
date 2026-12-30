@@ -16,7 +16,9 @@ import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, 
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
-import { SAMPLE_SIZE, TOWARD } from '../../core/theoreticalSampling.js';
+import { lackOf, MOVES, MOVE_NAMES } from '../../core/notSaturated.js';
+import { rangeRowHtml, wirePlaces } from './propertyAnswers.js';
+import { sampleFormHtml, wireSampling } from './samplingForm.js';
 
 // The chart is drawn at the width of its box, so its text stays readable
 // on a phone.
@@ -151,6 +153,14 @@ function notYetLine(ws, row, answers) {
   return `<span class="small satNotYet">${not.since ? `Changed ${plural(not.since, 'answer')} ago` : 'Changed at the last answer'}</span>`;
 }
 
+// What the person judged missing, and what they did about it.
+function lackHtml(lack) {
+  if (!lack) return '';
+  const decided = Object.values(MOVES).filter((move) => lack[move]).map((move) => `<span class="small"><b>${MOVE_NAMES[move]}:</b> <span data-own>${esc(lack[move])}</span></span>`).join('');
+  const searched = lack.searched ? `<span class="small">Searched the answers: ${lack.added.length ? `${plural(lack.added.length, 'answer')} added` : 'none added'}</span>` : '';
+  return `<div class="satMissing"><span><b>Not saturated yet</b> <span class="small">(${day(lack.at)})</span></span><span class="small" data-own>${esc(lack.missing)}</span>${searched}${decided}</div>`;
+}
+
 function judgeCells(ws, row, answers) {
   if (!row.id) return '<td>–</td><td>–</td>';
   const about = { kind: 'category', ref: row.id };
@@ -160,9 +170,7 @@ function judgeCells(ws, row, answers) {
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
     : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}">Theoretical sampling</button> ${noPropertyYet(ws, row) ? '' : `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> `}${notYetLine(ws, row, answers)}`;
-  const missing = judged ? '' : ws.project.missingIn({ id: row.id });
-  const notYet = missing ? `<p class="satMissing"><b>Not saturated yet</b> <span class="small">(${day(ws.project.notSaturated[row.id].at)})</span><span class="small" data-own>${esc(missing)}</span></p>` : '';
-  return `<td>${memoCell}</td><td>${notYet}${judge}${judged ? '' : readForIt(ws, row)}</td>`;
+  return `<td>${memoCell}</td><td>${judge}${judged ? '' : readForIt(ws, row)}</td>`;
 }
 
 // What was read for the category since it was sampled, and whether that added
@@ -171,20 +179,37 @@ function judgeCells(ws, row, answers) {
 function readForIt(ws, row) {
   const { codingSample: sample, readAnswers } = ws.project;
   if (sample?.categoryId !== row.id) return '';
-  const read = sample.again ? sample.reopened.length : sample.ids.filter((id) => readAnswers.has(id)).length;
+  const read = sample.ids.filter((id) => readAnswers.has(id)).length;
   if (!read) return '';
   const added = row.changes.filter(({ at, kind }) => kind !== CHANGE.CARD && at > sample.at).length;
-  return `<span class="small satRead">${sample.again ? `Opened ${read} of its ${sample.ids.length} answers again` : `Read ${read} of ${sample.ids.length} answers chosen for it`}: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
+  return `<span class="small satRead">Read ${read} of ${sample.ids.length} answers chosen for it: ${added ? plural(added, 'new code or property', 'new codes and properties') : 'no new code or property'}</span>`;
 }
 
-// Design round 44: where categories have properties, a column says when
-// each last gained one (Charmaz 2014: saturated when new data no longer
-// brings out new properties).
-function rowHtml(ws, row, answers, on, judging, properties) {
-  const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
+const sinceLastChange = (row, answers) => (row.changes.length ? answers - Math.max(...[row.lastNew, row.lastCard, row.lastProperty].map((change) => change?.place ?? 0)) : '–');
+
+function nameHtml(ws, row, on) {
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
-  return `<tr><th scope="row"><button class="satRow${row.colour ? ' themeName' : ''}"${row.colour ? ` style="${hlStyle(row.colour)}"` : ''} data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-pressed="${on}">${'– '.repeat(depth)}${esc(row.name)}</button></th>
-    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
+  return `<button class="satRow${row.colour ? ' themeName' : ''}"${row.colour ? ` style="${hlStyle(row.colour)}"` : ''} data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-pressed="${on}">${'– '.repeat(depth)}${esc(row.name)}</button>`;
+}
+
+// What the category holds, drawn (plan 10, session 3B, 30 Dec 2026): three
+// columns said at which answer it last changed, and were nearly alike for all
+// ten categories, thin or full, so four of four simulated students guessed from
+// the number of codes. The answers it has, and where they fall on each of its
+// properties, show what is there and what is not (small multiples, Tufte 1990;
+// dimensional range, Strauss and Corbin 1998). When it changed is under its name.
+function holdsHtml(ws, row) {
+  if (!row.id) return '–';
+  const category = ws.project.categories.byId(row.id);
+  const properties = ws.project.categories.propertiesOf(category);
+  const answers = ws.answersOfCategory(category);
+  return `<div class="holds"><button type="button" class="btn small go" data-read-category="${esc(row.id)}" data-focus="readCategory-${esc(row.id)}">${plural(answers.length, 'answer')}</button>
+    <div>${properties.map((property) => rangeRowHtml(ws, category, property, answers)).join('')}</div>${ws.project.saturated[row.id] ? '' : lackHtml(lackOf(ws.project, category))}</div>`;
+}
+
+function rowHtml(ws, row, answers, on, judging, properties) {
+  const changed = properties ? `<td>${holdsHtml(ws, row)}</td>` : `<td>${row.codes}</td><td>${place(row.lastNew, answers)}</td><td>${place(row.lastCard, answers)}</td><td>${sinceLastChange(row, answers)}</td>`;
+  return `<tr><th scope="row">${nameHtml(ws, row, on)}</th>${changed}${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
 // Click-through of round 16 fixes (8 Dec): the form a row's button opens
@@ -194,10 +219,10 @@ function rowHtml(ws, row, answers, on, judging, properties) {
 // too, with the form, not under the whole table (they were 9 rows away);
 // the row and Theoretical sampling were two disclosures for one category.
 function formRow(ws, row, properties, open, answers, gt) {
-  const form = !row.id ? '' : row.id === ws.saturationJudge ? judgeForm(ws) : row.id === ws.samplingCategory ? sampleForm(ws) : '';
+  const form = !row.id ? '' : row.id === ws.saturationJudge ? judgeForm(ws) : row.id === ws.samplingCategory ? sampleFormHtml(ws) : '';
   const changes = row === open ? changesList(ws, row, answers) : '';
   if (!form && !changes) return '';
-  const columns = 5 + (properties ? 1 : 0) + (gt ? 2 : 0);
+  const columns = (properties ? 2 : 5) + (gt ? 2 : 0);
   return `<tr class="satFormRow"><td colspan="${columns}">${form}${changes}</td></tr>`;
 }
 
@@ -211,55 +236,6 @@ function judgeForm(ws) {
     <textarea class="field" id="satWhy" data-focus="satWhy" ${keepTyped(category.id)} rows="3">${esc(ws.satWhyDraft ?? '')}</textarea>
     <div class="nav"><button class="btn small decide" type="submit" data-focus="satWhySave">Mark saturated</button><button class="btn small" type="button" id="satWhyCancel" ${usesTyped('satWhy')}>Cancel</button></div>
     <p class="formError" id="satWhyError" role="alert"></p>
-  </form>`;
-}
-
-// Design round 39: theoretical sampling for a category not yet saturated.
-// The file is fixed, so this chooses which answers to read next: the
-// closest to the category's coded answers, from every group or one
-// (Glaser and Strauss 1967: minimise or maximise differences between
-// groups). A memo says what the category still lacks (Charmaz 2014).
-function groupOptions(ws, category) {
-  if (!ws.hidden.length) return '';
-  const codes = new Set(ws.project.categories.allCodes(category).map((c) => c.toLocaleLowerCase()));
-  const has = new Set(ws.answers.filter((a) => ws.project.codes.codesOf(a.id).some((c) => codes.has(c.toLocaleLowerCase()))).map((a) => a.personId));
-  const students = ws.students();
-  return ws.hidden.map((by) => {
-    const values = [...new Set(students.map((s) => s.groups[by] ?? ''))].filter(Boolean);
-    const options = values.map((value) => {
-      const inIt = students.filter((s) => s.groups[by] === value);
-      const n = inIt.filter((s) => has.has(s.id)).length;
-      return `<option value="${esc(JSON.stringify({ by, value }))}">${esc(value)} · ${n} of ${plural(inIt.length, 'student')} have it</option>`;
-    }).join('');
-    return `<optgroup label="${esc(by)}">${options}</optgroup>`;
-  }).join('');
-}
-
-function sampleForm(ws) {
-  const category = ws.project.categories.byId(ws.samplingCategory);
-  if (!category) return '';
-  const groups = groupOptions(ws, category);
-  const where = groups ? `<label class="small" for="sampleWhere">Read answers from</label>
-    <select class="field" id="sampleWhere" data-focus="sampleWhere"><option value="">all groups</option>${groups}</select>` : '';
-  // What was typed and chosen survives a redraw (the similar answers can finish while the form is open).
-  const left = ws.answers.some(({ id }) => !ws.project.readAnswers.has(id));
-  const ready = ws.hasMeaning || !left ? '' : ' disabled';
-  const coded = ws.answersOfCategory(category).length;
-  const chooseAnswers = `<p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
-    <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The answers you have not opened are ranked by how similar they are to the answers coded with the category, with the same search as “Find answers close to this code”. With “closest to it” you read the ${SAMPLE_SIZE} most similar ones, to fill the category out. With “at its edge” you read ${SAMPLE_SIZE} that are still somewhat similar, the least similar of them first, to see where it varies or stops holding. Reading one group where few students have it shows how far the category varies across groups. The coding step reads them from the Read list.</p>
-    <fieldset class="sampleToward"><legend class="small">Read answers</legend>
-      <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.CLOSE}" data-focus="towardClose"${ws.sampleDraft?.toward === TOWARD.EDGE ? '' : ' checked'}> closest to it, to fill it out</label>
-      <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.EDGE}" data-focus="towardEdge"${ws.sampleDraft?.toward === TOWARD.EDGE ? ' checked' : ''}> at its edge, to see where it varies or does not hold</label>
-    </fieldset>
-    ${where}`;
-  return `<form class="satJudge sampleForm" id="sampleForm" aria-labelledby="sampleTitle">
-    <h3 id="sampleTitle">Theoretical sampling for “${esc(category.name)}”</h3>
-    <label for="sampleMemo"><b>What is still missing in it?</b> <span class="small">(kept as a memo)</span></label>
-    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" ${keepTyped(category.id)} rows="2">${esc(ws.sampleDraft?.memo ?? ws.project.missingIn(category))}</textarea>
-    ${left ? chooseAnswers : `<p class="small">Every answer has been opened, so none is new. You can read the ${plural(coded, 'answer')} coded with it again, now for what is missing.</p>`}
-    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>${left ? 'Read these answers' : 'Read them again'}</button><button class="btn small" type="button" id="sampleSave" data-focus="sampleSave" ${usesTyped('sampleMemo')}>Save as not saturated yet</button><button class="btn small" type="button" id="sampleCancel" ${usesTyped('sampleMemo')}>Cancel</button></div>
-    ${ready ? ws.meaningStatus.slot() : ''}
-    <p class="formError" id="sampleError" role="alert"></p>
   </form>`;
 }
 
@@ -287,11 +263,9 @@ function rowsSection(ws, answers) {
     return gt ? readyLineHtml(ws, `Theoretical saturation is judged per ${g.one}. You have no ${g.many} yet.`) : '';
   }
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
-  const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
-    ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when fewer than ${EARLY} answers are coded in all, when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now; with no property yet, there is nothing to judge, so Mark saturated waits for the first one (Charmaz 2014). For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
-      <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
+    ? `<h2 class="srOnly" id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows ${properties ? 'the answers each has, where they fall on its properties and' : 'when each last changed and'} how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when fewer than ${EARLY} answers are coded in all, when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now; with no property yet, there is nothing to judge, so Mark saturated waits for the first one (Charmaz 2014). For a category not yet saturated, Theoretical sampling asks what is still missing in it and looks for that.${properties ? ' Each dot on a range is an answer you placed there. An end without dots can mean that nobody said it, or that you have not looked. More answers at one place do not make it more important.' : ''}</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
@@ -299,7 +273,8 @@ function rowsSection(ws, answers) {
     <p data-help="When each last changed">A row changes when one of its codes is used for the first time, ${properties ? 'when it gets a new property, ' : ''}or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes under it.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
-      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th>${properties ? '<th scope="col">Last new property, at answer</th>' : ''}<th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
+      ${properties ? '<colgroup><col class="satName"><col class="satHolds"><col><col class="satJudged"></colgroup>' : ''}
+      <tr><th scope="col">${esc(title)}</th>${properties ? `<th scope="col">${propertiesLabel(ws.project.method)}</th>` : '<th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>'}${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
       ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties) + formRow(ws, row, properties, open, answers, gt)).join('')}</table></div></section>`;
 }
 
@@ -349,6 +324,9 @@ function wireBars(body, ws, step, count) {
 function wireJudging(body, ws) {
   const { project } = ws;
   const book = project.categories;
+  wireSampling(body, ws);
+  wirePlaces(body, ws);
+  for (const button of $$('[data-read-category]', body)) button.onclick = () => ws.readCategory(book.byId(button.dataset.readCategory));
   for (const button of $$('[data-judge]', body)) button.onclick = () => { ws.saturationJudge = button.dataset.judge; ws.samplingCategory = null; ws.satWhyDraft = null; ws.focusNext('satWhy'); ws.render(); };
   for (const button of $$('[data-unjudge]', body)) button.onclick = () => {
     const category = book.byId(button.dataset.unjudge);
@@ -357,45 +335,7 @@ function wireJudging(body, ws) {
     ws.changed();
     ws.say(`“${category.name}” is no longer judged saturated.`);
   };
-  for (const button of $$('[data-sample]', body)) button.onclick = () => {
-    const id = button.dataset.sample;
-    ws.samplingCategory = ws.samplingCategory === id ? null : id;
-    ws.saturationRow = null;
-    ws.sampleDraft = null;
-    ws.saturationJudge = null;
-    ws.focusNext(ws.samplingCategory ? 'sampleMemo' : `sample-${id}`);
-    ws.render();
-  };
   $('#satWhy', body)?.addEventListener('input', (event) => { ws.satWhyDraft = event.target.value; });
-  const toward = () => $('[name="sampleToward"]:checked', body)?.value ?? TOWARD.CLOSE;
-  const draft = () => ({ memo: $('#sampleMemo', body)?.value ?? '', where: $('#sampleWhere', body)?.value ?? '', toward: toward() });
-  for (const radio of $$('[name="sampleToward"]', body)) radio.addEventListener('change', () => { ws.sampleDraft = draft(); });
-  $('#sampleMemo', body)?.addEventListener('input', () => { ws.sampleDraft = draft(); });
-  $('#sampleWhere', body)?.addEventListener('change', () => { ws.sampleDraft = draft(); });
-  if ($('#sampleWhere', body) && ws.sampleDraft?.where) $('#sampleWhere', body).value = ws.sampleDraft.where;
-  $('#sampleCancel', body)?.addEventListener('click', () => { const id = ws.samplingCategory; ws.samplingCategory = null; ws.sampleDraft = null; ws.focusNext(`sample-${id}`); ws.render(); });
-  $('#sampleForm', body)?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const category = book.byId(ws.samplingCategory);
-    const where = $('#sampleWhere', body)?.value;
-    const group = where ? JSON.parse(where) : null;
-    if (ws.answers.every(({ id }) => project.readAnswers.has(id))) { const { memo } = draft(); ws.sampleDraft = null; ws.samplingCategory = null; ws.readAgainFor(category, { memo }); return; }
-    const n = ws.sampleFor(category, { group, memo: $('#sampleMemo', body).value, toward: toward() });
-    if (n) ws.sampleDraft = null;
-    if (!n) { $('#sampleError', body).textContent = 'No answers left to read for it there: every answer in that group has been read or coded with it.'; return; }
-    ws.samplingCategory = null;
-  });
-  $('#sampleSave', body)?.addEventListener('click', () => {
-    const category = book.byId(ws.samplingCategory);
-    const { memo } = draft();
-    if (!memo.trim()) { $('#sampleError', body).textContent = 'Write what is still missing first.'; $('#sampleMemo', body).focus(); return; }
-    project.judgeNotSaturated(category, memo);
-    ws.sampleDraft = null;
-    ws.samplingCategory = null;
-    ws.focusNext(`sample-${category.id}`);
-    ws.changed();
-    ws.say(`“${category.name}” judged not saturated yet.`);
-  });
   for (const button of $$('[data-write-properties]', body)) button.onclick = () => ws.writeProperties(book.byId(button.dataset.writeProperties));
   $('#satWhyCancel', body)?.addEventListener('click', () => { const id = ws.saturationJudge; ws.saturationJudge = null; ws.focusNext(`judge-${id}`); ws.render(); });
   $('#satJudgeForm', body)?.addEventListener('submit', (event) => {
@@ -419,8 +359,13 @@ function bringIntoView(body, ws) {
   if (opened === ws.saturationInView) return;
   ws.saturationInView = opened;
   const row = opened && $(`[data-row="${CSS.escape(opened)}"]`, body)?.closest('tr');
-  const target = row && (row.nextElementSibling?.matches('.satFormRow') ? row.nextElementSibling : row);
-  if (target) requestAnimationFrame(() => target.isConnected && keepInView(target, 'nearest'));
+  if (!row) return;
+  const form = row.nextElementSibling?.matches('.satFormRow') ? row.nextElementSibling : null;
+  requestAnimationFrame(() => {
+    if (!row.isConnected) return;
+    // What the category holds stays in view over its form.
+    if (form && form.getBoundingClientRect().bottom > window.innerHeight) row.scrollIntoView({ block: 'start' }); else keepInView(row, 'nearest');
+  });
 }
 
 export function renderSaturationTab(body, ws) {

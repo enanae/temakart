@@ -1014,7 +1014,6 @@ Cleared the range of “…” in “…”	field: Corbin and Strauss 2015 (dime
 Removed the property “…” from “…”	field: Strauss and Corbin 1990; audit trail line
 Initial codes	field: Charmaz 2014 (initial coding)
 Memos on this code	plain: as "Memos on this answer"
-Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
 Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
 Doesn’t fit	plain: opposite of Fits (design round 42)
@@ -1341,9 +1340,6 @@ Run the test	plain: runs the second test
 Testing on the answers you coded…	plain: busy line while the classifier is checked, as in machine-assisted coding
 Answers in the pattern	plain: column head, F3 second test
 Answers outside	plain: column head, F3 second test
-Read answers	plain: theoretical sampling choice, closest or at the edge (expert review GT4)
-closest to it, to fill it out	field: theoretical sampling to fill out a category (Glaser and Strauss 1967; Charmaz 2014), GT4
-at its edge, to see where it varies or does not hold	field: theoretical sampling for variation, maximising differences (Glaser and Strauss 1967), GT4
 Why it does not fit “…” (optional)	field: alternative casing, Timmermans and Tavory 2012 (expert review A7)
 Pool of meanings	field: Marton 1986 (pool of meanings), phenomenography kind by working mode (expert review P13)
 Whole accounts	field: Åkerlind 2005, 2012 (each transcript as a whole), phenomenography kind by working mode (expert review P13)
@@ -2017,7 +2013,6 @@ A new code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: cod
 Code the remaining answers…	guide
 Part of the step	plain: screen reader name of the switch between choosing codes and coding with them
 No properties yet: write them	field: Strauss and Corbin 1998; Charmaz 2014: properties of a category
-Read them again	plain: the answers already coded with the category
 Save as not saturated yet	field: theoretical saturation (Glaser and Strauss 1967; Charmaz 2014)
 What is still missing in it? (kept as a memo)	field: Charmaz 2014, ch. 8: gaps in a category lead the theoretical sampling
 Choose the core category	field: Glaser 1978, core category
@@ -2043,8 +2038,6 @@ Under a quote in the report	plain: the line a reader gets under a quote (29 Dec 
 Under their quotes	plain: the line a reader gets under a quote by one of these students (30 Dec 2026)
 All groups of fewer than five students	field: statistical disclosure control (small groups counted together); plain words
 Worked on …	plain: the day a step without a count was last worked on (30 Dec 2026)
-Opened … of its … answers again	plain: how many answers of a category's sample have been opened once more; "opened" as elsewhere for answers on the screen (29 Dec 2026)
-Read … of … answers chosen for it	field: theoretical sampling (Charmaz 2014); how many of the answers chosen for the category are opened
 Read coded answers again	field: Braun and Clarke 2006, phase 4 (going back to the data for what was missed); plain: reads answers that have a code once more, picked at random (30 Dec 2026)
 … of … read again	plain: screen reader name for the marks of the answers read again (30 Dec 2026)
 Without a code	plain: beside the marks while answers opened without a code are read again; as “opened without a code” in the Read list (30 Dec 2026)
@@ -2053,3 +2046,12 @@ Remove code “…”	guide (taking a code off an answer: Remove “X”) (30 De
 Remove code	guide (taking a code off an answer: Remove); as “Remove code from answer” in the codebook (30 Dec 2026)
 Close the answer from …	plain: Close, as for sheets; screen reader name of the × beside a pressed answer (30 Dec 2026)
 Pressed answers	plain: screen reader name; “pressed” as for codes (30 Dec 2026)
+To ask in new interviews	field: Charmaz 2014, ch. 8: theoretical sampling goes back to participants with focused questions about the category (30 Dec 2026)
+Ask in new interviews	field: Charmaz 2014, ch. 8: theoretical sampling by new interviews; the button for “To ask in new interviews”
+What to ask, and whom	plain: what a plan for new interviews says: the questions and the participants
+State as a limitation	field: SRQR (O’Brien et al. 2014), “Limitations”; software: the button for “Limitation”
+Limitation	field: SRQR (O’Brien et al. 2014), “Limitations”
+What you cannot say about it, and why	plain: what a limitation in a study says
+Not saturated yet	field: theoretical saturation (Glaser and Strauss 1967; Charmaz 2014); in the table and the report
+I judged … not saturated yet.…	field: Charmaz 2014, ch. 8 (theoretical saturation); in the methods section, beside “I judged … saturated”
+… in it now	plain: how many answers the category has, over them

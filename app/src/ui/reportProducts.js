@@ -7,6 +7,7 @@
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
 import { explanationsHtml } from './reportExplanations.js';
+import { notSaturatedHtml } from './reportNotSaturated.js';
 import { CHOICE_NAMES } from './coding/patternDecisionView.js';
 import { relevanceOf, wholeUnit, UNIT_ROLES } from '../core/meaningUnits.js';
 import { rareVariables, TOO_FEW } from '../core/reliabilityDraft.js';
@@ -288,6 +289,6 @@ function patternsHtml(ws, context) {
   return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;
 }
 
-const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml, explanations: (ws, context) => explanationsHtml(ws, context, (...quotes) => evidenceQuotesHtml(ws, ...quotes)) };
+const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, notSaturated: notSaturatedHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml, explanations: (ws, context) => explanationsHtml(ws, context, (...quotes) => evidenceQuotesHtml(ws, ...quotes)) };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

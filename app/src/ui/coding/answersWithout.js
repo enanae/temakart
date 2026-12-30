@@ -14,7 +14,7 @@ import { waitingAttrs } from '../computerWait.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { quoteSourceHtml } from '../quoteSource.js';
-import { answersWithoutCode } from './similarSentences.js';
+import { answersWithoutCode, comparingWords } from './similarSentences.js';
 import { codesToApplyHtml, wireCodesToApply } from './readCode/codesToApply.js';
 
 const PAGE = 20; // answers drawn at once
@@ -46,8 +46,6 @@ function mayList(ws, code) {
 }
 
 const keyOf = (ws, code) => `${code}\n${definitionOf(ws, code)}`;
-const comparing = (share) => `Comparing sentences… ${Math.floor(share * 100)}%`;
-
 // The list for a code. It keeps its order while the project is open, so that the
 // person finds the place again; the answers that got the code since are under
 // it, and leave the list.
@@ -70,7 +68,7 @@ function openList(ws, code) {
 async function compare(ws, list) {
   const { code } = list;
   const definition = definitionOf(ws, code);
-  const onProgress = (share) => { const line = $('#withoutWait', ws.container); if (line && ws.withoutCode === list) line.textContent = comparing(share); };
+  const onProgress = (share) => { const line = $('#withoutWait', ws.container); if (line && ws.withoutCode === list) line.textContent = comparingWords(share); };
   try {
     Object.assign(list, await answersWithoutCode(ws, code, { definition: definition ? await ws.readOne(definition) : null, mayFind: mayList(ws, code), onProgress }), { state: 'ready' });
     ws.project.history.add(ws.project.words`Read the answers without the code “${code}”, those with the most similar sentence first`);
@@ -91,7 +89,7 @@ function rowHtml(ws, list, i, k) {
 }
 
 function listHtml(ws, list) {
-  if (list.state === 'reading') return `<p class="small" id="withoutWait" role="status">${comparing(0)}</p>`;
+  if (list.state === 'reading') return `<p class="small" id="withoutWait" role="status">${comparingWords(0)}</p>`;
   if (list.state === 'failed') return `<p class="small" role="alert">The search stopped: ${esc(list.error)}. Press Without this code to try again.</p>`;
   if (!list.order.length) return ws.project.words('<p class="small">No other answer to read for this code.</p>');
   const more = Math.min(PAGE, list.order.length - list.shown);

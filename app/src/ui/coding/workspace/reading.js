@@ -5,7 +5,7 @@ import { asksAboutTyped } from '../readCode/typedCode.js';
 import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
-import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../core/theoreticalSampling.js';
+import { SAMPLE, sampleIds, sampleWhere } from '../../../core/theoreticalSampling.js';
 import { categoryAnswers } from '../../../core/propertyAnswers.js';
 import { CHANGE_SCOPE, readingChange, readingSplit } from '../changeBar.js';
 import { SURPRISE_SCOPE } from '../../../core/theories.js';
@@ -240,25 +240,15 @@ export class WorkspaceReading {
   // closest to the ones coded with it that are not read yet, from every
   // group or one (group: { by, value } or null). Opens the coding step
   // on the first of them. Returns the number of answers, 0 when none.
-  sampleFor(category, { group = null, memo = '', toward = TOWARD.CLOSE } = {}) {
+  sampleFor(category, { group = null, memo = '' } = {}) {
     if (!this.hasMeaning) return 0;
     const coded = this.answersOfCategory(category).map((id) => this.indexById.get(id));
-    const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group, toward });
+    const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group });
     if (!ids.length) return 0;
-    this.project.sampleFor(category, { group, ids, memo, toward });
+    this.project.sampleFor(category, { group, ids, memo });
     this.readSample();
-    this.say(`Theoretical sampling for “${category.name}”: ${ids.length} ${sampleWhich(toward)}, from ${sampleWhere(group)}.`);
+    this.say(`Theoretical sampling for “${category.name}”: ${ids.length} closest answers, from ${sampleWhere(group)}.`);
     return ids.length;
-  }
-
-  // With every answer opened there is nothing new to sample: the answers coded
-  // with the category are read again, now for what it lacks (12 of 18
-  // simulated users, 29 Dec 2026).
-  readAgainFor(category, { memo = '' } = {}) {
-    const ids = this.answersOfCategory(category);
-    this.project.sampleFor(category, { ids, memo, again: true });
-    this.readSample();
-    this.say(`${ids.length} answers coded with “${category.name}”, to read again.`);
   }
 
   answersOfCategory(category) { return categoryAnswers(this.project.codes, this.project.categories, category, this.answers.map(({ id }) => id)); }

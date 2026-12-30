@@ -75,10 +75,18 @@ export function orderBySentence(ws, code, ids, pressed) {
 const MOST_COMPARED = 40;
 const MOST_TYPICAL = 20;
 
+export const comparingWords = (share) => `Comparing sentences… ${Math.floor(share * 100)}%`;
+
 // definition: its embedding, or null. mayFind(i): whether answer i is listed
 // at all. Returns { order: indexes, near: index -> the sentence to underline }.
-export async function answersWithoutCode(ws, code, { definition = null, mayFind, onProgress }) {
-  const coded = ws.indexesWith(code);
+export const answersWithoutCode = (ws, code, options) => answersLike(ws, ws.indexesWith(code), options);
+
+// coded: the indexes of the answers the others are compared with. For what a
+// category lacks, definition is the question asked. Measured with eight ways of
+// asking for five hidden answers (30 Dec 2026): 2.3 of the 5 stood among the first
+// 20, against 2 with the category alone and 0.5 with the question alone. With 100
+// answers compared by their sentences it was 2.6, for more than twice the wait.
+export async function answersLike(ws, coded, { definition = null, mayFind, onProgress }) {
   const whole = searchVector(definition, coded.map((i) => ws.vectorOf(i)));
   const closest = (only) => closestAnswers(ws.vectors, whole, new Set(ws.answers.map((_, i) => i).filter((i) => !only(i)))).map(({ index }) => index);
   const isCoded = new Set(coded);
