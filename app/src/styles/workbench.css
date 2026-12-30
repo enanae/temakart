@@ -49,6 +49,8 @@
 .sampleAsk :is(textarea,select,.decided){width:100%}.sampleAsk textarea{field-sizing:fixed;resize:vertical} /* the buttons under it stay where they are while it is written in */
 .decided,.readNext{display:grid;gap:4px;justify-items:start}
 .sampleBeside{display:grid;gap:8px;align-content:start;min-width:0}
+.cutAround{display:block;position:relative;max-height:3lh;overflow:hidden}.cutAround.inFull{max-height:none}
+.sampleBeside .studentAnswer{display:flex;flex-wrap:wrap;align-items:center}.sampleBeside .studentAnswer > :is(.t,.foundCoding){width:100%}.sampleBeside .studentAnswer > small{flex:1 1 0;min-width:0}
 .sampleBeside .applyCodes{margin-top:6px}.sampleBeside .placeRow{margin-top:6px}
 @media (min-width:1024px){.sampleForm{grid-template-columns:minmax(0,5fr) minmax(0,9fr)}.sampleForm > [data-help]{grid-column:1 / -1}}
 /* Design round 39: the student's whole account in the side panel, one answer per row, the one being coded marked */

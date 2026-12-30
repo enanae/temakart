@@ -9,6 +9,7 @@ import { lackOf, lacksOf, MOVES } from '../src/core/notSaturated.js';
 import { PLACES, placeAnswer, placeOf } from '../src/core/propertyAnswers.js';
 import { methodDraft } from '../src/core/methodDraft.js';
 import { notSaturatedHtml } from '../src/ui/reportNotSaturated.js';
+import { variedFirst } from '../src/core/closeToCode.js';
 import { codingScreen, madeUp, press, settle } from './lib/screen.js';
 
 const gt = (kind) => ({ id: 'gt', kind, called: 'categories' });
@@ -36,7 +37,8 @@ async function searched(missing = 'Is it ever good?') {
   screen.ws.render();
   press(screen.$('[data-sample]'));
   type(screen.$('#sampleMemo'), missing);
-  submit(screen.$('#sampleForm'));
+  type(screen.$('#answerSearchText'), 'it was good');
+  submit(screen.$('#answerSearch'));
   await settle(40);
   return screen;
 }
@@ -111,10 +113,23 @@ test('a new code typed on a found answer goes into the category', async () => {
   assert.equal(screen.project.categories.categoryOf('left in peace').id, alone(screen).id);
 });
 
-test('an empty question is asked for, and nothing is searched', async () => {
+test('a search before anything is written is kept once the memo is', async () => {
   const screen = await searched('');
+  assert.equal(lackOf(screen.project, alone(screen)), null);
+  press(screen.$('#sampleSave'));
   assert.match(screen.$('#sampleError').textContent, /Write what is still missing first/);
-  assert.equal(screen.ws.missingSearch, null);
+  type(screen.$('#sampleMemo'), 'Is it ever good?');
+  press(screen.$('#sampleSave'));
+  assert.ok(lackOf(screen.project, alone(screen)).searched);
+});
+
+test('the search stands over the answers of the category until it is used', async () => {
+  const screen = await table();
+  screen.ws.variety = {};
+  screen.ws.readOne = async () => null;
+  press(screen.$('[data-sample]'));
+  assert.equal(screen.$('#answerSearchText').value, '');
+  assert.match(screen.$('.sampleBeside h4').textContent, /2 answers in it now/);
 });
 
 test('questions for new interviews and a limitation are kept, and stand in the row', async () => {
@@ -146,4 +161,9 @@ test('the report and the methods section say what is missing and what was done',
   assert.match(draft, /I judged “Alone” not saturated yet\. For “Alone” I searched the answers .* added none\. For “Alone” I wrote what to ask/);
   project.markSaturated(category, 'Two more said so');
   assert.deepEqual(lacksOf(project), []);
+});
+
+test('what nearly repeats an answer higher up is listed after those that differ', () => {
+  const vectors = { a: [1, 0], again: [0.99, 0.14], b: [0, 1] };
+  assert.deepEqual(variedFirst(['a', 'again', 'b'], (x) => vectors[x]), ['a', 'b', 'again']);
 });

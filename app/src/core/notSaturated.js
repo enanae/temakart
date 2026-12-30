@@ -6,7 +6,7 @@
 // written up with its limits stated. Which one is the person's choice, and what
 // was chosen belongs in the report. project.notSaturated keeps, per category:
 //   { at, memo }       the memo that says what is still missing
-//   searched           when the answers were last searched for it
+//   searched           when the answers were last searched for it, also before a memo
 //   added: [answer]    the answers that got one of its codes from that search
 //   interviews, limitation: the person's own words
 // Pure functions: no answer text is kept here.
@@ -23,7 +23,7 @@ function addedTo(project, category, ids = []) {
 // What was decided for one category, or null where it is not judged lacking.
 export function lackOf(project, category) {
   const kept = project.notSaturated[category.id];
-  if (!kept) return null;
+  if (!kept?.memo) return null;
   return {
     category, at: kept.at, missing: project.missingIn(category), searched: kept.searched ?? null, added: addedTo(project, category, kept.added),
     [MOVES.INTERVIEWS]: kept[MOVES.INTERVIEWS] ?? '', [MOVES.LIMITATION]: kept[MOVES.LIMITATION] ?? '',

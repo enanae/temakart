@@ -240,9 +240,7 @@ export class ProjectReview {
 
   // The answers were searched for what is missing in it.
   noteSearchedFor(category, listed, text) {
-    const kept = this.notSaturated[category.id];
-    if (!kept) return;
-    kept.searched = Date.now();
+    this.notSaturated[category.id] = { ...this.notSaturated[category.id], searched: Date.now() };
     this.history.add(`Searched the answers for what is missing in the category “${category.name}”, “${text}”: the ${listed} most similar were listed`, METHOD);
   }
 

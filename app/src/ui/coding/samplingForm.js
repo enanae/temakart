@@ -9,7 +9,7 @@ import { keepTyped, usesTyped } from '../typedFields.js';
 import { plural } from '../plural.js';
 import { MOVES, MOVE_NAMES, lackOf } from '../../core/notSaturated.js';
 import { SAMPLE_SIZE } from '../../core/theoreticalSampling.js';
-import { besideMissingHtml, canSearchFor, isSearched, searchForMissing, wireMissingSearch } from './missingSearch.js';
+import { besideMissingHtml, prepareForMissing, wireMissingSearch } from './missingSearch.js';
 
 // Where the next answers are read from: every group, or one (Glaser and Strauss
 // 1967: minimise or maximise the differences between groups).
@@ -29,7 +29,7 @@ function groupOptions(ws, category) {
   }).join('');
 }
 
-const HELP = `Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). Write what is still missing in the category. “Search the answers” compares it, and the answers of the category, with every sentence in the answers most like them that are not in the category, whether you have opened them or not (Corbin and Strauss 2015 on data already collected). The list finds what is similar, so an answer that says the opposite in quite other words can be missing. “Read these answers” opens the ${SAMPLE_SIZE} most similar of the answers you have not opened, in the coding step. What the answers do not hold can be asked in new interviews, or stated as a limitation. Both are kept with the category and shown in the report.`;
+const HELP = `Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). Write what is still missing in the category. The search looks in the answers that are not in the category, whether you have opened them or not (Corbin and Strauss 2015 on data already collected). It compares what you type with every sentence in the answers most similar to it, and lists those that say nearly the same as another one last. A sentence as a participant might say it finds more than a question about the category does. An answer that says the same in quite other words can be missing. “Read these answers” opens the ${SAMPLE_SIZE} most similar of the answers you have not opened, in the coding step. What the answers do not hold can be asked in new interviews, or stated as a limitation. Both are kept with the category and shown in the report.`;
 
 const DECISIONS = [
   { move: MOVES.INTERVIEWS, button: 'Ask in new interviews', hint: 'What to ask, and whom' },
@@ -62,7 +62,6 @@ export function sampleFormHtml(ws) {
     <form class="sampleAsk" id="sampleForm">
       <label for="sampleMemo"><b>What is still missing in it?</b> <span class="small">(kept as a memo)</span></label>
       <textarea class="field" id="sampleMemo" data-focus="sampleMemo" ${keepTyped(category.id)} rows="3">${esc(ws.sampleDraft?.memo ?? ws.project.missingIn(category))}</textarea>
-      ${isSearched(ws, category) ? '' : `<button class="btn small go" type="submit" data-focus="sampleGo"${canSearchFor(ws) ? '' : ' disabled'}>Search the answers</button>`}
       ${ws.hasMeaning ? '' : ws.meaningStatus.slot()}
       ${readNextHtml(ws, category)}
       ${DECISIONS.map((decision) => decisionHtml(ws, category, decision)).join('')}
@@ -123,6 +122,8 @@ export function wireSampling(body, ws) {
     openForm(ws, id);
     ws.focusNext(ws.samplingCategory ? 'sampleMemo' : `sample-${id}`);
     ws.render();
+    const opened = ws.project.categories.byId(ws.samplingCategory);
+    if (opened) prepareForMissing(ws, opened);
   };
   const form = $('#sampleForm', body);
   if (!form) return;
@@ -137,10 +138,7 @@ export function wireSampling(body, ws) {
     ws.focusNext(`decided-${button.dataset.decide}`);
     ws.render();
   };
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (keepWritten(ws, category, form)) searchForMissing(ws, category);
-  });
+  form.addEventListener('submit', (event) => event.preventDefault());
   $('#sampleRead', form)?.addEventListener('click', () => readNext(ws, category, form));
   $('#sampleSave', form).onclick = () => {
     if (!keepWritten(ws, category, form)) return;
@@ -149,5 +147,5 @@ export function wireSampling(body, ws) {
     ws.say(`“${category.name}” judged not saturated yet.`);
   };
   $('#sampleCancel', form).onclick = () => { closeForm(ws); ws.render(); };
-  wireMissingSearch($('.sampleBeside', body), ws, category);
+  wireMissingSearch($('.sampleBeside', body), ws, category, () => { if ($('#sampleMemo', form).value.trim()) keepWritten(ws, category, form); });
 }
