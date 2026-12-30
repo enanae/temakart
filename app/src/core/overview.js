@@ -40,8 +40,8 @@ function codesStillMade(inSession, noun) {
 }
 
 // The last working session, from the audit trail and the coding times:
-// { start, end, minutes, answersCoded, answersAgain, codesMade: [names], lastCodes: [names as
-// the coding times keep them, newest first], lastSteps: [text] },
+// { start, end, minutes, answersCoded, answersAgain, codesMade: [names], codesUsed: [names as
+// the coding times keep them, newest first], lastCodes: the first of these, lastSteps: [text] },
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
 // noun: what the method calls a code in the audit trail.
@@ -64,17 +64,17 @@ export function lastSession(trail, codingTimes = {}, { gap = SESSION_GAP, noun =
   // Of these, the ones that had a code already (29 Dec 2026).
   const answersAgain = coded.filter((at) => Math.min(...at) < start).length;
   const codesMade = codesStillMade(inSession, noun);
-  const lastCodes = lastCodesUsed(codingTimes, start);
+  const codesUsed = codesUsedSince(codingTimes, start);
   // The same change made twice is said once.
   const lastSteps = [...new Set(inSession.reverse().map((e) => e.text))].slice(0, 3);
-  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, answersAgain, codesMade, lastCodes, lastSteps };
+  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, answersAgain, codesMade, codesUsed, lastCodes: codesUsed.slice(0, LAST_CODES), lastSteps };
 }
 
 // The codes used last, each once. The coding times are kept per answer.
 const LAST_CODES = 3;
-function lastCodesUsed(codingTimes, since) {
+function codesUsedSince(codingTimes, since) {
   const uses = Object.values(codingTimes).flatMap((byCode) => Object.entries(byCode)).filter(([, at]) => at >= since);
-  return [...new Set(uses.sort((a, b) => b[1] - a[1]).map(([code]) => code))].slice(0, LAST_CODES);
+  return [...new Set(uses.sort((a, b) => b[1] - a[1]).map(([code]) => code))];
 }
 
 // The codes used last, newest first, each with the answer it was last put

@@ -355,4 +355,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .exportCheck .smallGroups{border-top:0;padding-top:0}
 .smallBar{display:inline-block;width:200px;height:8px;border-radius:var(--round);background:var(--line);overflow:hidden;flex:none}
 .smallBar i{display:block;height:100%;background:var(--ink)}
-.smallEffect{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.smallGroups > p > .smallBar{margin-right:6px;vertical-align:middle}
+.smallGroups .toggle{align-items:flex-start}
+.smallEffect{display:inline-flex;align-items:center;gap:6px;margin-right:10px;white-space:nowrap}
+.smallEffect .smallBar{width:64px}

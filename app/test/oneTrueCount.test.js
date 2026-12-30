@@ -30,7 +30,7 @@ test('the parts of a coding count add up to the answers opened', async () => {
   assert.deepEqual([coded, notRelevant, uncoded], [3, 1, 4]);
   assert.equal(coded + notRelevant + uncoded, done);
   ws.render();
-  assert.match($('#stepRule').textContent, /^8 of 8 answers opened for coding✓?, 3 coded, 1 not relevant, 4 without a code/);
+  assert.match($('#stepRule').textContent, /^8 of 8 answers opened for coding✓?, 3 coded, 1 not relevant · An answer may get no code$/, 'the others are not said to be left');
 });
 
 test('Continue goes past a step whose count is full, to the next one that is not', async () => {

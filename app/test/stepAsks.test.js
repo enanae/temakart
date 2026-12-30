@@ -33,7 +33,7 @@ test('Pattern refinement counts the answers in the named patterns, not the whole
     { id: 'p2', name: 'Time', k: 1, answerIds: ['a3', 'a4'] },
   ];
   assert.equal(whatIsLeft(ws, refinement), '3 answers left', 'a3 is in two patterns and counts once');
-  assert.equal(stepStatus(ws, refinement), '1 of 4 answers in the patterns opened for coding, 1 coded, 0 without a code');
+  assert.equal(stepStatus(ws, refinement), '1 of 4 answers in the patterns opened for coding, 1 coded');
   assert.equal(stepProgress(ws, refinement).share, 1 / 4);
   codeOn(project, ['a2', 'a3', 'a4']);
   assert.ok(isFull(stepProgress(ws, refinement)));
@@ -56,7 +56,7 @@ test('coding reliability: the first coding has no total before the codebook, and
   assert.equal(isStarted(stepProgress(ws, first)), false);
   at('Preliminary coding');
   codeOn(project, idsTo(3));
-  assert.equal(stepStatus(ws, first), '3 answers opened for coding, 3 coded, 0 without a code');
+  assert.equal(stepStatus(ws, first), '3 answers opened for coding, 3 coded');
   assert.equal(stepCount(ws, first), null);
   assert.equal(whatIsLeft(ws, first), '');
   assert.match(openCodingRule(ws, first), /first few students’ answers/);

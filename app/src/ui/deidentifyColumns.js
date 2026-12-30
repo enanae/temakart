@@ -7,9 +7,8 @@
 import { $, $$, esc } from './dom.js';
 import { keepTyped } from './typedFields.js';
 import { plural } from './plural.js';
-import { columnsLeft, columnsOnCard, groupsBeside, idsNamed, shownId, togetherOf } from './besideAnswers.js';
+import { columnsLeft, columnsOnCard, idsNamed, togetherOf } from './besideAnswers.js';
 import { effectHtml, smallGroupsHtml, wireSmallGroups } from './smallGroups.js';
-import { studentLine } from './quoteSource.js';
 import { tag } from './deidentifyWords.js';
 import { REASONS } from '../core/deidentify.js';
 
@@ -28,12 +27,12 @@ const isToDecide = ({ reasons, few }) => reasons.length > 0 || few.length > 0;
 
 const labelsOf = (column, columns) => [...new Set(column.values.map(({ value }) => columns.labelFor(column.name, value)))];
 
-function decisionHtml(column, columns, open) {
+function decisionHtml(column, columns, { open, together }) {
   const name = esc(column.name);
   const toggle = `<button class="btn small show showHide" data-column-open="${name}" data-focus="columnOpen-${name}" aria-expanded="${open}">${open ? 'Close the list' : 'Wider groups'}</button>`;
   if (!columns.isChecked(column.name)) {
     const isAsked = isToDecide(column);
-    return `<button class="btn small${isAsked ? ' decide' : ''}" data-column-replace="${name}" data-focus="columnReplace-${name}">Replace ${column.values.length === 1 ? 'with a placeholder' : `all ${column.values.length} with placeholders`} <kbd>R</kbd></button>
+    return `<button class="btn small${isAsked ? ' decide' : ''}" data-column-replace="${name}" data-focus="columnReplace-${name}">Replace ${column.values.length === 1 ? 'with a placeholder' : `all ${column.values.length} with placeholders`} <kbd>R</kbd></button>${effectHtml(together, column.name)}
       ${isAsked ? `<button class="btn small" data-column-not="${name}" data-focus="columnNot-${name}">Not identifying <kbd>N</kbd></button>` : toggle}`;
   }
   const undo = `<button class="btn small back" data-column-undo="${name}" data-focus="columnUndo-${name}">Undo</button>`;
@@ -84,17 +83,9 @@ function columnHtml(ws, column, together) {
   const open = ws.deidColumnOpen === column.name && (columns.isReplaced(column.name) || !isToDecide(column));
   return `<li class="deidColumn${columns.isChecked(column.name) ? ' done' : ''}" tabindex="0" data-focus="column-${name}" data-column="${name}">
       <p class="deidWords"><span class="columnName">${name}:</span> ${valuesHtml(column, columns, deid)}</p>
-      ${isToDecide(column) ? `<p class="small">${whyHtml(column)}</p>` : ''}
-      ${effectHtml(together, column.name)}
-      <div class="nav">${decisionHtml(column, columns, open)}</div>
+      ${isToDecide(column) && !columns.isReplaced(column.name) ? `<p class="small">${whyHtml(column)}</p>` : ''}
+      <div class="nav">${decisionHtml(column, columns, { open, together })}</div>
       ${open ? labelsFormHtml(column, columns) : ''}</li>`;
-}
-
-// The line under a quote in the report, for the first student in the file.
-function readerLineHtml(ws) {
-  const [unit] = ws.corpus.units;
-  const who = [studentLine(ws.numbers.get(unit.personId), shownId(ws, unit.personId)), ...groupsBeside(ws, unit)].join(' · ');
-  return `<p class="small readerLine">Under a quote in the report: <span data-own>${who}</span></p>`;
 }
 
 const ID_HTML = '<p class="small">The ids in your data file hold names or e-mail addresses. temakart shows only the student number, also in the report and in the files you save from it.</p>';
@@ -107,7 +98,6 @@ export function columnsCardHtml(ws) {
   const left = columnsLeft(ws).length;
   return `<section class="deidGroup deidBeside${left ? '' : ' done'}" aria-labelledby="besideTitle">
     <h3 id="besideTitle">Columns beside the answers${left ? ` <span class="small">· ${plural(left, 'column')} to check</span>` : ''}</h3>
-    ${readerLineHtml(ws)}
     ${smallGroupsHtml(ws, together)}
     ${idsNamed(ws) ? ID_HTML : ''}
     ${list.length ? `<ul class="deidColumns">${list.map((column) => columnHtml(ws, column, together)).join('')}</ul>` : ''}
