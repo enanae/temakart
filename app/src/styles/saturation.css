@@ -2,7 +2,7 @@
 /* in the saturation table: the property, its range beside it on one line */
 .holds{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;white-space:normal}.holds > .satMissing{grid-column:1 / -1}
 .rangeRow{display:grid;gap:0;margin-bottom:4px}
-.satRows:has(.holds) td:nth-child(3) .btn{white-space:normal}
+.satRows:has(.holds) td:nth-child(n+3) .btn{white-space:normal;text-align:left}
 .rangeRow .rangeLine .rangeEnd{white-space:normal;line-height:1.2}.rangeRow .rangeLine{grid-template-columns:minmax(0,1fr) minmax(90px,1.3fr) minmax(0,1fr);grid-template-areas:'from track to'}.rangeRow .rangeEnd:first-child{text-align:right}.rangeRow .rangeLine .rangeEnd:last-child{justify-self:start}
 .satRows:has(.holds) .satTable td:last-child .btn{margin-bottom:4px}
 @media (min-width:1024px){.satRows:has(.holds) table{table-layout:fixed}.satName{width:19%}.satHolds{width:43%}.satJudged{width:20%}}
