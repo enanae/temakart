@@ -8,13 +8,13 @@ import { attachCodeSuggest } from '../src/ui/codeSuggest.js';
 
 const STOPPED = 400;
 
-async function fieldWith(similarTo) {
+async function fieldWith(similarTo, options = {}) {
   await codingScreen({ method: { id: 'ta', kind: 'codebook' }, answers: [{ text: 'Det tok tid.' }], step: 'readCode' });
   const holder = document.createElement('div');
   holder.innerHTML = '<input>';
   document.body.append(holder);
   const field = holder.querySelector('input');
-  attachCodeSuggest(field, ['takes time', 'teamwork'], { similarTo, similarLabel: 'Similar codes you have' });
+  attachCodeSuggest(field, ['takes time', 'teamwork'], { similarTo, similarLabel: 'Similar codes you have', ...options });
   field.focus();
   const type = (text) => { field.value = text; field.dispatchEvent(new window.Event('input', { bubbles: true })); };
   return { field, type, list: () => holder.querySelector('.codeSuggest') };
@@ -48,4 +48,13 @@ test('after Esc or Enter no similar codes come', async () => {
   key('Escape', field);
   await settle(STOPPED);
   assert.ok(list().hidden);
+});
+
+test('codes already in the list keep their place when the similar codes come', async () => {
+  const { type, list } = await fieldWith(async () => ['teamwork'], { ownLabel: 'New code, in your own words' });
+  const names = () => [...list().querySelectorAll('[role="option"]')].map((li) => li.firstChild.textContent);
+  type('takes');
+  assert.deepEqual(names(), ['takes time']);
+  await settle(STOPPED);
+  assert.deepEqual(names(), ['takes time', 'takes', 'teamwork']);
 });
