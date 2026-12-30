@@ -89,15 +89,20 @@ test('columns are named once when all are left out, and one by one otherwise', (
   assert.deepEqual(groupTexts([]), []);
 });
 
-test('De-identify and the check before saving say the same and have the same button', () => {
-  const ws = workspace();
-  const together = togetherOf(ws);
-  assert.match(smallGroupsHtml(ws, together), /3 of 15 students can[\s\S]*1 of them is alone[\s\S]*data-small-groups="show"/);
-  assert.match(effectHtml(together, 'Year'), /no student is left in such a group/);
+test('De-identify and the check before saving have the same tick, and the line under a quote follows it', () => {
+  const ws = { ...workspace(), numbers: new Map(units.map((u, i) => [u.personId, String(i)])) };
+  const card = () => smallGroupsHtml(ws, togetherOf(ws));
+  assert.match(card(), /3 of 15 students:<\/b> fewer than five have the same .*Faculty and Year<\/span>, and 1 is alone/);
+  assert.match(card(), /data-small-groups[^>]* checked/);
+  assert.match(card(), /INT-200[^<]*Faculty and Year left out/, 'a student who is in a small group');
+  assert.match(effectHtml(togetherOf(ws), 'Year'), /3 → 0 students[\s\S]*no student is left in groups of fewer than five/);
+  ws.project.showSmallGroups(togetherOf(ws));
+  assert.doesNotMatch(card(), /data-small-groups[^>]* checked/);
+  assert.match(card(), /INT-200[^<]*Faculty: Law · Year: 2/);
   ws.project.replaceColumn(column('Year'));
-  assert.match(smallGroupsHtml(ws, togetherOf(ws)), /can read [\s\S]*Faculty[\s\S]*At least five students have the same/, 'the count does not go without a word');
+  assert.match(card(), /Faculty: Law[\s\S]*At least five students have the same/, 'the count does not go without a word');
   const small = { names: NAMES, students: 1, of: 4, shown: false };
-  assert.match(smallGroupsInFileHtml(small), /Faculty and Year are left out for 1 of 4 students[\s\S]*data-small-groups="show"/);
-  assert.match(smallGroupsInFileHtml({ ...small, shown: true }), /stand beside 1 of 4 students[\s\S]*data-small-groups="leave"/);
+  assert.match(smallGroupsInFileHtml(small), /data-small-groups[^>]* checked[\s\S]*Faculty and Year<\/span> for 1 of 4 students/);
+  assert.doesNotMatch(smallGroupsInFileHtml({ ...small, shown: true }), / checked/);
   assert.equal(smallGroupsInFileHtml(null), '');
 });

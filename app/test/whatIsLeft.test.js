@@ -47,8 +47,8 @@ test('Indexing counts the answers that Coding left, from the framework on', () =
   ws.at('Indexing');
   project.openForCoding('a4');
   codeOn(ws, ['a5', 'a6']);
-  assert.equal(stepStatus(ws, indexing), '3 of 7 answers on this step opened for coding, 2 coded, 1 without a code');
-  assert.equal(stepStatus(ws, coding), '3 answers on this step opened for coding, 3 coded, 0 without a code, 4 not opened yet');
+  assert.equal(stepStatus(ws, indexing), '3 of 7 answers on this step opened for coding, 2 coded');
+  assert.equal(stepStatus(ws, coding), '3 answers on this step opened for coding, 3 coded, 4 not opened yet');
   assert.equal(whatIsLeft(ws, indexing), '4 answers left', 'the same count as the status above: 3 of 7 opened');
 });
 

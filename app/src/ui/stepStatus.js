@@ -18,20 +18,22 @@ const num = (n) => n.toLocaleString('en-GB');
 
 const NOT_OPENED = 'not opened yet';
 const NOT_RELEVANT = 'not relevant';
-const WITHOUT_CODE = 'without a code';
 // What became of the answers that have no code. The narrow list of steps leaves
 // these out: they came with the first code and pushed the steps under them down.
-export const isAboutUncoded = (fact) => [NOT_OPENED, NOT_RELEVANT, WITHOUT_CODE].some((words) => fact.endsWith(words));
+export const isAboutUncoded = (fact) => [NOT_OPENED, NOT_RELEVANT].some((words) => fact.endsWith(words));
 
-// What became of the answers opened: the parts add up to them. From the first
-// code on, those without one are always counted, also when there are none, so
-// the line does not change its length each time an answer is opened and coded.
-export const codedWords = ({ coded = 0, notRelevant = 0, uncoded = 0 }) => [`${num(coded)} coded`,
-  notRelevant && `${num(notRelevant)} ${NOT_RELEVANT}`, uncoded !== null && coded + notRelevant > 0 && `${num(uncoded)} ${WITHOUT_CODE}`].filter(Boolean).join(', ');
+// What became of the answers opened. How many have no code is not said: "594
+// without a code" read as work left, and an answer may get none (backlog 37.1).
+// The bar shows that part, and the Read list opens these answers.
+export const codedWords = ({ coded = 0, notRelevant = 0 }) => [`${num(coded)} coded`, notRelevant && `${num(notRelevant)} ${NOT_RELEVANT}`].filter(Boolean).join(', ');
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
-export function stepStatus(ws, step, { underBracket = false } = {}) {
+// newToday: codes made today by going back to coded answers are named beside
+// the number of codes, "12 codes · 2 new".
+export function stepStatus(ws, step, { underBracket = false, newToday = false } = {}) {
+  const made = newToday ? ws.changedToday?.()?.newCodes.length : 0;
+  const codesWords = (n) => `${plural(n, ...ws.project.codeNoun)}${made ? ` · ${num(made)} new` : ''}`;
   if (step.tool === 'deidentify') return leftToCheck(ws) || 'all words found are checked';
   const inSample = sampleOf(ws);
   const sampleWords = inSample && !underBracket ? ' in the first sample' : '';
@@ -44,12 +46,11 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     // Design round 31: guided reading of one pattern stops when new answers
     // stop changing it, so the pattern's own line has no total.
     const scope = ws.patternScope?.();
-    if (scope) {
+    if (scope && !scope.changed) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
       if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} opened for coding in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
       if (scope.uncondensed) return `${plural(scope.ids.length, 'answer')} with meaning units not condensed`;
       if (scope.uncoded) return `${plural(scope.ids.length, 'answer')} opened without a code`;
-      if (scope.changed) return `${plural(scope.ids.length, 'answer')} with codes changed today`;
       if (scope.sample?.again) return `${num(scope.sample.reopened.length)} of ${num(scope.ids.length)} opened again in theoretical sampling for “${scope.sample.name}”`;
       if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} opened for coding in theoretical sampling for “${scope.sample.name}”`;
       return `${num(read)} opened for coding in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
@@ -66,7 +67,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     const later = inLaterStep?.enough ? 0 : inLaterStep?.left; // said on that step, with the person's decision
     const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(count)}`;
     const answers = open || later ? plural(done, 'answer') : `${num(done)} of ${num(of)} answers`;
-    return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, ...ws.project.codeNoun)}`}${later ? `, ${num(later)} ${NOT_OPENED}` : ''}`;
+    return `${answers} ${open ? '' : part ? 'on this step ' : inPatterns ? 'in the patterns ' : ''}${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${codesWords(codes)}`}${later ? `, ${num(later)} ${NOT_OPENED}` : ''}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.
@@ -76,7 +77,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
   if (step.tool === 'codeCards') {
     if (guidelineToRevise(ws, step)) return TO_REVISE;
     const c = codebookCounts(ws.project);
-    return c.codes ? `${plural(c.codes, ...ws.project.codeNoun)}${definesEachCode(ws.project.method) ? `, ${num(c.toDefine)} without a definition` : ''}` : '';
+    return c.codes ? `${codesWords(c.codes)}${definesEachCode(ws.project.method) ? `, ${num(c.toDefine)} without a definition` : ''}` : '';
   }
   if (step.tool === 'patterns') {
     const run = ws.project.computerTools.groups;

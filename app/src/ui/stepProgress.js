@@ -90,8 +90,9 @@ const CODING = new Set(['readCode', 'preliminaryCoding']);
 // end of the step (plan 9, part 2).
 export const readsPart = ({ codingPattern }) => codingPattern !== null && codingPattern !== FINAL_TEST;
 // Answers chosen to be looked at again (a theoretical sample, a pattern, what a
-// change reopened): the step's own count is not what the person is finishing.
-export const readsToLookAgain = (project) => readsPart(project) && ![UNCODED, CHANGED_TODAY].includes(project.codingPattern);
+// change reopened, those with codes changed today): the step's own count is not what the
+// person is finishing, so the next answer is the move and not the next step.
+export const readsToLookAgain = (project) => readsPart(project) && project.codingPattern !== UNCODED;
 export const isCoding = (tool) => CODING.has(tool);
 
 // A codebook with codes in it is begun, also before the first definition:
@@ -266,7 +267,8 @@ export function stepCount(ws, step) {
     return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
-  if (readsPart(project) || waitsForSample(ws, step)) return null;
+  // The answers with codes changed today are opened from beside the step's count, which stays.
+  if ((readsPart(project) && project.codingPattern !== CHANGED_TODAY) || waitsForSample(ws, step)) return null;
   const inSample = sampleOf(ws);
   const { done, coded, notRelevant, uncoded, decided, of, part, open, inPatterns } = codingStepCount(ws, step);
   if (!of || open) return null;
@@ -336,10 +338,13 @@ export function stepRule(method, count) {
   if (method?.kind === 'classic') return 'Glaser and Holton 2004: code openly until you see a core category';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
   if (codesEveryAnswer(method)) return 'code every answer, each as a whole';
-  // That an answer may get no code is said until the first code; then the count says how many have none.
+  // That an answer may get no code is said until the first code, and again once
+  // every answer is opened: beside a tick, "code the whole dataset" read as an
+  // order to code the rest (two of three simulated readers, 30 Dec 2026).
   const [rule, mayBeEmpty] = method?.id === 'ta' && method.kind === 'reflexive'
     ? ['Braun and Clarke 2021: code the whole dataset', '; an answer may get no code'] : [EVERY_ANSWER, '; some may get no code'];
-  return count.coded ? rule : rule + mayBeEmpty;
+  if (!count.coded) return rule + mayBeEmpty;
+  return count.decided >= count.of ? 'an answer may get no code' : rule;
 }
 
 // The first sample's answers while there is one, else null.

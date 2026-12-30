@@ -1732,7 +1732,7 @@ Questions	plain: the study's questions as columns of the framework matrix (desig
 Show … more of the … left	software: Show more, with how many are left (Apple HIG lists; plan 6, week 2)
 Last time	plain: Overview, coming back: what the last session did (plan 6 week 3 design walk, 12 of 18)
 Continue at	guide (Coming back, on the Overview); the steps to go on with, each with its reason (29 Dec design walk, 9 of 19)
-Started	plain: a step worked on that has no count, the counterpart of “Not started” (29 Dec, 3 of 4 took the empty ring for a step passed over)
+Started	plain: a step worked on in a project saved before 30 Dec 2026, that holds nothing to count, the counterpart of “Not started” (29 Dec, 3 of 4 took the empty ring for a step passed over)
 “…” is not saturated	field: Glaser and Strauss 1967; Charmaz 2014 (a category is saturated)
 No selection criterion	field: Mayring 2014 (selection criterion); what the step still lacks
 Not revised yet	field: Mayring 2014 (revision of the categories after part of the material)
@@ -1992,7 +1992,7 @@ Done	software: standard control word (Apple HIG, Microsoft Windows app guideline
 Quote from student …	plain: screen reader name of an opened quote
 Quote only these words	plain: as Quote these words, in a quote that has other words now
 Show the whole answer, or change what is quoted	plain: hint on a quote in the text: what pressing it does
-Braun and Clarke 2021: code the whole dataset	field: Braun and Clarke 2021; the rule under the step’s title once the count says how many answers have no code (29 Dec 2026)
+Braun and Clarke 2021: code the whole dataset	field: Braun and Clarke 2021; the rule under the step’s title from the first code until every answer is opened (30 Dec 2026)
 Left out	field: SRQR (O’Brien et al. 2014) and Braun and Clarke 2021, a departure from the method is said with its reason; plain: a step the person decided not to do
 Enough	plain: beside a ring to tick, on a step begun; “This is enough” in one word (the words 16 of 17 simulated users took, first or second); field: enough, not complete, in Dey 1999 (theoretical sufficiency) and Braun and Clarke 2021 (stopping is a judgement) (30 Dec 2026)
 Why? For the methods section	field: audit trail (Lincoln and Guba 1985), a decision with its reason; plain: in the field for it, until something is written
@@ -2040,9 +2040,11 @@ De-identification: wrote labels for the values of “…”	field: audit trail l
 Wider groups	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
 Replace a word or phrase	guide (The field in De-identify)
 Look for these while you read	guide (Details the rules do not look for in De-identify)
-Leave the columns out for these students	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
-Show the columns for these students too	field: statistical disclosure control (k-anonymity, local suppression, wider categories: UK Data Service, Sikt); plain words
+Under a quote in the report	plain: the line a reader gets under a quote (29 Dec 2026)
+… today	plain: “Codes added to 28 coded answers today”, the coded answers whose codes were changed today, a button that opens them (30 Dec 2026)
+“…” (new)	plain: a code made in that session, among those added to answers coded before (30 Dec 2026)
+Under their quotes	plain: the line a reader gets under a quote by one of these students (30 Dec 2026)
 All groups of fewer than five students	field: statistical disclosure control (small groups counted together); plain words
-Today: …	plain: the codes added today by going back to coded answers, beside the step's count (29 Dec 2026)
+Worked on …	plain: the day a step without a count was last worked on (30 Dec 2026)
 Opened … of its … answers again	plain: how many answers of a category's sample have been opened once more; "opened" as elsewhere for answers on the screen (29 Dec 2026)
 Read … of … answers chosen for it	field: theoretical sampling (Charmaz 2014); how many of the answers chosen for the category are opened

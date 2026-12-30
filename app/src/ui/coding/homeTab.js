@@ -15,6 +15,7 @@ import { methodLabel } from '../methodScreen.js';
 import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
+import { listedNames } from '../../core/columnsTogether.js';
 import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
@@ -26,6 +27,7 @@ import { enoughNoteHtml } from '../enoughForYou.js';
 import { passedWithNothingDone, optionalNotDone, isLeftOut, isEnough, notStartedWords, OPTIONAL, LEFT_OUT, stepState } from '../passedSteps.js';
 import { addedMarkHtml } from '../railHead.js';
 import { findingsHtml, wireFindings } from './homeFindings.js';
+import { heldWords } from '../heldOnStep.js';
 import { stepProgress, isStarted, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
@@ -83,9 +85,8 @@ function stepsHtml(ws) {
 
 // A step nobody can count has an open ring also when it is worked on. Three of
 // four simulated users in grounded theory took it for a step they had passed
-// over (29 Dec 2026), so it says "Started", as "Not started" is said.
-const STARTED = 'Started';
-const startedWords = (ws, step) => (stepState(ws, step)?.started ? STARTED : '');
+// over (29 Dec 2026), so it says what the step holds.
+const startedWords = (ws, step) => (stepState(ws, step)?.started ? heldWords(ws.project, step) : '');
 
 // A step's status, and what it has left where the status does not say how far
 // it is ("10 themes, 15 codes in no theme").
@@ -151,13 +152,29 @@ function lengthWords(minutes) {
 const CODES_NAMED = 3;
 const named = (codes) => codes.slice(0, CODES_NAMED).map((c) => `“${c}”`).join(', ') + (codes.length > CODES_NAMED ? ', …' : '');
 
+const madeWords = (codes, nouns) => `Made ${plural(codes.length, ...nouns.map((noun) => `new ${noun}`))}: ${named(codes)}.`;
+
 // What the session did. One with no coding in it says its last entries in the
 // audit trail instead.
 function doneWords(session, nameOf, nouns) {
-  const { answersCoded, codesMade, lastCodes, lastSteps } = session;
+  const { answersCoded, answersAgain, codesMade, lastCodes, lastSteps } = session;
+  if (answersAgain) return recodedWords(session, nameOf, nouns);
   const coded = answersCoded ? `${upper(codedCounts(session, nouns))}, ${answersCoded === 1 ? '' : 'the last ones '}with ${named(lastCodes.map(nameOf))}.` : '';
-  const made = codesMade.length ? `Made ${plural(codesMade.length, ...nouns.map((noun) => `new ${noun}`))}: ${named(codesMade)}.` : '';
+  const made = codesMade.length ? madeWords(codesMade, nouns) : '';
   return [coded, made].filter(Boolean).join(' ') || `${lastSteps.slice(0, 2).join('. ')}.`;
+}
+
+// After going back to coded answers: which codes were added, the new ones first
+// and marked there, so they are not named twice (10 of 16 simulated users).
+function recodedWords(session, nameOf, nouns) {
+  const { codesMade, codesUsed } = session;
+  const isMade = (code) => codesMade.some((made) => made.toLocaleLowerCase() === code.toLocaleLowerCase());
+  const used = codesUsed.map(nameOf);
+  const all = [...used.filter(isMade).map((code) => `“${code}” (new)`), ...used.filter((code) => !isMade(code)).map((code) => `“${code}”`)];
+  const more = all.length - CODES_NAMED;
+  const shown = more > 0 ? `${all.slice(0, CODES_NAMED).join(', ')} and ${more} more` : listedNames(all);
+  const unused = codesMade.filter((made) => !used.some((code) => code.toLocaleLowerCase() === made.toLocaleLowerCase()));
+  return [`${upper(codedCounts(session, nouns))}: ${shown}.`, unused.length ? madeWords(unused, nouns) : ''].filter(Boolean).join(' ');
 }
 
 // Round 12 walk + Ane, 7 Dec (main job first): the note you left yourself for

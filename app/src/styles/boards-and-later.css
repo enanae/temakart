@@ -445,7 +445,9 @@ summary.btn::-webkit-details-marker{display:none}
   .stepRule .srBar > span{display:block;height:100%;background:var(--dblue)}
   .stepRule .srBar:has(.srCoded) > span:first-child{background:var(--lblue)} /* read for coding; the part with a code is darker */
   .stepRule .srBar > .srCoded{position:absolute;inset:0 auto 0 0}
-  .stepRule.full .srBar > span:not(.srCoded){background:var(--done)}
+  .stepRule.full .srBar:not(:has(.srCoded)) > span{background:var(--done)} /* an answer without a code is not work left, and not work finished */
+  #stepHead .stepRule .btn.codesChanged{height:24px;min-height:0;padding:0 8px;margin:-4px 0 -4px 6px;line-height:22px}
+  #stepHead .stepRule .btn.codesChanged[aria-pressed="true"]{background:var(--shown);border-color:var(--ink)}
   .stepRule .srTick{color:var(--done);font-weight:700}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
   #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */

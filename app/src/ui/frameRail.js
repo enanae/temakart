@@ -28,7 +28,7 @@ import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
 import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
-import { changedTodayWords } from './changedTodayWords.js';
+import { codesChangedHtml, wireCodesChanged } from './codesChangedToday.js';
 import { markTimeToday, fitTimeToday } from './timeToday.js';
 
 export { WIDE }; // where other screens read it
@@ -37,6 +37,7 @@ export { WIDE }; // where other screens read it
 // (design round 33; it replaced the "been here" tick of design round 29,
 // which three fresh-eyes reviewers read as "done"), the current step's
 // measure, and where the project's buttons sit.
+const NEW_CODES = / · (\S+ new)$/; // "12 codes · 2 new"
 export function markRail(container, ws) {
   const { steps, current } = ws.routeNav;
   for (const button of $$('.routeStep', container)) {
@@ -61,7 +62,7 @@ export function markRail(container, ws) {
     // Each fact on a line of its own ("12 of 200 answers coded" / "5 codes"),
     // so the line count never changes as a number grows or shrinks and the
     // steps under it stay still (CI, 8 Dec: "0 codes" to "1 code" unwrapped).
-    measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part)}</span>`).join('');
+    measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part).replace(NEW_CODES, ' · <b>$1</b>')}</span>`).join('');
     measure.hidden = !text;
   }
   markLeft(container, ws);
@@ -344,7 +345,7 @@ function markStepRule(container, ws, step, input = -1) {
     }
   } catch { /* counts not ready yet */ }
   const firstFew = !count && ws.answers && matchMedia(WIDE).matches ? openCodingRule(ws, step) || endRule(step.tool, ws.project.method) : '';
-  const today = matchMedia(WIDE).matches && isCoding(step.tool) ? changedTodayWords(ws) : '';
+  const today = matchMedia(WIDE).matches && isCoding(step.tool) ? codesChangedHtml(ws) : '';
   let rule = stepRule(ws.project.method, count) || firstFew || today;
   const written = step.tool === 'report' && matchMedia(WIDE).matches ? analysisCount(ws.project) : null;
   if (!(rule || written || enough) || !head) { line?.remove(); return; }
@@ -361,13 +362,13 @@ function markStepRule(container, ws, step, input = -1) {
     $('.stepMoves', head).append(line);
   }
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
-  if (!count) { if (enough) { line.textContent = ''; markReason(line, ws, step); } else line.textContent = today || firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
+  if (!count) { if (enough) { line.textContent = ''; markReason(line, ws, step); } else if (today) { line.innerHTML = today; wireCodesChanged(line, ws); } else line.textContent = firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
-  const withCode = saysCoded(count) && !enough ? `<span>, ${codedWords(from ? { coded: count.coded, uncoded: null } : count)}</span>` : ''; // the whole account is on the step itself
+  const withCode = saysCoded(count) && !enough ? `<span>, ${codedWords(from ? { coded: count.coded } : count)}</span>` : ''; // the whole account is on the step itself
   const sample = ofSample ? 'First sample: ' : '';
   // The first answers of a method that codes the others later have no total:
   // it grew with each answer opened ("897 of 897", "898 of 898").
@@ -378,8 +379,9 @@ function markStepRule(container, ws, step, input = -1) {
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc((today ? unit.replace(' for coding', '') : unit) + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
-    + `${enough ? '' : today ? ` · <b>${esc(today)}</b>` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `${enough ? '' : today ? ` ${today}` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   if (enough) markReason(line, ws, step);
+  wireCodesChanged(line, ws);
   line.classList.toggle('full', full);
 }
 
@@ -434,7 +436,7 @@ function measureOf(ws, step) {
   const bracket = matchMedia(WIDE).matches && bracketOf(ws.routeNav.steps, ws.project.activeSample);
   const at = ws.routeNav.steps.indexOf(step);
   const under = Boolean(bracket) && at >= bracket.from && at <= bracket.to;
-  try { return stepStatus(ws, step, { underBracket: under }); } catch { return ''; }
+  try { return stepStatus(ws, step, { underBracket: under, newToday: true }); } catch { return ''; }
 }
 
 // The line under the step's title (markStepRule) gives the step's count with
