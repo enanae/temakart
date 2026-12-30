@@ -115,7 +115,7 @@ function bottomEdge(element) {
 // definition and rule), shown under the name; empty for none. similarTo(typed):
 // resolves to codes like the typed one in other words, listed last under
 // similarLabel once the person stops typing. ownLabel: with it, what is typed
-// stands over them as a choice, described by it. onSimilar(typed, code): a code
+// stands right over them as a choice, described by it. onSimilar(typed, code): a code
 // like the typed one was chosen instead. pressApplies:
 // a press on a code does all that Enter on it does, where that is undone with
 // one press (three of three simulated users asked why a second press was needed).
@@ -188,8 +188,12 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
     const listed = new Set([...matching, ...close].map(plain));
     const alike = !all && !exact && similar.typed === field.value ? similar.codes.filter((code) => !listed.has(plain(code))) : [];
     const own = alike.length && ownLabel ? [field.value.trim()] : [];
-    shown = [...own, ...matching, ...close, ...alike];
+    // The codes already in the list keep their place when the similar ones come:
+    // a new first row slid under a press on them (30 Dec 2026, half of 20 sessions).
+    shown = [...matching, ...close, ...own, ...alike];
     firstSimilar = shown.length - alike.length;
+    const ownAt = own.length ? firstSimilar - 1 : -1;
+    const firstClose = matching.length;
     if (!shown.length) { closeList(); return; }
     list.innerHTML = '';
     shown.forEach((code, i) => {
@@ -204,14 +208,14 @@ export function attachCodeSuggest(field, names, { label = 'Codes you have', desc
       li.id = `${listId}-${i}`;
       li.setAttribute('role', 'option');
       li.textContent = code;
-      const isOwn = i < own.length;
+      const isOwn = i === ownAt;
       const meaning = isOwn ? ownLabel : describe(code);
       if (meaning) {
         const line = document.createElement('small');
         line.textContent = meaning;
         li.append(line);
       }
-      if (i >= firstSimilar - close.length && i < firstSimilar) {
+      if (i >= firstClose && i < firstClose + close.length) {
         li.classList.add('closeName');
         li.insertAdjacentHTML('beforeend', '<span class="srOnly">, close to what you typed</span>');
       }
