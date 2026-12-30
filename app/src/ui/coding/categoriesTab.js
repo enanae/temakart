@@ -11,22 +11,22 @@ import { $, $$, esc } from '../dom.js';
 import { keepTyped } from '../typedFields.js';
 import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
-import { groupWords, levelName, propertiesLabel, startsFromCodebook } from '../../core/methods.js';
+import { groupWords, levelName, startsFromCodebook } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
-import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
-import { writesMemosOnCategories } from '../../core/methodChecks.js';
+import { memoBlockHtml } from '../memoBlock.js';
 import { wireThemeDefinitions } from './themeDefinition.js';
 import { aspectsHtml, isPhen, wireProperties } from './categoryAspects.js';
 import { defineHtml, showDefined, wireDefine } from './defineView.js';
 import { hasCentralIdea } from '../../core/themeTexts.js';
 import { codesIn } from './categorySize.js';
+import { detailsHtml } from './categoryDetails.js';
+import { eachCategoryHead, eachCategoryHtml, wireEachCategory } from './eachCategory.js';
 import { codeCount, codeItem, moveHereHtml, alsoHereHtml } from './boardCodes.js';
-import { closedTheme, indent, newThemeRow, themeEnd, themeNames, themeOpenButton, wireThemeList } from './themeList.js';
+import { closedTheme, newThemeRow, readsCategories, themeEnd, themeNames, themeOpenButton, wireThemeList } from './themeList.js';
 import { duplicatesHtml, wireDuplicates } from './possibleDuplicates.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle } from '../highlight.js';
-import { rulerHtml } from '../ruler.js';
 import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
@@ -49,19 +49,6 @@ function scaleLine(ws, category) {
 function levelOf(ws, category) {
   const book = ws.project.categories;
   return levelName(ws.project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
-}
-
-// Design round 5, option A: "Group under" on each category, like codes in
-// focused coding. Only the places that keep the levels within the limit.
-function groupUnderHtml(ws, category) {
-  const book = ws.project.categories;
-  const places = book.placesFor(category);
-  if (!places.length && !category.parent) return '';
-  return `<label class="small groupLabel"><span>Group under</span>
-    <select class="field small" data-parent="${category.id}" data-focus="parent-${category.id}" aria-label="Group “${esc(category.name)}” under">
-      <option value=""${category.parent ? '' : ' selected'}>(top level)</option>
-      ${places.map((c) => `<option value="${c.id}"${category.parent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}
-    </select></label>`;
 }
 
 // Where the codebook is a step before this one, the codes are written there and
@@ -105,50 +92,30 @@ function looseBox(ws, { byFocus, names, loose }) {
   </div>`;
 }
 
-// The questions a memo on a category answers (Charmaz 2014: what is
-// happening here, and how categories compare).
-const CATEGORY_MEMO = { heading: 'Memo on this category', prompt: 'What is happening here? How does it compare with the other categories?' };
-
 function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
   const book = ws.project.categories;
-  const students = ws.categoryStudents(category).size;
   const codes = codesIn(ws, category);
   const level = levelOf(ws, category);
   const children = book.childrenOf(category);
-  // Design round 50 (round 15: properties not found behind Details): where
-  // the method gives categories properties (grounded theory), the
-  // definition and properties sit open on the category, in the step where
-  // categories are made. The fold keeps memos, Group under and Remove.
   // Second look (9 Dec, cause A: one field, two homes): a theme's central
   // organising concept is written in Defining and naming; while grouping it
   // shows as a line once written, so the card holds codes, not forms.
   const concept = hasCentralIdea(ws.project.method);
-  const open = Boolean(propertiesLabel(ws.project.method)) || isPhen(ws);
+  const open = isPhen(ws);
   const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
   const about = { kind: 'category', ref: category.id };
-  const memoInView = writesMemosOnCategories(ws.project.method);
-  const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
-  // Where the memo and the definition are written on the category itself, its
-  // codes stay a short list, so those are in sight too.
-  const withWords = !definesCodes(ws) && !memoInView;
+  const withWords = !definesCodes(ws);
   const item = (_, code) => codeItem(ws, code, category);
   const meaning = category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : '';
   const work = `${meaning}<div class="codes${withWords ? ' withWords' : ''}" data-arrows role="group" aria-label="${esc(ws.project.words`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, item) : withWords ? codesWithWords(ws, codes, item) : codes.map((code) => item(ws, code)).join('')) || ws.project.words('<span class="small">Drag codes here, or press codes and then Move here.</span>')}</div>
     ${scaleLine(ws, category)}
-    ${memoInView ? memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO) : ''}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
-    <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) ? ' open' : ''}>
-      <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
-      ${groupUnderHtml(ws, category)}
-      ${open || concept ? '' : aspects}
-      ${memoInView ? '' : memoBlockHtml(about, ws.memosAbout(about), { open: false })}
-      <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
-    </details>`;
+    ${detailsHtml(ws, category, `${open || concept ? '' : aspects}${memoBlockHtml(about, ws.memosAbout(about), { open: false })}`)}`;
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name">${category.parent ? '' : themeOpenButton(ws, category)}<input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off">${alsoHereHtml(ws, category.id)}${category.parent ? moveHereHtml(ws, category.id) : themeEnd(ws, category)}</div>
-    ${memoInView ? `<div class="catPlain">${work}</div>` : work}
+    ${work}
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }
@@ -160,12 +127,12 @@ function board(ws) {
   return `${newThemeRow(ws)}${themeNames(ws)}
   <div class="boardWrap bench">
     ${looseBox(ws, left)}
-    <div class="cats pane" data-least-room="340" data-list-key="themes">${top.map((c) => (ws.isThemeOpen(c.id) ? categoryCard(ws, c) : closedTheme(ws, c))).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
+    <div class="cats pane" data-least-room="340" data-list-key="themes">${top.map((c) => (ws.isThemeOpen(c.id) && !readsCategories(ws) ? categoryCard(ws, c) : closedTheme(ws, c))).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
     ${codeAnswersHtml(ws, read)}
   </div>`;
 }
 
-const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
+const VIEW_NAMES = { board: 'Grouping', each: 'Each category', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
 // Method review RTA-07: in reflexive thematic analysis the thematic map is
 // the Relate step (themes and how they relate); this one maps answers.
 // Second look (9 Dec, cause A): the map of answers has one name in every
@@ -223,7 +190,7 @@ function dimensionsHtml(ws, order) {
 // and pushed the step's first job down; they are the step's second job
 // (categories first, then themes: Graneheim and Lundman 2004), so they get
 // their own view beside the board.
-const viewsOf = (ws) => [...(ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', ...(hasLatentThemes(ws) ? ['themes'] : []), 'map']), ...(sideBySide(ws.project).length ? ['beside'] : [])];
+const viewsOf = (ws) => [...(ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', ...(readsCategories(ws) ? ['each'] : []), ...(hasLatentThemes(ws) ? ['themes'] : []), 'map']), ...(sideBySide(ws.project).length ? ['beside'] : [])];
 
 function map(ws) {
   if (isPhen(ws)) return outcomeSpace(ws);
@@ -238,6 +205,7 @@ function map(ws) {
 function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}`;
+  if (view === 'each') return eachCategoryHead(ws);
   if (view === 'themes') return '<h2 class="toolHead">Themes (latent)</h2>';
   if (view === 'map' && isPhen(ws)) return `<h2 class="toolHead">Outcome space</h2>${readBaseHtml(ws)}`;
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
@@ -251,7 +219,7 @@ function toolTitle(ws, view) {
 export function renderCategoriesTab(body, ws) {
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
-  const show = { board, map, define: defineHtml, beside, themes: latentThemesHtml }[view];
+  const show = { board, map, define: defineHtml, each: eachCategoryHtml, beside, themes: latentThemesHtml }[view];
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
@@ -264,6 +232,7 @@ export function renderCategoriesTab(body, ws) {
   wireCodeDefinitions(body, ws);
   wireCodeAnswers(body, ws);
   wireDefine(body, ws);
+  wireEachCategory(body, ws);
 }
 
 function wire(body, ws) {

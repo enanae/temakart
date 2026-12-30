@@ -3,7 +3,7 @@
 import { $, $$, esc } from '../dom.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { hasCentralIdea } from '../../core/themeTexts.js';
-import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
+import { rangeStripHtml, wirePlaces } from './propertyAnswers.js';
 
 // Phenomenography: a category of description has a referential aspect
 // (what it is seen as) and a structural aspect (what is discerned and in
@@ -13,8 +13,10 @@ export const isPhen = (ws) => ws.project.method?.id === 'phen';
 
 // Design round 44, option A: in grounded theory the same box is the
 // category's definition, and under it its properties, each with its
-// dimension as a range. A blank row at the end takes the next property.
-function propertiesHtml(ws, category) {
+// dimension as a range. A blank row at the end takes the next property; its
+// range is there to be seen and opens once it has a name (three simulated
+// students wrote the range into the name).
+export function propertiesHtml(ws, category) {
   const label = propertiesLabel(ws.project.method);
   const book = ws.project.categories;
   const row = (p) => `<div class="propRow" role="group" aria-label="Property “${esc(p.name)}”">
@@ -27,18 +29,16 @@ function propertiesHtml(ws, category) {
   return `<div class="props" role="group" aria-labelledby="props-${category.id}"><b id="props-${category.id}">${label}</b>
       <div class="propRow propHead small" aria-hidden="true"><span>Property</span><span>Range from</span><span>to</span><span></span></div>
       ${properties.map(row).join('')}
-      <div class="propRow propNew"><input class="field small" data-prop-new="${category.id}" data-focus="prop-new-${category.id}" placeholder="New property" aria-label="New property of “${esc(category.name)}”" aria-describedby="propError-${category.id}" autocomplete="off"></div>
+      <div class="propRow propNew"><input class="field small" data-prop-new="${category.id}" data-focus="prop-new-${category.id}" placeholder="New property" aria-label="New property of “${esc(category.name)}”" aria-describedby="propError-${category.id}" autocomplete="off">${['from', 'to'].map((end) => `<input class="field small" data-prop-field="${end}" placeholder="${end}" aria-hidden="true" autocomplete="off" disabled>`).join('')}</div>
       <p class="formError" id="propError-${category.id}" role="alert"></p>
       <p data-help="${label}">A property is a characteristic of the ${groupWords(ws.project.method).one}; its dimension is how it varies, from one end of the range to the other (Strauss and Corbin 1990; Charmaz 2014). Each new property is dated, so the saturation step can show when a ${groupWords(ws.project.method).one} last gained one.</p>
     </div>`;
 }
 
+export const definitionHtml = (ws, category) => `<label class="diff"><b>Definition</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>`;
+
 export function aspectsHtml(ws, category, otherPlaceholder) {
-  if (propertiesLabel(ws.project.method)) {
-    return `<label class="diff"><b>Definition</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>
-    ${propertiesHtml(ws, category)}`;
-  }
   // Design round 52: Tjora's concept test asks what a code group is about;
   // the answer is the group's concept (Tjora 2021). Same field.
   if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
@@ -65,7 +65,7 @@ export function aspectsHtml(ws, category, otherPlaceholder) {
 // Design round 44: properties are kept as typed; the audit trail gets a
 // line when a box is left. Enter in a range box goes on to the next row.
 export function wireProperties(body, ws) {
-  wirePropertyAnswers(body, ws);
+  wirePlaces(body, ws);
   const book = ws.project.categories;
   const errorFor = (input) => $(`#propError-${input.dataset.cat}`, body);
   for (const input of $$('[data-prop]', body)) {

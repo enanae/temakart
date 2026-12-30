@@ -5,7 +5,7 @@
 import { $$ } from './dom.js';
 import { plural } from './plural.js';
 
-const CUT = '.relateQuote, .propAnswer .quote, .reviewCard .quote';
+const CUT = '.relateQuote, .reviewCard .quote';
 const SLACK = 4; // px
 const shownInFull = new Set(); // by its words, so a redraw keeps the answer open
 

@@ -19,6 +19,7 @@ import { $, $$, esc } from '../dom.js';
 import { groupWords } from '../../core/methods.js';
 import { heldBelow } from '../../core/categoryHolds.js';
 import { quotesByCategory } from '../../core/report.js';
+import { readsCategories } from './themeList.js';
 import { quoteText } from '../../core/quotes.js';
 import { usedLast } from '../../core/overview.js';
 import { hlStyle } from '../highlight.js';
@@ -98,6 +99,7 @@ export function findingsHtml(ws) {
 
 export function wireFindings(body, ws) {
   for (const button of $$('[data-home-theme]', body)) button.onclick = () => {
+    if (readsCategories(ws)) { ws.readCategory(ws.project.categories.byId(button.dataset.homeTheme)); return; }
     ws.openTheme(button.dataset.homeTheme);
     ws.categoryView = 'board';
     ws.openStepWithTab('categories');
