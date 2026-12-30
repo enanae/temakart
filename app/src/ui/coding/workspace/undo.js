@@ -16,7 +16,7 @@ const KEEP = 20;
 // its place, order and what was read in one record; both are reading, not
 // work, so Next answer and Next question made Undo say "Undo: Answer from
 // student 310" and take the person back instead of undoing their work.
-const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workedOn', 'workStep', 'currentAnswer', 'readAnswers', 'judgedAnswers', 'laterAnswers', 'leftAtStop', 'allOpenedAt', 'comparedCodes', 'openedCodes', 'readingWays', 'codingTimes', 'familiarisation', 'goneThrough'];
+const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workedOn', 'workStep', 'currentAnswer', 'readAnswers', 'judgedAnswers', 'laterAnswers', 'leftAtStop', 'allOpenedAt', 'comparedCodes', 'readAgain', 'openedCodes', 'readingWays', 'codingTimes', 'familiarisation', 'goneThrough'];
 // The audit trail only grows: an undone change stays in it, with "Undid".
 const KEPT_AS_IS = [...PLACE, 'history'];
 

@@ -14,6 +14,8 @@ import { SAMPLE } from '../../../core/theoreticalSampling.js';
 import { UNCONDENSED } from '../../../core/meaningUnits.js';
 import { UNCODED } from '../../../core/uncoded.js';
 import { CHANGED_TODAY } from '../../../core/changedToday.js';
+import { READ_AGAIN } from '../../../core/readAgain.js';
+import { SCOPE_WORDS as AGAIN_WORDS, canReadAgain, isReadingAgain, readAgainHelp } from '../../readAgainMarks.js';
 import { CODES_CHANGED, SCOPE_WORDS } from '../../codesChangedToday.js';
 import { rulesFor } from '../../../core/kindRules.js';
 import { SURPRISE_SCOPE, TheoryBook } from '../../../core/theories.js';
@@ -32,7 +34,7 @@ const condensesUnits = (project) => rulesFor(project).condense === 'on';
 // What a choice in the Read list is called in the audit trail.
 export function scopeWords(value, label) {
   const name = label.split(' · ')[0];
-  const fixed = { [RELIABILITY]: 'the reliability sample', [FINAL_TEST]: 'the final test’s sample', [SAMPLE]: `the theoretical sample ${name}`, [UNNAMED]: 'the unnamed clusters', [UNCONDENSED]: 'the answers with meaning units not condensed', [UNCODED]: 'the answers opened without a code', [CHANGED_TODAY]: SCOPE_WORDS };
+  const fixed = { [READ_AGAIN]: AGAIN_WORDS, [RELIABILITY]: 'the reliability sample', [FINAL_TEST]: 'the final test’s sample', [SAMPLE]: `the theoretical sample ${name}`, [UNNAMED]: 'the unnamed clusters', [UNCONDENSED]: 'the answers with meaning units not condensed', [UNCODED]: 'the answers opened without a code', [CHANGED_TODAY]: SCOPE_WORDS };
   return fixed[value] ?? (value.startsWith(SURPRISE_SCOPE) ? `the answers surprising for ${name}` : `the pattern ${name}`);
 }
 
@@ -64,9 +66,10 @@ export function questionScope(ws) {
     uncondensed: condensesUnits(ws.project) ? ws.uncondensed().length : 0, // backlog 12.8: units passed without condensing them
     uncoded: ws.uncoded({ butNot: pattern === UNCODED ? null : ws.answers[ws.current]?.id }).length, // backlog 14.2
   };
+  const again = canReadAgain(ws) || isReadingAgain(ws.project);
   left.changed = ws.changedToday()?.ids.length ?? 0;
   const surprising = ws.project.theories.theories.filter((t) => ws.project.theories.surprisesFor(t.id).length); // expert review A6
-  if (questions.length < 2 && !patterns.length && !sample && !check && !final && !first && !changes.length && !surprising.length && !condensesUnits(ws.project) && !left.uncoded && !left.changed) return '';
+  if (questions.length < 2 && !patterns.length && !sample && !check && !final && !first && !changes.length && !surprising.length && !condensesUnits(ws.project) && !left.uncoded && !left.changed && !again) return '';
   const chosen = ws.project.codingQuestion;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
   const questionOptions = questions.length < 2 ? '' : questions.map((q) => option(`q:${q}`, `answers to ${promptName(ws, q) || tabLabel(ws, q)}`, pattern === null && q === chosen)).join('');
@@ -87,10 +90,11 @@ export function questionScope(ws) {
   const condenseOption = left.uncondensed ? option(`p:${UNCONDENSED}`, `meaning units not condensed · ${plural(left.uncondensed, 'answer')}`, pattern === UNCONDENSED) : '';
   const uncodedOption = left.uncoded ? option(`p:${UNCODED}`, `opened without a code · ${left.uncoded}`, pattern === UNCODED) : '';
   const changedOption = left.changed ? option(`p:${CHANGED_TODAY}`, `${CODES_CHANGED} · ${left.changed}`, pattern === CHANGED_TODAY) : '';
+  const againOption = again ? option(`p:${READ_AGAIN}`, 'coded answers again, at random', pattern === READ_AGAIN) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${uncodedOption}${changedOption}${condenseOption}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${finalOption}${questionOptions}${uncodedOption}${changedOption}${againOption}${condenseOption}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
 }
 
 // The top of the side panel: which answers to read, and the search of them.
@@ -98,7 +102,7 @@ export function sideReadHtml(ws) {
   const row = `${questionScope(ws)}${searchButtonHtml(ws)}`;
   const refine = refineLine(ws);
   if (!row && !refine) return '';
-  return `<div class="sideRead"><div class="readRow">${row}</div>${acrossLine(ws)}${refine}</div>`;
+  return `<div class="sideRead"><div class="readRow">${row}</div>${acrossLine(ws)}${refine}${canReadAgain(ws) || isReadingAgain(ws.project) ? readAgainHelp(ws) : ''}</div>`;
 }
 
 // Expert review F11 (Nelson): Pattern refinement reads a named pattern.

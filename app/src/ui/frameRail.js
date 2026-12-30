@@ -29,6 +29,7 @@ import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
 import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
 import { codesChangedHtml, wireCodesChanged } from './codesChangedToday.js';
+import { canReadAgain, isReadingAgain, readAgainHtml, wireReadAgain } from './readAgainMarks.js';
 import { markTimeToday, fitTimeToday } from './timeToday.js';
 
 export { WIDE }; // where other screens read it
@@ -362,9 +363,11 @@ function markStepRule(container, ws, step, input = -1) {
     $('.stepMoves', head).append(line);
   }
   if (written) { line.innerHTML = writtenLine(ws.project.method, written); line.classList.remove('full'); return; }
+  if (!enough && !from && isCoding(step.tool) && isReadingAgain(ws.project)) { line.innerHTML = readAgainHtml(ws); wireReadAgain(line, ws); line.classList.remove('full'); return; }
   if (!count) { if (enough) { line.textContent = ''; markReason(line, ws, step); } else if (today) { line.innerHTML = today; wireCodesChanged(line, ws); } else line.textContent = firstFew[0].toUpperCase() + firstFew.slice(1); line.classList.remove('full'); return; }
   const share = Math.min(1, count.done / count.of);
   const full = (count.decided ?? count.done) >= count.of; // as the step's ring: an open answer without a code is not decided
+  const again = full && !from && isCoding(step.tool) && !count.later?.left && canReadAgain(ws);
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${from ? unitOf(count).replace(' on this step', '') : unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
@@ -379,9 +382,10 @@ function markStepRule(container, ws, step, input = -1) {
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')}${total}${esc((today ? unit.replace(' for coding', '') : unit) + where)}</b>${full && !ofSample && total ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${withCode}`
-    + `${enough ? '' : today ? ` ${today}` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+    + `${enough ? '' : again ? `${today ? ` ${today}` : ''} ${readAgainHtml(ws)}` : today ? ` ${today}` : rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   if (enough) markReason(line, ws, step);
   wireCodesChanged(line, ws);
+  if (again) wireReadAgain(line, ws);
   line.classList.toggle('full', full);
 }
 

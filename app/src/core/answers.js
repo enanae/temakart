@@ -58,6 +58,17 @@ function hash(text) {
   return h;
 }
 
+// A random draw that comes out the same each time for the same text. The hash
+// alone gives ids that differ in one figure (R420, R427) numbers close to each
+// other, so its first few answers are neighbours in the file; these last steps
+// (MurmurHash3's finaliser) spread them out.
+export function randomPlace(text) {
+  let h = hash(text);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
 // Numbers 001, 002 ... that say nothing about a student's group or place in
 // the file, so faculty and year stay hidden while coding. Stable between
 // visits, because the order comes from a hash of each student's id.

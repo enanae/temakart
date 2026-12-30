@@ -6,7 +6,7 @@
    Apple's text styles. Laptop sizes here; the phone's below follow iOS and the person's text size. */
 /* Motion tokens (Lane D, design round 63, 9 Dec): every duration and easing comes from these.
    Material 3 short/medium bands, Apple HIG "brief"; things arrive decelerating. See ui/motion.js. */
---hover:rgba(17,17,17,.06);--m-quick:120ms;--m-enter:200ms;--m-travel:300ms;--m-mark:1200ms;--ease-in:cubic-bezier(.2,0,0,1);
+--hover:rgba(17,17,17,.06);--m-quick:120ms;--m-enter:200ms;--m-travel:300ms;--m-mark:1200ms;--ease-in:cubic-bezier(.2,0,0,1);--steady:linear;
 --t-foot:13px;--t-sub:14px;--t-body:16px;--t-title3:18px;--t-title2:20px;--t-large:24px;--t-read:var(--t-title3);
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;

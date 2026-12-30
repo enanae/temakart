@@ -46,7 +46,7 @@ export function stepStatus(ws, step, { underBracket = false, newToday = false } 
     // Design round 31: guided reading of one pattern stops when new answers
     // stop changing it, so the pattern's own line has no total.
     const scope = ws.patternScope?.();
-    if (scope && !scope.changed) {
+    if (scope && !scope.changed && !scope.again) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
       if (scope.reliability) return `${num(read)} of ${num(scope.ids.length)} opened for coding in the ${ws.project.codingPattern === FINAL_TEST ? 'final test’s' : 'reliability'} sample`;
       if (scope.uncondensed) return `${plural(scope.ids.length, 'answer')} with meaning units not condensed`;

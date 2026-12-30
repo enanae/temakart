@@ -1,6 +1,7 @@
 // Codes as a codebook: definitions, code cards, quotes, search terms, condensates and the first sample.
 // Methods of Project (core/project.js), kept in their own file to keep each
 // file short; core/project.js mixes them into Project.prototype.
+import { CODED, READ_AGAIN, startedReadingAgain } from '../readAgain.js';
 import { isQuestionColumn, columnName } from '../frameworkMatrix.js';
 import { ROLES } from '../judgements.js';
 import { rulesFor } from '../kindRules.js';
@@ -503,6 +504,7 @@ export class ProjectCodebook {
   readPattern(scope, label) {
     if (scope === this.codingPattern) return;
     this.codingPattern = scope;
+    if (scope === READ_AGAIN) this.readAgain[CODED] ??= startedReadingAgain();
     this.codingQuestion = null;
     this.history.add(`Reading ${label}`);
   }
