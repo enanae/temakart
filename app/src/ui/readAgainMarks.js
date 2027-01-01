@@ -98,7 +98,7 @@ export function readAgainHtml(ws) {
 }
 
 // What the marks are, behind Help.
-export const readAgainHelp = (ws) => ws.project.words`<p data-help="${NAME}">The computer picks among the answers you have coded, at random, so what you find in them says something about the ones you do not read again. Each circle is one answer. It fills while the answer is open. If you go on sooner, it stays empty and the answer comes back later. Black: you left its codes as they were. Yellow: you changed them. When one of the last ten was changed, ten more places are added. No number of changes is right or wrong for every study. Answers without a code are picked in the same way: choose “opened without a code” beside “Read”.</p>`;
+export const readAgainHelp = (ws) => ws.project.words`<p data-help="${NAME}">The computer picks among the answers you have coded, at random, so what you find in them says something about the ones you do not read again. Each circle is one answer. It fills while the answer is open. If you go on before it is full, it stays empty and the answer comes back later. Black: you left its codes as they were. Yellow: you changed them. When one of the last ten was changed, ten more circles are added. No number of changes is right or wrong for every study. Answers without a code are picked in the same way: choose “opened without a code” beside “Read”.</p>`;
 
 export function wireReadAgain(line, ws) {
   const which = readingAgainNow(ws.project);

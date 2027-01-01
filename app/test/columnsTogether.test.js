@@ -95,7 +95,7 @@ test('De-identify and the check before saving have the same tick, and the line u
   assert.match(card(), /3 of 15 students:<\/b> fewer than five have the same .*Faculty and Year<\/span>, and 1 is alone/);
   assert.match(card(), /data-small-groups[^>]* checked/);
   assert.match(card(), /INT-200[^<]*Faculty and Year left out/, 'a student who is in a small group');
-  assert.match(effectHtml(togetherOf(ws), 'Year'), /3 → 0 students[\s\S]*no student is left in groups of fewer than five/);
+  assert.match(effectHtml(togetherOf(ws), 'Year'), /3 → 0 students[\s\S]*no student is left in groups of fewer than five students/);
   ws.project.showSmallGroups(togetherOf(ws));
   assert.doesNotMatch(card(), /data-small-groups[^>]* checked/);
   assert.match(card(), /INT-200[^<]*Faculty: Law · Year: 2/);

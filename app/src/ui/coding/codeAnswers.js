@@ -203,7 +203,7 @@ export function themeAnswersHtml(ws, category) {
     const all = Boolean(ws.codesShownWhole?.has(code));
     const toggle = count > SHOWN_PER_CODE ? `<button class="btn small show" data-code-whole="${esc(code)}" data-focus="codeWhole-${esc(code)}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${count}`}</button>` : '';
     return `<h4>${esc(code)}</h4>${answersHtml(ws, code, all ? Infinity : SHOWN_PER_CODE, { quotingFor: category })}${toggle}`;
-  }).join('') || ws.project.words('<p class="small">No answer has its codes yet.</p>')}</div>`;
+  }).join('') || ws.project.words`<p class="small">No answer has a code in “${esc(category.name)}” yet.</p>`}</div>`;
 }
 
 // Only this panel is drawn again when a code's answers are all shown, so what

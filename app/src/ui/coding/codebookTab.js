@@ -215,7 +215,7 @@ function suggestedLine(ws, code) {
   const from = ws.project.suggested.answersFrom(code, all);
   if (!from.length) return '';
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}, of which ${appliedCounts(ws, code, from)}</p>
-    <div class="nav"><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from.length}</button></div></div>`;
+    <div class="nav"><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">${ws.project.words`Remove the code from ${from.length === 1 ? 'this answer' : `these ${from.length} answers`}`}</button></div></div>`;
 }
 
 // A2: when the definition or rule last changed, and which answers were

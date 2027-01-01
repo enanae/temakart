@@ -3,6 +3,7 @@
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
 import { asksAboutTyped } from '../readCode/typedCode.js';
 import { FIRST_SAMPLE, includedWords } from '../../../core/included.js';
+import { plural } from '../../plural.js';
 import { waitingWords } from '../../computerWait.js';
 import { WAYS } from '../../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../../core/theoreticalSampling.js';
@@ -247,7 +248,7 @@ export class WorkspaceReading {
     if (!ids.length) return 0;
     this.project.sampleFor(category, { group, ids, memo });
     this.readSample();
-    this.say(`Theoretical sampling for “${category.name}”: ${ids.length} closest answers, from ${sampleWhere(group)}.`);
+    this.say(`Theoretical sampling for “${category.name}”: ${plural(ids.length, 'most similar answer')} not opened yet, from ${sampleWhere(group)}.`);
     return ids.length;
   }
 

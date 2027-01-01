@@ -50,7 +50,7 @@ function highlightShared(text, words) {
 function neighbourCards(ws) {
   const { corpus } = ws;
   const list = ws.neighbours();
-  if (!list.length) return '<p class="small">None of the closest answers are to other questions.</p>';
+  if (!list.length) return '<p class="small">None of the most similar answers are to other questions.</p>';
   return list.map(([j, similarity], k) => {
     const unit = corpus.unit(j);
     const shared = corpus.sharedWords.between(ws.current, j);

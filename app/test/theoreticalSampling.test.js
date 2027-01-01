@@ -36,7 +36,7 @@ test('the project keeps the sample, reads it, and writes the memo and the audit 
   assert.equal(project.codingPattern, SAMPLE);
   assert.deepEqual(project.codingSample.ids, ['c', 'd']);
   assert.equal(project.memos.about('category', category.id).length, 1);
-  assert.match(project.history.entries.at(-1).text, /Theoretical sampling for the category “Learning other ways of thinking”: 2 closest answers not yet read, from Faculty: MN/);
+  assert.match(project.history.entries.at(-1).text, /Theoretical sampling for the category “Learning other ways of thinking”: 2 most similar answers not opened yet, from Faculty: MN/);
   const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
   assert.deepEqual(again.codingSample, project.codingSample);
   assert.equal(sampleOf({ nonsense: true }), null);

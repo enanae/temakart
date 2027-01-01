@@ -7,11 +7,11 @@ const COMPUTER = 'by the computer';
 
 export const appliedWhere = (ws, id, code) => (ws.project.computerApplied(id, code) ? COMPUTER : LIST);
 
-// "4 in a list of answers and 8 by the computer"
+// "4 coded in a list of answers and 8 by the computer", after "of which"
 export function appliedCounts(ws, code, ids) {
   const byComputer = ids.filter((id) => ws.project.computerApplied(id, code)).length;
   const inList = ids.length - byComputer;
-  return [inList && `${inList} ${LIST}`, byComputer && `${byComputer} ${COMPUTER}`].filter(Boolean).join(' and ');
+  return [inList && `${inList} coded ${LIST}`, byComputer && `${byComputer}${inList ? '' : ' coded'} ${COMPUTER}`].filter(Boolean).join(' and ');
 }
 
 export const appliedPlaces = (ws, code, ids) => [...new Set(ids.map((id) => appliedWhere(ws, id, code)))].sort().reverse().join(' or ');

@@ -50,7 +50,7 @@ test('the row draws the answers placed on the range, and counts those that are n
   assert.match(screen.$('[data-read-category]').textContent, /2 answers/);
   screen.project.codeAnswer('a2', 'the only one');
   screen.ws.render();
-  assert.match(screen.$('.rangeRow').textContent, /1 not placed/);
+  assert.match(screen.$('.rangeRow').textContent, /1 answer not placed/);
 });
 
 test('no line is drawn before an answer is placed: it would look as if nobody said it', async () => {

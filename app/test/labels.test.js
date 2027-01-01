@@ -138,6 +138,13 @@ const NEVER = [
   [/\bstudents have the same\./i, 'say "the same values" (each text must make sense by itself)'],
   [/\bthe answers you have not read by\b/i, 'say "the answers you have not opened" (guide: How far coding is)'],
   [/\bholds only the single words\b/i, 'name everything that is stored (privacy text must be exactly true)'],
+  // Daily phrasing check, 1 Jan 2027: similarity called closeness once more;
+  // a list with no word on whose codes; two idioms; and a group of what.
+  [/\bclosest answers\b/i, 'say "most similar answers" (guide: Similarity)'],
+  [/\bhas its codes yet\b/i, 'name the category or theme (each text must make sense by itself)'],
+  [/\bunder way again\b/i, 'say "Continued the step" (guide: A step the person stops)'],
+  [/\bhold\b.{0,20}\bagainst each other\b/i, 'say "compare"'],
+  [/\(groups of fewer than five\)/i, 'say "groups of fewer than five students" (groups of what?)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

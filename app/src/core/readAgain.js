@@ -12,6 +12,7 @@
 // Nothing here says that coding is thorough, or right: it holds what this
 // person changed when reading again.
 import { randomPlace } from './answers.js';
+import { count } from './counted.js';
 import { UNCODED } from './uncoded.js';
 
 // Answers opened without a code are read again in the same way, on their own
@@ -169,15 +170,18 @@ export function readAgainSentences(project) {
 }
 
 // One line in the audit trail for all of it, kept up to date.
-const TRAIL = {
-  [CODED]: 'coded answers again, picked at random: ',
-  [WITHOUT_CODE]: 'answers without a code again, picked at random: ',
+const ANSWERS = {
+  [CODED]: ['coded answer', 'coded answers'],
+  [WITHOUT_CODE]: ['answer without a code', 'answers without a code'],
 };
+const HOW = ' again, picked at random: ';
+export const answersReadAgain = ({ done }, which) => count(done, ...ANSWERS[which]);
+const isTrailOf = (which, { text }) => ANSWERS[which].some((name) => text.includes(`${name}${HOW}`));
 export function recordReadAgain(project, which) {
   const soFar = readAgainSoFar(project, which);
   if (!soFar?.done) return;
-  const text = `Read ${soFar.done} ${TRAIL[which]}${inWords(soFar, which)}`;
-  const line = project.history.entries.findLast((entry) => entry.at >= project.readAgain[which].at && entry.text.includes(TRAIL[which]));
+  const text = `Read ${answersReadAgain(soFar, which)}${HOW}${inWords(soFar, which)}`;
+  const line = project.history.entries.findLast((entry) => entry.at >= project.readAgain[which].at && isTrailOf(which, entry));
   if (line) Object.assign(line, { text, at: Date.now() });
   else project.history.add(text);
 }

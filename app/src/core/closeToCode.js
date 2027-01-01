@@ -80,6 +80,10 @@ export function variedFirst(order, vectorOf) {
   return [...varied, ...repeats];
 }
 
+// What such a list holds, in words: not the most similar answers, since those
+// that say nearly the same are left for last.
+export const similarThatDiffer = (n) => (n === 1 ? '1 similar answer' : `${n} similar answers that differ from each other`);
+
 // The part most like the others where every example holds several, such as the
 // sentence each coded answer most likely has its code for. partsOf(i): the
 // embeddings of an example's parts. Starts from what the examples share as

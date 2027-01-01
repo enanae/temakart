@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { codingScreen, press } from './lib/screen.js';
 import { notCompared } from '../src/ui/coding/answersUnderCode.js';
+import { appliedCounts } from '../src/ui/coding/appliedInList.js';
 import { UNCODED } from '../src/core/uncoded.js';
 import { ruleAfterSample, ringSvg, progressWords, stepProgress } from '../src/ui/stepProgress.js';
 
@@ -163,4 +164,11 @@ test('in the first sample a code used again shows the first answers that got it'
   ws.go(4);
   ws.addCode('learning');
   assert.equal($('.alsoCoded'), null, 'a new code has no earlier answers');
+});
+
+test('codes on answers nobody opened: each count says how the code came there', () => {
+  const wsWhere = (byComputer) => ({ project: { computerApplied: (id) => byComputer.includes(id) } });
+  assert.equal(appliedCounts(wsWhere([]), 'work', ['a', 'b']), '2 coded in a list of answers');
+  assert.equal(appliedCounts(wsWhere(['a', 'b']), 'work', ['a', 'b']), '2 coded by the computer');
+  assert.equal(appliedCounts(wsWhere(['b']), 'work', ['a', 'b']), '1 coded in a list of answers and 1 by the computer');
 });

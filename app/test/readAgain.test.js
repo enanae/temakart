@@ -145,6 +145,15 @@ test('the audit trail keeps one line, and the methods section says what was done
   assert.match(draft, new RegExp(`I read 12 of the ${codes.byAnswer.size} coded answers again, picked at random, with their codes in view, and changed the codes of 3\\.`));
 });
 
+test('one answer read again is said in the singular, and the same line goes on with the next', async () => {
+  const screen = await start();
+  const lines = () => screen.ws.project.history.entries.map(({ text }) => text).filter((text) => text.includes('again, picked at random: '));
+  readMany(screen, 1);
+  assert.deepEqual(lines(), ['Read 1 coded answer again, picked at random: changed no codes']);
+  readMany(screen, 1);
+  assert.deepEqual(lines(), ['Read 2 coded answers again, picked at random: changed no codes']);
+});
+
 test('what was read again is kept with the project', async () => {
   const screen = await start();
   readMany(screen, 4);

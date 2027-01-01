@@ -39,7 +39,7 @@ function exampleHtml(ws, modelName) {
 
 function closenessHtml(ws) {
   const { similar, verySimilar } = ws.corpus.scale;
-  const how = `Similarity is measured as cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${verySimilar.toFixed(2)} and above is “Very similar”, ${similar.toFixed(2)} to ${verySimilar.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five closest answers from other students. “Why these?” beside them shows each one’s similarity and the words it shares.`;
+  const how = `Similarity is measured as cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${verySimilar.toFixed(2)} and above is “Very similar”, ${similar.toFixed(2)} to ${verySimilar.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five from other students with the highest similarity. “Why these?” beside them shows each one’s similarity and the words it shares.`;
   return `<div class="readStep"><h4>2. Similarity</h4><p class="small">${how}</p></div>`;
 }
 
