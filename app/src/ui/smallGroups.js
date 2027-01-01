@@ -47,7 +47,7 @@ export function smallGroupsHtml(ws, together) {
 export function effectHtml(together, name) {
   if (!together.without.has(name)) return '';
   const left = together.without.get(name);
-  return `<span class="small smallEffect">${barHtml(left, together.total)}<span aria-hidden="true">${together.small} → ${plural(left, 'student')}</span><span class="srOnly">If you replace this column, ${left ? `${plural(left, 'student')} ${left === 1 ? 'is' : 'are'}` : 'no student is'} left in groups of fewer than five.</span></span>`;
+  return `<span class="small smallEffect">${barHtml(left, together.total)}<span aria-hidden="true">${together.small} → ${plural(left, 'student')}</span><span class="srOnly">If you replace this column, ${left ? `${plural(left, 'student')} ${left === 1 ? 'is' : 'are'}` : 'no student is'} left in groups of fewer than five students.</span></span>`;
 }
 
 // In the check before saving: the students this file is about. small: from
@@ -55,7 +55,7 @@ export function effectHtml(together, name) {
 export function smallGroupsInFileHtml(small) {
   if (!small) return '';
   const { names, students, of, shown } = small;
-  return `<div class="smallGroups">${tickHtml({ isLeftOut: !shown, what: `${namesHtml(names)} for ${students} of ${plural(of, 'student')} (groups of fewer than five)` })}</div>`;
+  return `<div class="smallGroups">${tickHtml({ isLeftOut: !shown, what: `${namesHtml(names)} for ${students} of ${plural(of, 'student')} (groups of fewer than five students)` })}</div>`;
 }
 
 // done(said): draws the place again, with the focus on the same tick.

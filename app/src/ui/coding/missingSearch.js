@@ -16,6 +16,7 @@ import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { answerLine } from './codebookTab.js';
 import { mayNotBeMentioned } from '../../core/answerSearch.js';
+import { similarThatDiffer } from '../../core/closeToCode.js';
 import { answersSaying, comparingWords, prepareSearch } from './similarSentences.js';
 import { FOUND_PAGE, farWarning, moreFoundHtml, searchFormHtml, searchLineHtml, wireSearchForm } from './answerSearch.js';
 import { keepUnderHand } from './intoList.js';
@@ -105,7 +106,7 @@ function foundHtml(ws, category, search, i, k) {
 function foundAnswersHtml(ws, category, search) {
   if (search.state === 'reading') return `<p class="small" id="missingWait" role="status">${comparingWords(0)}</p>`;
   if (search.state === 'failed' || !search.found.length) return searchLineHtml(search);
-  return `<p class="small">${farWarning(search)}${search.found.length} similar answers that differ from each other, among ${search.among}. Others that fit may not be listed.</p>
+  return `<p class="small">${farWarning(search)}${similarThatDiffer(search.found.length)}, among ${search.among}. Others that fit may not be listed.</p>
     <div class="foundAnswers" data-least-room="400" data-list-key="missing|${category.id}|${esc(search.text)}"><ol>${search.found.slice(0, search.shown).map((i, k) => foundHtml(ws, category, search, i, k)).join('')}</ol>${moreFoundHtml(search)}</div>`;
 }
 

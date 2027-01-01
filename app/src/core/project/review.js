@@ -5,6 +5,8 @@ import { ROLES } from '../judgements.js';
 import { placesAccounts, PRIMARY } from '../accounts.js';
 import { rulesOf, rulesFor, changesOf, parentsFixed, levelsFixed } from '../kindRules.js';
 import { SAMPLE, sampleWhere } from '../theoreticalSampling.js';
+import { count } from '../counted.js';
+import { similarThatDiffer } from '../closeToCode.js';
 import { MOVE_NAMES } from '../notSaturated.js';
 import { groupWords } from '../methods.js';
 import { placedBeforeRewrite } from '../lookAgain.js';
@@ -241,7 +243,7 @@ export class ProjectReview {
   // The answers were searched for what is missing in it.
   noteSearchedFor(category, listed, text) {
     this.notSaturated[category.id] = { ...this.notSaturated[category.id], searched: Date.now() };
-    this.history.add(`Searched the answers for what is missing in the category “${category.name}”, “${text}”: the ${listed} most similar were listed`, METHOD);
+    this.history.add(`Searched the answers for what is missing in the category “${category.name}”, “${text}”: ${similarThatDiffer(listed)} ${listed === 1 ? 'was' : 'were'} listed`, METHOD);
   }
 
   noteAddedTo(category, answerId) {
@@ -256,7 +258,7 @@ export class ProjectReview {
     this.codingSample = { categoryId: category.id, name: category.name, group, ids: [...ids], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
-    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} closest answers not yet read, from ${sampleWhere(group)}`, METHOD);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: ${count(ids.length, 'most similar answer')} not opened yet, from ${sampleWhere(group)}`, METHOD);
   }
 
   unmarkSaturated(category) {

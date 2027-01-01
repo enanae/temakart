@@ -940,7 +940,7 @@ Most typical of “…”	field: most typical (prototypical) answer of a code, a
 Outlier	field: outlier (one of the Outliers)
 Closest other answer	plain: the most similar answer from another student
 Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30
-Remove the …	software: Remove, as on every other code button here; undo all suggested codings (Schroeder et al. 2025)
+Remove the code from …	guide (Taking a code off an answer: Remove “X” from the 12 answers); says what is removed and from how many; undo all suggested codings (Schroeder et al. 2025)
 Removed the name “…” from …	field: Nelson 2020 (naming patterns); guide: Remove
 Named … “…” (…), a pattern to read	field: Nelson 2020 (pattern detection: the researcher interprets and names patterns)
 Renamed the pattern “…” “…”…	field: Nelson 2020 (pattern)
@@ -2049,7 +2049,7 @@ Pressed answers	plain: screen reader name; “pressed” as for codes (30 Dec 20
 To ask in new interviews	field: Charmaz 2014, ch. 8: theoretical sampling goes back to participants with focused questions about the category (30 Dec 2026)
 Ask in new interviews	field: Charmaz 2014, ch. 8: theoretical sampling by new interviews; the button for “To ask in new interviews”
 What to ask, and whom	plain: what a plan for new interviews says: the questions and the participants
-State as a limitation	field: SRQR (O’Brien et al. 2014), “Limitations”; software: the button for “Limitation”
+State as a limitation	field: SRQR (O’Brien et al. 2014), “Limitations”; plain: the button for “Limitation”
 Limitation	field: SRQR (O’Brien et al. 2014), “Limitations”
 What you cannot say about it, and why	plain: what a limitation in a study says
 Not saturated yet	field: theoretical saturation (Glaser and Strauss 1967; Charmaz 2014); in the table and the report

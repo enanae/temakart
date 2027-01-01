@@ -33,7 +33,7 @@ export function rangeRowHtml(ws, category, property, answers) {
   if (!placed.length) return `<div class="rangeRow"><span class="small">${name}</span></div>`;
   const at = (place) => `${placed.filter((p) => p.place === place).length} ${endName(property, place)}`;
   const left = answers.filter((id) => !placed.some(({ answer }) => answer === id)).length;
-  return `<div class="rangeRow" data-prop-strip="${esc(keyOf(category, property))}"><span class="small">${name}${left ? ` · ${left} not placed` : ''}</span>${ends ? `<span class="srOnly">: ${esc([PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map(at).join(', '))}</span>${lineHtml(property, placed)}` : ''}</div>`;
+  return `<div class="rangeRow" data-prop-strip="${esc(keyOf(category, property))}"><span class="small">${name}${left ? ` · ${plural(left, 'answer')} not placed` : ''}</span>${ends ? `<span class="srOnly">: ${esc([PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map(at).join(', '))}</span>${lineHtml(property, placed)}` : ''}</div>`;
 }
 
 // The strip under a property row. Until an answer is there it says how one

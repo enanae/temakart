@@ -29,7 +29,7 @@ function groupOptions(ws, category) {
   }).join('');
 }
 
-const HELP = `Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). Write what is still missing in the category. The search looks in the answers that are not in the category, whether you have opened them or not (Corbin and Strauss 2015 on data already collected). It compares what you type with every sentence in the answers most similar to it, and lists those that say nearly the same as another one last. A sentence as a participant might say it finds more than a question about the category does. An answer that says the same in quite other words can be missing. “Read these answers” opens the ${SAMPLE_SIZE} most similar of the answers you have not opened, in the coding step. What the answers do not hold can be asked in new interviews, or stated as a limitation. Both are kept with the category and shown in the report.`;
+const HELP = `Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). Write what is still missing in the category. The search looks in the answers that are not in the category, whether you have opened them or not (Corbin and Strauss 2015 on data already collected). It compares what you type with every sentence in the answers most similar to it, and lists those that say nearly the same as another one last. A sentence as a participant might say it finds more than a question about the category does. An answer that says the same in very different words can be missing from the list. “Read these answers” opens, in the coding step, the ${SAMPLE_SIZE} answers most similar to those in the category, among the answers you have not opened. What the answers do not hold can be asked in new interviews, or stated as a limitation. Both are kept with the category and shown in the report.`;
 
 const DECISIONS = [
   { move: MOVES.INTERVIEWS, button: 'Ask in new interviews', hint: 'What to ask, and whom' },
@@ -110,7 +110,7 @@ function readNext(ws, category, form) {
   const where = $('#sampleWhere', form)?.value;
   const memo = $('#sampleMemo', form).value;
   if (!ws.sampleFor(category, { group: where ? JSON.parse(where) : null, memo })) {
-    $('#sampleError', form).textContent = 'No answers left to read for it there: every answer in that group has been read or coded with it.';
+    $('#sampleError', form).textContent = 'No answers left to read for it there: every answer in that group has been opened for coding or has a code in the category.';
     return;
   }
   openForm(ws, category.id);

@@ -13,7 +13,7 @@
 // their memos. Laptop only, like the line under the title.
 import { $, esc } from './dom.js';
 import { changedWords, isReadingAgain } from './readAgainMarks.js';
-import { CODED, WITHOUT_CODE, readAgainSoFar } from '../core/readAgain.js';
+import { CODED, WITHOUT_CODE, answersReadAgain, readAgainSoFar } from '../core/readAgain.js';
 import { WIDE } from './wide.js';
 import { whatIsLeft, codesInNoGroup } from './whatIsLeft.js';
 import { goingThroughAgain } from '../core/revision.js';
@@ -84,23 +84,23 @@ export function markEnough(container, ws, step) {
 // What reading again showed is evidence for the decision, so it is kept with it.
 function evidenceOn({ project }, step) {
   if (!isCoding(step.tool)) return '';
-  const parts = [[CODED, 'coded answers'], [WITHOUT_CODE, 'answers without a code']]
-    .map(([which, name]) => [readAgainSoFar(project, which), which, name])
+  const parts = [CODED, WITHOUT_CODE]
+    .map((which) => [readAgainSoFar(project, which), which])
     .filter(([soFar]) => soFar?.done)
-    .map(([soFar, which, name]) => `${soFar.done} ${name} (${changedWords(soFar, which)})`);
+    .map(([soFar, which]) => `${answersReadAgain(soFar, which)} (${changedWords(soFar, which)})`);
   return parts.length ? `after reading again, picked at random: ${parts.join(', ')}` : '';
 }
 
 function decide(ws, step) {
   ws.undoPoint?.();
   ws.project.decideEnough(step.label, { left: leftOn(ws, step), evidence: evidenceOn(ws, step) });
-  redraw(ws, `${step.label} is enough.`, '#enoughReason');
+  redraw(ws, `Decided that the step “${step.label}” is enough.`, '#enoughReason');
 }
 
 function goOnWith(ws, step) {
   ws.undoPoint?.();
   ws.project.continueStep(step.label);
-  redraw(ws, `${step.label} is under way again.`, '#enoughStep');
+  redraw(ws, `Continued the step “${step.label}”.`, '#enoughStep');
 }
 
 function redraw(ws, said, focusOn) {

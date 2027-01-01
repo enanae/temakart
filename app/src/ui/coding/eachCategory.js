@@ -146,9 +146,9 @@ export function eachCategoryHtml(ws) {
   const pressed = pressedIn(ws, answers);
   const manyQuestions = spansQuestions(ws, answers);
   const names = categories.ordered().map((c) => ({ id: c.id, nameHtml: esc(c.name), colour: c.colour, depth: categories.depthOf(c), left: 0 }));
-  const middle = `<div class="wholeCategory" data-list-key="whole-${category.id}">${answers.length ? answersHtml(ws, category, answers, { pressed, manyQuestions }) : ws.project.words('<p class="small">No answer has its codes yet.</p>')}${pressedAnswersHtml(ws, category, pressed, manyQuestions)}</div>`;
+  const middle = `<div class="wholeCategory" data-list-key="whole-${category.id}">${answers.length ? answersHtml(ws, category, answers, { pressed, manyQuestions }) : ws.project.words('<p class="small">No answer has a code in this category yet.</p>')}${pressedAnswersHtml(ws, category, pressed, manyQuestions)}</div>`;
   return besideThemes(themeColumnHtml(names, { label: groupWords(method).Many, openId: category.id }), `<div class="reviewSplit">${middle}${asideHtml(ws, category)}</div>`)
-    + '<p data-help="Each category">The answers of all codes in the category, together. Press the ones you want to hold against each other: they stay side by side at the bottom while you read on. There you can place each on the properties of the category, write a memo about them, or remove the code from one that does not belong.</p>';
+    + '<p data-help="Each category">The answers of all codes in the category, together. Press the ones you want to compare: they stay side by side at the bottom while you read on. There you can place each on the properties of the category, write a memo about them, or remove the code from one that does not belong.</p>';
 }
 
 export function wireEachCategory(body, ws) {
